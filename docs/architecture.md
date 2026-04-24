@@ -611,11 +611,11 @@ All architectural deviations from the roadmap, dated, with source.
 ## 6. Cross-references
 
 Repo-local:
+- [docs/8-week-roadmap.pdf](8-week-roadmap.pdf) — the *proposed* architecture (source roadmap PDF)
 - [docs/manuscript/methods.md](manuscript/methods.md) — prose draft of the method
 - [docs/manuscript/datasets.md](manuscript/datasets.md) — prose draft of the datasets section
 
 Local-only (not committed — kept out of the shared repo):
-- `docs/8-week-roadmap.pdf` — the *proposed* architecture (source roadmap PDF)
 - `project_plan/M2_plan.md` — M2 status table
 - `project_plan/M2_execution.md` — M2 end-to-end walkthrough
 - `project_plan/M2_overfitting.md` — v1_rich / v2 + 6-metric diagnostics
