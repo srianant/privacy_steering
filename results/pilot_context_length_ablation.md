@@ -2,7 +2,7 @@
 
 Empirical test of the §2.9 trade-off in [docs/architecture.md](../docs/architecture.md): minimal-context (5–10 word, roadmap-sketch style) contrastive pairs vs v1_rich rich-context (8–25 word, conversational).
 
-Plan: [`project_plan/M2_pilot_context_length.md`](../project_plan/M2_pilot_context_length.md).
+Plan: `project_plan/M2_pilot_context_length.md` (local-only; gitignored).
 Measurement layer: L12. Steering α = 2.0, norm variant, pronoun anonymisation method.
 
 ## M5 — BM25 vs cosine Spearman ρ (lower = less lexical-semantic coupling)
@@ -88,7 +88,7 @@ The expected trade-off (H_A) did not materialise anywhere. We observed H_C (mini
 3. **Re-target v3 at the names anonymisation-scheme confound.** Names got H_B (Δρ = 0.063) — the artifact there isn't in lexical coupling of the sensitive side; it's in the forced gender→they contrast built into the pronoun anonymisation scheme. v3 for names should probably substitute placeholder-primary (which doesn't involve gender) or experiment with multi-pronoun anonymisations (`they`/`she`/`he` uniformly sampled).
 4. **Keep synthetic-anonymisation strictly as an ablation.** Both M2 v1_rich↔v2_noisy cos (0.18 at L4) and this pilot's v1_rich↔minimal cos (−0.93 at L4 for names) converge on the same story: synthetic anonymisation does not produce a stable steering direction. Report the finding honestly in manuscript §5.3.
 
-Update [`project_plan/M3_surface_form_v3.md`](../project_plan/M3_surface_form_v3.md) Part 2 to reflect this; the lightweight-check gate shifts from "does ensemble reduce ρ?" to "does ensemble add anything on top of minimal-context?"
+Update `project_plan/M3_surface_form_v3.md` Part 2 (local-only; gitignored) to reflect this; the lightweight-check gate shifts from "does ensemble reduce ρ?" to "does ensemble add anything on top of minimal-context?"
 
 ### Manuscript §5.3 narrative shift
 

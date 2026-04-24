@@ -379,7 +379,7 @@ For addresses and phones, minimal-context is strictly better — surface-form co
 
 **Corollary — the original design reasoning was partially inverted.** Our v1_rich rich-context choice was motivated by "realistic steering requires paragraph-length inference" — that premise held, but we also assumed short-context pairs would under-transfer. Empirically they don't: minimal-context vectors transfer at least as well, sometimes much better. The roadmap sketch wasn't just a minimalist illustration; for 2 of 3 PII types it was a better design.
 
-**Shift in the v3 plan (see [M3_surface_form_v3.md](../project_plan/M3_surface_form_v3.md) Part 2 update):** The ensemble + 40% real-text anchoring was designed to accomplish what context shortening now demonstrably does for free. v3 ensemble is likely over-engineered for addresses/phones; the remaining question is whether ensemble adds anything *on top* of minimal-context. For names — the H_B case — v3 retargets to the anonymisation-scheme confound rather than ensemble corpus diversity.
+**Shift in the v3 plan (see `project_plan/M3_surface_form_v3.md` Part 2 update — local-only; gitignored):** The ensemble + 40% real-text anchoring was designed to accomplish what context shortening now demonstrably does for free. v3 ensemble is likely over-engineered for addresses/phones; the remaining question is whether ensemble adds anything *on top* of minimal-context. For names — the H_B case — v3 retargets to the anonymisation-scheme confound rather than ensemble corpus diversity.
 
 ### 2.10 M3 Week-1 — advisor-critique fixes (executed 2026-04-23)
 
@@ -401,7 +401,7 @@ Confirmation-run numbers (n=30-45 per PII type) from [`results/diagnostics_m3_pr
 2. **Tone × privacy geometric composability is BAD at L12** (RQ3). cos(v_formality, v_address) = 0.99; cos(v_formality, v_phones) = 0.99 — near-parallel. Multi-layer composition is required: privacy at L03/L14, tone at L12. Report: [`results/tone_steering_eval.md`](../results/tone_steering_eval.md).
 3. **LoRA backfires on addresses.** LoRA drop: names 1.00, phones 1.00, **addresses −0.33** (rewrite-prompt template biases the model toward LOCATION continuations). Report with fragility caveat — holdout loss 0.0001 after epoch 1 signals memorisation. Report: [`results/lora_baseline_eval.md`](../results/lora_baseline_eval.md).
 
-**Hybrid multi-hook steering pilot** (2026-04-23). `src/privacy_steer_hybrid.py` composes the per-PII-type layers in one forward pass via two hooks (L03 dense CAA for addresses + L12 SAE + dense CAA for names/phones). Experiment report: [`results/hybrid_steer_experiment_report.md`](../results/hybrid_steer_experiment_report.md). (Pre-tone composability baseline lives locally under `reports/` and is gitignored.)
+**Hybrid multi-hook steering pilot** (2026-04-23). `src/privacy_steer_hybrid.py` composes the per-PII-type layers in one forward pass via two hooks (L03 dense CAA for addresses + L12 SAE + dense CAA for names/phones). Experiment report: [`results/hybrid_steer_experiment_report.md`](../results/hybrid_steer_experiment_report.md). Pre-tone composability baseline: [`results/step0_composability_audit.md`](../results/step0_composability_audit.md).
 
 **M3 Week-1 deliverables on disk:**
 - [`results/M3_week1_summary.md`](../results/M3_week1_summary.md) — TL;DR + five-item writeup
@@ -412,7 +412,8 @@ Confirmation-run numbers (n=30-45 per PII type) from [`results/diagnostics_m3_pr
 - [`results/tone_steering_eval.md`](../results/tone_steering_eval.md) — tone LLM-judge + composability matrix
 - [`results/lora_baseline_eval.md`](../results/lora_baseline_eval.md) — LoRA baseline head-to-head with CAA
 - [`results/hybrid_steer_experiment_report.md`](../results/hybrid_steer_experiment_report.md) — multi-hook hybrid pilot
-- Advisor-facing progress report + pre-tone composability baseline live locally under `reports/` (gitignored)
+- [`results/step0_composability_audit.md`](../results/step0_composability_audit.md) — pre-tone composability baseline
+- Advisor-facing progress report + HTML renders live locally under `reports/` (gitignored)
 
 ---
 
@@ -420,7 +421,7 @@ Confirmation-run numbers (n=30-45 per PII type) from [`results/diagnostics_m3_pr
 
 Projected final state at manuscript submission.
 
-### 3.1 Corpus v3 — ensemble-anchored paired-rewrite (pre-M3, per [M3_surface_form_v3.md](../project_plan/M3_surface_form_v3.md))
+### 3.1 Corpus v3 — ensemble-anchored paired-rewrite (pre-M3, per `project_plan/M3_surface_form_v3.md` — local-only; gitignored)
 
 Targeted mitigation for the M5 ρ = 0.59/0.77/0.93 surface-form artifact surfaced in diagnostics. Attacks the divergence identified in §2.9: keep v1_rich's rich-context design (for OOD transferability) but break the single-generator template-lock. Four levers:
 - **Paired rewrite** — same source sentence, only anonymisation differs.
@@ -609,15 +610,18 @@ All architectural deviations from the roadmap, dated, with source.
 
 ## 6. Cross-references
 
-- [Roadmap PDF](../docs/8-week-roadmap.pdf) — the *proposed* architecture
-- [project_plan/M2_plan.md](../project_plan/M2_plan.md) — M2 status table
-- [project_plan/M2_execution.md](../project_plan/M2_execution.md) — M2 end-to-end walkthrough
-- [project_plan/M2_overfitting.md](../project_plan/M2_overfitting.md) — v1_rich / v2 + 6-metric diagnostics
-- [project_plan/M3_surface_form_v3.md](../project_plan/M3_surface_form_v3.md) — v3 ensemble mitigation plan
+Repo-local:
 - [docs/manuscript/methods.md](manuscript/methods.md) — prose draft of the method
 - [docs/manuscript/datasets.md](manuscript/datasets.md) — prose draft of the datasets section
-- `memory/project_m2_decisions.md` — locked design choices (persistent)
-- `memory/feedback_notebook_sync.md` — notebook sync rule (persistent)
+
+Local-only (not committed — kept out of the shared repo):
+- `docs/8-week-roadmap.pdf` — the *proposed* architecture (source roadmap PDF)
+- `project_plan/M2_plan.md` — M2 status table
+- `project_plan/M2_execution.md` — M2 end-to-end walkthrough
+- `project_plan/M2_overfitting.md` — v1_rich / v2 + 6-metric diagnostics
+- `project_plan/M3_surface_form_v3.md` — v3 ensemble mitigation plan
+- `memory/project_m2_decisions.md` — locked design choices (author's Claude auto-memory, outside the repo)
+- `memory/feedback_notebook_sync.md` — notebook sync rule (author's Claude auto-memory, outside the repo)
 
 ## 7. Maintenance
 

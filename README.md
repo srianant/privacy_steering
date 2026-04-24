@@ -92,6 +92,7 @@ and 7 PNGs under [`results/figs/diagnostics/`](results/figs/diagnostics/).
 - [results/tone_steering_eval.md](results/tone_steering_eval.md) — tone LLM-judge + composability matrix
 - [results/lora_baseline_eval.md](results/lora_baseline_eval.md) — LoRA baseline head-to-head
 - [results/hybrid_steer_experiment_report.md](results/hybrid_steer_experiment_report.md) — multi-hook hybrid steering pilot
+- [results/step0_composability_audit.md](results/step0_composability_audit.md) — pre-tone composability baseline
 
 ## Environment
 

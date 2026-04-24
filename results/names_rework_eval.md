@@ -1,6 +1,6 @@
 # Names Anonymization Rework — Multi-pronoun vs Singular-they
 
-Evaluates the advisor-proposed fix to the M2 names artifact: sample the replacement pronoun uniformly from {they, she, he} per row so the steering vector can't collapse to a gender→singular-they contrast. See [M3 surface-form plan](../project_plan/M3_surface_form_v3.md) and [diagnostics_v0_vs_v1_vs_v2.md](diagnostics_v0_vs_v1_vs_v2.md).
+Evaluates the advisor-proposed fix to the M2 names artifact: sample the replacement pronoun uniformly from {they, she, he} per row so the steering vector can't collapse to a gender→singular-they contrast. See the M3 surface-form plan (`project_plan/M3_surface_form_v3.md` — local-only; gitignored) and [diagnostics_v0_vs_v1_vs_v2.md](diagnostics_v0_vs_v1_vs_v2.md).
 
 ## Figures
 

@@ -74,7 +74,7 @@ Following reviewer feedback on surface-form artifacts in synthetic-PII corpora, 
 - **M5 Spearman $\rho$ between BM25 lexical similarity and residual cosine** — cheat-code detector
 - **M6 Top-k unembedding-projected tokens** via the logit lens ($W_U \cdot \text{RMSNorm}(v)$)
 
-The diagnostic report (results/diagnostics_v1_rich_vs_v2_noisy.md) is summarised in §Results.
+The diagnostic report ([`results/diagnostics_v0_vs_v1_vs_v2.md`](../../results/diagnostics_v0_vs_v1_vs_v2.md)) is summarised in §Results.
 
 ## Implementation
 
