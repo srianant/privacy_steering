@@ -103,6 +103,58 @@ CAPTIONS: dict[str, str] = {
         "per cell based on max-activating-context coherence. Higher 'mono' = stronger "
         "RQ4 interpretability claim."
     ),
+    "sae_umap_L00.png": (
+        "UMAP (cosine, n_neighbors=15) of all 16,384 chanind-SAE decoder rows at L00 — "
+        "the shallowest SAE layer (blocks.0.hook_resid_post). The projection is "
+        "corpus-independent (the SAE is a fixed pretrained artifact). Coloured overlay "
+        "is from v1_rich pronoun activations (probe_*_pronoun_L00.pt; names=blue●, "
+        "addresses=green■, phones=red▲)."
+    ),
+    "embed_tokens_umap_L12.png": (
+        "UMAP (cosine, n_neighbors=30) of Llama-3.2-1B's 128,256 token-embedding rows — "
+        "the pre-transformer input space. The projection is corpus-independent (fixed "
+        "pretrained embedding matrix). Coloured overlay is from v1_rich pronoun probes "
+        "at L12: tokens in the max-activating 5-token contexts of the top-20 SAE "
+        "features per PII type (names=blue●, addresses=green■, phones=red▲, gold★="
+        "shared across PII types). Pre-SAE clustering is weak, confirming that per-PII "
+        "geometry is learned through the stack, not an embedding-level artifact."
+    ),
+    "sae_umap_L03.png": (
+        "UMAP (cosine, n_neighbors=15) of all 16,384 chanind-SAE decoder rows at L03 — "
+        "the Hook #1 layer where the addresses dense-CAA vector is injected. The "
+        "projection is corpus-independent (fixed pretrained SAE). Coloured overlay "
+        "is from v1_rich pronoun activations (probe_*_pronoun_L03.pt; names=blue●, "
+        "addresses=green■, phones=red▲)."
+    ),
+    "sae_umap_L08.png": (
+        "UMAP (cosine, n_neighbors=15) of all 16,384 chanind-SAE decoder rows at L08. "
+        "The projection is corpus-independent (fixed pretrained SAE); coloured overlay "
+        "is from v1_rich pronoun activations (probe_*_pronoun_L08.pt; names=blue●, "
+        "addresses=green■, phones=red▲). Co-clustering by colour = PII-type-specific "
+        "feature neighbourhood."
+    ),
+    "sae_umap_L12.png": (
+        "UMAP (cosine, n_neighbors=15) of all 16,384 chanind-SAE decoder rows at L12. "
+        "The projection is corpus-independent (fixed pretrained SAE); coloured overlay "
+        "is from v1_rich pronoun activations (probe_*_pronoun_L12.pt; names=blue●, "
+        "addresses=green■, phones=red▲). Co-clustering by colour = PII-type-specific "
+        "feature neighbourhood."
+    ),
+    "hybrid_umap_L03.png": (
+        "UMAP (cosine, n_neighbors=15) of all 16,384 chanind-SAE decoder rows at L03 — "
+        "the M3 hybrid recipe's Hook #1 (dense-CAA). Projection is corpus-independent. "
+        "Coloured overlay is the top-20 addresses features recomputed on the M3 primary "
+        "corpus for addresses (v0_minimal / pronoun) — i.e., same activations that feed "
+        "the deployed steering vector, not the v1_rich baseline used in sae_umap_L03.png."
+    ),
+    "hybrid_umap_L12.png": (
+        "UMAP (cosine, n_neighbors=15) of all 16,384 chanind-SAE decoder rows at L12 — "
+        "the M3 hybrid recipe's Hook #2 (dense + SAE). Projection is corpus-independent. "
+        "Coloured overlay: top-20 names features from v1_multipronoun / multi_pronoun "
+        "(blue●) and top-20 phones features from v0_minimal / pronoun (red▲) — each PII "
+        "type projected from its own M3 primary corpus, matching the deployed steering "
+        "path. Compare against sae_umap_L12.png (same layer, uniform v1_rich overlay)."
+    ),
     # tone/
     "tone_shift.png": (
         "Mean shift in LLM-judge score (1–5 Likert, steered − vanilla) per (tone_dim, "

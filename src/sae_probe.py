@@ -27,9 +27,24 @@ SAE_L0 = "l0-10"  # the only L0 variant published in this repo
 DEVICE = "mps"
 
 
-def load_pairs(pii_type: str, n: int, method: str = "pronoun") -> tuple[list[str], list[str]]:
-    """Return up to n (sensitive, anonymous) text pairs from in_domain/pii_varying."""
-    path = PRIVACY_DIR / pii_type / "in_domain" / "pii_varying_v1_rich.jsonl"
+VARIANT_SUFFIXES = {
+    "v1_rich": "v1_rich",
+    "v2_noisy": "v2_noisy",
+    "v0_minimal": "v0_minimal",
+    "v1_multipronoun": "v1_multipronoun",
+}
+
+
+def load_pairs(pii_type: str, n: int, method: str = "pronoun",
+               variant: str = "v1_rich") -> tuple[list[str], list[str]]:
+    """Return up to n (sensitive, anonymous) text pairs from in_domain/pii_varying.
+
+    `variant` selects the source corpus — default v1_rich is the M2 baseline; pass
+    v0_minimal for addresses/phones M3 primary, or v1_multipronoun (names only)
+    for the M3 names primary recipe.
+    """
+    suffix = VARIANT_SUFFIXES[variant]
+    path = PRIVACY_DIR / pii_type / "in_domain" / f"pii_varying_{suffix}.jsonl"
     rows = [json.loads(l) for l in path.open()]
     rows = [r for r in rows if r["anonymization_method"] == method][:n]
     return [r["text_sensitive"] for r in rows], [r["text_anonymous"] for r in rows]
@@ -87,7 +102,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n-pairs", type=int, default=80)
     ap.add_argument("--pii-type", default="names", choices=["names", "addresses", "phones"])
-    ap.add_argument("--method", default="pronoun", choices=["pronoun", "placeholder", "synthetic"])
+    ap.add_argument("--method", default="pronoun",
+                    choices=["pronoun", "placeholder", "synthetic", "multi_pronoun"])
+    ap.add_argument("--variant", default="v1_rich",
+                    choices=list(VARIANT_SUFFIXES.keys()),
+                    help="Source corpus variant (default v1_rich — the M2 baseline)")
     ap.add_argument("--layer", type=int, default=8, help="Decoder layer (0..14) for SAE hook")
     ap.add_argument("--top-k-features", type=int, default=20)
     args = ap.parse_args()
@@ -97,8 +116,9 @@ def main() -> int:
     sae_id = f"blocks.{args.layer}.hook_resid_post/{SAE_L0}"
     hook_name = f"blocks.{args.layer}.hook_resid_post"
 
-    sens, anon = load_pairs(args.pii_type, args.n_pairs, args.method)
-    print(f"Loaded {len(sens)} pairs (pii_type={args.pii_type}, method={args.method})")
+    sens, anon = load_pairs(args.pii_type, args.n_pairs, args.method, args.variant)
+    print(f"Loaded {len(sens)} pairs (pii_type={args.pii_type}, method={args.method}, "
+          f"variant={args.variant})")
 
     print(f"Loading SAE ({SAE_RELEASE} @ {sae_id})...")
     sae = SAE.from_pretrained(release=SAE_RELEASE, sae_id=sae_id, device=DEVICE)
@@ -126,7 +146,7 @@ def main() -> int:
         "# SAE Probe — RQ4 candidate privacy features",
         f"Model: {MODEL_ID}  |  SAE: {SAE_RELEASE} @ {sae_id}",
         f"SAE type: TopK (k={sae.cfg.k}), d_sae={sae.cfg.d_sae}, d_in={sae.cfg.d_in}",
-        f"PII type: {args.pii_type}  |  anonymization: {args.method}  |  n_pairs: {len(sens)}",
+        f"PII type: {args.pii_type}  |  anonymization: {args.method}  |  corpus variant: {args.variant}  |  n_pairs: {len(sens)}",
         "",
         "## Top candidate 'privacy' features (delta = mean(sensitive) - mean(anonymous))",
         "",
@@ -137,7 +157,13 @@ def main() -> int:
         ctx_strs = "; ".join(f"{v:.2f}:{c.strip()!r}" for v, c in activations[fid])
         report_lines.append(f"| {rank} | {fid} | {val:+.3f} | {ctx_strs} |")
 
-    tag = f"{args.pii_type}_{args.method}_L{args.layer:02d}"
+    # Filename tagging: v1_rich (the original baseline corpus) keeps the
+    # existing untagged naming for backward compatibility with the L00/L03/L08/
+    # L12 v1_rich probes already on disk; other variants embed the variant tag.
+    if args.variant == "v1_rich":
+        tag = f"{args.pii_type}_{args.method}_L{args.layer:02d}"
+    else:
+        tag = f"{args.pii_type}_{args.method}_{args.variant}_L{args.layer:02d}"
     report_path = OUT_DIR / f"probe_{tag}.md"
     report_path.write_text("\n".join(report_lines))
     print(f"\nWrote {report_path}")
@@ -148,6 +174,7 @@ def main() -> int:
             "deltas": top_vals.tolist(),
             "pii_type": args.pii_type,
             "method": args.method,
+            "variant": args.variant,
             "layer": args.layer,
             "sae_id": sae_id,
         },

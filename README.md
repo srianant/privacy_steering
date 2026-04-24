@@ -72,27 +72,10 @@ and 7 PNGs under [`results/figs/diagnostics/`](results/figs/diagnostics/).
 
 ## Documentation index
 
-**Design**
+- [docs/RESULTS.md](docs/RESULTS.md) — **results summary** (start here for findings; embeds headline figures and links to every detailed report)
 - [docs/architecture.md](docs/architecture.md) — architecture, corpus variants, 6-metric audit, M3 Week-1 updates, decision log
 - [docs/manuscript/methods.md](docs/manuscript/methods.md) · [docs/manuscript/datasets.md](docs/manuscript/datasets.md) — manuscript drafts
 - [docs/data_cards/](docs/data_cards/) — per-corpus data cards
-
-**Results — M2 (audit)**
-- [results/diagnostics_v0_vs_v1_vs_v2.md](results/diagnostics_v0_vs_v1_vs_v2.md) — triple-variant audit (figures embedded)
-- [results/pilot_context_length_ablation.md](results/pilot_context_length_ablation.md) — v0-vs-v1 pilot verdict
-- [results/eda_report.md](results/eda_report.md) — corpus EDA
-- [results/sanity_check.md](results/sanity_check.md) — steering sanity generations
-
-**Results — M3 Week-1**
-- [results/M3_week1_summary.md](results/M3_week1_summary.md) — TL;DR + five-item writeup
-- [results/diagnostics_m3_primary.md](results/diagnostics_m3_primary.md) — per-PII-type primary recipe confirmation run
-- [results/names_rework_eval.md](results/names_rework_eval.md) — v1_multipronoun vs v1_rich pronoun
-- [results/layer_sweep_structural.md](results/layer_sweep_structural.md) — L0-L16 sweep for addresses & phones
-- [results/sae_disentanglement.md](results/sae_disentanglement.md) — RQ4 SAE report
-- [results/tone_steering_eval.md](results/tone_steering_eval.md) — tone LLM-judge + composability matrix
-- [results/lora_baseline_eval.md](results/lora_baseline_eval.md) — LoRA baseline head-to-head
-- [results/hybrid_steer_experiment_report.md](results/hybrid_steer_experiment_report.md) — multi-hook hybrid steering pilot
-- [results/step0_composability_audit.md](results/step0_composability_audit.md) — pre-tone composability baseline
 
 ## Environment
 

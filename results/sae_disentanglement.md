@@ -19,6 +19,38 @@ Sparse-autoencoder probe of the **privacy concept** inside Llama-3.2-1B's mid-st
 
 *Reading: count of top-10 SAE features classified {monosemantic / polysemantic / noise} per cell, based on whether the feature's top-3 max-activating contexts share the same concept family. Higher "mono" count = stronger RQ4 interpretability claim.*
 
+![Token-embedding UMAP (pre-transformer)](figs/sae/embed_tokens_umap_L12.png)
+
+*Reading: UMAP (cosine, n_neighbors=30) of Llama-3.2-1B's 128,256 × 2,048 token-embedding matrix — the pre-transformer input space (no SAE, no blocks). Coloured markers overlay tokens that appear in the max-activating 5-token contexts of the top-20 SAE features per PII type at L12 (names=blue●, addresses=green■, phones=red▲, gold★=shared across PII types). Most PII-triggering tokens sit in the central blob of the vocabulary; only a small phones cloud pulls to a distinct region. Interpretation: the embedding layer does **not** pre-disentangle PII tokens by type — the progressive per-PII separation seen in L00 → L12 below is a learned transform of the transformer stack, not a geometry already present in the input.*
+
+![UMAP of SAE decoder features at L00](figs/sae/sae_umap_L00.png)
+
+*Reading: UMAP (cosine, n_neighbors=15) of all 16,384 chanind-SAE decoder rows at L00 — the shallowest SAE layer. Grey dots = full feature atlas; coloured markers overlay the top-20 features per PII type from the pronoun probe (names=blue●, addresses=green■, phones=red▲). At this depth the three PII-type clusters are loosely grouped but heavily interleaved — shallow features haven't yet specialised by PII category.*
+
+![UMAP of SAE decoder features at L03](figs/sae/sae_umap_L03.png)
+
+*Reading: same UMAP view at L03 — the Hook #1 layer where the M3 addresses dense-CAA vector is injected. Partial PII-type separation is visible; the address cluster (green) is beginning to concentrate, which is consistent with L03 being a useful steering layer for addresses even though the dense path (not SAE) is used at this depth in the hybrid recipe.*
+
+![UMAP of SAE decoder features at L08](figs/sae/sae_umap_L08.png)
+
+*Reading: same UMAP view at L08. Three PII-type regions are identifiable but share some boundary — mid-stack representation is more specialised than L03 but still mixes features across types.*
+
+![UMAP of SAE decoder features at L12](figs/sae/sae_umap_L12.png)
+
+*Reading: same UMAP view at L12 — the Hook #2 layer where the SAE-assisted phones + names steering is applied. The three PII types occupy visibly separate regions of decoder-space — a topological confirmation of the near-zero cross-cell feature-overlap finding (feature-overlap heatmap above). Progression embed_tokens → L00 → L03 → L08 → L12 shows PII-type separation emerging through the stack: absent at the input (first figure above), loose at L00, partial at L03/L08, clean at L12 — a "deeper = more disentangled" signature for the chanind TopK SAE on Llama-3.2-1B.*
+
+### M3 hybrid-recipe overlay
+
+The five figures above use a uniform v1_rich / pronoun overlay so they can be read as a single depth progression. The two figures below use the **same corpus-independent UMAP projection** but replace the overlay with the probe results from each PII type's **M3 primary corpus + anonymisation** — matching what the deployed `src/privacy_steer_hybrid.py` pipeline actually steers on.
+
+![Hybrid UMAP at L03 — Hook #1](figs/sae/hybrid_umap_L03.png)
+
+*Reading: same projection as `sae_umap_L03.png`, but the addresses overlay is recomputed from the M3 primary corpus for addresses (v0_minimal / pronoun) instead of v1_rich. This is the feature neighbourhood that the Hook #1 dense-CAA vector at L03 is operating near. Comparing against the v1_rich overlay two figures up shows whether the M3 corpus shift moves the addresses cluster.*
+
+![Hybrid UMAP at L12 — Hook #2](figs/sae/hybrid_umap_L12.png)
+
+*Reading: same projection as `sae_umap_L12.png`, overlaid with the L12 probes that match Hook #2: names from v1_multipronoun / multi_pronoun and phones from v0_minimal / pronoun. Addresses are not shown because Hook #1 (not Hook #2) handles them in the hybrid recipe.*
+
 ## 1. Executive summary
 
 The dense-CAA steering vectors recovered in M2 produce reported-speech / pronoun tokens for **names** under the logit lens (`her`, `herself`, `his`, `she`, `himself` — see M6 in [`diagnostics_v0_vs_v1_vs_v2.md`](diagnostics_v0_vs_v1_vs_v2.md)), which is the strongest interpretability signal we have from the dense path. For **addresses** and **phones**, however, the M6 token lists are essentially garbage at L12 (`mir`, `äß`, `.swing`, `.FontStyle`, `Ludwig`, `javax`, `{x`, `-X`, …) — the kind of tokeniser flotsam that a reviewer can reasonably argue is an artefact of the unembedding geometry, not evidence that the model represents addresses or phone numbers as a concept. The SAE probe was designed to stress-test that ambiguity: if a TopK-SAE basis can isolate features whose max-activating contexts are *consistently* street-type + city-state tokens or area-code + 555-exchange digit runs, then the privacy representation is present and readable — the dense unembedding lens just happens to be the wrong lens for it.

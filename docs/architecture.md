@@ -611,6 +611,7 @@ All architectural deviations from the roadmap, dated, with source.
 ## 6. Cross-references
 
 Repo-local:
+- [docs/RESULTS.md](RESULTS.md) — results summary (narrative index of findings + headline figures + links to detailed reports)
 - [docs/8-week-roadmap.pdf](8-week-roadmap.pdf) — the *proposed* architecture (source roadmap PDF)
 - [docs/manuscript/methods.md](manuscript/methods.md) — prose draft of the method
 - [docs/manuscript/datasets.md](manuscript/datasets.md) — prose draft of the datasets section
