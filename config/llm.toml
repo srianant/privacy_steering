@@ -1,0 +1,19 @@
+# LLM provider config. Switch `provider` to change vendor without touching
+# generator code. Per-provider blocks can coexist; only the selected block is used.
+#
+# MIMIC compliance: when processing MIMIC-IV-Note data, provider MUST be "local".
+# PhysioNet DUA prohibits sending MIMIC through Anthropic/OpenAI/Azure/Bedrock.
+
+provider = "anthropic"
+
+[anthropic]
+model = "claude-sonnet-4-5"
+api_key_env = "ANTHROPIC_API_KEY"
+
+[openai]
+model = "gpt-4o"
+api_key_env = "OPENAI_API_KEY"
+
+[local]
+# mlx-lm backend. Apple Silicon native. Weights download on first use.
+model = "mlx-community/Llama-3.3-70B-Instruct-4bit"

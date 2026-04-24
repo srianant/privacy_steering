@@ -1,0 +1,31 @@
+# Secrets / environment
+.env
+.env.*
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# macOS
+.DS_Store
+
+# IDE / tooling
+.claude/
+.vscode/
+.idea/
+
+# Large regenerable caches
+vectors/_activation_cache/
+
+# Local-only (not for public / shared repo)
+project_plan/
+reports/
+results/outputs/
