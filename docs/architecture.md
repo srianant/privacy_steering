@@ -401,7 +401,7 @@ Confirmation-run numbers (n=30-45 per PII type) from [`results/diagnostics_m3_pr
 2. **Tone × privacy geometric composability is BAD at L12** (RQ3). cos(v_formality, v_address) = 0.99; cos(v_formality, v_phones) = 0.99 — near-parallel. Multi-layer composition is required: privacy at L03/L14, tone at L12. Report: [`results/tone_steering_eval.md`](../results/tone_steering_eval.md).
 3. **LoRA backfires on addresses.** LoRA drop: names 1.00, phones 1.00, **addresses −0.33** (rewrite-prompt template biases the model toward LOCATION continuations). Report with fragility caveat — holdout loss 0.0001 after epoch 1 signals memorisation. Report: [`results/lora_baseline_eval.md`](../results/lora_baseline_eval.md).
 
-**Hybrid multi-hook steering pilot** (2026-04-23). `src/privacy_steer_hybrid.py` composes the per-PII-type layers in one forward pass via two hooks (L03 dense CAA for addresses + L12 SAE + dense CAA for names/phones). Pre-tone composability baseline: [`results/step0_composability_audit.md`](../results/step0_composability_audit.md). (Experiment report lives locally under `reports/` and is gitignored.)
+**Hybrid multi-hook steering pilot** (2026-04-23). `src/privacy_steer_hybrid.py` composes the per-PII-type layers in one forward pass via two hooks (L03 dense CAA for addresses + L12 SAE + dense CAA for names/phones). Experiment report: [`results/hybrid_steer_experiment_report.md`](../results/hybrid_steer_experiment_report.md). (Pre-tone composability baseline lives locally under `reports/` and is gitignored.)
 
 **M3 Week-1 deliverables on disk:**
 - [`results/M3_week1_summary.md`](../results/M3_week1_summary.md) — TL;DR + five-item writeup
@@ -411,8 +411,8 @@ Confirmation-run numbers (n=30-45 per PII type) from [`results/diagnostics_m3_pr
 - [`results/sae_disentanglement.md`](../results/sae_disentanglement.md) — RQ4 report (12 SAE probes aggregated)
 - [`results/tone_steering_eval.md`](../results/tone_steering_eval.md) — tone LLM-judge + composability matrix
 - [`results/lora_baseline_eval.md`](../results/lora_baseline_eval.md) — LoRA baseline head-to-head with CAA
-- [`results/step0_composability_audit.md`](../results/step0_composability_audit.md) — pre-tone composability baseline
-- Advisor-facing progress report + hybrid-pilot report live locally under `reports/` (gitignored)
+- [`results/hybrid_steer_experiment_report.md`](../results/hybrid_steer_experiment_report.md) — multi-hook hybrid pilot
+- Advisor-facing progress report + pre-tone composability baseline live locally under `reports/` (gitignored)
 
 ---
 

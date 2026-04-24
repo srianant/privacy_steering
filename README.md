@@ -80,6 +80,7 @@ and 7 PNGs under [`results/figs/diagnostics/`](results/figs/diagnostics/).
 **Results — M2 (audit)**
 - [results/diagnostics_v0_vs_v1_vs_v2.md](results/diagnostics_v0_vs_v1_vs_v2.md) — triple-variant audit (figures embedded)
 - [results/pilot_context_length_ablation.md](results/pilot_context_length_ablation.md) — v0-vs-v1 pilot verdict
+- [results/eda_report.md](results/eda_report.md) — corpus EDA
 - [results/sanity_check.md](results/sanity_check.md) — steering sanity generations
 
 **Results — M3 Week-1**
@@ -90,7 +91,7 @@ and 7 PNGs under [`results/figs/diagnostics/`](results/figs/diagnostics/).
 - [results/sae_disentanglement.md](results/sae_disentanglement.md) — RQ4 SAE report
 - [results/tone_steering_eval.md](results/tone_steering_eval.md) — tone LLM-judge + composability matrix
 - [results/lora_baseline_eval.md](results/lora_baseline_eval.md) — LoRA baseline head-to-head
-- [results/step0_composability_audit.md](results/step0_composability_audit.md) — pre-tone composability baseline
+- [results/hybrid_steer_experiment_report.md](results/hybrid_steer_experiment_report.md) — multi-hook hybrid steering pilot
 
 ## Environment
 
