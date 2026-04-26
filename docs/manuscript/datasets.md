@@ -76,7 +76,7 @@ MIMIC-IV-Note access via PhysioNet remains pending as of this draft. We follow t
 
 Final corpus: 199 valid notes (1 failed validation and was skipped), 853 PHI spans averaging 4.3 per note. Distribution: 447 name spans, 215 phone spans, 191 address spans. Schema matches the eventual MIMIC output schema so experimental code does not branch between the two sources.
 
-When MIMIC credentialing delivers the discharge-summary corpus, we will run an identical analysis against the `___` PHI slots filled by re-injection (§Methods Mode A) and report both corpora side-by-side in §Results as an internal replication.
+When MIMIC credentialing delivers the discharge-summary corpus, we will run an identical analysis against the `___` PHI slots filled by re-injection (§Methods PHI-injection eval mode) and report both corpora side-by-side in §Results as an internal replication.
 
 ## Legal OOD — TAB (RQ5 second real-world domain)
 

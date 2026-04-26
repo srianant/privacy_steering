@@ -13,7 +13,7 @@ Narrative index for what the project has found so far, with embedded headline fi
 3. **SAE > dense CAA for structural PII.** Phones have **9/10 monosemantic** features at L08 and L12 (area-code + 555-exchange detectors); addresses 5–6/10. The dense unembedding-lens readout at L12 is garbage tokens for those two types — SAE is the better interpretability lens across all three PII categories. **The phones SAE finding is corpus-independent by construction** (SAE is pretrained on Llama-3.2-1B), so it survives the corpus audit untouched. See [§3](#3-sae-disentanglement).
 4. **Tone × structural-PII directions are near-parallel at L12** (cos = 0.99 for formality × addresses/phones), but the **mechanism is corpus-driven, not concept superposition** (per the Phase 0 audit). Compositional steering still cannot happen at a single layer; the deployed path uses multi-layer hooks instead. See [§5](#5-composability-and-the-audit-driven-reframe) and [§6](#6-cross-corpus-audit-and-the-path-b-reframe).
 5. **LoRA is strong but fragile.** Drop rate: names 1.00, phones 1.00, **addresses −0.33** (backfires — the rewrite prompt template biases toward LOCATION continuations). CAA is the lower-variance option; LoRA numbers are an upper bound reflecting 216-pair template memorisation, not robust generalisation. See [§4](#4-baselines--lora-vs-caa).
-6. **Orthogonalisation reframed as deployment-time denoising; names Mode-B subspace collapse is the surviving interpretability finding.** The Phase 0 cross-corpus audit revealed three converging confounds (PII contamination of tone-high cells, parallel length asymmetry, parallel PROPN-density asymmetry) that explain the cos = 0.994 between v_addr and v_formality without invoking model-level concept superposition. Pavlick formality is structurally length-bimodal (n_remaining = 134 after PII filter + length match — Path C infeasible). The **names Mode-B drop 1.000 → 0.000** survives the audit because the names corpus is the cleanest of the three on every audited axis. See [§6](#6-cross-corpus-audit-and-the-path-b-reframe).
+6. **Orthogonalisation reframed as deployment-time denoising; names collapse under joint-subspace orthogonalisation is the surviving interpretability finding.** The Phase 0 cross-corpus audit revealed three converging confounds (PII contamination of tone-high cells, parallel length asymmetry, parallel PROPN-density asymmetry) that explain the cos = 0.994 between v_addr and v_formality without invoking model-level concept superposition. Pavlick formality is structurally length-bimodal (n_remaining = 134 after PII filter + length match — Path C infeasible). When `v_names` is projected onto the null space of span{v_formality, v_politeness, v_sentiment} jointly (the *joint-subspace orthogonalisation* described in [§5](#5-composability-and-the-audit-driven-reframe)), **names suppression collapses 1.000 → 0.000** — and this finding survives the audit because the names corpus is the cleanest of the three on every audited axis. See [§6](#6-cross-corpus-audit-and-the-path-b-reframe).
 
 ---
 
@@ -132,7 +132,12 @@ Two M3 Week-1 results that jointly constrain how privacy × tone composition can
 
 cos(v_formality, v_address) = **0.99**. cos(v_formality, v_phones) = **0.99**. These are near-parallel — at a single steering layer, (privacy + tone) would compete for the same residual-stream axis. **This forces multi-layer composition:** the deployed path uses privacy at L03/L12 and tone at L12, with an explicit pre-tone baseline measured in [results/step0_composability_audit.md](../results/step0_composability_audit.md) to check that layering doesn't re-introduce interference.
 
-**Orthogonalisation experiment** (`src/orthogonalize_privacy.py`, [results/privacy_orthogonalization.md](../results/privacy_orthogonalization.md)). Under Mode A (project v_priv onto null(v_tone) per cell), addresses' OOD drop jumped from 0.167 → 0.667–1.000 across three tone dims; under Mode B (project both dense priv vectors onto null span(v_formality, v_politeness, v_sentiment) jointly), names' drop **collapsed from 1.000 → 0.000** while addresses *improved* to 0.833. The original interpretation was concept superposition at L12 for addresses. The Phase 0 cross-corpus audit ([§6](#6-cross-corpus-audit-and-the-path-b-reframe)) reframed this: the addresses metric improvement is real but the mechanism is **corpus hygiene** — orthogonalisation strips length / PROPN / register artefacts from v_addr, not a tone subspace from a clean privacy direction. The names Mode-B collapse survives the audit and remains the manuscript's interpretability headline.
+**Orthogonalisation experiment** (`src/orthogonalize_privacy.py`, [results/privacy_orthogonalization.md](../results/privacy_orthogonalization.md)). Two variants — labelled *Mode A* and *Mode B* in the technical report:
+
+- **Per-cell orthogonalisation** (Mode A in the report): for one (priv, tone) pair, project `v_priv` onto the null space of that single tone direction — `v_priv_orth = v_priv − (v_priv · v̂_tone) v̂_tone`. Run six (2 priv × 3 tone) cells. Addresses' OOD drop jumped from 0.167 → 0.667–1.000 across three tone dims.
+- **Joint-subspace orthogonalisation** (Mode B in the report): project both dense priv vectors simultaneously onto the null space of *span*{v_formality, v_politeness, v_sentiment} via QR. Result is asymmetric — names' drop **collapsed from 1.000 → 0.000**, while addresses *improved* to 0.833.
+
+The original interpretation was concept superposition at L12 for addresses. The Phase 0 cross-corpus audit ([§6](#6-cross-corpus-audit-and-the-path-b-reframe)) reframed this: the addresses metric improvement is real but the mechanism is **corpus hygiene** — per-cell orthogonalisation strips length / PROPN / register artefacts from v_addr, not a tone subspace from a clean privacy direction. The names joint-subspace collapse survives the audit and remains the manuscript's interpretability headline.
 
 Full tone eval + composability: [results/tone_steering_eval.md](../results/tone_steering_eval.md). Full orthogonalisation experiment: [results/privacy_orthogonalization.md](../results/privacy_orthogonalization.md).
 
@@ -153,7 +158,7 @@ Three converging signals on the addresses × formality cosine, all corpus-side:
 - **Parallel length asymmetry (A2).** v_addr's sensitive side averages 55 chars vs anonymous 31 (+54%); Pavlick formality-high averages 136 chars vs low 43 (+105%). Both directions encode "longer text"; the cosine inherits the shared length axis.
 - **Parallel PROPN-density asymmetry (A2).** v_addr sensitive 50% PROPN vs anonymous 1% (60×); Pavlick formality-high 11.7% vs low 6.1% (1.9×). Both directions encode "more proper nouns"; same mechanism.
 
-A3 surfaced a fourth confound on the privacy side: the v0_minimal generator prompt explicitly specifies *"Neutral/formal register. Short, clipped sentences..."*, while v1_multipronoun (names) uses *"Everyday conversational prose ... Avoid news-style or formal document tone."* That single asymmetry — formal-register prompt for addresses vs casual-register prompt for names — predicts both the absolute cosine magnitudes and the asymmetric Mode-B pattern.
+A3 surfaced a fourth confound on the privacy side: the v0_minimal generator prompt explicitly specifies *"Neutral/formal register. Short, clipped sentences..."*, while v1_multipronoun (names) uses *"Everyday conversational prose ... Avoid news-style or formal document tone."* That single asymmetry — formal-register prompt for addresses vs casual-register prompt for names — predicts both the absolute cosine magnitudes and the asymmetric joint-subspace orthogonalisation pattern (addresses improves, names collapses).
 
 ![Char-length distributions](../results/figs/audit/length_distributions.png)
 
@@ -173,7 +178,7 @@ What survives the audit cleanly (manuscript spine):
 
 1. **Per-PII layer recipe (engineering).** L03 register-robust per P0.5-3.
 2. **Phones SAE monosemanticity (interpretability).** Corpus-independent by construction.
-3. **Names Mode-B subspace collapse (interpretability).** Corpus-defensible — names is the cleanest priv corpus on every audited axis; the addresses-vs-names asymmetry under the same projection cannot be explained by length or PROPN axes alone.
+3. **Names collapse under joint-subspace orthogonalisation (interpretability).** Corpus-defensible — names is the cleanest priv corpus on every audited axis; the addresses-vs-names asymmetry under the same projection (addresses improves, names collapses 1.000 → 0.000) cannot be explained by length or PROPN axes alone.
 
 What is reframed (not retracted):
 
@@ -236,9 +241,9 @@ Full architecture diagram + run logs: [results/hybrid_steer_experiment_report.md
 
 **Optional, recommended pre-submission polishing (low cost):**
 
-- **Names Mode-B with bigger n + bootstrap CIs (~2 h).** Tightens the surviving headline interpretability claim.
-- **Names register-control test (~2 h).** Extract v_names from a formal-register variant, re-run Mode B; if collapse persists, names superposition is register-robust.
-- **TriviaQA-on-people pre/post Mode-B (~3 h).** Required only if the manuscript wants to claim "concept collision destroys downstream capability."
+- **Names joint-subspace orthogonalisation with bigger n + bootstrap CIs (~2 h).** Tightens the surviving headline interpretability claim.
+- **Names register-control test (~2 h).** Extract v_names from a formal-register variant, re-run joint-subspace orthogonalisation; if the collapse persists, names superposition is register-robust.
+- **TriviaQA-on-people pre/post joint-subspace orthogonalisation (~3 h).** Required only if the manuscript wants to claim "concept collision destroys downstream capability."
 
 **Still open:**
 
@@ -291,7 +296,7 @@ Grouped by topic, newest first within each group. Report-level summaries already
 - [hybrid_steer_experiment_report.md](../results/hybrid_steer_experiment_report.md) — multi-hook hybrid pilot
 
 ### Composition geometry + audit (newest)
-- [privacy_orthogonalization.md](../results/privacy_orthogonalization.md) — Mode A / Mode B orthogonalisation experiment (interpretation now reframed via the audit)
+- [privacy_orthogonalization.md](../results/privacy_orthogonalization.md) — per-cell + joint-subspace orthogonalisation experiment (labelled Mode A / Mode B in that report; interpretation now reframed via the audit)
 - [data_audit.md (audit dossier)](../audit/data_audit.md) — standalone narrative + technical reference for the cross-corpus audit
 - [project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md) — analytical writeup with Path A/B/C decision discussion (Path B committed)
 - [project_plan/M2_manuscript_outline.md](../project_plan/M2_manuscript_outline.md) — Path B manuscript outline (workshop-track)
