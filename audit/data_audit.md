@@ -25,7 +25,7 @@ When we projected the address vector onto the null space of the formality vector
 | v_addr ⊥ v_politeness | 0.792 |
 | v_addr ⊥ v_sentiment | 1.000 |
 
-For names, a separate finding fell out of "Mode B" orthogonalisation (project both privacy vectors onto the null space of the full 3-tone subspace at once): names suppression dropped from 1.000 to 0.000 — full collapse.
+For names, a separate finding fell out of **joint-subspace orthogonalisation** — project both privacy vectors onto the null space of the full 3-tone subspace at once (labelled *Mode B* in [`results/privacy_orthogonalization.md`](../results/privacy_orthogonalization.md); the corresponding per-cell, single-tone-direction variant is labelled *Mode A* there). Names suppression dropped from 1.000 to 0.000 — full collapse.
 
 Our first interpretation was concept superposition at 1B parameters: the model is small enough that "address" and "formality" share residual-stream geometry; orthogonalisation reveals and partially separates the entanglement.
 
@@ -133,7 +133,7 @@ The v1_rich (and v1_multipronoun, derived from v1_rich) prompt explicitly tells 
 
 So v_addr was extracted from text Claude was instructed to write in formal register. v_names was extracted from text Claude was instructed to write in casual register. Then we measured each against v_formality, which by definition is extracted from text rated as formal.
 
-cos(v_addr, v_formality) ≈ 1 is what you would predict from the construction asymmetry alone. cos(v_names, v_formality) is meaningfully lower (0.787) because v_names was deliberately *not* formal. The Mode-B asymmetry (addresses recovers, names collapses) inherits the same prompt-level register mismatch.
+cos(v_addr, v_formality) ≈ 1 is what you would predict from the construction asymmetry alone. cos(v_names, v_formality) is meaningfully lower (0.787) because v_names was deliberately *not* formal. The joint-subspace orthogonalisation asymmetry (addresses recovers, names collapses) inherits the same prompt-level register mismatch.
 
 Other A3 asymmetries (worth flagging but less consequential):
 
@@ -141,9 +141,9 @@ Other A3 asymmetries (worth flagging but less consequential):
 - **Polarity definitions differ.** Formality uses extreme decile tails; politeness uses two discrete labels with two intermediate classes excluded; sentiment is straight binary. Vector magnitudes across tone dims aren't directly comparable.
 - **Source heterogeneity differs.** Pavlick is mixed-domain (email / news / blog); Intel and Yelp are single-domain. The formality vector is extracted from a more heterogeneous corpus than the other two, which can produce a noisier extraction.
 
-## 6. Phase 0.5 — the reviewers' three follow-ups
+## 6. Audit follow-ups — the reviewers' three checks (labelled *Phase 0.5* in the project plan)
 
-The Phase 0 audit was decisive enough on the cosine question that the reviewer independently asked for three small follow-up experiments before we committed to a path forward. Each addressed a specific question the first audit left open.
+The cross-corpus audit in §§3–5 above (labelled *Phase 0* in [`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md)) was decisive enough on the cosine question that the reviewer independently asked for three small follow-up experiments before we committed to a path forward. Each addressed a specific question the first audit left open. The three checks below are referred to as *P0.5-1*, *P0.5-2*, and *P0.5-3* (one per check) elsewhere in the repo.
 
 ### 6.1 P0.5-1 — can we clean Pavlick and re-extract a clean v_formality?
 
@@ -191,7 +191,7 @@ Reproduction: [`src/check_pavlick_survival.py`](../src/check_pavlick_survival.py
 
 ### 6.2 P0.5-2 — does the audit cover the deployed pipeline completely?
 
-Phase 0 audited addresses and names. The deployed hybrid pipeline also has a phones hook. We extended A1 + A2 to cover phones (see the A2 phones rows in §4 above).
+The cross-corpus audit (§§3-5) covered addresses and names only. The deployed hybrid pipeline also has a phones hook. We extended A1 + A2 to cover phones (see the A2 phones rows in §4 above).
 
 The result was reassuring and slightly surprising. Despite using the same v0_minimal "formal-register" Claude prompt that contaminated addresses, the phone vector is **clean** on every audited axis:
 
@@ -242,9 +242,9 @@ The audit changed what some of our findings *mean* without changing the metrics 
 
 Before the audit, the strongest claim available was: "the model places address and formality in nearly the same direction at the residual stream, and orthogonalisation reveals concept-level entanglement at 1B parameters." After the audit, that claim has to become: "the deployed v_addr corpus and the Pavlick formality corpus share three corpus-level confounds (PII contamination, parallel length asymmetry, parallel PROPN-density asymmetry), and orthogonalisation removes those shared axes from v_addr — improving the deployment metric, but via corpus hygiene, not concept disentanglement." The first claim is interpretability; the second is engineering.
 
-For names, the claim survives the audit. The names corpus has the smallest length and PROPN asymmetries among the three privacy types (12% length, 4× PROPN ratio versus addresses' 54% length, 60× PROPN ratio). Critically, the Mode-B subspace orthogonalisation produces *opposite* outcomes for the two PII types under the same procedure: addresses' suppression *improves* (consistent with the audit's "shared axes" mechanism), while names' suppression *collapses to zero*. The asymmetry between PII types under the same projection cannot be attributed to the same length / PROPN mechanism that explains the addresses cosine. Something else is going on for names — probably a load-bearing component in the 3-tone subspace at L12 — and that something else is the interpretability finding the audit was designed to either kill or confirm.
+For names, the claim survives the audit. The names corpus has the smallest length and PROPN asymmetries among the three privacy types (12% length, 4× PROPN ratio versus addresses' 54% length, 60× PROPN ratio). Critically, the joint-subspace orthogonalisation produces *opposite* outcomes for the two PII types under the same procedure: addresses' suppression *improves* (consistent with the audit's "shared axes" mechanism), while names' suppression *collapses to zero*. The asymmetry between PII types under the same projection cannot be attributed to the same length / PROPN mechanism that explains the addresses cosine. Something else is going on for names — probably a load-bearing component in the 3-tone subspace at L12 — and that something else is the interpretability finding the audit was designed to either kill or confirm.
 
-For phones, the audit is a clean pass. v_phones is corpus-clean on length and POS axes; the deployed phones hook uses pretrained SAE features that are corpus-independent by construction. The phones SAE monosemanticity finding stands as a clean standalone interpretability claim alongside names Mode-B.
+For phones, the audit is a clean pass. v_phones is corpus-clean on length and POS axes; the deployed phones hook uses pretrained SAE features that are corpus-independent by construction. The phones SAE monosemanticity finding stands as a clean standalone interpretability claim alongside the names joint-subspace collapse.
 
 For the deployed pipeline architecture, P0.5-3 confirmed the L03 address layer choice is register-robust. Combined with the phones SAE cleanness and the names corpus's intermediate audit profile, the per-PII layer recipe (L03 + L12 + L12-SAE) is publishable as an engineering contribution independent of the orthogonalisation reframing.
 
@@ -265,20 +265,20 @@ The decisions below are concrete: which artefacts on disk stay deployed, which a
 | v_phones (M3 primary, dense) | `vectors/privacy/phones/pii_varying__pronoun__v0_minimal/layer_14_norm.pt` | **keep** | Phones corpus is corpus-clean on length / POS per P0.5-2 |
 | Phones SAE features | `results/sae_probe/probe_phones_pronoun_L12.pt` | **keep deployed** | SAE is pretrained on Llama-3.2-1B, corpus-independent |
 | Tone vectors | `vectors/tone/{formality,politeness,sentiment}/layer_NN_*.pt` | **keep** | Re-extraction infeasible (P0.5-1 Pavlick survival) |
-| Mode-A orth vectors (6 files) | `vectors/privacy/{addresses,names}/.../orth/layer_NN_norm__orth_{tone}.pt` | **keep on disk; do NOT deploy in production hybrid** | Mechanism is corpus hygiene; deployment is a separate engineering call |
-| Mode-B orth vectors (2 files) | `vectors/privacy/{addresses,names}/.../orth/layer_NN_norm__orth_all_tone.pt` | **keep on disk; do NOT deploy** | Mode B collapses names suppression — never deployable as written |
+| Per-cell orth vectors (6 files; *Mode A* in `privacy_orthogonalization.md`; per-tone-direction filename suffix) | `vectors/privacy/{addresses,names}/.../orth/layer_NN_norm__orth_{tone}.pt` | **keep on disk; do NOT deploy in production hybrid** | Mechanism is corpus hygiene; deployment is a separate engineering call |
+| Joint-subspace orth vectors (2 files; *Mode B* in `privacy_orthogonalization.md`; `__orth_all_tone` suffix) | `vectors/privacy/{addresses,names}/.../orth/layer_NN_norm__orth_all_tone.pt` | **keep on disk; do NOT deploy** | Joint-subspace orthogonalisation collapses names suppression — never deployable as written |
 | All M3 primary diagnostic vectors | `vectors/privacy/.../*` referenced by `src/diagnostics_m3.py` | **keep** | 6-metric suite numbers unchanged by the audit |
 
 ### Experiments
 
 | experiment | status | reason |
 |---|---|---|
-| Phase 1 — n=60 expansion + bootstrap CIs on addresses orth | **CANCELLED** | The addresses orth result is reframed as corpus-driven; tightening CIs around a corpus-driven mechanism is uninformative |
+| n=60 expansion + bootstrap CIs on addresses orth (originally labelled *Phase 1*) | **CANCELLED** | The addresses orth result is reframed as corpus-driven; tightening CIs around a corpus-driven mechanism is uninformative |
 | Path A — clean all tone corpora and re-extract all tone vectors | **CANCELLED** | Pavlick is structurally infeasible (P0.5-1); applying to politeness/sentiment alone would not address the headline confound |
 | Path C — clean Pavlick formality only, re-extract v_formality | **CANCELLED** | Same reason; Pavlick is the most contaminated and the most infeasible to clean |
-| Names Mode-B with bigger n + bootstrap CIs | **OPTIONAL** | Tightens the surviving headline interpretability claim. Cost ~2 h. Recommended pre-submission. |
-| Names register-control test (extract v_names from a formal-register variant, re-run Mode B) | **OPTIONAL** | Confirms names superposition is register-robust. Addresses an obvious reviewer ask. Cost ~2 h. |
-| TriviaQA-on-people pre/post Mode-B'd model (E5) | **OPTIONAL** | Required only if claiming "concept collision destroys downstream capability." Cost ~3 h. |
+| Names joint-subspace orthogonalisation with bigger n + bootstrap CIs | **OPTIONAL** | Tightens the surviving headline interpretability claim. Cost ~2 h. Recommended pre-submission. |
+| Names register-control test (extract v_names from a formal-register variant, re-run joint-subspace orthogonalisation) | **OPTIONAL** | Confirms names superposition is register-robust. Addresses an obvious reviewer ask. Cost ~2 h. |
+| TriviaQA-on-people pre/post joint-subspace-orthogonalised model (E5) | **OPTIONAL** | Required only if claiming "concept collision destroys downstream capability." Cost ~3 h. |
 | OOD-set audit (extend A1+A2 to `pii_varying_v1_rich.jsonl` + clinical OOD) | **OPEN** | Gate before claiming OOD generalisation in any future expansion |
 | Refusal/sycophancy concept-pair generalisation (E4) | **OUT OF SCOPE** | Only required for Tier 1 venue framing, which Path B does not pursue |
 
@@ -308,7 +308,7 @@ We considered this alternative and determined it is unnecessary for the manuscri
 - **The Pavlick survival problem (P0.5-1, n=134).** A structural property of Pavlick's score-length correlation; unaffected by anything we do priv-side.
 - **The privacy-side length and PROPN asymmetries** are structural to the *anonymisation method*, not to the LLM. `"742 Elm Street, Portland OR"` → `"there"` shortens by design; `"Sarah Mitchell"` → `"she"` removes the PROPN. Three LLMs generating to the same contrastive design produce the same length and PROPN deltas between sensitive and anonymous sides.
 - **The cos(v_addr, v_formality) = 0.994 measurement.** The four converging mechanisms (PII contamination, length asymmetry, PROPN asymmetry, register-prompt asymmetry) are upstream of which LLM did the generation. The cosine might shift slightly with ensemble generation, but the audit's conclusion that the cosine is corpus-driven would not change.
-- **The names Mode-B collapse.** The interpretability finding rests on the *asymmetry between PII types under the same projection*, not on any single LLM's defaults. Ensemble generation does not strengthen or weaken it.
+- **The names joint-subspace orthogonalisation collapse.** The interpretability finding rests on the *asymmetry between PII types under the same projection*, not on any single LLM's defaults. Ensemble generation does not strengthen or weaken it.
 - **The L03 register-robustness (P0.5-3).** Already established by comparing two within-Claude register variants (formal v0_minimal vs casual v1_rich). If different prompts within Claude produce the same L03 peak, ensemble generation within either prompt would too.
 
 **Recommendation: not pursued.** The audit-driven reframe does not depend on the LLM-vendor question being closed; it depends on the *corpus-side mechanisms* (PII, length, PROPN) being closed, which they are. Running an ensemble cycle would require regenerating ~1350 contrastive pairs (3 PII types × 3 providers × ~150 pairs each), re-extracting all privacy vectors at every layer, re-running Step 0 composability and the orthogonalisation experiment, and re-running the audit on the new ensemble corpora — about 1–2 days of compute and orchestration for a smaller-magnitude shift in cosines that arrives at the same qualitative verdict.
@@ -326,7 +326,7 @@ Three findings survive the audit cleanly and become the manuscript's spine:
 
 1. **Per-PII layer recipe (engineering).** L03 addresses + L12 names + L12-SAE phones — register-robust at L03 (P0.5-3), corpus-clean for phones (P0.5-2), unaffected by the audit for names (clean corpus per A2).
 2. **Phones SAE monosemanticity (interpretability).** SAE features are pretrained on Llama-3.2-1B independently of any contrastive corpus we constructed. Survives unchanged.
-3. **Names Mode-B subspace collapse (interpretability).** The names corpus has the smallest length and PROPN asymmetries among the three priv types; Mode B's drop 1.000 → 0.000 cannot be attributed to length or PROPN axes alone. The asymmetry between addresses (improves) and names (collapses) under the same projection is the load-bearing observation.
+3. **Names collapse under joint-subspace orthogonalisation (interpretability).** The names corpus has the smallest length and PROPN asymmetries among the three priv types; the joint-subspace drop 1.000 → 0.000 cannot be attributed to length or PROPN axes alone. The asymmetry between addresses (improves) and names (collapses) under the same projection is the load-bearing observation.
 
 Two findings are reframed:
 
