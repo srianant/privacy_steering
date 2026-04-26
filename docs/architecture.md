@@ -1,6 +1,6 @@
 # Architecture & Evolution
 
-Single-source-of-truth for how this project's architecture was **proposed** (the 8-week roadmap, dated 2026-03-28), what we **experimented with and landed** during M2 + M3 Week-1 (as of 2026-04-23), and the **expected** forward state after M3 Week-2 onwards. Ends with a dated decision log tracking every architectural deviation.
+Single-source-of-truth for how this project's architecture was **proposed** (the 8-week roadmap, dated 2026-03-28), what we **experimented with and landed** during M2 + M3 Week-1 + the post-Week-1 orthogonalisation experiment + Phase 0/0.5 corpus audit (as of 2026-04-25), and the **expected** forward state after M3 Week-2 onwards under the audit-driven Path B framing. Ends with a dated decision log tracking every architectural deviation.
 
 > A new contributor should read this doc first. `project_plan/M2_*.md` and `project_plan/M3_*.md` are execution-level; this is architecture-level.
 
@@ -103,16 +103,26 @@ All variants produce parallel steering-vector sets in `vectors/privacy/{pii_type
               ┌──────────────────────────────────────────────────────┐
               │ mean-difference steering vectors                     │
               │ 17 layers × 3 norm variants × 3 anon methods × 3 PII │
-              │ 1989 files total across v1_rich + v2                  │
+              │ + 8 orthogonalised variants (held, not deployed)      │
               └──────────────────────────────────────────────────────┘
                   │                             │                │
                   ▼                             ▼                ▼
          inference-time          6-metric diagnostic      SAE probing via
-         hook (M3 sweeps)        suite (v1_rich vs v2)     chanind/...-topk-res
-         [pending]               [complete]                [complete]
+         hook (M3 hybrid)        suite (v0/v1/v2)         chanind/...-topk-res
+         [complete]              [complete]                [complete]
+                  │                             │                │
+                  └─────────────┬───────────────┴────────────────┘
+                                ▼
+                  ┌──────────────────────────────────────────────────┐
+                  │ Phase 0/0.5 cross-corpus audit (2026-04-25)      │
+                  │ A1 PII + A2 length/POS + A3 methodology +        │
+                  │ Pavlick survival + phones extension +            │
+                  │ register-control layer sweep                     │
+                  │ → Path B committed: audit-as-methodology spine   │
+                  └──────────────────────────────────────────────────┘
 ```
 
-Green/complete: M1 + M2 + diagnostics extension. Grey/pending: M3 sweeps, v3 ensemble corpus, MIMIC integration.
+Green/complete: M1 + M2 + diagnostics extension + M3 W1 + orthogonalisation + Phase 0/0.5 audit. Grey/pending: MIMIC integration; optional polishing (names register-control, names bootstrap CIs, TriviaQA E5).
 
 ---
 
@@ -340,6 +350,10 @@ Analysis (.py + paired .ipynb):
   layer_sweep_structural.py     — M3 W1: L0-L16 sweep for addresses + phones
   privacy_steer_hybrid.py       — M3 W1: multi-hook hybrid (L03 dense + L12 SAE+dense)
   step0_composability_audit.py  — M3 W1: per-sentence pre-tone PII composability baseline
+  orthogonalize_privacy.py      — Post-W1: Mode A + Mode B orthogonalisation experiment (cos = 0.994 reframe)
+  audit_corpora.py              — Phase 0: A1 PII contamination + A2 length/POS/Jaccard + A3 methodology review
+  check_pavlick_survival.py     — Phase 0.5 P0.5-1: Pavlick clean + length-match survival check (gates Path A/C)
+  register_control_layer_sweep.py — Phase 0.5 P0.5-3: v_addr from v0_minimal vs v1_rich layer sweep (L03 register-robustness)
 
 Analysis-only figure renderers (.py only, output to results/figs/):
   _sae_disentanglement_figs.py  — SAE report figures
@@ -415,6 +429,44 @@ Confirmation-run numbers (n=30-45 per PII type) from [`results/diagnostics_m3_pr
 - [`results/step0_composability_audit.md`](../results/step0_composability_audit.md) — pre-tone composability baseline
 - Advisor-facing progress report + HTML renders live locally under `reports/` (gitignored)
 
+### 2.11 Orthogonalisation experiment + Phase 0/0.5 corpus audit (executed 2026-04-24 to 2026-04-25)
+
+The post-M3-Week-1 thread that began as an interpretability follow-up and produced a methodological pivot. Five additions to the architecture, listed in the order they landed:
+
+**1. Orthogonalisation experiment** ([`src/orthogonalize_privacy.py`](../src/orthogonalize_privacy.py), [`results/privacy_orthogonalization.md`](../results/privacy_orthogonalization.md)). Tests the hypothesis that the cos = 0.99 finding from §5 of [`results/tone_steering_eval.md`](../results/tone_steering_eval.md) reflects model-level concept superposition. Two modes: Mode A (per-cell, project v_priv onto null(v_tone) for each (priv, tone) pair) and Mode B (joint, project both dense priv vectors onto null span(v_formality, v_politeness, v_sentiment) via QR). Mode A produced the headline number — addresses' OOD drop 0.167 → 0.667–1.000 across three tone dims. Mode B produced the asymmetric outcome — addresses *improves* (0.167 → 0.833), names *collapses* (1.000 → 0.000). Eight orthogonalised vectors saved at `vectors/privacy/{addresses,names}/.../orth/*.pt` (kept on disk; not deployed).
+
+**2. Phase 0 cross-corpus audit** ([`src/audit_corpora.py`](../src/audit_corpora.py), [`audit/data_audit.md`](../audit/data_audit.md), [`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md)). Three checks designed to test whether the cos = 0.994 measurement reflects model overlap or corpus overlap:
+- **A1 — PII contamination scan** (Presidio over the tone corpora): formality-high 56.4% PII rate vs formality-low 20.2% — asymmetric. Pavlick formality-high contains 47/101 PERSON and 32/101 LOCATION mentions. v_formality is partly a "long-formal-text-with-named-entities" direction by construction.
+- **A2 — length / POS / Jaccard asymmetries**: parallel asymmetries on both sides (v_addr sensitive +54% length, +60× PROPN ratio; Pavlick formality-high +105% length, +1.9× PROPN ratio). The cosine inherits the shared length and PROPN axes mechanically.
+- **A3 — methodology review**: the v0_minimal generation prompt explicitly specifies *"Neutral/formal register..."* while v1_multipronoun uses *"Everyday conversational prose ... avoid news-style or formal document tone."* That single asymmetry — formal-register prompt for addresses vs casual-register prompt for names — predicts both the absolute cosine magnitudes and the asymmetric Mode-B pattern.
+
+**3. Phase 0.5 reviewer-driven follow-ups** (executed 2026-04-25):
+- **P0.5-1 — Pavlick survival check** ([`src/check_pavlick_survival.py`](../src/check_pavlick_survival.py), [`results/pavlick_survival.md`](../results/pavlick_survival.md)). Attempted to clean Pavlick (PII-filter the high pool, length-stratify-match high vs low across 10 bins) so v_formality could be re-extracted on a length-controlled subset. Result: **n_remaining = 134 per polarity** (target ≥300). Pavlick formality-high lives at 48–188 chars; formality-low at 20–76 chars; the two distributions barely overlap. Pavlick's continuous formality score is so length-correlated that the dataset is structurally length-bimodal. **Path A and Path C cancelled** — there is no clean re-extraction.
+- **P0.5-2 — phones extension to A1+A2** ([`src/audit_corpora.py`](../src/audit_corpora.py) `PRIV_CORPORA` updated). Phones is the **cleanest** of the three priv corpora despite the v0_minimal "formal-register" prompt: sensitive vs anonymous char length 41 = 41, PROPN density 0.4% vs 0.6%. The pronoun anonymisation `"Call me at 415-555-0172"` → `"Call them at their number"` preserves length and POS shape; phone digits aren't tagged PROPN. Combined with the SAE features being pretrained on Llama-3.2-1B (corpus-independent), phones is corpus-clean on every audited axis.
+- **P0.5-3 — register-control layer sweep for v_addr** ([`src/register_control_layer_sweep.py`](../src/register_control_layer_sweep.py), [`results/register_control_addresses.md`](../results/register_control_addresses.md)). Extracted v_addr from v1_rich (casual-register prompt) and re-ran the OOD layer sweep. Both v0_minimal (formal) and v1_rich (casual) variants peak at L03 with drop = 1.000. **The L03 finding is register-robust** — the deployed pipeline architecture's per-PII layer recipe is not a register artifact.
+
+**4. Decision lock — Path B committed** ([`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md) §"Decision lock", [`project_plan/M2_manuscript_outline.md`](../project_plan/M2_manuscript_outline.md) §"What Path B means"). After Phase 0.5 settled every open question (Pavlick infeasible, phones clean, L03 register-robust), the project committed to **Path B**: keep every artefact and every experiment intact and change only the manuscript's interpretation of what those artefacts mean. The Phase 0 audit protocol becomes a methodological contribution.
+
+What survives the audit cleanly (manuscript spine):
+1. Per-PII layer recipe (engineering, register-robust per P0.5-3).
+2. Phones SAE monosemanticity (interpretability, corpus-independent by construction).
+3. Names Mode-B subspace collapse (interpretability, corpus-defensible — names is the cleanest priv corpus on every audited axis).
+
+What is reframed (not retracted):
+- Address × tone "concept superposition" → corpus-driven cosine inflation.
+- Orthogonalisation as concept disentanglement → orthogonalisation as **deployment-time denoising** of length / POS / register artefacts in CAA-extracted vectors.
+
+What becomes a manuscript Limitation:
+- Pavlick formality is structurally length-bimodal (P0.5-1 finding about the source dataset itself).
+
+**5. Audit-related artefacts on disk (all committed except the held orth vectors):**
+- New scripts: `src/orthogonalize_privacy.py`, `src/audit_corpora.py`, `src/check_pavlick_survival.py`, `src/register_control_layer_sweep.py`.
+- Paired notebooks (lock-step rule): `notebooks/orthogonalize_privacy.ipynb`, `notebooks/audit_corpora.ipynb`, `notebooks/check_pavlick_survival.ipynb`, `notebooks/register_control_layer_sweep.ipynb`.
+- New result reports: `results/privacy_orthogonalization.md`, `results/data_audit.md`, `results/pavlick_survival.md`, `results/register_control_addresses.md`.
+- New analytical/dossier docs: `audit/data_audit.md`, `project_plan/M2_data_audit.md`, `project_plan/M2_manuscript_outline.md`.
+- New figures (with `fig_utils.CAPTIONS` entries): `results/figs/orthogonalization/{ood_drop_pre_post,tone_shift_retention,joint_mode_summary}.png`, `results/figs/audit/{tone_pii_density,length_distributions,vocab_jaccard}.png`, `results/figs/register_control/drop_rate_by_layer_register_compare.png`.
+- Held: 8 orthogonalised vectors at `vectors/privacy/{addresses,names}/.../orth/layer_NN_norm__orth_*.pt` — kept on disk as artefacts of the experiment, **not deployed** in the production hybrid pipeline (decision deferred; deployment is a separate engineering call).
+
 ---
 
 ## 3. Expected Architecture (M3–M4 projected)
@@ -482,8 +534,12 @@ Target venues (roadmap §5.3): EMNLP PrivateNLP workshop (primary), NeurIPS SoLa
 | **Ensemble + paired-rewrite + real-anchored data sourcing** | — | Added in v3 plan |
 | **SAE-denoised vector variant** | — | Added in v3 plan |
 | **Non-identifiability limitations framing** | — | Added per 2024–2026 literature (Tan, Braun, Pres) |
+| **Cross-corpus PII / length / POS audit protocol for CAA composition** | — | **Added 2026-04-25** — driven by reviewer concern about cos = 0.994 between v_addr and v_formality. Three audits (A1 + A2 + A3) plus three reviewer-driven Phase 0.5 follow-ups (Pavlick survival, phones extension, register-control). Becomes a top-2 methodological contribution under Path B. |
+| **Orthogonalisation as deployment-time denoising** | — | **Reframed 2026-04-25.** Originally proposed as "concept superposition resolution"; the audit reframed it as a corpus-hygiene technique that strips length / POS / register artefacts from CAA-extracted vectors. Real metric improvement (drop_addr 0.167 → 0.667–1.000 across tone dims), corpus-driven mechanism. |
+| **Names Mode-B subspace collapse as residual interpretability finding** | — | **Added 2026-04-25.** v_names is the cleanest priv corpus on every audited axis; the asymmetry between addresses (improves under Mode B) and names (collapses 1.000 → 0.000) under the same projection cannot be explained by length/PROPN axes. Becomes the surviving interpretability headline. |
+| **Pavlick length-bimodality as a Limitations entry** | — | **Added 2026-04-25.** P0.5-1 attempted to clean and re-extract; found n_remaining = 134 per polarity (target 300). Pavlick's continuous formality score is so length-correlated that the dataset cannot be cleaned in place. A substantive observation about a published, widely-used corpus. |
 
-The bolded rows are the project's methodological surprise — they turn a "CAA applied to PII" paper into a "CAA applied to PII with a quantified diagnostic framework for synthetic-data artifacts in steering-vector research" paper.
+The bolded rows are the project's methodological surprises — they turn a "CAA applied to PII" paper into a "CAA applied to PII with a quantified diagnostic framework for synthetic-data artifacts and a cross-corpus confound audit protocol for composition experiments" paper. Path B (committed 2026-04-25) makes the audit-as-methodology contribution the manuscript's spine.
 
 ---
 
@@ -526,6 +582,12 @@ All architectural deviations from the roadmap, dated, with source.
 | 2026-04-23 | **Hybrid multi-hook steering pilot** (L03 dense CAA + L12 SAE + dense CAA) | Composes the per-PII-type M3 recipe in one forward pass; validated as a single end-to-end inference path. | `src/privacy_steer_hybrid.py` |
 | 2026-04-23 | **`reports/` folder gitignored** — advisor-facing reports + HTML renders held locally, not committed | Keeps private/pre-publication reports out of the shared repo; manuscript-ready reports remain under `results/`. | user directive |
 | 2026-04-23 | **Combined diagnostics file** — `diagnostics_v1.md` + `diagnostics_v1_vs_v2.md` merged into `diagnostics_v0_vs_v1_vs_v2.md` | Single three-way audit document is easier to navigate and eliminates staleness between the two-stage v1-then-v2 reports. | user directive; `results/diagnostics_v0_vs_v1_vs_v2.md` |
+| 2026-04-24 | **Orthogonalisation experiment** — `src/orthogonalize_privacy.py` (Mode A per-cell + Mode B joint subspace) | Tests whether cos(v_addr, v_formality) = 0.994 reflects model-level concept superposition. Mode A: drop_addr 0.167 → 0.667–1.000 across three tone dims. Mode B: addresses improves to 0.833, names collapses 1.000 → 0.000 — asymmetric. Eight orthogonalised vectors saved at `vectors/privacy/{addresses,names}/.../orth/*.pt`; not deployed. | `results/privacy_orthogonalization.md` |
+| 2026-04-25 | **Phase 0 cross-corpus audit** (`src/audit_corpora.py`) — A1 PII contamination + A2 length/POS/Jaccard + A3 methodology review | Reviewer-driven concern about whether cos = 0.994 reflects model overlap or corpus overlap. Findings: Pavlick formality-high 56.4% PII, parallel length asymmetry on both sides, parallel PROPN-density asymmetry, register-prompt asymmetry between v0_minimal (formal) and v1_multipronoun (casual). Three converging confounds explain the cosine without invoking superposition. | `audit/data_audit.md`, `project_plan/M2_data_audit.md`, `results/data_audit.md` |
+| 2026-04-25 | **Phase 0.5 reviewer-driven follow-ups** — Pavlick survival check + phones audit extension + register-control layer sweep | (P0.5-1) Pavlick infeasible: n_remaining = 134 per polarity (Path A and Path C cancelled). (P0.5-2) Phones is the cleanest priv corpus on every audited axis. (P0.5-3) L03 finding for addresses is register-robust — both v0_minimal (formal) and v1_rich (casual) extracted v_addr peak at L03 with drop = 1.000. | `results/pavlick_survival.md`, `results/data_audit.md`, `results/register_control_addresses.md` |
+| 2026-04-25 | **Path B committed** — re-frame without re-extraction; audit-as-methodology becomes the manuscript spine | Phase 0.5 settled the A/B/C decision: Pavlick is structurally infeasible (P0.5-1), phones is corpus-clean (P0.5-2), L03 is register-robust (P0.5-3). Manuscript spine: per-PII layer recipe (engineering) + phones SAE monosemanticity (interpretability) + names Mode-B (residual interpretability). Reframed: addresses × tone "concept superposition" → corpus-driven cosine inflation; orthogonalisation → deployment-time denoising. New Limitation: Pavlick formality is length-bimodal. Workshop-track venue. | `project_plan/M2_data_audit.md` §"Decision lock"; `project_plan/M2_manuscript_outline.md` |
+| 2026-04-25 | **Ensemble synthetic generation considered, not pursued** | Audit's load-bearing confounds (Pavlick PII, length asymmetry, PROPN asymmetry, anonymisation-method structural design) are upstream of which LLM authored the priv corpora. Documented in `audit/data_audit.md` §9 "Alternatives considered" with cost estimate (~1–2 days regeneration cycle) and manuscript treatment (§7 Limitations + §8 Future Work). | `audit/data_audit.md` §9 |
+| 2026-04-25 | **`results/audit_phase0.md` renamed to `results/data_audit.md`** | Phase numbering is sequencing language for the conversational work, not a stable artefact label. The raw script-generated report keeps the same domain name as the dossier (`audit/data_audit.md`) and analytical writeup (`project_plan/M2_data_audit.md`), parallelising the three views. | user directive |
 
 ---
 
@@ -615,6 +677,9 @@ Repo-local:
 - [docs/8-week-roadmap.pdf](8-week-roadmap.pdf) — the *proposed* architecture (source roadmap PDF)
 - [docs/manuscript/methods.md](manuscript/methods.md) — prose draft of the method
 - [docs/manuscript/datasets.md](manuscript/datasets.md) — prose draft of the datasets section
+- [audit/data_audit.md](../audit/data_audit.md) — standalone audit dossier (narrative + technical reference)
+- [project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md) — analytical writeup (Phase 0 + 0.5 + Path A/B/C decision discussion + locked manuscript framing)
+- [project_plan/M2_manuscript_outline.md](../project_plan/M2_manuscript_outline.md) — Path B manuscript outline (workshop track)
 
 Local-only (not committed — kept out of the shared repo):
 - `project_plan/M2_plan.md` — M2 status table

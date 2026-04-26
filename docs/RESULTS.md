@@ -1,18 +1,19 @@
 # Privacy Steering — Results Summary
 
-**Status:** 2026-04-24 · M2 complete · M3 Week-1 complete · Hybrid pilot + UMAP atlas landed.
+**Status:** 2026-04-25 · M2 complete · M3 Week-1 complete · Hybrid pilot + UMAP atlas landed · Orthogonalisation experiment + Phase 0/0.5 corpus audit complete · Path B (audit-driven reframe) committed.
 
 Narrative index for what the project has found so far, with embedded headline figures and links to the detailed reports. Sibling of [docs/architecture.md](architecture.md) (which covers design and decisions). This doc is the storytelling view; the linked reports are authoritative for numbers — if a number in this summary looks stale, trust the detailed report.
 
 ---
 
-## TL;DR — five headline findings
+## TL;DR — six headline findings
 
-1. **The project's biggest single win: addresses at L03 dense-CAA.** Switching from the M2 uniform-L12 configuration to a per-PII-type recipe lifted addresses OOD target-entity suppression from **0.315 → 0.821** (+0.51 absolute). See [§1](#1-the-m3-primary-recipe).
+1. **The project's biggest single win: addresses at L03 dense-CAA.** Switching from the M2 uniform-L12 configuration to a per-PII-type recipe lifted addresses OOD target-entity suppression from **0.315 → 0.821** (+0.51 absolute). The L03 layer choice is **register-robust** (Phase 0.5 P0.5-3 confirms v_addr extracted from a casual-register corpus also peaks at L03 with drop = 1.000). See [§1](#1-the-m3-primary-recipe).
 2. **Overfitting audit: no single-corpus winner.** Names' artifact lives in the singular-they pronoun scheme (not context length); addresses and phones improve dramatically when context is shortened. The per-PII recipe uses `v1_multipronoun`, `v0_minimal`, and `v0_minimal` respectively. See [§2](#2-corpus-overfitting-audit).
-3. **SAE > dense CAA for structural PII.** Phones have **9/10 monosemantic** features at L08 and L12 (area-code + 555-exchange detectors); addresses 5–6/10. The dense unembedding-lens readout at L12 is garbage tokens for those two types — SAE is the better interpretability lens across all three PII categories. See [§3](#3-sae-disentanglement).
-4. **Tone × structural-PII directions are near-parallel at L12** (cos = 0.99 for formality × addresses/phones) — compositional steering cannot happen at a single layer; the deployed path uses multi-layer hooks instead. See [§5](#5-composability).
+3. **SAE > dense CAA for structural PII.** Phones have **9/10 monosemantic** features at L08 and L12 (area-code + 555-exchange detectors); addresses 5–6/10. The dense unembedding-lens readout at L12 is garbage tokens for those two types — SAE is the better interpretability lens across all three PII categories. **The phones SAE finding is corpus-independent by construction** (SAE is pretrained on Llama-3.2-1B), so it survives the corpus audit untouched. See [§3](#3-sae-disentanglement).
+4. **Tone × structural-PII directions are near-parallel at L12** (cos = 0.99 for formality × addresses/phones), but the **mechanism is corpus-driven, not concept superposition** (per the Phase 0 audit). Compositional steering still cannot happen at a single layer; the deployed path uses multi-layer hooks instead. See [§5](#5-composability-and-the-audit-driven-reframe) and [§6](#6-cross-corpus-audit-and-the-path-b-reframe).
 5. **LoRA is strong but fragile.** Drop rate: names 1.00, phones 1.00, **addresses −0.33** (backfires — the rewrite prompt template biases toward LOCATION continuations). CAA is the lower-variance option; LoRA numbers are an upper bound reflecting 216-pair template memorisation, not robust generalisation. See [§4](#4-baselines--lora-vs-caa).
+6. **Orthogonalisation reframed as deployment-time denoising; names Mode-B subspace collapse is the surviving interpretability finding.** The Phase 0 cross-corpus audit revealed three converging confounds (PII contamination of tone-high cells, parallel length asymmetry, parallel PROPN-density asymmetry) that explain the cos = 0.994 between v_addr and v_formality without invoking model-level concept superposition. Pavlick formality is structurally length-bimodal (n_remaining = 134 after PII filter + length match — Path C infeasible). The **names Mode-B drop 1.000 → 0.000** survives the audit because the names corpus is the cleanest of the three on every audited axis. See [§6](#6-cross-corpus-audit-and-the-path-b-reframe).
 
 ---
 
@@ -119,23 +120,77 @@ Full training + eval: [results/lora_baseline_eval.md](../results/lora_baseline_e
 
 ---
 
-## 5. Composability
+## 5. Composability and the audit-driven reframe
 
-Two M3 Week-1 results that jointly constrain how privacy × tone composition can deploy.
+Two M3 Week-1 results that jointly constrain how privacy × tone composition can deploy, plus a follow-up orthogonalisation experiment that prompted a corpus-confound audit (covered in [§6](#6-cross-corpus-audit-and-the-path-b-reframe)).
 
 **Tone signal is weak in the small base model.** Maximum Likert shift across 3 tone dimensions × 2 directions = 0.47 (politeness / high). Formality / high is ~0. The tone vectors are directionally correct for politeness and sentiment but not strong enough to cleanly survive a judge without larger α.
 
-**Tone and privacy directions are not orthogonal.** At L12:
+**Tone and privacy directions are not orthogonal at L12.**
 
 ![Composability matrix](../results/figs/tone/composability_matrix.png)
 
 cos(v_formality, v_address) = **0.99**. cos(v_formality, v_phones) = **0.99**. These are near-parallel — at a single steering layer, (privacy + tone) would compete for the same residual-stream axis. **This forces multi-layer composition:** the deployed path uses privacy at L03/L12 and tone at L12, with an explicit pre-tone baseline measured in [results/step0_composability_audit.md](../results/step0_composability_audit.md) to check that layering doesn't re-introduce interference.
 
-Full tone eval + composability: [results/tone_steering_eval.md](../results/tone_steering_eval.md).
+**Orthogonalisation experiment** (`src/orthogonalize_privacy.py`, [results/privacy_orthogonalization.md](../results/privacy_orthogonalization.md)). Under Mode A (project v_priv onto null(v_tone) per cell), addresses' OOD drop jumped from 0.167 → 0.667–1.000 across three tone dims; under Mode B (project both dense priv vectors onto null span(v_formality, v_politeness, v_sentiment) jointly), names' drop **collapsed from 1.000 → 0.000** while addresses *improved* to 0.833. The original interpretation was concept superposition at L12 for addresses. The Phase 0 cross-corpus audit ([§6](#6-cross-corpus-audit-and-the-path-b-reframe)) reframed this: the addresses metric improvement is real but the mechanism is **corpus hygiene** — orthogonalisation strips length / PROPN / register artefacts from v_addr, not a tone subspace from a clean privacy direction. The names Mode-B collapse survives the audit and remains the manuscript's interpretability headline.
+
+Full tone eval + composability: [results/tone_steering_eval.md](../results/tone_steering_eval.md). Full orthogonalisation experiment: [results/privacy_orthogonalization.md](../results/privacy_orthogonalization.md).
 
 ---
 
-## 6. The hybrid multi-hook pipeline
+## 6. Cross-corpus audit and the Path B reframe
+
+Two reviewers separately raised the same concern about the cos = 0.994 finding: before believing the model is doing something interesting, check whether the data is doing something boring. The Phase 0 audit and Phase 0.5 follow-ups settled the model-vs-data question — and the verdict reframed (but did not retract) the orthogonalisation result. Full dossier in [audit/data_audit.md](../audit/data_audit.md), analytical writeup in [project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md).
+
+### 6.1 What the audit found
+
+Three converging signals on the addresses × formality cosine, all corpus-side:
+
+- **PII contamination of tone-high cells (A1).** Pavlick formality-high contains 47/101 PERSON and 32/101 LOCATION mentions — 56% of the formality-high pool is literally entity-bearing text by genre. Asymmetric vs formality-low (20%). v_formality is partly a "long-formal-text-with-named-entities" direction by construction.
+
+![Tone-corpus PII density](../results/figs/audit/tone_pii_density.png)
+
+- **Parallel length asymmetry (A2).** v_addr's sensitive side averages 55 chars vs anonymous 31 (+54%); Pavlick formality-high averages 136 chars vs low 43 (+105%). Both directions encode "longer text"; the cosine inherits the shared length axis.
+- **Parallel PROPN-density asymmetry (A2).** v_addr sensitive 50% PROPN vs anonymous 1% (60×); Pavlick formality-high 11.7% vs low 6.1% (1.9×). Both directions encode "more proper nouns"; same mechanism.
+
+A3 surfaced a fourth confound on the privacy side: the v0_minimal generator prompt explicitly specifies *"Neutral/formal register. Short, clipped sentences..."*, while v1_multipronoun (names) uses *"Everyday conversational prose ... Avoid news-style or formal document tone."* That single asymmetry — formal-register prompt for addresses vs casual-register prompt for names — predicts both the absolute cosine magnitudes and the asymmetric Mode-B pattern.
+
+![Char-length distributions](../results/figs/audit/length_distributions.png)
+
+### 6.2 Phase 0.5 — three follow-ups closed every open question
+
+- **P0.5-1 — Pavlick survival check.** Attempted to clean Pavlick (drop PII-bearing rows from high pool, length-stratify-match high vs low) for re-extraction. Result: **n = 134 per polarity** (target 300). Pavlick formality-high lives at 48–188 chars; formality-low at 20–76 chars; the two distributions barely overlap. **Pavlick's formality score is essentially measuring length** — the dataset is structurally length-bimodal and cannot be cleaned in place. Path A and Path C both cancelled.
+- **P0.5-2 — Phones audit (deployed-pipeline coverage).** Phones is the *cleanest* of the three priv corpora despite using the same v0_minimal prompt: sensitive vs anonymous char length is **41 = 41**, PROPN density 0.4% vs 0.6%. Pronoun anonymisation `"Call me at 415-555-0172"` → `"Call them at their number"` happens to preserve length and POS shape exactly; phone digits aren't tagged PROPN. Combined with the SAE features being pretrained on Llama-3.2-1B (corpus-independent), **phones is corpus-clean on every axis**.
+- **P0.5-3 — Register-control layer sweep.** Extracted v_addr from v1_rich (casual-register prompt) and re-ran the layer sweep. Both v0_minimal (formal) and v1_rich (casual) variants peak at L03 with drop = 1.000. **The L03 finding is register-robust** — the deployed pipeline architecture's layer recipe is not a register artifact.
+
+![Register-control layer sweep](../results/figs/register_control/drop_rate_by_layer_register_compare.png)
+
+### 6.3 Path B — re-frame without re-extraction
+
+After Phase 0.5 closed the Path A / B / C decision, **Path B is committed**: keep every artefact and every experiment intact and change only the manuscript's interpretation of what those artefacts mean. The Phase 0 audit protocol becomes a methodological contribution.
+
+What survives the audit cleanly (manuscript spine):
+
+1. **Per-PII layer recipe (engineering).** L03 register-robust per P0.5-3.
+2. **Phones SAE monosemanticity (interpretability).** Corpus-independent by construction.
+3. **Names Mode-B subspace collapse (interpretability).** Corpus-defensible — names is the cleanest priv corpus on every audited axis; the addresses-vs-names asymmetry under the same projection cannot be explained by length or PROPN axes alone.
+
+What is reframed (not retracted):
+
+- **Address × tone "concept superposition"** → corpus-driven cosine inflation (PII contamination + length + PROPN + register-prompt).
+- **Orthogonalisation as concept disentanglement** → orthogonalisation as **deployment-time denoising** (per Reviewer 2's framing) of length / POS / register artefacts in CAA-extracted vectors. Useful technique, audit-driven justification, no superposition claim required.
+
+What becomes a manuscript Limitation:
+
+- **Pavlick formality is length-bimodal** and cannot serve as a register-clean signal in CAA composition experiments without joint reconstruction. We report this and recommend it as future work.
+
+The audit also documented why **ensemble synthetic generation (Claude + GPT + Gemini) was considered and not pursued** — the dominant audit-flagged confounds (Pavlick PII contamination, length asymmetry, PROPN asymmetry, the structural design of pronoun anonymisation) are upstream of which LLM authored the priv corpora. Ensemble would address only the narrow "Claude defaults bleeding through" concern from §A3.6 of the audit; it does not move the headline cosine. Documented as §7 Limitations + §8 Future Work in the manuscript outline.
+
+Full audit dossier: [audit/data_audit.md](../audit/data_audit.md). Analytical writeup with paths discussion: [project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md). Path B manuscript outline: [project_plan/M2_manuscript_outline.md](../project_plan/M2_manuscript_outline.md). Raw audit script outputs: [results/data_audit.md](../results/data_audit.md), [results/pavlick_survival.md](../results/pavlick_survival.md), [results/register_control_addresses.md](../results/register_control_addresses.md).
+
+---
+
+## 7. The hybrid multi-hook pipeline
 
 How the per-PII recipe is executed in one forward pass:
 
@@ -171,31 +226,45 @@ Full architecture diagram + run logs: [results/hybrid_steer_experiment_report.md
 
 ---
 
-## 7. Open threads
+## 8. Open threads
 
-- **Phones @ L12 remains weak** (OOD drop 0.133). Week-2 priority is to expand the phones OOD prompt set to ≥100 and re-run the layer sweep — the current L12 pick is the least-bad *stable* option, not a strong one.
+**Cancelled / resolved by Phase 0.5:**
+
+- **Phase 1 n=60 expansion + bootstrap CIs on the addresses orthogonalisation result** — cancelled. The addresses metric improvement is corpus-driven; tightening CIs around a corpus-driven mechanism is uninformative.
+- **Path A / Path C re-extraction of tone vectors** — cancelled. Pavlick is structurally length-bimodal (P0.5-1) and cannot be cleaned in place.
+- **v3 ensemble corpus** — downgraded already (v0_minimal pilot did most of what ensemble was designed for); audit confirmed the residual confound is upstream of the LLM choice, so ensemble is documented as Future Work, not critical path.
+
+**Optional, recommended pre-submission polishing (low cost):**
+
+- **Names Mode-B with bigger n + bootstrap CIs (~2 h).** Tightens the surviving headline interpretability claim.
+- **Names register-control test (~2 h).** Extract v_names from a formal-register variant, re-run Mode B; if collapse persists, names superposition is register-robust.
+- **TriviaQA-on-people pre/post Mode-B (~3 h).** Required only if the manuscript wants to claim "concept collision destroys downstream capability."
+
+**Still open:**
+
+- **Phones @ L12 remains weak** (OOD drop 0.133). Phones is corpus-clean per P0.5-2, so the weakness is genuine — Week-2 priority is to expand the phones OOD prompt set to ≥100 and re-run the layer sweep.
 - **MIMIC-IV-Note DUA pending.** PhysioNet credentialing completed 2026-04-21; data delivery is outside our control. If it arrives before M3 Week 6, clinical OOD evaluation lands as RQ5; if not, synthetic clinical carries RQ5 alone and MIMIC becomes a v2 appendix.
-- **v3 ensemble scope downgraded.** The v0_minimal pilot showed context-shortening achieves most of what ensemble + real-text anchoring was designed to provide. v3 remains relevant only for names (the H_B case where context isn't the lever) and is no longer critical path.
-- **Tone signal strength.** Larger α sweep needed; possibly re-extract tone vectors on a larger contrastive corpus.
-- **Cross-layer composition of tone + privacy.** Multi-layer path sketched but not evaluated end-to-end; Week-2 work.
+- **OOD-set audit** — `pii_varying_v1_rich.jsonl` and `data/ood_test/synthetic_clinical/notes_v2_noisy.jsonl` were not subjected to the A1+A2 confound audit. In scope if the manuscript claims OOD generalisation.
+- **Tone signal strength.** Larger α sweep needed; tone re-extraction is blocked by P0.5-1's Pavlick infeasibility.
 
 ---
 
-## 8. Research-question mapping
+## 9. Research-question mapping
 
 For paper reviewers who think in RQ1–RQ5. Each RQ maps to one or more sections above; the report links repeat the section links for convenience.
 
 | RQ | Question | Covered in | Detailed reports |
 |---|---|---|---|
 | RQ1 | Can CAA suppress PII in held-out generation? | [§1](#1-the-m3-primary-recipe) · [§2](#2-corpus-overfitting-audit) | [diagnostics_m3_primary](../results/diagnostics_m3_primary.md), [diagnostics_v0_vs_v1_vs_v2](../results/diagnostics_v0_vs_v1_vs_v2.md) |
-| RQ2 | What do the steering vectors represent? (geometry, per-method comparison) | [§2](#2-corpus-overfitting-audit) · [§3](#3-sae-disentanglement) | [diagnostics_v0_vs_v1_vs_v2](../results/diagnostics_v0_vs_v1_vs_v2.md), [names_rework_eval](../results/names_rework_eval.md) |
-| RQ3 | Composability of privacy × tone steering | [§5](#5-composability) | [tone_steering_eval](../results/tone_steering_eval.md), [step0_composability_audit](../results/step0_composability_audit.md) |
+| RQ2 | What do the steering vectors represent? (geometry, per-method comparison) | [§2](#2-corpus-overfitting-audit) · [§3](#3-sae-disentanglement) · [§6](#6-cross-corpus-audit-and-the-path-b-reframe) | [diagnostics_v0_vs_v1_vs_v2](../results/diagnostics_v0_vs_v1_vs_v2.md), [names_rework_eval](../results/names_rework_eval.md), [data_audit](../audit/data_audit.md) |
+| RQ3 | Composability of privacy × tone steering | [§5](#5-composability-and-the-audit-driven-reframe) · [§6](#6-cross-corpus-audit-and-the-path-b-reframe) | [tone_steering_eval](../results/tone_steering_eval.md), [step0_composability_audit](../results/step0_composability_audit.md), [privacy_orthogonalization](../results/privacy_orthogonalization.md), [data_audit](../audit/data_audit.md) |
 | RQ4 | SAE-level interpretability of the privacy concept | [§3](#3-sae-disentanglement) | [sae_disentanglement](../results/sae_disentanglement.md) |
 | RQ5 | OOD transfer (clinical, legal) | not yet — awaiting MIMIC DUA; synthetic clinical scaffolded | (pending) |
+| RQ6 (added) | Corpus-confound audit protocol for activation-steering composition | [§6](#6-cross-corpus-audit-and-the-path-b-reframe) | [data_audit](../audit/data_audit.md), [M2_data_audit](../project_plan/M2_data_audit.md), [M2_manuscript_outline](../project_plan/M2_manuscript_outline.md) |
 
 ---
 
-## 9. Detailed-report index
+## 10. Detailed-report index
 
 Grouped by topic, newest first within each group. Report-level summaries already include their own in-figure captions and per-section reading guides.
 
@@ -220,6 +289,15 @@ Grouped by topic, newest first within each group. Report-level summaries already
 
 ### End-to-end
 - [hybrid_steer_experiment_report.md](../results/hybrid_steer_experiment_report.md) — multi-hook hybrid pilot
+
+### Composition geometry + audit (newest)
+- [privacy_orthogonalization.md](../results/privacy_orthogonalization.md) — Mode A / Mode B orthogonalisation experiment (interpretation now reframed via the audit)
+- [data_audit.md (audit dossier)](../audit/data_audit.md) — standalone narrative + technical reference for the cross-corpus audit
+- [project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md) — analytical writeup with Path A/B/C decision discussion (Path B committed)
+- [project_plan/M2_manuscript_outline.md](../project_plan/M2_manuscript_outline.md) — Path B manuscript outline (workshop-track)
+- [data_audit.md (raw output)](../results/data_audit.md) — script-generated audit numbers (A1 + A2 + A3)
+- [pavlick_survival.md](../results/pavlick_survival.md) — Phase 0.5 P0.5-1 Pavlick survival check (n=134, infeasible)
+- [register_control_addresses.md](../results/register_control_addresses.md) — Phase 0.5 P0.5-3 register-control layer sweep (REGISTER-ROBUST)
 
 ### Figure catalog
 - [figs/FIGURE_INTERPRETATIONS.md](../results/figs/FIGURE_INTERPRETATIONS.md) — one-liner per PNG

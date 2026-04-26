@@ -155,6 +155,44 @@ CAPTIONS: dict[str, str] = {
         "type projected from its own M3 primary corpus, matching the deployed steering "
         "path. Compare against sae_umap_L12.png (same layer, uniform v1_rich overlay)."
     ),
+    # register_control/
+    "drop_rate_by_layer_register_compare.png": (
+        "Phase 0.5 register-control test for addresses. Navy = v_addr extracted from "
+        "v0_minimal (formal-register prompt, deployed). Red = v_addr extracted from v1_rich "
+        "(casual-register prompt, control). Same OOD prompt set. Coincident peaks ⇒ "
+        "register-robust; divergent peaks ⇒ L03 finding is partly register artifact."
+    ),
+    # audit/
+    "tone_pii_density.png": (
+        "A1 — Presidio entity hit rate per (tone_dim × polarity) cell, by entity type. "
+        "Cells should be near zero. Asymmetric high/low rates within a dim = privacy-adjacent "
+        "signal in the tone corpus → cos(v_priv, v_tone) is partly trivial overlap."
+    ),
+    "length_distributions.png": (
+        "A2 — char-length histograms. Top row: tone corpora high (blue) vs low (red) per dim. "
+        "Bottom row: privacy corpora sensitive (blue) vs anonymous (red). Length asymmetries "
+        "flowing the same way on both sides imply a length-axis confound in the cosine."
+    ),
+    "vocab_jaccard.png": (
+        "A2 — Jaccard overlap between (priv corpus / side) vocabulary and (tone dim / polarity) "
+        "vocabulary. High values = shared vocabulary that contributes trivially to the cosine."
+    ),
+    # orthogonalization/
+    "ood_drop_pre_post.png": (
+        "Mode A — per-cell isolated orthogonalisation. Each pair of bars shows on-target "
+        "PII drop with the original priv vector (grey) and with priv ⊥ v_tone (navy), one "
+        "tone direction at a time. Outcome 1 = navy ≈ grey; Outcome 2 = navy collapses to 0."
+    ),
+    "tone_shift_retention.png": (
+        "Mode A — LLM-judge shift (steered − vanilla, 1–5 Likert). Magenta = tone-only "
+        "ceiling (no priv hooks); grey = hybrid_orig + tone (priv hooks absorb tone); navy = "
+        "hybrid_orth + tone. Navy approaching magenta = orthogonalisation restored tone signal."
+    ),
+    "joint_mode_summary.png": (
+        "Mode B — both dense priv vectors projected onto null span{v_formality, v_politeness, "
+        "v_sentiment} via QR. Left: PII drop per type before/after. Right: tone shift per dim "
+        "(magenta=tone-only, grey=hybrid_orig+tone, navy=joint-orth+tone)."
+    ),
     # tone/
     "tone_shift.png": (
         "Mean shift in LLM-judge score (1–5 Likert, steered − vanilla) per (tone_dim, "
