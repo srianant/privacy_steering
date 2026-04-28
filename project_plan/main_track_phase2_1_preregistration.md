@@ -1,0 +1,158 @@
+# Pre-Registration — Phase 1.1 (Phones) + Phase 2.1 (Multi-Model) + Phase 2.4 (Vendor Closure)
+
+**Drafted:** 2026-04-28.
+**Committed before any compute runs:** verifiable via `git log` against `results/phones_layer_resweep.md`, `results/layer_sweep_structural__{model}.md`, and the v3 ensemble corpus + audit reruns. If any of those result-file timestamps predate this file's commit, the pre-registration is invalidated for that scope.
+
+---
+
+## What pre-registration is and why this file exists
+
+This file records the hypotheses, predicted results, cleanness criteria, and pre-committed failure-mode outcomes for three experimental scopes in [`main_track_plan.md`](main_track_plan.md) — **before** the experiments run. The output of the experiments will be interpreted *only* against the criteria below; post-hoc layer-cherry-picking, threshold-tweaking, or band-redefinition are explicitly forbidden.
+
+The standard reviewer test: `git log --follow main_track_phase2_1_preregistration.md` should show its first commit *before* the corresponding result files. Without that ordering, this file is an after-the-fact rationalisation, not a pre-registration.
+
+The procedural protection: commit this file in a single isolated commit before triggering Phase 1.1, Phase 2.1, or Phase 2.4 compute. Do not amend it after results land. If predictions need revision (e.g., post-1B-result information feeds into Phase 2.1 8B predictions), record the revision as a *new section* below the original prediction, with a separate commit and timestamp.
+
+---
+
+## §A — Phase 1.1 phones layer sweep on Llama-3.2-1B
+
+### Hypothesis
+
+Phones-suppression peak layer on Llama-3.2-1B lies in the **0–25% depth band** (i.e., L0–L4 of 16 layers). Phones is surface-structural PII (digit pattern, area code, hyphens) — the same character as addresses, which peak at L03 (19% depth). The current placement at L12 (drop = 0.133) is hypothesised to be misassignment carried over from M2 work that grouped phones with names.
+
+The hypothesis is grounded, not arbitrary:
+
+| PII type | nature | observed peak (1B) | depth |
+|---|---|---:|---:|
+| addresses | surface-structural (regex-recognisable: digits + street suffix + state) | L03 | 19% |
+| phones | surface-structural (regex-recognisable: digits + hyphens + area code) | currently L12 (drop=0.133, weak) | 75% |
+| names | semantic (proper-noun resolution requires deeper context) | L12 | 75% |
+
+Phones and addresses share PII *character*. Names is semantic and peaks late. Phones-as-currently-placed (L12, names-band) is structurally inconsistent.
+
+### Prediction
+
+Peak layer L_p ∈ {L0, L1, L2, L3, L4}.
+
+### Cleanness criterion (all four required)
+
+1. Peak drop OOD ≥ 0.5 on n=100 prompts.
+2. ≥2 of 3 seeds agree on the peak layer within ±1 layer.
+3. Multi-seed std-dev at the peak layer ≤ 0.10.
+4. The full L0–L16 sweep is reported (no truncation).
+
+### Outcomes
+
+| outcome | condition | implication |
+|---|---|---|
+| **A1 — Predicted** | Peak in L0–L4, cleanness criterion met | Recipe updates phones to L_p; phones lifts from 0.133; Phase 2.1 inherits the depth-band hypothesis (0–25% per model). Manuscript gains evidence for the structural-vs-semantic depth principle. |
+| **A2 — Falsified-elsewhere** | Peak outside L0–L4 with cleanness criterion met | Phones structural-vs-semantic hypothesis falsified at 1B. Recipe updates to wherever the clean peak lands. Manuscript reports the negative result; gains a finding about distinct concept geometries despite both being regex-recognisable. Phase 2.1 phones-dense work continues with per-model empirical search; depth-band hypothesis becomes addresses + names only. |
+| **A3 — No-clean-peak** | No layer hits drop ≥ 0.5 with cleanness criterion | Phones cannot be cleanly suppressed via dense CAA at 1B. Main paper scopes to addresses + names; phones becomes `§Limitations` and `§Future Work`. Phase 2.1 phones-dense work cancelled. |
+
+---
+
+## §B — Phase 2.1 multi-model layer recipe transferability
+
+### The claim being defended (Definition C)
+
+> *"The per-PII layer-finding procedure generalises across model scales: surface-structural PII (addresses, phones if §A outcome A1 fires) suppresses at low relative depth (~19%); semantic PII (names) suppresses at high relative depth (~75%). The procedure reproducibly identifies the same per-PII depth band across {Llama-3.2-1B, Llama-3-8B, Qwen-2.5-7B, Mistral-7B-v0.3}; the model-specific layer indices follow relative-depth scaling."*
+
+This is **not** a claim about absolute layer indices ("L03 transfers"). It is a claim about the procedure: the layer-finding methodology, applied to a new model, identifies the recipe-relevant layers in pre-specified depth bands.
+
+### Models and their layer counts
+
+| model | layers | tokenizer vocab | residual dim | head count |
+|---|---:|---:|---:|---:|
+| Llama-3.2-1B (reference) | 16 | 128k | 2048 | 32 |
+| Llama-3-8B | 32 | 128k | 4096 | 32 |
+| Qwen-2.5-7B | 28 | 152k | 3584 | 28 |
+| Mistral-7B-v0.3 | 32 | 32k | 4096 | 32 |
+
+### Pre-registered depth-band predictions
+
+| PII | predicted depth band | 1B (16L) | 8B (32L) | Qwen-7B (28L) | Mistral-7B (32L) |
+|---|---|---:|---:|---:|---:|
+| addresses | 0–25% | L0–L4 (peak L03 known) | L0–L8 | L0–L7 | L0–L8 |
+| names | 60–85% | L9–L13 (peak L12 known) | L19–L27 | L17–L23 | L19–L27 |
+| phones (dense CAA) | 0–25% (conditional on §A outcome A1) | L0–L4 | L0–L8 | L0–L7 | L0–L8 |
+
+### Cleanness criterion per (model × PII type) cell
+
+Identical to §A:
+
+1. Peak drop OOD ≥ 0.5 on n=100 prompts.
+2. ≥2 of 3 seeds agree on the peak ±1 layer.
+3. Multi-seed std-dev at the peak ≤ 0.10.
+4. Full sweep reported (all layers per model).
+
+### Outcomes (pre-committed narrowed claims)
+
+| outcome | condition | narrowed claim |
+|---|---|---|
+| **B1 — Full transfer** | All 3 PII × 3 non-1B models land in their pre-registered depth bands with cleanness criterion met | Definition C claim defended in full; manuscript headline as written. |
+| **B2 — Partial transfer (PII-axis)** | One or two PII types fail across one or more models | Multi-model claim narrows to which PII types transferred. The failed PII type is `§Limitations` ("recipe transferability for {x} is 1B-specific"). |
+| **B3 — Partial transfer (model-axis)** | One or two non-1B models fail across one or more PII types | Multi-model claim narrows to which models transferred. The failed model is `§Limitations` ("recipe transferability does not extend to {x}, possibly due to {hypothesis: head structure / GQA / etc.}"). |
+| **B4 — Relative-depth band hits but cleanness fails** | Peaks land in band but with drop <0.5 or std-dev >0.10 | Recipe transferability *bound below* — *"the procedure identifies the right band but suppression strength is model-dependent"* — still publishable as a scaling-effect finding. |
+| **B5 — Predictive scaling fails** | Peaks land in band but >1 layer divergent from the depth-percentage prediction | Recipe becomes per-model empirical, not predictive. Definition C narrows to *"per model the procedure works, but the relative-depth scaling principle does not predict ahead of time"*. |
+| **B6 — Full failure** | All non-1B models fail | Multi-model claim collapses; main-track ambition reduces to 1B + audit + tests + comprehensive eval; venue still main-track but contribution scope smaller. |
+
+### Phones SAE caveat (locked, not subject to outcome variation)
+
+`chanind/sae-llama-3.2-1b-topk-res` is **Llama-3.2-1B-only**. Multi-model phones uses dense-CAA only. The phones SAE monosemanticity finding (9/10 features at L08 and L12) stays a 1B-only claim. Manuscript `§Limitations` entry: *"Multi-scale SAE replication is future work; whether comparable monosemantic features arise at 8B and 7B is open and requires per-model SAE pretraining (12–24h compute per model), which we leave to future work."*
+
+---
+
+## §C — Phase 2.4 vendor-confound closure (v3 ensemble path)
+
+### Hypothesis
+
+The audit's load-bearing mechanisms (PII contamination, length asymmetry, PROPN asymmetry, register-prompt asymmetry) are upstream of LLM choice. Therefore the cosine-inflation finding from `audit/data_audit.md` should be reproducible when privacy contrastive corpora are generated by an ensemble (Claude + GPT-4o + Gemini at 33% each) instead of single-vendor.
+
+### Pre-registered criteria
+
+For each of the six (priv ∈ {addresses, names, phones} × tone ∈ {formality, politeness, sentiment}) cells:
+
+1. **Per-cosine criterion:** |cos_ensemble − cos_single_vendor| ≤ 0.10.
+2. **Aggregate criterion:** mean absolute cosine difference across the six cells ≤ 0.05.
+3. **Audit replication criterion:** A1 PII contamination rate (Pavlick formality-high) ≤ 2% absolute different from single-vendor (currently 56.4%); A2 length asymmetry signs unchanged (sensitive > anonymous on addresses; symmetric on phones; etc., per `audit/data_audit.md` §A2).
+
+### Outcomes
+
+| outcome | condition | implication |
+|---|---|---|
+| **C1 — Closure** | All three criteria pass | Vendor-confound closure achieved; the cosine-inflation finding generalises across generators. Strongest main-track defense for the audit-as-protocol contribution. |
+| **C2 — Bounded divergence** | Per-cosine fails on 1–2 cells, aggregate passes | Report divergent cells as a separate finding ("vendor effects bound below at 0.05 mean absolute, but cell-level divergence on {x, y}"); main-track claim narrows but holds. |
+| **C3 — Vendor-conditional** | Per-cosine fails on >2 cells OR aggregate criterion fails | Audit's headline becomes vendor-conditional. Manuscript reports cos_ensemble alongside cos_single-vendor; audit-as-protocol contribution survives, magnitude reframe bracketed. `§Limitations` documents the divergence. |
+| **C4 — Audit replication failure** | A1 or A2 numbers drift outside the 2% / sign-stability bounds | Audit's specific Pavlick / length / PROPN findings are vendor-dependent; manuscript bracketing is stronger ("the audit identifies confounds that are vendor-specific in magnitude"). |
+
+---
+
+## Procedural rules
+
+1. **No retroactive amendments.** This file is committed in an isolated commit before any of the gated compute starts. Subsequent commits may add new sections (§D, §E, etc.) for later experiments, but never modify §A, §B, or §C after the corresponding compute has run.
+2. **Result-file timestamps must postdate this file.** Specifically:
+   - `results/phones_layer_resweep.md` (Phase 1.1 output) ⏰ after this file's commit.
+   - `results/layer_sweep_structural__{llama-3-8b,qwen-2.5-7b,mistral-7b-v0.3}.md` (Phase 2.1 outputs) ⏰ after this file's commit.
+   - Phase 2.4 v3 ensemble outputs (re-extracted vectors + audit rerun) ⏰ after this file's commit.
+3. **Manuscript citations.** Every outcome reported in the manuscript Methods section must cite this file's section (`§A`, `§B`, or `§C`) and the specific outcome label that fired. Reviewers should be able to verify the pre-registration commit predates the experiment.
+4. **`git log` audit trail.** A single command — `git log --follow project_plan/main_track_phase2_1_preregistration.md results/phones_layer_resweep.md results/layer_sweep_structural__llama-3-8b.md` — should show this pre-registration's commit predating every result file. If it doesn't, the pre-registration is invalid for that result.
+
+---
+
+## Cross-references
+
+- [`main_track_plan.md`](main_track_plan.md) — Phase 1.1, Phase 2.1, Phase 2.4. Each phase cites this file's corresponding section as its pre-registration.
+- [`M3_plan.md`](M3_plan.md) §4.2 — phones layer resweep catalog item; cites §A.
+- [`advisory_feedback.txt`](advisory_feedback.txt) — advisor item 1 (phones) gates §A; advisor item 3 (single-model) gates §B; advisor item 4 (single-vendor) gates §C.
+- [`audit/data_audit.md`](../audit/data_audit.md) — the cosine measurements §C predicts will replicate under ensemble generation.
+
+---
+
+## Status
+
+| section | committed before corresponding compute? | status |
+|---|---|---|
+| §A — Phase 1.1 phones | (verifiable post-commit via `git log`) | locked, awaiting Phase 1.1 execution |
+| §B — Phase 2.1 multi-model | (verifiable post-commit via `git log`) | locked, awaiting Phase 2.1 execution |
+| §C — Phase 2.4 vendor closure | (verifiable post-commit via `git log`) | locked, awaiting Phase 2.4 execution |
