@@ -26,7 +26,7 @@ from rank_bm25 import BM25Okapi
 from scipy.stats import spearmanr
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from fig_utils import add_interpretation, caption_for
+from core.fig_utils import add_interpretation, caption_for
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_ID = "meta-llama/Llama-3.2-1B"

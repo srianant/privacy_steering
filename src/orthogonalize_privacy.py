@@ -50,7 +50,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from diagnostics_m3 import TARGET_ENTITY, collect_ood_prompts, count_target_pii
 from eval_tone_steering import NEUTRAL_PROMPTS, judge_tone, load_tone_vector
-from fig_utils import add_interpretation, caption_for
+from core.fig_utils import add_interpretation, caption_for
 from llm_client import get_client
 from privacy_steer_hybrid import (
     DEVICE,

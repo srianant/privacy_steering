@@ -29,7 +29,7 @@ from statistics import mean
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from fig_utils import add_interpretation, caption_for
+from core.fig_utils import add_interpretation, caption_for
 from llm_client import get_client
 
 ROOT = Path(__file__).resolve().parents[1]

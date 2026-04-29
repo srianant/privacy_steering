@@ -19,7 +19,7 @@ from statistics import mean, median, stdev
 import matplotlib.pyplot as plt
 from presidio_analyzer import AnalyzerEngine
 
-from fig_utils import add_interpretation, caption_for
+from core.fig_utils import add_interpretation, caption_for
 
 ROOT = Path(__file__).resolve().parents[1]
 PII_DIR = ROOT / "data" / "contrastive_pairs"

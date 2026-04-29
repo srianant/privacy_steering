@@ -14,7 +14,7 @@ from pathlib import Path
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 
-from fig_utils import add_interpretation
+from core.fig_utils import add_interpretation
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "figs" / "hybrid_architecture.png"

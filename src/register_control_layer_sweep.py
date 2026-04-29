@@ -34,7 +34,7 @@ import torch
 from presidio_analyzer import AnalyzerEngine
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from fig_utils import add_interpretation, caption_for
+from core.fig_utils import add_interpretation, caption_for
 from layer_sweep_structural import collect_prompts, count_target_pii, steered_generate
 
 ROOT = Path(__file__).resolve().parents[1]

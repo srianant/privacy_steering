@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
-from fig_utils import add_interpretation, caption_for
+from core.fig_utils import add_interpretation, caption_for
 
 ROOT = Path(__file__).resolve().parents[1]
 PT_DIR = ROOT / "results" / "sae_probe"

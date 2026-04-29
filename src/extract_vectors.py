@@ -1,7 +1,13 @@
-"""Extract steering vectors from Llama-3.2-1B activations (CAA mean-diff).
+"""Extract steering vectors from a configured causal-LM via CAA mean-diff.
 
-Produces privacy + tone steering vectors across all hidden-state layers (17:
-embedding + 16 transformer blocks) with three normalisation variants.
+Produces privacy + tone steering vectors across all hidden-state layers
+(embed_tokens + N transformer blocks) with three normalisation variants.
+Default model is the project-default registered in `config/model.toml`
+(currently Llama-3.2-1B); pass `--model {alias}` to extract from a different
+model. Per-model vectors land at
+    `vectors/privacy/{pii}/pii_varying__{method}__{variant}__{alias}/...`
+EXCEPT for the default alias which omits the `__{alias}` suffix to preserve
+backward compatibility with all 1B vectors already on disk.
 
 Normalisation variants:
   raw    = mean(positive) - mean(negative)
@@ -18,12 +24,14 @@ Usage:
     python src/extract_vectors.py --ablate-positions
     python src/extract_vectors.py --token-pos last
     python src/extract_vectors.py --token-pos last --only privacy
+    python src/extract_vectors.py --model llama-3-1-8b --only privacy --variant v0_minimal
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -31,9 +39,18 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL_ID = "meta-llama/Llama-3.2-1B"
-DEVICE = "mps"
-DTYPE = torch.float16
+sys.path.insert(0, str(ROOT / "src"))
+
+from config_io import resolve as resolve_model, vec_bucket_suffix  # noqa: E402
+
+# Module-level state — set by main() based on --model CLI flag. Older callers
+# (notebook wrappers, downstream scripts) that import MODEL_ID etc. without
+# touching the CLI still see the default.
+_DEFAULT_SPEC = resolve_model(None)
+MODEL_ID = _DEFAULT_SPEC["hf_id"]
+MODEL_ALIAS = _DEFAULT_SPEC["alias"]
+DEVICE = _DEFAULT_SPEC["device"]
+DTYPE = getattr(torch, _DEFAULT_SPEC["dtype"])
 
 PRIVACY_DIR = ROOT / "data" / "contrastive_pairs"
 TONE_DIR = ROOT / "data" / "tone"
@@ -41,8 +58,19 @@ VEC_DIR = ROOT / "vectors"
 ACT_CACHE = ROOT / "vectors" / "_activation_cache"
 
 
+def _set_model(alias: str | None) -> dict:
+    """Update module-level constants from a fresh registry lookup."""
+    global MODEL_ID, MODEL_ALIAS, DEVICE, DTYPE
+    spec = resolve_model(alias)
+    MODEL_ID = spec["hf_id"]
+    MODEL_ALIAS = spec["alias"]
+    DEVICE = spec["device"]
+    DTYPE = getattr(torch, spec["dtype"])
+    return spec
+
+
 def load_model():
-    """Return (model, tokenizer) for Llama-3.2-1B on MPS fp16. Pads with eos."""
+    """Return (model, tokenizer) for the currently selected model alias."""
     tok = AutoTokenizer.from_pretrained(MODEL_ID)
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
@@ -216,9 +244,11 @@ def extract_privacy(model, tok, token_pos: str, variant: str = "v1_rich") -> int
     """Extract privacy steering vectors for every in_domain bucket. OOD buckets
     are skipped — they are held out for M3 evaluation, not used for extraction.
 
-    variant in {'v1_rich', 'v2_noisy', 'v0_minimal'}. Activation-cache tags and
-    vector directories carry the matching `__v1_rich` / `__v2_noisy` / `__v0_minimal`
-    suffix so all variants coexist side-by-side."""
+    variant in {'v1_rich', 'v2_noisy', 'v0_minimal', 'v1_multipronoun'}. Activation-cache
+    tags and vector directories carry the matching variant suffix plus a
+    `__{model_alias}` suffix when running on a non-default model so vectors
+    from different models coexist on disk without collision.
+    """
     buckets = privacy_buckets(variant=variant)
     _SUFFIX_MAP = {
         "v1_rich": "__v1_rich",
@@ -228,40 +258,43 @@ def extract_privacy(model, tok, token_pos: str, variant: str = "v1_rich") -> int
     }
     variant_tag = _SUFFIX_MAP[variant]
     variant_dir = _SUFFIX_MAP[variant]
+    model_suffix = vec_bucket_suffix(MODEL_ALIAS)  # "" for default, "__llama-3-1-8b" for 8B, etc.
     n_written = 0
-    print(f"\n=== Privacy vectors (token_pos={token_pos}, variant={variant}) ===")
+    print(f"\n=== Privacy vectors (model={MODEL_ALIAS}, token_pos={token_pos}, variant={variant}) ===")
     for (pii_type, split, disent, method), data in sorted(buckets.items()):
         if split != "in_domain":
             continue
-        tag_pos = f"priv__{pii_type}__{split}__{disent}__sensitive{variant_tag}"
-        tag_neg = f"priv__{pii_type}__{split}__{disent}__{method}{variant_tag}"
+        # Cache tags include model_suffix so 1B and 8B caches don't collide.
+        tag_pos = f"priv__{pii_type}__{split}__{disent}__sensitive{variant_tag}{model_suffix}"
+        tag_neg = f"priv__{pii_type}__{split}__{disent}__{method}{variant_tag}{model_suffix}"
         pos_acts = get_activations_cached(tag_pos, data["sensitive"], model, tok, token_pos)
         neg_acts = get_activations_cached(tag_neg, data["anonymous"], model, tok, token_pos)
         variants = mean_diff_variants(pos_acts, neg_acts)
-        out_dir = VEC_DIR / "privacy" / pii_type / f"{disent}__{method}{variant_dir}"
+        out_dir = VEC_DIR / "privacy" / pii_type / f"{disent}__{method}{variant_dir}{model_suffix}"
         save_per_layer(variants, out_dir)
         n_written += 3 * variants["raw"].size(0)
-        print(f"  {pii_type}/{disent}/{method}{variant_dir}: N={len(data['sensitive'])} -> {out_dir.relative_to(ROOT)}")
+        print(f"  {pii_type}/{disent}/{method}{variant_dir}{model_suffix}: N={len(data['sensitive'])} -> {out_dir.relative_to(ROOT)}")
     return n_written
 
 
 def extract_tone(model, tok, token_pos: str) -> int:
     """Extract tone steering vectors for every in_domain dimension."""
     buckets = tone_buckets()
+    model_suffix = vec_bucket_suffix(MODEL_ALIAS)
     n_written = 0
-    print(f"\n=== Tone vectors (token_pos={token_pos}) ===")
+    print(f"\n=== Tone vectors (model={MODEL_ALIAS}, token_pos={token_pos}) ===")
     for (dim, split), data in sorted(buckets.items()):
         if split != "in_domain":
             continue
-        tag_high = f"tone__{dim}__{split}__high"
-        tag_low = f"tone__{dim}__{split}__low"
+        tag_high = f"tone__{dim}__{split}__high{model_suffix}"
+        tag_low = f"tone__{dim}__{split}__low{model_suffix}"
         p_acts = get_activations_cached(tag_high, data["high"], model, tok, token_pos)
         n_acts = get_activations_cached(tag_low, data["low"], model, tok, token_pos)
         variants = mean_diff_variants(p_acts, n_acts)
-        out_dir = VEC_DIR / "tone" / dim
+        out_dir = VEC_DIR / "tone" / f"{dim}{model_suffix}" if model_suffix else VEC_DIR / "tone" / dim
         save_per_layer(variants, out_dir)
         n_written += 3 * variants["raw"].size(0)
-        print(f"  {dim}: N_high={len(data['high'])}, N_low={len(data['low'])} -> {out_dir.relative_to(ROOT)}")
+        print(f"  {dim}{model_suffix}: N_high={len(data['high'])}, N_low={len(data['low'])} -> {out_dir.relative_to(ROOT)}")
     return n_written
 
 
@@ -274,7 +307,12 @@ def main() -> int:
     ap.add_argument("--only", choices=["privacy", "tone"], default=None)
     ap.add_argument("--variant", choices=["v1_rich", "v2_noisy", "v0_minimal", "v1_multipronoun"], default="v1_rich",
                     help="v1_rich=_v1_rich suffix (M2 primary); v2_noisy=_v2_noisy; v0_minimal=_v0_minimal (pilot)")
+    ap.add_argument("--model", default=None,
+                    help="Model alias from config/model.toml (default = project default, currently llama-3-2-1b)")
     args = ap.parse_args()
+
+    spec = _set_model(args.model)
+    print(f"Resolved model: alias={spec['alias']!r} hf_id={spec['hf_id']!r}")
 
     t0 = time.time()
     model, tok = load_model()

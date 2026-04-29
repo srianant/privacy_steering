@@ -758,7 +758,7 @@ def plot_diagnostics(v0: dict, v1: dict, v2: dict, cos_triple: dict, figs_dir: P
     """Produce PNGs summarising the triple-variant audit. Returns list of paths written."""
     import matplotlib.pyplot as plt
     import numpy as np
-    from fig_utils import add_interpretation, caption_for
+    from core.fig_utils import add_interpretation, caption_for
 
     figs_dir.mkdir(parents=True, exist_ok=True)
     variant_color = {"v0_minimal": "#1f77b4", "v1_rich": "#ff7f0e", "v2_noisy": "#2ca02c"}

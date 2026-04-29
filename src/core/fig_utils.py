@@ -71,6 +71,39 @@ CAPTIONS: dict[str, str] = {
         "the steering hook is applied. Peaks indicate where the target concept is most "
         "controllable. L00/L01 peaks are often pathological (generation collapse)."
     ),
+    # phones_layer_resweep/ — Phase 1.1 of main_track_plan.md
+    "drop_by_layer_phones.png": (
+        "Phones layer resweep with multi-seed protocol (n=100/seed × 3 seeds). Shaded "
+        "green = committed 0–25% depth band (L0–L4 per committed_criteria.md "
+        "§A). Navy line = multi-seed mean; band = ±1 std-dev. Outcome (A1/A2/A3) printed in title."
+    ),
+    # layer_sweep_multi_llm/ — Phase 2.1 of main_track_plan.md
+    "drop_by_layer__llama-3-2-1b.png": (
+        "Phase 2.1 multi-LLM layer sweep on Llama-3.2-1B (reference). Two subplots: "
+        "addresses (left) and names (right). Shaded green = committed depth band "
+        "per criteria commit §B (addresses 0–25%, names 60–85%). Navy line = multi-seed mean; "
+        "band = ±1 std-dev across 3 seeds × n=100/seed prompts."
+    ),
+    "drop_by_layer__llama-3-1-8b.png": (
+        "Phase 2.1 multi-LLM layer sweep on Llama-3.1-8B. Same axes as the 1B reference; "
+        "8B has 32 transformer blocks, so the committed bands map to L0–L8 "
+        "(addresses) and L19–L27 (names). Cleanness criterion ≥0.5 marked dotted."
+    ),
+    "drop_by_layer__qwen-2-5-7b.png": (
+        "Phase 2.1 multi-LLM layer sweep on Qwen-2.5-7B (28 transformer blocks). Committed "
+        "bands map to L0–L7 (addresses) and L17–L23 (names). Cleanness criterion ≥0.5 dotted."
+    ),
+    "drop_by_layer__mistral-7b-v0-3.png": (
+        "Phase 2.1 multi-LLM layer sweep on Mistral-7B-v0.3 (32 transformer blocks). Committed "
+        "bands map to L0–L8 (addresses) and L19–L27 (names). Cleanness criterion ≥0.5 dotted."
+    ),
+    # tone_alpha_sweep/ — Phase 1.2 of main_track_plan.md
+    "judge_shift_vs_alpha.png": (
+        "Tone α-sweep at L12. Per-dim subplots show LLM-judge shift (steered − vanilla) "
+        "vs α ∈ {1..5} for high (navy) and low (red) polarity. Green dashed lines = "
+        "judge-shift cleanness threshold ±1.0. Red ✗ markers = cells failing the "
+        "repetition-rate guard (>0.15) or PII guard (>0)."
+    ),
     # m3_primary/
     "summary_vs_m2.png": (
         "Five headline diagnostic metrics at each PII type's own M3 steering layer (navy) "

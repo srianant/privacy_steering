@@ -28,7 +28,7 @@ import torch
 import umap
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from fig_utils import add_interpretation, caption_for
+from core.fig_utils import add_interpretation, caption_for
 
 ROOT = Path(__file__).resolve().parents[1]
 PROBE_DIR = ROOT / "results" / "sae_probe"

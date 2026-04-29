@@ -40,7 +40,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
-from fig_utils import add_interpretation
+from core.fig_utils import add_interpretation
 from privacy_steer_hybrid import (
     HybridSteerConfig,
     HybridSteerer,

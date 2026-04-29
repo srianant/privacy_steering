@@ -1,4 +1,8 @@
-"""Phase 0 corpus audit — confound checks for the orthogonalisation experiment.
+"""Cross-corpus audit — confound checks for the orthogonalisation experiment.
+
+Labelled *Phase 0* in the audit dossier (`audit/data_audit.md`); the three
+reviewer-driven follow-ups (Pavlick survival, phones audit extension, register-
+control layer sweep) live in their own scripts and are labelled *Phase 0.5*.
 
 Three audits in one pass:
 
@@ -43,7 +47,7 @@ from statistics import mean, median, stdev
 
 from presidio_analyzer import AnalyzerEngine
 
-from fig_utils import add_interpretation, caption_for
+from core.fig_utils import add_interpretation, caption_for
 
 ROOT = Path(__file__).resolve().parents[1]
 TONE_DIR = ROOT / "data" / "tone"
@@ -276,7 +280,7 @@ The v1_rich (and v1_multipronoun, derived from v1_rich) generation prompt specif
 
 That is a **conversational/low-formality prompt**. v_names was extracted from text Claude was instructed to write in casual register. The cos(v_names_L12, v_formality_L12) = 0.787 reading is also register-confounded — but in the *opposite* direction. Names being "conversational" means v_names projects onto the (negative) formality axis differently from how v_addr does.
 
-This single asymmetry — formal-register prompt for addresses vs conversational-register prompt for names — is a parsimonious alternative explanation for both the absolute cosine magnitudes and the asymmetric Mode-B-collapse pattern in `results/privacy_orthogonalization.md`. It does not make the orthogonalisation finding wrong, but it materially changes its interpretation: orthogonalising against v_formality is in large part orthogonalising against the v0_minimal generation prompt's register, which is exactly what we would *want* an orthogonalisation procedure to do for clean privacy directions.
+This single asymmetry — formal-register prompt for addresses vs conversational-register prompt for names — is a parsimonious alternative explanation for both the absolute cosine magnitudes and the asymmetric joint-subspace orthogonalisation pattern (addresses recovers, names collapses; labelled *Mode B* in `results/privacy_orthogonalization.md`). It does not make the orthogonalisation finding wrong, but it materially changes its interpretation: orthogonalising against v_formality is in large part orthogonalising against the v0_minimal generation prompt's register, which is exactly what we would *want* an orthogonalisation procedure to do for clean privacy directions.
 
 ### A3.3 Length-filter asymmetry across tone dims
 
@@ -313,7 +317,7 @@ The formality corpus has higher within-corpus heterogeneity than politeness or s
 ### A3.6 Items the audit cannot answer programmatically
 
 - Whether the *Claude-generated v0_minimal text* introduced register signal at the *generation step* beyond what the prompt requested (model defaults bleeding through). The closest empirical handle is to compare lexical / POS profiles between v0_minimal and tone-formality-high (A2) — high overlap on stylistic features would corroborate the prompt-driven register hypothesis.
-- Whether the AI4Privacy reference set used for M3 of the diagnostic suite is register-matched to v0_minimal. Out of scope for this Phase 0 audit; flag for follow-up if MMD-vs-gold results become a manuscript claim.
+- Whether the AI4Privacy reference set used for M3 of the diagnostic suite is register-matched to v0_minimal. Out of scope for this audit (labelled *Phase 0* in the dossier); flag for follow-up if MMD-vs-gold results become a manuscript claim.
 """
 
 
@@ -445,10 +449,16 @@ def plot_jaccard_heatmap(a2: dict, log) -> Path:
 def render_report(a1: dict, a2: dict) -> None:
     target_entities = ["PERSON", "LOCATION", "PHONE_NUMBER", "EMAIL_ADDRESS", "DATE_TIME", "URL", "NRP"]
     lines = [
-        "# Phase 0 — Corpus Audit (A1 + A2 + A3)",
+        "# Cross-Corpus Audit — A1 + A2 + A3",
+        "",
+        "_Labelled *Phase 0* in the audit dossier (`audit/data_audit.md`). The three reviewer-driven "
+        "follow-up checks — Pavlick survival, phones audit extension, register-control layer sweep — "
+        "are run by separate scripts and collectively labelled *Phase 0.5*._",
         "",
         "Companion to `project_plan/M2_tone_tuning_plan.md` and `results/privacy_orthogonalization.md`. "
-        "Three audits gate Phase 1 (n-expanded orthogonalisation with bootstrap CIs). The orthogonalisation "
+        "Three audits gate the planned n-expanded orthogonalisation with bootstrap CIs (originally "
+        "labelled *Phase 1* in the project plan; cancelled after the audit reframed the addresses "
+        "finding as corpus-driven). The orthogonalisation "
         "claim depends on the geometric relationship between privacy and tone vectors; if either corpus side "
         "encodes signal from the other dimension, the cosine measurements are partly trivial.",
         "",
@@ -576,7 +586,7 @@ def render_report(a1: dict, a2: dict) -> None:
     lines.append(A3_REVIEW)
 
     # Overall verdict
-    lines.append("## Phase 0 overall verdict")
+    lines.append("## Overall audit verdict")
     lines.append("")
     if a1_pass and not a2_flags:
         lines.append("**PASS for A1+A2.** A3 surfaces a structural concern about register specification "
@@ -586,7 +596,7 @@ def render_report(a1: dict, a2: dict) -> None:
     else:
         lines.append("**FLAG.** A1 or A2 surfaced asymmetry — see flags above.")
     lines.append("")
-    lines.append("## Phase 0 implications — the orthogonalisation finding needs reframing")
+    lines.append("## Implications — the orthogonalisation finding needs reframing")
     lines.append("")
     lines.append(
         "**The headline cos = 0.994 between v_addr_L03 and v_formality_L12 is now substantially explained by "
@@ -621,20 +631,21 @@ def render_report(a1: dict, a2: dict) -> None:
     )
     lines.append("")
     lines.append(
-        "**What this means for Mode B's names-collapse finding:** v_names was extracted from v1_multipronoun "
-        "(conversational register, in_domain length 86 chars sensitive vs 76 anonymous — small Δ). Names is "
-        "less corpus-confounded than addresses on length and PROPN axes. The Mode-B names-collapse finding "
-        "(drop 1.000 → 0.000 when projecting onto null span(tone)) is therefore the more "
-        "interpretability-defensible result, but the headline framing has to specify *which* result is "
-        "defensible against corpus confound and which is mostly artifact."
+        "**What this means for the joint-subspace orthogonalisation names-collapse finding** "
+        "(labelled *Mode B* in `results/privacy_orthogonalization.md`)**:** v_names was extracted from "
+        "v1_multipronoun (conversational register, in_domain length 86 chars sensitive vs 76 anonymous — "
+        "small Δ). Names is less corpus-confounded than addresses on length and PROPN axes. The "
+        "joint-subspace names-collapse finding (drop 1.000 → 0.000 when projecting onto null span(tone)) "
+        "is therefore the more interpretability-defensible result, but the headline framing has to specify "
+        "*which* result is defensible against corpus confound and which is mostly artifact."
     )
     lines.append("")
     lines.append("## Recommended next steps")
     lines.append("")
     lines.append(
-        "1. **Do NOT proceed to Phase 1 (E1 n-expansion) until corpus-confound is addressed.** The current "
-        "orthogonalisation numbers are not artifact-free — running E1 with bigger n only tightens CIs around "
-        "a confounded mechanism."
+        "1. **Do NOT proceed to the planned n-expansion (E1; originally labelled *Phase 1* in the project "
+        "plan) until corpus-confound is addressed.** The current orthogonalisation numbers are not "
+        "artifact-free — running E1 with bigger n only tightens CIs around a confounded mechanism."
     )
     lines.append(
         "2. **Two paths to choose between:**"
@@ -648,7 +659,8 @@ def render_report(a1: dict, a2: dict) -> None:
     )
     lines.append(
         "   - **Path B — change manuscript framing to embrace the corpus-driven finding.** Drop the 'concept "
-        "superposition at L12' framing for addresses; keep it only for names (Mode B collapse). Frame the "
+        "superposition at L12' framing for addresses; keep it only for names (joint-subspace orthogonalisation "
+        "collapse — *Mode B* in `results/privacy_orthogonalization.md`). Frame the "
         "addresses result as a *deployment improvement via length-axis denoising*, citing the corpus stats "
         "above as the mechanism. Different (lower) venue, but the data already supports this story."
     )
