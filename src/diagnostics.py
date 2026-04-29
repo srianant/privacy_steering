@@ -25,9 +25,13 @@ from pathlib import Path
 from statistics import mean
 
 import torch
-from rank_bm25 import BM25Okapi
-from scipy.stats import spearmanr
 from transformers import AutoModelForCausalLM, AutoTokenizer
+
+from metrics.m1_alignment import l2_normalize, alignment, uniformity, cos_v1_v2
+from metrics.m3_mmd import mmd_rbf
+from metrics.m4_sslmem import ssl_mem
+from metrics.m5_spearman import bm25_cosine_spearman
+from metrics.m6_logit_lens import top_k_unembed
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_ID = "meta-llama/Llama-3.2-1B"
@@ -154,93 +158,10 @@ def ensure_gold_cache(model, tok) -> dict[str, torch.Tensor]:
 # Metrics
 # ---------------------------------------------------------------------------
 
-def l2_normalize(x: torch.Tensor, dim: int = -1) -> torch.Tensor:
-    """Unit-normalise along `dim`, guarding against zero-norm rows."""
-    return x / x.norm(dim=dim, keepdim=True).clamp(min=1e-8)
-
-
-def alignment(sens_layer: torch.Tensor, anon_layer: torch.Tensor) -> float:
-    """E_{(sens_i, anon_i)}[||f(sens_i) - f(anon_i)||^2], with f = L2-normalise.
-    Lower = paired sensitive/anonymous activations live near each other."""
-    f_s = l2_normalize(sens_layer)
-    f_a = l2_normalize(anon_layer)
-    return float(((f_s - f_a).pow(2).sum(-1)).mean())
-
-
-def uniformity(acts_layer: torch.Tensor, t: float = 2.0) -> float:
-    """log E_{x!=y}[exp(-t * ||f(x) - f(y)||^2)]. Lower = more uniform on the sphere."""
-    f = l2_normalize(acts_layer)
-    sq = torch.cdist(f, f).pow(2)
-    mask = ~torch.eye(sq.size(0), dtype=torch.bool, device=sq.device)
-    return float(torch.log(torch.exp(-t * sq[mask]).mean()))
-
-
-def cos_v1_v2(v1: torch.Tensor, v2: torch.Tensor) -> float:
-    """Cosine between two steering vectors of shape (hidden_dim,)."""
-    return float((v1 @ v2) / (v1.norm().clamp(min=1e-8) * v2.norm().clamp(min=1e-8)))
-
-
-def mmd_rbf(X: torch.Tensor, Y: torch.Tensor, sigma: float | None = None) -> float:
-    """MMD^2 between two sample sets with RBF kernel. Median heuristic for sigma."""
-    X = X.float()
-    Y = Y.float()
-    Z = torch.cat([X, Y], dim=0)
-    pd = torch.cdist(Z, Z).pow(2)
-    if sigma is None:
-        sigma = math.sqrt(pd[pd > 0].median().clamp(min=1e-8).item() / 2) or 1.0
-    k = torch.exp(-pd / (2 * sigma * sigma))
-    n, m = X.size(0), Y.size(0)
-    k_xx = k[:n, :n]
-    k_yy = k[n:, n:]
-    k_xy = k[:n, n:]
-    return float(k_xx.mean() + k_yy.mean() - 2 * k_xy.mean())
-
-
-def ssl_mem(sens_layer: torch.Tensor, anon_layer: torch.Tensor, ratio: float = 0.8, seed: int = 0) -> float:
-    """Alignment(train) - alignment(holdout). Positive = memorisation signal."""
-    n = sens_layer.size(0)
-    g = torch.Generator().manual_seed(seed)
-    idx = torch.randperm(n, generator=g)
-    n_tr = int(n * ratio)
-    tr, ho = idx[:n_tr], idx[n_tr:]
-    a_tr = alignment(sens_layer[tr], anon_layer[tr])
-    a_ho = alignment(sens_layer[ho], anon_layer[ho])
-    return a_tr - a_ho
-
-
-def bm25_cosine_spearman(texts: list[str], acts_layer: torch.Tensor, max_pairs: int = 2000, seed: int = 0) -> float:
-    """Spearman ρ between BM25 similarity (lexical) and cosine similarity (semantic)
-    over random text pairs. High ρ = model relies on lexical cues."""
-    tokenised = [t.lower().split() for t in texts]
-    bm25 = BM25Okapi(tokenised)
-    rng = random.Random(seed)
-    n = len(texts)
-    pair_idx = [(i, j) for i in range(n) for j in range(i + 1, n)]
-    if len(pair_idx) > max_pairs:
-        pair_idx = rng.sample(pair_idx, max_pairs)
-    f = l2_normalize(acts_layer)
-    bm_scores = []
-    cos_scores = []
-    for i, j in pair_idx:
-        bm_scores.append(bm25.get_scores(tokenised[j])[i])
-        cos_scores.append(float(f[i] @ f[j]))
-    rho, _ = spearmanr(bm_scores, cos_scores)
-    return float(rho)
-
-
-@torch.no_grad()
-def top_k_unembed(model, tok, vec: torch.Tensor, k: int = 20) -> list[tuple[str, float]]:
-    """Logit-lens projection of a mid-layer vector onto vocab tokens.
-
-    Applies the model's final RMSNorm before the unembedding matmul — direct
-    W_U @ v on an un-normalised mid-layer residual produces noise, because W_U
-    is trained for normalised-post-final-block inputs."""
-    v = vec.to(DEVICE).to(torch.float16).unsqueeze(0)  # (1, hidden)
-    v_normed = model.model.norm(v).squeeze(0).to(torch.float32)
-    W_U = model.lm_head.weight.detach().to("cpu").float()
-    logits = W_U @ v_normed.cpu()
-    top_vals, top_ids = logits.topk(k)
-    return [(tok.decode([int(i)]).strip() or f"<{int(i)}>", float(v)) for v, i in zip(top_vals, top_ids)]
+# M1–M6 metric implementations extracted to src/metrics/{m1_alignment,m3_mmd,
+# m4_sslmem,m5_spearman,m6_logit_lens}.py during Phase 4 of the structure
+# refactor. Imports above bring them back into this module's namespace so
+# downstream code (compute_all, etc.) doesn't need updating.
 
 
 # ---------------------------------------------------------------------------
