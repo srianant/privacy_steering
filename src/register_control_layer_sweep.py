@@ -35,7 +35,7 @@ from presidio_analyzer import AnalyzerEngine
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from core.fig_utils import add_interpretation, caption_for
-from layer_sweep_structural import collect_prompts
+from data.corpora import collect_prompts
 from core.presidio import count_target_pii
 from core.hooks import steered_generate
 

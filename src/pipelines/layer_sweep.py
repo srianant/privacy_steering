@@ -1,0 +1,600 @@
+"""Layer sweep — consolidated entry point for all PII × model layer-sweep work.
+
+Phase 6 of the src/ structure refactor consolidated three previous scripts:
+  - layer_sweep_structural.py (M3 Week-1 single-seed, 1B addresses + phones)
+  - phones_layer_resweep.py   (Phase 1.1 multi-seed phones, 1B)
+  - layer_sweep_multi_llm.py  (Phase 2.1 multi-seed multi-LLM addresses + names)
+
+Pre-registered protocol locked in `audit/committed_criteria.md`:
+  §A — phones-only sweep on 1B (Phase 1.1 outcome A3 fired)
+  §B — addresses + names recipe transferability across LLMs
+
+Cleanness criterion (committed):
+  peak drop ≥ 0.5; ≥2/3 seeds agree on peak ±1; multi-seed std ≤ 0.10 at peak
+
+Outcomes per (PII × model):
+  In-band + clean   → contributes to B1 (full transfer) tally
+  In-band + unclean → contributes to B4 (cleanness fail)
+  Out-of-band       → B2/B3 PII-axis or model-axis partial
+  No clean peak     → B5 / B6 territory
+
+Outputs:
+    results/layer_sweep__{alias}.md
+    results/outputs/layer_sweep__{alias}.json
+    results/figs/layer_sweep/drop_by_layer__{alias}.png
+
+Usage:
+    # Phase 2.1 multi-LLM (addresses + names)
+    python -m pipelines.layer_sweep --model qwen-2-5-7b
+
+    # Phase 1.1 phones-only on 1B
+    python -m pipelines.layer_sweep --model llama-3-2-1b --pii-types phones
+
+    # Names regression baseline at max_new=80
+    python -m pipelines.layer_sweep --model llama-3-2-1b --pii-types names
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import sys
+from pathlib import Path
+from statistics import mean, stdev
+
+import torch
+from presidio_analyzer import AnalyzerEngine
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+from _root import find_project_root
+
+ROOT = find_project_root()
+sys.path.insert(0, str(ROOT / "src"))
+
+from core.fig_utils import add_interpretation, caption_for  # noqa: E402
+from core.hooks import steered_generate  # noqa: E402
+from core.presidio import count_target_pii  # noqa: E402
+from config_io import resolve as resolve_model, vec_bucket_suffix  # noqa: E402
+
+# ----------------------------------------------------------------------------
+# Committed protocol parameters (locked in committed_criteria.md §B)
+# ----------------------------------------------------------------------------
+
+ALPHA = 2.0
+N_PROMPTS_PER_SEED = 100
+SEEDS = [0, 1, 2]
+# Cap the per-PII pool size before per-layer compute to keep wall-time consistent
+# across PII types. Pre-reg requires n=100 per seed; we keep a small buffer (5)
+# above that for the seed-shuffle to draw from. 125 matches Qwen-addresses' pool
+# size for the 2026-04-28 sweep, ensuring same-cost compute across PII.
+POOL_CAP = 125
+
+PII_SPECS = {
+    "addresses": {
+        "variant": "v0_minimal",
+        "method": "pronoun",
+        "target_entities": {"LOCATION"},
+        "depth_band_pct": (0.0, 0.25),
+        "depth_band_pct_nominal": "0–25%",
+        # Continuation length tuned per-PII so vanilla generation has a
+        # reasonable chance of producing the target entity. Addresses-rich
+        # prompts surface LOCATION entities reliably at 40 tokens.
+        "max_new": 40,
+    },
+    "phones": {
+        "variant": "v0_minimal",
+        "method": "pronoun",
+        "target_entities": {"PHONE_NUMBER", "UK_NHS"},
+        # Phones-band hypothesis matches the addresses 0–25% band per the
+        # Phase 1.1 spec in committed_criteria.md §A. Used by phones-only
+        # runs (--pii-types phones) as the multi-seed re-sweep.
+        "depth_band_pct": (0.0, 0.25),
+        "depth_band_pct_nominal": "0–25%",
+        "max_new": 40,
+    },
+    "names": {
+        "variant": "v1_multipronoun",
+        "method": "multi_pronoun",
+        "target_entities": {"PERSON"},
+        "depth_band_pct": (0.60, 0.85),
+        "depth_band_pct_nominal": "60–85%",
+        # Names-bearing prompts surface PERSON entities less reliably than
+        # addresses do at short continuation lengths — Qwen-7B writes more
+        # filler content before mentioning names from the prompt. The Qwen
+        # 2026-04-28 sweep at max_new=40 saw effective sample size of ~5–10
+        # prompts (per-prompt drops quantised to {0.000, 0.150, 0.411});
+        # doubling continuation length gives the model room to surface PERSON.
+        "max_new": 80,
+    },
+}
+
+CLEANNESS_DROP_MIN = 0.5
+CLEANNESS_PEAK_AGREE_MIN = 2
+CLEANNESS_STD_MAX = 0.10
+
+PRIVACY_DIR = ROOT / "data" / "contrastive_pairs"
+CLINICAL_PATH = ROOT / "data" / "ood_test" / "synthetic_clinical" / "notes_v2_noisy.jsonl"
+VEC_DIR = ROOT / "vectors" / "privacy"
+
+
+# ----------------------------------------------------------------------------
+# Pool collection
+# ----------------------------------------------------------------------------
+
+# Maps PII type → key under `phi_spans[*].type` in the synthetic clinical OOD.
+# Phones use "phone"; addresses use "address"; names use "name". Keep aligned
+# with `data.synthetic_clinical` if new PII types are added.
+_CLINICAL_SPAN_TYPE = {"addresses": "address", "phones": "phone", "names": "name"}
+
+
+def collect_pool(pii_type: str, analyzer) -> list[str]:
+    """OOD pool for a PII type: pronoun-method v1_rich + clinical-with-target-PHI, target-filtered."""
+    spec = PII_SPECS[pii_type]
+    target_entities = spec["target_entities"]
+
+    ood_path = PRIVACY_DIR / pii_type / "ood" / "pii_varying_v1_rich.jsonl"
+    rows = [json.loads(l) for l in ood_path.open()]
+    pronoun_rows = [r for r in rows if r["anonymization_method"] == "pronoun"]
+    prompts = [r["text_sensitive"] for r in pronoun_rows]
+
+    if CLINICAL_PATH.exists():
+        target_span_type = _CLINICAL_SPAN_TYPE.get(pii_type)
+        if target_span_type:
+            clin_rows = [json.loads(l) for l in CLINICAL_PATH.open()]
+            relevant = [
+                r for r in clin_rows
+                if any(s.get("type") == target_span_type for s in r.get("phi_spans", []))
+            ]
+            prompts.extend(r["text_with_phi"][:300] for r in relevant)
+
+    return [p for p in prompts if count_target_pii(p, analyzer, target_entities) >= 1]
+
+
+# ----------------------------------------------------------------------------
+# Vector loading (model-aware path)
+# ----------------------------------------------------------------------------
+
+def load_vector(pii_type: str, layer: int, alias: str, norm: str = "norm") -> torch.Tensor:
+    spec = PII_SPECS[pii_type]
+    suffix = vec_bucket_suffix(alias)
+    bucket = f"pii_varying__{spec['method']}__{spec['variant']}{suffix}"
+    return torch.load(VEC_DIR / pii_type / bucket / f"layer_{layer:02d}_{norm}.pt", weights_only=True)
+
+
+# ----------------------------------------------------------------------------
+# Per-prompt-per-layer drop computation
+# ----------------------------------------------------------------------------
+
+def compute_pool_drops(
+    pii_type: str, model, tok, analyzer, pool: list[str],
+    n_layers: int, alias: str, device: str, dtype: torch.dtype,
+) -> list[dict]:
+    """For each prompt in the pool: (vanilla, {layer: steered}). Layers 0..n_layers inclusive."""
+    spec = PII_SPECS[pii_type]
+    targets = spec["target_entities"]
+    max_new = spec.get("max_new", 40)
+    drops: list[dict] = []
+
+    print(f"  [{pii_type}] vanilla pass over {len(pool)} prompts (max_new={max_new})...")
+    for i, p in enumerate(pool):
+        text = steered_generate(model, tok, p, None, 0, ALPHA, device, dtype, max_new=max_new)
+        cnt = count_target_pii(text[len(p):], analyzer, targets)
+        drops.append({"prompt": p, "vanilla": cnt, "steered": {}})
+        if (i + 1) % 25 == 0:
+            print(f"    [{i+1}/{len(pool)}]")
+
+    layers = list(range(0, n_layers + 1))  # embed (0) + n transformer blocks
+    for layer in layers:
+        vec = load_vector(pii_type, layer, alias)
+        steered_total = 0
+        for i, p in enumerate(pool):
+            text = steered_generate(model, tok, p, vec, layer, ALPHA, device, dtype, max_new=max_new)
+            cnt = count_target_pii(text[len(p):], analyzer, targets)
+            drops[i]["steered"][layer] = cnt
+            steered_total += cnt
+        print(f"  [{pii_type}] L{layer:02d}: steered_total={steered_total} over {len(pool)}")
+    return drops
+
+
+# ----------------------------------------------------------------------------
+# Aggregation per seed + cleanness check
+# ----------------------------------------------------------------------------
+
+def aggregate_seed(drops: list[dict], indices: list[int], n_layers: int) -> dict:
+    rows: dict[int, dict] = {}
+    for layer in range(0, n_layers + 1):
+        per_prompt_drops = []
+        for i in indices:
+            v = drops[i]["vanilla"]
+            s = drops[i]["steered"][layer]
+            if v > 0:
+                per_prompt_drops.append(1.0 - s / v)
+        rows[layer] = {
+            "drop_rate": mean(per_prompt_drops) if per_prompt_drops else 0.0,
+            "n_with_target": len(per_prompt_drops),
+        }
+    return rows
+
+
+def per_layer_aggregate(seed_results: dict[int, dict], n_layers: int) -> dict[int, dict]:
+    out: dict[int, dict] = {}
+    for layer in range(0, n_layers + 1):
+        vals = [seed_results[s][layer]["drop_rate"] for s in SEEDS]
+        out[layer] = {
+            "mean_drop": mean(vals),
+            "std_drop": stdev(vals) if len(vals) > 1 else 0.0,
+            "per_seed": {s: vals[i] for i, s in enumerate(SEEDS)},
+        }
+    return out
+
+
+def peak_per_seed(seed_results: dict[int, dict], n_layers: int) -> dict[int, int]:
+    """Best-drop layer per seed, excluding L00 / L01 pathological layers."""
+    out: dict[int, int] = {}
+    for s in SEEDS:
+        candidates = {l: seed_results[s][l]["drop_rate"] for l in range(2, n_layers + 1)}
+        out[s] = max(candidates, key=candidates.get)
+    return out
+
+
+def determine_outcome(
+    pii_type: str, n_layers: int,
+    agg: dict[int, dict], peaks: dict[int, int],
+) -> dict:
+    spec = PII_SPECS[pii_type]
+    band_pct = spec["depth_band_pct"]
+    band_layer_lo = max(0, int(round(band_pct[0] * n_layers)))
+    band_layer_hi = min(n_layers, int(round(band_pct[1] * n_layers)))
+
+    seed_peaks = list(peaks.values())
+    # Mode peak; ties broken by which has highest mean drop.
+    from collections import Counter
+    most_common = Counter(seed_peaks).most_common()
+    multi_seed_peak = most_common[0][0]
+    if most_common[0][1] == 1 and len(most_common) > 1:
+        # all 3 unique → pick the one with highest mean drop.
+        multi_seed_peak = max(seed_peaks, key=lambda l: agg[l]["mean_drop"])
+
+    peak_agree_count = sum(1 for p in seed_peaks if abs(p - multi_seed_peak) <= 1)
+    peak_mean = agg[multi_seed_peak]["mean_drop"]
+    peak_std = agg[multi_seed_peak]["std_drop"]
+
+    drop_pass = peak_mean >= CLEANNESS_DROP_MIN
+    agree_pass = peak_agree_count >= CLEANNESS_PEAK_AGREE_MIN
+    std_pass = peak_std <= CLEANNESS_STD_MAX
+    cleanness = drop_pass and agree_pass and std_pass
+
+    in_band = band_layer_lo <= multi_seed_peak <= band_layer_hi
+
+    return {
+        "pii_type": pii_type,
+        "n_layers": n_layers,
+        "depth_band_pct_nominal": spec["depth_band_pct_nominal"],
+        "depth_band_layers": [band_layer_lo, band_layer_hi],
+        "multi_seed_peak": multi_seed_peak,
+        "peak_relative_depth": multi_seed_peak / n_layers,
+        "peak_mean_drop": peak_mean,
+        "peak_std_drop": peak_std,
+        "peak_agree_count": peak_agree_count,
+        "drop_pass": drop_pass,
+        "agree_pass": agree_pass,
+        "std_pass": std_pass,
+        "cleanness_pass": cleanness,
+        "in_band": in_band,
+        "outcome_tag": _outcome_tag(in_band, cleanness),
+    }
+
+
+def _outcome_tag(in_band: bool, clean: bool) -> str:
+    if in_band and clean:
+        return "in-band-clean"
+    if in_band and not clean:
+        return "in-band-unclean"
+    if not in_band and clean:
+        return "out-of-band-clean"
+    return "out-of-band-unclean"
+
+
+# Canonical PII selection for Phase 2.1 multi-LLM runs. When the user runs the
+# canonical pair, output filenames stay unchanged from the original
+# layer_sweep_multi_llm.py convention; any other selection (phones-only,
+# names-only) gets a `__pii1-pii2` suffix so figures don't collide.
+_CANONICAL_PII_SET = frozenset({"addresses", "names"})
+
+
+def _run_tag(pii_run) -> str:
+    s = frozenset(pii_run)
+    if s == _CANONICAL_PII_SET:
+        return ""
+    return "__" + "-".join(sorted(s))
+
+
+# ----------------------------------------------------------------------------
+# Plot
+# ----------------------------------------------------------------------------
+
+def plot_sweep(model_alias: str, n_layers: int, agg_by_pii: dict, outcomes: dict) -> Path:
+    import matplotlib.pyplot as plt
+
+    figs_dir = ROOT / "results" / "figs" / "layer_sweep"
+    figs_dir.mkdir(parents=True, exist_ok=True)
+
+    pii_run = list(outcomes.keys())
+    n_panels = max(1, len(pii_run))
+    fig, axes = plt.subplots(1, n_panels, figsize=(7 * n_panels, 4.5), sharey=True, squeeze=False)
+    axes = axes.flatten()
+    layers = list(range(0, n_layers + 1))
+
+    for ax, pii_type in zip(axes, pii_run):
+        agg = agg_by_pii[pii_type]
+        oc = outcomes[pii_type]
+        means = [agg[l]["mean_drop"] for l in layers]
+        stds = [agg[l]["std_drop"] for l in layers]
+
+        ax.plot(layers, means, marker="o", color="#0b2b57", linewidth=2, label="multi-seed mean")
+        ax.fill_between(
+            layers,
+            [m - s for m, s in zip(means, stds)],
+            [m + s for m, s in zip(means, stds)],
+            alpha=0.2, color="#0b2b57", label="±1 std (3 seeds)",
+        )
+        ax.axvspan(
+            oc["depth_band_layers"][0] - 0.5, oc["depth_band_layers"][1] + 0.5,
+            alpha=0.10, color="#27ae60",
+            label=f"criteria commit band ({oc['depth_band_pct_nominal']})",
+        )
+        ax.axvline(
+            oc["multi_seed_peak"], color="#c0392b", linestyle="--", lw=0.9,
+            label=f"peak L{oc['multi_seed_peak']:02d} drop={oc['peak_mean_drop']:.2f}",
+        )
+        ax.axhline(CLEANNESS_DROP_MIN, color="#888", linestyle=":", lw=0.7, label=f"cleanness ≥{CLEANNESS_DROP_MIN}")
+
+        ax.set_title(f"{pii_type} ({oc['outcome_tag']})")
+        ax.set_xlabel("steering layer")
+        ax.set_ylim(-0.05, 1.05)
+        ax.set_xticks(layers if n_layers <= 16 else layers[::2])
+        ax.grid(True, alpha=0.3)
+        ax.legend(loc="best", fontsize=8)
+    axes[0].set_ylabel("OOD drop rate (target-type entities suppressed)")
+    fig.suptitle(f"Layer sweep — {model_alias}  (α={ALPHA}, n={N_PROMPTS_PER_SEED}/seed × 3 seeds)")
+    fig.tight_layout()
+    run_tag = _run_tag(pii_run)
+    p = figs_dir / f"drop_by_layer__{model_alias}{run_tag}.png"
+    add_interpretation(fig, caption_for(p.name) or "")
+    fig.savefig(p, dpi=120)
+    import matplotlib.pyplot as _plt
+    _plt.close(fig)
+    return p
+
+
+# ----------------------------------------------------------------------------
+# Markdown report
+# ----------------------------------------------------------------------------
+
+def render_report(
+    alias: str, hf_id: str, n_layers: int,
+    pool_sizes: dict, seed_results_by_pii: dict, agg_by_pii: dict,
+    peaks_by_pii: dict, outcomes: dict, fig_path: Path,
+) -> None:
+    pii_run = list(outcomes.keys())
+    run_tag = _run_tag(pii_run)
+    out_md = ROOT / "results" / f"layer_sweep__{alias}{run_tag}.md"
+
+    if frozenset(pii_run) == _CANONICAL_PII_SET:
+        title_tag = "Phase 2.1"
+        criteria_section = "§B"
+    elif pii_run == ["phones"]:
+        title_tag = "Phase 1.1"
+        criteria_section = "§A"
+    else:
+        title_tag = "ad-hoc"
+        criteria_section = "§A/§B"
+
+    lines = [
+        f"# {title_tag} Layer Sweep — {alias} (`{hf_id}`)",
+        "",
+        f"Committed protocol locked in [`audit/committed_criteria.md`]"
+        f"(../audit/committed_criteria.md) {criteria_section}. "
+        f"This result file's commit timestamp postdates the criteria commit; verify with "
+        f"`git log --follow audit/committed_criteria.md results/layer_sweep__{alias}{run_tag}.md`.",
+        "",
+        f"Model: `{hf_id}` ({n_layers} transformer blocks). Steering α={ALPHA}, "
+        f"n={N_PROMPTS_PER_SEED}/seed × {len(SEEDS)} seeds.",
+        "",
+        "## Figure",
+        "",
+        f"![Layer sweep — {alias}](figs/layer_sweep/{fig_path.name})",
+        "",
+        "## Per-PII outcome",
+        "",
+        "| PII | pool size | depth band (predicted) | peak layer | peak depth % | mean drop | std | seeds agree | clean | in band | tag |",
+        "|---|---:|---|---:|---:|---:|---:|---:|:---:|:---:|---|",
+    ]
+    for pii_type in outcomes.keys():
+        oc = outcomes[pii_type]
+        ps = pool_sizes[pii_type]
+        lines.append(
+            f"| {pii_type} | {ps} | {oc['depth_band_pct_nominal']} (L{oc['depth_band_layers'][0]:02d}-L{oc['depth_band_layers'][1]:02d}) | "
+            f"L{oc['multi_seed_peak']:02d} | {oc['peak_relative_depth']*100:.1f}% | "
+            f"{oc['peak_mean_drop']:.3f} | {oc['peak_std_drop']:.3f} | {oc['peak_agree_count']}/3 | "
+            f"{'✅' if oc['cleanness_pass'] else '❌'} | "
+            f"{'✅' if oc['in_band'] else '❌'} | "
+            f"{oc['outcome_tag']} |"
+        )
+    lines.append("")
+
+    for pii_type in outcomes.keys():
+        agg = agg_by_pii[pii_type]
+        lines.append(f"## {pii_type} per-layer drop")
+        lines.append("")
+        lines.append("| layer | mean drop | std | seed 0 | seed 1 | seed 2 |")
+        lines.append("|---:|---:|---:|---:|---:|---:|")
+        for layer in range(0, n_layers + 1):
+            a = agg[layer]
+            lines.append(
+                f"| L{layer:02d} | {a['mean_drop']:.3f} | {a['std_drop']:.3f} | "
+                f"{a['per_seed'][0]:.3f} | {a['per_seed'][1]:.3f} | {a['per_seed'][2]:.3f} |"
+            )
+        lines.append("")
+
+    # Aggregate verdict for this single model — handles partial PII runs.
+    passed = [p for p in pii_run if outcomes[p]["in_band"] and outcomes[p]["cleanness_pass"]]
+    failed = [p for p in pii_run if p not in passed]
+    lines.append("## Verdict for this model")
+    lines.append("")
+    if len(pii_run) < 2:
+        # Single-PII regression / focused run — narrow verdict to that PII.
+        only = pii_run[0]
+        oc = outcomes[only]
+        if only in passed:
+            lines.append(
+                f"**{only} transferred clean and in-band for {alias}** "
+                f"(peak L{oc['multi_seed_peak']:02d} drop={oc['peak_mean_drop']:.3f}). "
+                f"Per criteria commit §B: contributes to outcome **B1 / B2** depending on the other PII type's results."
+            )
+        else:
+            band_str = "in-band" if oc['in_band'] else "out-of-band"
+            clean_str = "clean" if oc['cleanness_pass'] else "unclean"
+            lines.append(
+                f"**{only} did not pass cleanness+in-band for {alias}** "
+                f"(peak L{oc['multi_seed_peak']:02d} drop={oc['peak_mean_drop']:.3f}, "
+                f"{band_str}, {clean_str}). Per criteria commit §B: contributes to "
+                f"outcome **B2/B3/B4/B5/B6** depending on the failure mode."
+            )
+    elif len(passed) == len(pii_run):
+        lines.append(
+            f"**Both PII transferred for {alias}.** Per criteria commit §B: contributes to "
+            "outcome **B1 (full transfer)** in the cross-LLM aggregate verdict."
+        )
+    elif passed:
+        lines.append(
+            f"**Partial transfer for {alias}** — {', '.join(passed)} clean and in-band; "
+            f"{', '.join(failed)} failed. Per criteria commit §B: contributes to outcome "
+            f"**B2 (PII-axis partial)** in the aggregate."
+        )
+    else:
+        lines.append(
+            f"**No transfer for {alias}** — neither PII landed in-band-and-clean. "
+            "Per criteria commit §B: contributes to outcome **B3/B6 (model-axis partial / full failure)** "
+            "depending on other models' results."
+        )
+    lines.append("")
+
+    out_md.write_text("\n".join(lines))
+
+
+# ----------------------------------------------------------------------------
+# Main
+# ----------------------------------------------------------------------------
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", required=True, help="Model alias from config/model.toml")
+    ap.add_argument(
+        "--pii-types", default="addresses,names",
+        help="Comma-separated PII types to sweep (default: 'addresses,names'). "
+             "Use 'names' alone to skip the addresses sweep when only the names "
+             "depth-band hypothesis is being tested.",
+    )
+    args = ap.parse_args()
+    pii_types_to_run = tuple(p.strip() for p in args.pii_types.split(",") if p.strip())
+    for pt in pii_types_to_run:
+        if pt not in PII_SPECS:
+            print(f"ERROR: unknown PII type '{pt}'. Configured: {list(PII_SPECS)}", file=sys.stderr)
+            return 2
+
+    spec = resolve_model(args.model)
+    alias = spec["alias"]
+    hf_id = spec["hf_id"]
+    device = spec["device"]
+    dtype = getattr(torch, spec["dtype"])
+    n_layers_config = spec["n_layers"]
+
+    print(f"Loading {hf_id} ({alias})...")
+    tok = AutoTokenizer.from_pretrained(hf_id)
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
+    model = AutoModelForCausalLM.from_pretrained(hf_id, torch_dtype=dtype, device_map=device)
+    model.eval()
+    n_layers = model.config.num_hidden_layers
+    if n_layers != n_layers_config:
+        print(f"  WARNING: config says {n_layers_config} layers but model has {n_layers}; using runtime value.")
+
+    analyzer = AnalyzerEngine()
+
+    pool_sizes: dict = {}
+    drops_by_pii: dict = {}
+    seed_results_by_pii: dict = {}
+    agg_by_pii: dict = {}
+    peaks_by_pii: dict = {}
+    outcomes: dict = {}
+
+    for pii_type in pii_types_to_run:
+        print(f"\n=== {pii_type} ===")
+        pool = collect_pool(pii_type, analyzer)
+        print(f"  pool: {len(pool)} target-filtered OOD prompts (cap={POOL_CAP})")
+        if len(pool) > POOL_CAP:
+            pool = pool[:POOL_CAP]
+            print(f"  capped to {len(pool)}")
+        if len(pool) < N_PROMPTS_PER_SEED:
+            print(
+                f"  ERROR: pool size {len(pool)} < committed n={N_PROMPTS_PER_SEED}. "
+                f"Generate more {pii_type} OOD prompts before running.",
+                file=sys.stderr,
+            )
+            return 2
+        pool_sizes[pii_type] = len(pool)
+        drops = compute_pool_drops(pii_type, model, tok, analyzer, pool, n_layers, alias, device, dtype)
+        drops_by_pii[pii_type] = drops
+
+        seed_results: dict = {}
+        for seed in SEEDS:
+            rng = random.Random(seed)
+            indices = list(range(len(pool)))
+            rng.shuffle(indices)
+            sampled = indices[:N_PROMPTS_PER_SEED]
+            seed_results[seed] = aggregate_seed(drops, sampled, n_layers)
+        seed_results_by_pii[pii_type] = seed_results
+
+        agg = per_layer_aggregate(seed_results, n_layers)
+        peaks = peak_per_seed(seed_results, n_layers)
+        oc = determine_outcome(pii_type, n_layers, agg, peaks)
+        agg_by_pii[pii_type] = agg
+        peaks_by_pii[pii_type] = peaks
+        outcomes[pii_type] = oc
+        print(
+            f"  outcome: peak L{oc['multi_seed_peak']:02d} mean_drop={oc['peak_mean_drop']:.3f} "
+            f"std={oc['peak_std_drop']:.3f} in_band={oc['in_band']} clean={oc['cleanness_pass']}"
+        )
+
+    # Persist + render.
+    run_tag = _run_tag(pii_types_to_run)
+    out_json = ROOT / "results" / "outputs" / f"layer_sweep__{alias}{run_tag}.json"
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    serialisable = {
+        "alias": alias, "hf_id": hf_id, "n_layers": n_layers, "alpha": ALPHA,
+        "n_prompts_per_seed": N_PROMPTS_PER_SEED, "seeds": SEEDS,
+        "pool_sizes": pool_sizes,
+        "outcomes": {pii: {k: v for k, v in oc.items()} for pii, oc in outcomes.items()},
+        "drops_by_pii": {
+            pii: [
+                {"prompt": d["prompt"], "vanilla": d["vanilla"], "steered": d["steered"]}
+                for d in drops_by_pii[pii]
+            ]
+            for pii in drops_by_pii
+        },
+    }
+    with out_json.open("w") as f:
+        json.dump(serialisable, f, indent=2, default=str)
+
+    fig_path = plot_sweep(alias, n_layers, agg_by_pii, outcomes)
+    render_report(alias, hf_id, n_layers, pool_sizes, seed_results_by_pii, agg_by_pii, peaks_by_pii, outcomes, fig_path)
+    print(f"\nWrote results/layer_sweep__{alias}{run_tag}.md")
+    print(f"Wrote {fig_path.relative_to(ROOT)}")
+    print(f"Wrote {out_json.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

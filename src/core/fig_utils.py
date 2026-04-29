@@ -71,13 +71,9 @@ CAPTIONS: dict[str, str] = {
         "the steering hook is applied. Peaks indicate where the target concept is most "
         "controllable. L00/L01 peaks are often pathological (generation collapse)."
     ),
-    # phones_layer_resweep/ — Phase 1.1 of main_track_plan.md
-    "drop_by_layer_phones.png": (
-        "Phones layer resweep with multi-seed protocol (n=100/seed × 3 seeds). Shaded "
-        "green = committed 0–25% depth band (L0–L4 per committed_criteria.md "
-        "§A). Navy line = multi-seed mean; band = ±1 std-dev. Outcome (A1/A2/A3) printed in title."
-    ),
-    # layer_sweep_multi_llm/ — Phase 2.1 of main_track_plan.md
+    # layer_sweep/ — consolidated entry point (pipelines.layer_sweep)
+    # Canonical Phase 2.1 multi-LLM (addresses + names): drop_by_layer__{alias}.png
+    # Phase 1.1 phones-only / names-only / addresses-only: drop_by_layer__{alias}__{pii}.png
     "drop_by_layer__llama-3-2-1b.png": (
         "Phase 2.1 multi-LLM layer sweep on Llama-3.2-1B (reference). Two subplots: "
         "addresses (left) and names (right). Shaded green = committed depth band "
@@ -96,6 +92,17 @@ CAPTIONS: dict[str, str] = {
     "drop_by_layer__mistral-7b-v0-3.png": (
         "Phase 2.1 multi-LLM layer sweep on Mistral-7B-v0.3 (32 transformer blocks). Committed "
         "bands map to L0–L8 (addresses) and L19–L27 (names). Cleanness criterion ≥0.5 dotted."
+    ),
+    "drop_by_layer__llama-3-2-1b__phones.png": (
+        "Phase 1.1 phones-only re-sweep on Llama-3.2-1B with multi-seed protocol "
+        "(n=100/seed × 3 seeds). Shaded green = committed 0–25% depth band (L0–L4 per "
+        "committed_criteria.md §A). Navy line = multi-seed mean; band = ±1 std-dev. "
+        "Outcome (A1/A2/A3) reflected in title."
+    ),
+    "drop_by_layer__llama-3-2-1b__names.png": (
+        "Names-only regression sweep on Llama-3.2-1B (max_new=80) — focused run after "
+        "the methodology fix that doubled continuation length. Shaded green = committed "
+        "60–85% depth band (§B). Same axes as the canonical Phase 2.1 right panel."
     ),
     # tone_alpha_sweep/ — Phase 1.2 of main_track_plan.md
     "judge_shift_vs_alpha.png": (

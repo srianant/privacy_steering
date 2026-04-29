@@ -1,8 +1,8 @@
 """Tests for the Presidio PII counting logic (advisor item 5 — load-bearing component #3).
 
-`layer_sweep_structural.count_target_pii` is the canonical wrapper used across
-the repo for "how many target-type entities does Presidio find in this text?"
-The function is reused by `phones_layer_resweep.py`, the audit script's PII
+`core.presidio.count_target_pii` is the canonical wrapper used across the repo
+for "how many target-type entities does Presidio find in this text?" The
+function is consumed by `pipelines.layer_sweep`, the audit script's PII
 contamination scan, and several eval scripts.
 
 Tests use canned text fixtures with known entity counts.

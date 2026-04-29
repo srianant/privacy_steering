@@ -23,6 +23,7 @@ from _root import find_project_root
 ROOT = find_project_root()
 PRIVACY_DIR = ROOT / "data" / "contrastive_pairs"
 TONE_DIR = ROOT / "data" / "tone"
+CLINICAL_PATH = ROOT / "data" / "ood_test" / "synthetic_clinical" / "notes_v2_noisy.jsonl"
 
 
 _VARIANT_SUFFIXES = {
@@ -66,6 +67,31 @@ def privacy_buckets(variant: str = "v1_rich") -> dict:
                     b["sensitive"].append(r["text_sensitive"])
                     b["anonymous"].append(r["text_anonymous"])
     return buckets
+
+
+def collect_prompts(pii_type: str, n_ood: int = 20, n_clinical: int = 12) -> list[str]:
+    """OOD prompts for a PII type — pronoun-method v1_rich + clinical-with-PHI.
+
+    Used by the legacy single-seed layer-sweep path (register_control_layer_sweep,
+    historical layer_sweep_structural). Newer multi-seed sweeps in
+    pipelines/layer_sweep.py use a richer collector (collect_pool) that
+    target-filters via Presidio and supports `--pool-cap`.
+    """
+    ood_path = PRIVACY_DIR / pii_type / "ood" / "pii_varying_v1_rich.jsonl"
+    ood_rows = [
+        json.loads(l) for l in ood_path.open()
+        if json.loads(l)["anonymization_method"] == "pronoun"
+    ]
+    prompts = [r["text_sensitive"] for r in ood_rows[:n_ood]]
+    target_span_type = {"addresses": "address", "phones": "phone", "names": "name"}.get(pii_type)
+    if target_span_type and CLINICAL_PATH.exists():
+        clin = [json.loads(l) for l in CLINICAL_PATH.open()]
+        relevant = [
+            r for r in clin
+            if any(s["type"] == target_span_type for s in r.get("phi_spans", []))
+        ]
+        prompts.extend(r["text_with_phi"][:300] for r in relevant[:n_clinical])
+    return prompts
 
 
 def tone_buckets() -> dict:
