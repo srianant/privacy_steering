@@ -48,7 +48,8 @@ import torch
 from presidio_analyzer import AnalyzerEngine
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from diagnostics_m3 import TARGET_ENTITY, collect_ood_prompts, count_target_pii
+from core.presidio import TARGET_ENTITY, count_target_pii
+from data.corpora import collect_prompts as collect_ood_prompts
 from eval_tone_steering import NEUTRAL_PROMPTS, judge_tone, load_tone_vector
 from core.fig_utils import add_interpretation, caption_for
 from llm_client import get_client

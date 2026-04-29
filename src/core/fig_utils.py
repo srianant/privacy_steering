@@ -27,7 +27,7 @@ CAPTION_FONT_SIZE_PX = 14  # PIL fallback
 # canonical output path in the source scripts). Keep these in sync with
 # `results/figs/FIGURE_INTERPRETATIONS.md`.
 CAPTIONS: dict[str, str] = {
-    # diagnostics/
+    # vector_quality_check/ — full mode (was: diagnostics/)
     "summary_L12.png": (
         "Five headline diagnostic metrics at L12 across the three corpus variants. "
         "Lower is better for Alignment, MMD², and Spearman ρ; more-negative is better "
@@ -111,7 +111,7 @@ CAPTIONS: dict[str, str] = {
         "judge-shift cleanness threshold ±1.0. Red ✗ markers = cells failing the "
         "repetition-rate guard (>0.15) or PII guard (>0)."
     ),
-    # m3_primary/
+    # vector_quality_check/ — m3-recipe mode (was: m3_primary/)
     "summary_vs_m2.png": (
         "Five headline diagnostic metrics at each PII type's own M3 steering layer (navy) "
         "vs M2 uniform-L12 (grey). Interpretation matches the L12 summary figure."
