@@ -299,7 +299,7 @@ def render_report(m5, cos_matrix, ood, m6, classifications):
     lines = [
         "# Pilot — Contrastive-Pair Context-Length Ablation",
         "",
-        "Empirical test of the §2.9 trade-off in [docs/architecture.md](../docs/architecture.md): "
+        "Empirical test of the §2.9 trade-off in [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md): "
         "minimal-context (5–10 word, roadmap-sketch style) contrastive pairs vs v1_rich (8–25 word, conversational).",
         "",
         "Plan: [`project_plan/M2_pilot_context_length.md`](../project_plan/M2_pilot_context_length.md).",

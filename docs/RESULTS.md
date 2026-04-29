@@ -2,7 +2,7 @@
 
 **Status:** 2026-04-25 · M2 complete · M3 Week-1 complete · Hybrid pilot + UMAP atlas landed · Orthogonalisation experiment + cross-corpus audit (audit + three reviewer-driven follow-ups, labelled Phase 0 + Phase 0.5 in the dossier) complete · Path B (audit-driven reframe) committed.
 
-Narrative index for what the project has found so far, with embedded headline figures and links to the detailed reports. Sibling of [docs/architecture.md](architecture.md) (which covers design and decisions). This doc is the storytelling view; the linked reports are authoritative for numbers — if a number in this summary looks stale, trust the detailed report.
+Narrative index for what the project has found so far, with embedded headline figures and links to the detailed reports. Sibling of [docs/ARCHITECTURE.md](ARCHITECTURE.md) (which covers design and decisions). This doc is the storytelling view; the linked reports are authoritative for numbers — if a number in this summary looks stale, trust the detailed report.
 
 ---
 
@@ -19,7 +19,7 @@ Narrative index for what the project has found so far, with embedded headline fi
 
 ## 1. The M3 primary recipe
 
-The per-PII-type recipe locked on 2026-04-23. This is what `src/privacy_steer_hybrid.py` steers with.
+The per-PII-type recipe locked on 2026-04-23. This is what `src/pipelines/hybrid_steer.py` steers with (CLI: `hybrid-steer`; loads `config/recipes/{alias}.toml`).
 
 | PII type | corpus | anonymisation | steering layer | Hook | OOD drop | Δ vs M2 L12 |
 |---|---|---|---:|:---:|---:|---:|
@@ -227,7 +227,7 @@ How the per-PII recipe is executed in one forward pass:
 
 Both hooks are regular forward-pass residual-stream additions; no weight modification, no gradient computation. The hybrid pilot validates that the two-hook composition passes sanity generation checks on OOD prompts for all three PII types.
 
-Full architecture diagram + run logs: [results/hybrid_steer_experiment_report.md](../results/hybrid_steer_experiment_report.md). Code: [src/privacy_steer_hybrid.py](../src/privacy_steer_hybrid.py).
+Full architecture diagram + run logs: [results/hybrid_steer_experiment_report.md](../results/hybrid_steer_experiment_report.md). Code: [src/pipelines/hybrid_steer.py](../src/pipelines/hybrid_steer.py) (CLI: `hybrid-steer`).
 
 ---
 

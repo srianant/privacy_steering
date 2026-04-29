@@ -1,6 +1,6 @@
 # Pilot — Contrastive-Pair Context-Length Ablation
 
-Empirical test of the §2.9 trade-off in [docs/architecture.md](../docs/architecture.md): minimal-context (5–10 word, roadmap-sketch style) contrastive pairs vs v1_rich rich-context (8–25 word, conversational).
+Empirical test of the §2.9 trade-off in [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md): minimal-context (5–10 word, roadmap-sketch style) contrastive pairs vs v1_rich rich-context (8–25 word, conversational).
 
 Plan: `project_plan/M2_pilot_context_length.md` (local-only; gitignored).
 Measurement layer: L12. Steering α = 2.0, norm variant, pronoun anonymisation method.

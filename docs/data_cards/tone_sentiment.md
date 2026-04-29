@@ -8,7 +8,7 @@
 
 ## Source
 - **Origin:** Hugging Face — yelp_polarity
-- **Loaded via:** src/prepare_tone_datasets.py
+- **Loaded via:** src/data/tone_dataset_prep.py
 - **Notes:** ~560k Yelp reviews, binary positive/negative label. High=label 1, low=label 0.
 - **Generation date:** 2026-04-15
 
@@ -34,7 +34,7 @@
 `text, tone_dim, polarity ('high'|'low'), source, split`
 
 ## Splits
-- in_domain 80% / ood 20% — random split with fixed seed (see src/prepare_tone_datasets.py).
+- in_domain 80% / ood 20% — random split with fixed seed (see src/data/tone_dataset_prep.py).
 
 ## Quality checks
 - Length-balance between polarities varies by dim (formality: high=135c / low=43c — intrinsic asymmetry; sentiment: balanced). See results/eda_report.md.
@@ -50,7 +50,7 @@
 
 ## Reproduction
 ```
-python src/prepare_tone_datasets.py --per-polarity 125
+python -m data.tone_dataset_prep --per-polarity 125
 ```
 
 ## Changelog

@@ -8,7 +8,7 @@
 
 ## Source
 - **Origin:** {synthetic / HF dataset ID / MTSamples / etc.}
-- **Generation method:** {e.g., Claude sonnet-4-5 via src/generate_pii_pairs.py; model ID, temperature, seed}
+- **Generation method:** {e.g., Claude sonnet-4-5 via src/data/pii_generator.py; model ID, temperature, seed}
 - **Generation date:** {YYYY-MM-DD}
 - **Prompts:** {path to prompt file or commit hash}
 

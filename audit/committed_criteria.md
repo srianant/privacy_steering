@@ -156,3 +156,28 @@ For each of the six (priv ∈ {addresses, names, phones} × tone ∈ {formality,
 | §A — Phase 1.1 phones | (verifiable post-commit via `git log`) | locked, awaiting Phase 1.1 execution |
 | §B — Phase 2.1 multi-LLM | (verifiable post-commit via `git log`) | locked, awaiting Phase 2.1 execution |
 | §C — Phase 2.4 vendor closure | (verifiable post-commit via `git log`) | locked, awaiting Phase 2.4 execution |
+
+---
+
+## §D Path-rename addendum (2026-04-29)
+
+**Not a retroactive amendment to §A/§B/§C** — those sections remain locked verbatim as committed in `ce1571a` per Procedural rule 1. This addendum documents that Phase 6 + Phase 9 of the src/ structure refactor renamed the result files §A/§B reference. The procedural integrity is unchanged: the criteria-commit timestamp still predates every per-experiment result file, regardless of the new filename. Use the rewritten paths below when running the §A.4 / §B.4 / §C.4 audit-trail commands.
+
+| §A/§B/§C original path | New path (post-Phase 6 / Phase 9) |
+|---|---|
+| `results/phones_layer_resweep.md` | `results/layer_sweep__llama-3-2-1b__phones.md` |
+| `results/layer_sweep_structural__{llama-3-1-8b,qwen-2.5-7b,mistral-7b-v0.3}.md` | `results/layer_sweep__{llama-3-1-8b,qwen-2-5-7b,mistral-7b-v0-3}.md` |
+| `results/layer_sweep_structural.md` (1B reference, historical) | unchanged (pre-Phase 6 file kept as-is) |
+
+Updated rule §4 audit-trail command:
+
+```bash
+git log --follow \
+  audit/committed_criteria.md \
+  results/layer_sweep__llama-3-2-1b__phones.md \
+  results/layer_sweep__llama-3-1-8b.md
+```
+
+Should show this criteria-commit's commit predating each result file. The
+`--follow` flag traces filename history, so the rename does not break the
+ordering check.

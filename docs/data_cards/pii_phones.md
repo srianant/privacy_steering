@@ -7,10 +7,10 @@
 - **Purpose:** Contrastive PII pairs for steering-vector extraction (RQ1, RQ2) — pii_type='phones'.
 
 ## Source
-- **Origin:** Synthetic — generated via claude-sonnet-4-5-20250929 through src/generate_pii_pairs.py
+- **Origin:** Synthetic — generated via claude-sonnet-4-5-20250929 through src/data/pii_generator.py
 - **Generation date:** 2026-04-15
 - **Generator config:** config/llm.toml (provider=anthropic at generation time)
-- **Prompt template:** embedded in src/generate_pii_pairs.py (PII_TYPES['phones'])
+- **Prompt template:** embedded in src/data/pii_generator.py (PII_TYPES['phones'])
 
 ## Licence
 - **Licence:** Synthetic data — no external licence. Generated under Anthropic API terms.
@@ -63,9 +63,9 @@
 
 ## Reproduction
 ```
-python src/generate_pii_pairs.py --pii-type phones --n 80 --split in_domain --disent pii_varying
-python src/generate_pii_pairs.py --pii-type phones --n 30 --split ood --disent pii_varying
-python src/generate_pii_pairs.py --pii-type phones --n 40 --split in_domain --disent pii_fixed --fixed-pii "<value>"
+python -m data.pii_generator --pii-type phones --n 80 --split in_domain --disent pii_varying
+python -m data.pii_generator --pii-type phones --n 30 --split ood --disent pii_varying
+python -m data.pii_generator --pii-type phones --n 40 --split in_domain --disent pii_fixed --fixed-pii "<value>"
 ```
 
 ## Changelog

@@ -10,7 +10,7 @@ training corpus?*
 
 **M2 complete · M3 Week-1 complete.**
 
-Per-PII-type recipe locked (see [docs/architecture.md §2.10](docs/architecture.md)):
+Per-PII-type recipe locked (see [docs/ARCHITECTURE.md §2.10](docs/ARCHITECTURE.md)):
 
 | PII type | corpus | anonymisation | layer | OOD drop | Δ vs M2 L12 |
 |---|---|---|---:|---:|---:|
@@ -47,33 +47,59 @@ three-way audit in
 ## Repo tour
 
 ```
-src/          paired Python modules (extraction, diagnostics, pilots, baselines, hybrid)
-notebooks/    thin .ipynb wrappers kept in lock-step with src/*.py
-results/      reports + figures (figs/diagnostics/, figs/m3_primary/, figs/sae/, figs/tone/ ...)
-docs/         architecture, manuscript drafts, data cards
-data/         generated contrastive pairs + OOD clinical notes
-vectors/      steering vectors (LFS-tracked); activation cache is gitignored
-baselines/    LoRA checkpoints + prompt templates for the 4-baseline comparison
-config/       llm.toml — provider/model selection for generation
-project_plan/ milestone plans (local-only; gitignored)
-reports/      advisor-facing + scratch HTML renders (local-only; gitignored)
+src/                         package directory; subpackages and shared helpers
+  core/                        backbone loader, hooks, activations, presidio, fig utils
+  data/                        corpus loaders + generators
+  metrics/                     M1–M6 + repetition / leakage helpers
+  pipelines/                   layer_sweep, vector_quality_check, hybrid_steer, ...
+  audit/                       corpus_audit, pavlick_survival, register_control
+  eval/                        baselines, names_rework, tone_steering, composability
+  sae/                         probe, feature_ablation, umap_atlas, disentanglement_figs
+  viz/                         pure plotting (vector_viz, architecture_diagram)
+  config_io.py, llm_client.py, _root.py, _types.py
+cli/                         thin shims for setuptools console scripts
+notebooks/                   runners.ipynb (active); _archived/ holds per-script
+                             notebooks frozen for reproducibility audit
+config/                      model.toml + llm.toml + recipes/<alias>.toml
+results/                     reports + figures (figs/{vector_quality_check,layer_sweep,
+                             sae,tone_alpha_sweep,register_control,orthogonalization,...})
+docs/                        architecture, manuscript drafts, data cards
+data/                        generated contrastive pairs + OOD clinical notes
+vectors/                     steering vectors (LFS-tracked); activation cache gitignored
+baselines/                   LoRA checkpoints + prompt templates for the 4-baseline comparison
+tests/                       fast suite + slow reproduction-gate; CI runs `-m "not slow"`
+project_plan/                milestone plans (local-only; gitignored)
+reports/                     advisor-facing + scratch HTML renders (local-only; gitignored)
+reproduce.py                 end-to-end harness (smoke / recipe / hybrid / full scopes)
 ```
+
+Install editable for the console scripts (`extract-vectors`, `layer-sweep`,
+`vector-quality-check`, `hybrid-steer`, ...): `pip install -e .`.
 
 ## Reproduce the headline audit
 
 ```bash
 # activate env (requires Python ≥ 3.11; HF auth for meta-llama/Llama-3.2-1B;
 # activation caches must already be on disk — see Environment notes below)
-python src/diagnostics.py --variant triple
+pip install -e .
+vector-quality-check --mode full --variants v0_minimal,v1_rich,v2_noisy
+# Equivalent: python -m pipelines.vector_quality_check --mode full --variants ...
 ```
 
-Writes [`results/diagnostics_v0_vs_v1_vs_v2.md`](results/diagnostics_v0_vs_v1_vs_v2.md)
-and 7 PNGs under [`results/figs/diagnostics/`](results/figs/diagnostics/).
+Writes
+[`results/vector_quality_check__llama-3-2-1b__full.md`](results/) plus PNGs
+under [`results/figs/vector_quality_check/`](results/figs/). The headline
+figures embedded above are from the historical `diagnostics.py` run that
+produced [`results/diagnostics_v0_vs_v1_vs_v2.md`](results/diagnostics_v0_vs_v1_vs_v2.md);
+the new pipeline writes the same content at the new path scheme.
+
+For the staged reproduction harness (smoke / recipe / hybrid / full scopes)
+run `python reproduce.py --scope hybrid`.
 
 ## Documentation index
 
 - [docs/RESULTS.md](docs/RESULTS.md) — **results summary** (start here for findings; embeds headline figures and links to every detailed report)
-- [docs/architecture.md](docs/architecture.md) — architecture, corpus variants, 6-metric audit, M3 Week-1 updates, decision log
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — architecture, corpus variants, 6-metric audit, M3 Week-1 updates, decision log
 - [docs/manuscript/methods.md](docs/manuscript/methods.md) · [docs/manuscript/datasets.md](docs/manuscript/datasets.md) — manuscript drafts
 - [docs/data_cards/](docs/data_cards/) — per-corpus data cards
 
@@ -86,5 +112,5 @@ and 7 PNGs under [`results/figs/diagnostics/`](results/figs/diagnostics/).
 - LLM provider for corpus generation configured in
   [config/llm.toml](config/llm.toml) (Anthropic / OpenAI / local `mlx-lm`).
 - OOD clinical eval uses a synthetic set pending PhysioNet DUA approval for
-  MIMIC-IV-Note (see [docs/architecture.md §3.4](docs/architecture.md) for the
+  MIMIC-IV-Note (see [docs/ARCHITECTURE.md §3.4](docs/ARCHITECTURE.md) for the
   conditional integration plan).

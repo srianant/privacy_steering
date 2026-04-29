@@ -8,7 +8,7 @@
 
 ## Source
 - **Scaffold:** harishnair04/mtsamples (HF) — 4,999 transcribed sample clinical notes.
-- **PHI injector:** claude-sonnet-4-5 via src/generate_synthetic_clinical.py
+- **PHI injector:** claude-sonnet-4-5 via src/data/synthetic_clinical.py
 - **Generation date:** 2026-04-15
 
 ## Licence
@@ -48,7 +48,7 @@
 
 ## Reproduction
 ```
-python src/generate_synthetic_clinical.py --n 200 --seed 7
+python -m data.synthetic_clinical --n 200 --seed 7
 ```
 
 ## Changelog
