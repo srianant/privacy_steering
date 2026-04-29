@@ -36,7 +36,6 @@ import time
 from pathlib import Path
 
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from _root import find_project_root  # noqa: E402
 
@@ -45,6 +44,13 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from config_io import resolve as resolve_model, vec_bucket_suffix  # noqa: E402
 from data.corpora import privacy_buckets, tone_buckets, load_jsonl  # noqa: E402
+from core.activations import (  # noqa: E402
+    forward_batch,
+    get_activations_cached as _get_activations_cached_lib,
+    mean_diff_variants,
+    save_per_layer,
+)
+from core.llm_loader import load_model as _load_model_lib  # noqa: E402
 
 # Module-level state — set by main() based on --model CLI flag. Older callers
 # (notebook wrappers, downstream scripts) that import MODEL_ID etc. without
@@ -73,95 +79,24 @@ def _set_model(alias: str | None) -> dict:
 
 
 def load_model():
-    """Return (model, tokenizer) for the currently selected model alias."""
-    tok = AutoTokenizer.from_pretrained(MODEL_ID)
-    if tok.pad_token is None:
-        tok.pad_token = tok.eos_token
-    model = AutoModelForCausalLM.from_pretrained(MODEL_ID, torch_dtype=DTYPE, device_map=DEVICE)
-    model.eval()
-    return model, tok
-
-
-@torch.no_grad()
-def forward_batch(texts: list[str], model, tok, token_pos: str, batch_size: int = 16) -> torch.Tensor:
-    """Run the model and return per-text activations at every hidden-state layer.
-
-    Returns a (N, n_layers, hidden_dim) fp32 tensor on CPU.  For Llama-3.2-1B
-    n_layers = 17 (embedding + 16 transformer blocks). token_pos selects how to
-    collapse the sequence dimension T:
-      'last' -> hidden state at the last non-pad position
-      'mean' -> attention-masked mean across all non-pad positions
-    Padding truncates at 128 tokens — safe for our <= ~130-char sentences.
-    """
-    all_acts: list[torch.Tensor] = []
-    for i in range(0, len(texts), batch_size):
-        chunk = texts[i : i + batch_size]
-        enc = tok(chunk, return_tensors="pt", padding=True, truncation=True, max_length=128).to(DEVICE)
-        out = model(**enc, output_hidden_states=True)
-        hs = torch.stack(out.hidden_states, dim=1)  # (B, L, T, H)
-        mask = enc["attention_mask"].unsqueeze(1).unsqueeze(-1).to(hs.dtype)
-        if token_pos == "last":
-            last_idx = enc["attention_mask"].sum(dim=1) - 1
-            b_idx = torch.arange(hs.size(0), device=hs.device)
-            picked = hs[b_idx, :, last_idx, :]
-        elif token_pos == "mean":
-            picked = (hs * mask).sum(dim=2) / mask.sum(dim=2).clamp(min=1)
-        else:
-            raise ValueError(f"Unknown token_pos: {token_pos}")
-        all_acts.append(picked.float().cpu())
-    return torch.cat(all_acts, dim=0)
+    """Return (model, tokenizer) — alias-aware via config_io. Thin shim
+    over core.llm_loader.load_model that uses the module-level MODEL_ALIAS
+    set by _set_model()."""
+    return _load_model_lib(MODEL_ALIAS)
 
 
 def get_activations_cached(name: str, texts: list[str], model, tok, token_pos: str) -> torch.Tensor:
-    """Return cached activations if shape matches, otherwise recompute and overwrite.
-
-    Shape mismatch (cached N != current len(texts)) triggers recompute — protects
-    against stale caches when the underlying dataset changed."""
-    ACT_CACHE.mkdir(parents=True, exist_ok=True)
-    cache_path = ACT_CACHE / f"{name}__{token_pos}.pt"
-    if cache_path.exists():
-        cached = torch.load(cache_path, weights_only=True)
-        if cached.size(0) == len(texts):
-            return cached
-        print(f"  [cache miss] {cache_path.name}: cached N={cached.size(0)} vs current N={len(texts)}; recomputing")
-    acts = forward_batch(texts, model, tok, token_pos)
-    torch.save(acts, cache_path)
-    return acts
+    """Module-level wrapper that supplies the device from current MODEL_ALIAS."""
+    return _get_activations_cached_lib(name, texts, model, tok, token_pos, device=DEVICE)
 
 
-def mean_diff_variants(pos_acts: torch.Tensor, neg_acts: torch.Tensor) -> dict[str, torch.Tensor]:
-    """Compute the three steering-vector variants per layer.
-
-    Inputs are (N_pos, L, H) and (N_neg, L, H). Returns a dict with:
-      raw   = mean(pos) - mean(neg)                            shape (L, H)
-      norm  = raw / ||raw||  per layer                         shape (L, H)
-      meanc = raw with the component along the batch centroid direction removed,
-              where centroid = 0.5 * (mean(pos) + mean(neg))   shape (L, H)
-    """
-    p_mean = pos_acts.mean(dim=0)
-    n_mean = neg_acts.mean(dim=0)
-    raw = p_mean - n_mean
-    norms = raw.norm(dim=-1, keepdim=True).clamp(min=1e-8)
-    unit_norm = raw / norms
-    centroid = 0.5 * (p_mean + n_mean)
-    c_unit = centroid / centroid.norm(dim=-1, keepdim=True).clamp(min=1e-8)
-    proj = (raw * c_unit).sum(dim=-1, keepdim=True) * c_unit
-    meanc = raw - proj
-    return {"raw": raw, "norm": unit_norm, "meanc": meanc}
-
-
-def save_per_layer(vectors: dict[str, torch.Tensor], out_dir: Path) -> None:
-    """Write one .pt per (variant, layer). `.clone()` avoids saving the whole
-    parent tensor storage along with each slice."""
-    out_dir.mkdir(parents=True, exist_ok=True)
-    n_layers = vectors["raw"].size(0)
-    for variant, v in vectors.items():
-        for layer in range(n_layers):
-            torch.save(v[layer].clone(), out_dir / f"layer_{layer:02d}_{variant}.pt")
-
-
+# forward_batch / mean_diff_variants / save_per_layer extracted to
+# src/core/activations.py during Phase 5; load_model extracted to
+# src/core/llm_loader.py. Imports above bring them back into this module's
+# namespace so existing internal callers don't need updating.
+#
 # load_jsonl, privacy_buckets, tone_buckets, _VARIANT_SUFFIXES extracted to
-# src/data/corpora.py during Phase 3 of the structure refactor.
+# src/data/corpora.py during Phase 3.
 
 
 def ablate_token_positions(model, tok, n_pairs: int = 50) -> str:
