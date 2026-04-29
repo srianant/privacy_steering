@@ -1,15 +1,15 @@
-# Pre-Registration — Phase 1.1 (Phones) + Phase 2.1 (Multi-Model) + Phase 2.4 (Vendor Closure)
+# Criteria Commit — Phase 1.1 (Phones) + Phase 2.1 (Multi-LLM) + Phase 2.4 (Vendor Closure)
 
 **Drafted:** 2026-04-28.
-**Committed before any compute runs:** verifiable via `git log` against `results/phones_layer_resweep.md`, `results/layer_sweep_structural__{model}.md`, and the v3 ensemble corpus + audit reruns. If any of those result-file timestamps predate this file's commit, the pre-registration is invalidated for that scope.
+**Committed before any compute runs:** verifiable via `git log` against `results/phones_layer_resweep.md`, `results/layer_sweep_structural__{model}.md`, and the v3 ensemble corpus + audit reruns. If any of those result-file timestamps predate this file's commit, the criteria commit is invalidated for that scope.
 
 ---
 
-## What pre-registration is and why this file exists
+## What criteria commit is and why this file exists
 
 This file records the hypotheses, predicted results, cleanness criteria, and pre-committed failure-mode outcomes for three experimental scopes in [`main_track_plan.md`](main_track_plan.md) — **before** the experiments run. The output of the experiments will be interpreted *only* against the criteria below; post-hoc layer-cherry-picking, threshold-tweaking, or band-redefinition are explicitly forbidden.
 
-The standard reviewer test: `git log --follow main_track_phase2_1_preregistration.md` should show its first commit *before* the corresponding result files. Without that ordering, this file is an after-the-fact rationalisation, not a pre-registration.
+The standard reviewer test: `git log --follow committed_criteria.md` should show its first commit *before* the corresponding result files. Without that ordering, this file is an after-the-fact rationalisation, not a criteria commit.
 
 The procedural protection: commit this file in a single isolated commit before triggering Phase 1.1, Phase 2.1, or Phase 2.4 compute. Do not amend it after results land. If predictions need revision (e.g., post-1B-result information feeds into Phase 2.1 8B predictions), record the revision as a *new section* below the original prediction, with a separate commit and timestamp.
 
@@ -52,11 +52,11 @@ Peak layer L_p ∈ {L0, L1, L2, L3, L4}.
 
 ---
 
-## §B — Phase 2.1 multi-model layer recipe transferability
+## §B — Phase 2.1 multi-LLM layer recipe transferability
 
 ### The claim being defended (Definition C)
 
-> *"The per-PII layer-finding procedure generalises across model scales: surface-structural PII (addresses, phones if §A outcome A1 fires) suppresses at low relative depth (~19%); semantic PII (names) suppresses at high relative depth (~75%). The procedure reproducibly identifies the same per-PII depth band across {Llama-3.2-1B, Llama-3-8B, Qwen-2.5-7B, Mistral-7B-v0.3}; the model-specific layer indices follow relative-depth scaling."*
+> *"The per-PII layer-finding procedure generalises across model scales: surface-structural PII (addresses, phones if §A outcome A1 fires) suppresses at low relative depth (~19%); semantic PII (names) suppresses at high relative depth (~75%). The procedure reproducibly identifies the same per-PII depth band across {Llama-3.2-1B, Llama-3.1-8B, Qwen-2.5-7B, Mistral-7B-v0.3}; the model-specific layer indices follow relative-depth scaling."*
 
 This is **not** a claim about absolute layer indices ("L03 transfers"). It is a claim about the procedure: the layer-finding methodology, applied to a new model, identifies the recipe-relevant layers in pre-specified depth bands.
 
@@ -65,11 +65,11 @@ This is **not** a claim about absolute layer indices ("L03 transfers"). It is a 
 | model | layers | tokenizer vocab | residual dim | head count |
 |---|---:|---:|---:|---:|
 | Llama-3.2-1B (reference) | 16 | 128k | 2048 | 32 |
-| Llama-3-8B | 32 | 128k | 4096 | 32 |
+| Llama-3.1-8B | 32 | 128k | 4096 | 32 |
 | Qwen-2.5-7B | 28 | 152k | 3584 | 28 |
 | Mistral-7B-v0.3 | 32 | 32k | 4096 | 32 |
 
-### Pre-registered depth-band predictions
+### Committed depth-band predictions
 
 | PII | predicted depth band | 1B (16L) | 8B (32L) | Qwen-7B (28L) | Mistral-7B (32L) |
 |---|---|---:|---:|---:|---:|
@@ -90,16 +90,16 @@ Identical to §A:
 
 | outcome | condition | narrowed claim |
 |---|---|---|
-| **B1 — Full transfer** | All 3 PII × 3 non-1B models land in their pre-registered depth bands with cleanness criterion met | Definition C claim defended in full; manuscript headline as written. |
-| **B2 — Partial transfer (PII-axis)** | One or two PII types fail across one or more models | Multi-model claim narrows to which PII types transferred. The failed PII type is `§Limitations` ("recipe transferability for {x} is 1B-specific"). |
-| **B3 — Partial transfer (model-axis)** | One or two non-1B models fail across one or more PII types | Multi-model claim narrows to which models transferred. The failed model is `§Limitations` ("recipe transferability does not extend to {x}, possibly due to {hypothesis: head structure / GQA / etc.}"). |
+| **B1 — Full transfer** | All 3 PII × 3 non-1B models land in their committed depth bands with cleanness criterion met | Definition C claim defended in full; manuscript headline as written. |
+| **B2 — Partial transfer (PII-axis)** | One or two PII types fail across one or more models | Multi-LLM claim narrows to which PII types transferred. The failed PII type is `§Limitations` ("recipe transferability for {x} is 1B-specific"). |
+| **B3 — Partial transfer (model-axis)** | One or two non-1B models fail across one or more PII types | Multi-LLM claim narrows to which models transferred. The failed model is `§Limitations` ("recipe transferability does not extend to {x}, possibly due to {hypothesis: head structure / GQA / etc.}"). |
 | **B4 — Relative-depth band hits but cleanness fails** | Peaks land in band but with drop <0.5 or std-dev >0.10 | Recipe transferability *bound below* — *"the procedure identifies the right band but suppression strength is model-dependent"* — still publishable as a scaling-effect finding. |
 | **B5 — Predictive scaling fails** | Peaks land in band but >1 layer divergent from the depth-percentage prediction | Recipe becomes per-model empirical, not predictive. Definition C narrows to *"per model the procedure works, but the relative-depth scaling principle does not predict ahead of time"*. |
-| **B6 — Full failure** | All non-1B models fail | Multi-model claim collapses; main-track ambition reduces to 1B + audit + tests + comprehensive eval; venue still main-track but contribution scope smaller. |
+| **B6 — Full failure** | All non-1B models fail | Multi-LLM claim collapses; main-track ambition reduces to 1B + audit + tests + comprehensive eval; venue still main-track but contribution scope smaller. |
 
 ### Phones SAE caveat (locked, not subject to outcome variation)
 
-`chanind/sae-llama-3.2-1b-topk-res` is **Llama-3.2-1B-only**. Multi-model phones uses dense-CAA only. The phones SAE monosemanticity finding (9/10 features at L08 and L12) stays a 1B-only claim. Manuscript `§Limitations` entry: *"Multi-scale SAE replication is future work; whether comparable monosemantic features arise at 8B and 7B is open and requires per-model SAE pretraining (12–24h compute per model), which we leave to future work."*
+`chanind/sae-llama-3.2-1b-topk-res` is **Llama-3.2-1B-only**. Multi-LLM phones uses dense-CAA only. The phones SAE monosemanticity finding (9/10 features at L08 and L12) stays a 1B-only claim. Manuscript `§Limitations` entry: *"Multi-scale SAE replication is future work; whether comparable monosemantic features arise at 8B and 7B is open and requires per-model SAE pretraining (12–24h compute per model), which we leave to future work."*
 
 ---
 
@@ -109,7 +109,7 @@ Identical to §A:
 
 The audit's load-bearing mechanisms (PII contamination, length asymmetry, PROPN asymmetry, register-prompt asymmetry) are upstream of LLM choice. Therefore the cosine-inflation finding from `audit/data_audit.md` should be reproducible when privacy contrastive corpora are generated by an ensemble (Claude + GPT-4o + Gemini at 33% each) instead of single-vendor.
 
-### Pre-registered criteria
+### Committed criteria
 
 For each of the six (priv ∈ {addresses, names, phones} × tone ∈ {formality, politeness, sentiment}) cells:
 
@@ -133,16 +133,16 @@ For each of the six (priv ∈ {addresses, names, phones} × tone ∈ {formality,
 1. **No retroactive amendments.** This file is committed in an isolated commit before any of the gated compute starts. Subsequent commits may add new sections (§D, §E, etc.) for later experiments, but never modify §A, §B, or §C after the corresponding compute has run.
 2. **Result-file timestamps must postdate this file.** Specifically:
    - `results/phones_layer_resweep.md` (Phase 1.1 output) ⏰ after this file's commit.
-   - `results/layer_sweep_structural__{llama-3-8b,qwen-2.5-7b,mistral-7b-v0.3}.md` (Phase 2.1 outputs) ⏰ after this file's commit.
+   - `results/layer_sweep_structural__{llama-3-1-8b,qwen-2.5-7b,mistral-7b-v0.3}.md` (Phase 2.1 outputs) ⏰ after this file's commit.
    - Phase 2.4 v3 ensemble outputs (re-extracted vectors + audit rerun) ⏰ after this file's commit.
-3. **Manuscript citations.** Every outcome reported in the manuscript Methods section must cite this file's section (`§A`, `§B`, or `§C`) and the specific outcome label that fired. Reviewers should be able to verify the pre-registration commit predates the experiment.
-4. **`git log` audit trail.** A single command — `git log --follow project_plan/main_track_phase2_1_preregistration.md results/phones_layer_resweep.md results/layer_sweep_structural__llama-3-8b.md` — should show this pre-registration's commit predating every result file. If it doesn't, the pre-registration is invalid for that result.
+3. **Manuscript citations.** Every outcome reported in the manuscript Methods section must cite this file's section (`§A`, `§B`, or `§C`) and the specific outcome label that fired. Reviewers should be able to verify the criteria commit commit predates the experiment.
+4. **`git log` audit trail.** A single command — `git log --follow audit/committed_criteria.md results/phones_layer_resweep.md results/layer_sweep_structural__llama-3-1-8b.md` — should show this criteria commit's commit predating every result file. If it doesn't, the criteria commit is invalid for that result.
 
 ---
 
 ## Cross-references
 
-- [`main_track_plan.md`](main_track_plan.md) — Phase 1.1, Phase 2.1, Phase 2.4. Each phase cites this file's corresponding section as its pre-registration.
+- [`main_track_plan.md`](main_track_plan.md) — Phase 1.1, Phase 2.1, Phase 2.4. Each phase cites this file's corresponding section as its criteria commit.
 - [`M3_plan.md`](M3_plan.md) §4.2 — phones layer resweep catalog item; cites §A.
 - [`advisory_feedback.txt`](advisory_feedback.txt) — advisor item 1 (phones) gates §A; advisor item 3 (single-model) gates §B; advisor item 4 (single-vendor) gates §C.
 - [`audit/data_audit.md`](../audit/data_audit.md) — the cosine measurements §C predicts will replicate under ensemble generation.
@@ -154,5 +154,5 @@ For each of the six (priv ∈ {addresses, names, phones} × tone ∈ {formality,
 | section | committed before corresponding compute? | status |
 |---|---|---|
 | §A — Phase 1.1 phones | (verifiable post-commit via `git log`) | locked, awaiting Phase 1.1 execution |
-| §B — Phase 2.1 multi-model | (verifiable post-commit via `git log`) | locked, awaiting Phase 2.1 execution |
+| §B — Phase 2.1 multi-LLM | (verifiable post-commit via `git log`) | locked, awaiting Phase 2.1 execution |
 | §C — Phase 2.4 vendor closure | (verifiable post-commit via `git log`) | locked, awaiting Phase 2.4 execution |
