@@ -82,7 +82,7 @@ and 7 PNGs under [`results/figs/diagnostics/`](results/figs/diagnostics/).
 - Python ≥ 3.11, PyTorch with MPS backend (tested on Apple M4 Max).
 - Model: `meta-llama/Llama-3.2-1B` (requires `huggingface-cli login`).
 - SAE: `chanind/sae-llama-3.2-1b-topk-res` (used in
-  [src/sae_probe.py](src/sae_probe.py)).
+  [src/sae/probe.py](src/sae/probe.py)).
 - LLM provider for corpus generation configured in
   [config/llm.toml](config/llm.toml) (Anthropic / OpenAI / local `mlx-lm`).
 - OOD clinical eval uses a synthetic set pending PhysioNet DUA approval for

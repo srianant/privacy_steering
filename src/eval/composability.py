@@ -26,7 +26,7 @@ Outputs:
     results/figs/step0/per_sentence_pii_baseline.png
 
 Usage:
-    python src/step0_composability_audit.py
+    python src/eval/composability.py
 """
 
 from __future__ import annotations
@@ -49,7 +49,8 @@ L12_LAYER_IDX = 11
 V_ADDR_L03 = _vec_path("addresses", "pronoun", "v0_minimal", 3, "llama-3-2-1b")
 V_NAMES_L12 = _vec_path("names", "multi_pronoun", "v1_multipronoun", 12, "llama-3-2-1b")
 
-ROOT = Path(__file__).resolve().parents[1]
+from _root import find_project_root  # noqa: E402
+ROOT = find_project_root()
 TONE_VEC_DIR = ROOT / "vectors" / "tone"
 OUT_MD = ROOT / "results" / "step0_composability_audit.md"
 FIGS = ROOT / "results" / "figs" / "step0"
@@ -455,7 +456,7 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
     lines.append("# 5  Reproduction")
     lines.append("")
     lines.append("```")
-    lines.append("python src/step0_composability_audit.py")
+    lines.append("python src/eval/composability.py")
     lines.append("```")
     lines.append("")
     lines.append("Artefacts: this markdown; `results/figs/step0/*.png`; "

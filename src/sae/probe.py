@@ -4,8 +4,8 @@ Primary path: chanind/sae-llama-3.2-1b-topk-res (TopK k=10, d_sae=16384,
 Llama-3.2-1B resid_post; 15 layers available: blocks.0 .. blocks.14).
 
 Usage:
-    python src/sae_probe.py --n-pairs 80 --pii-type names
-    python src/sae_probe.py --n-pairs 80 --pii-type names --layer 12
+    python src/sae/probe.py --n-pairs 80 --pii-type names
+    python src/sae/probe.py --n-pairs 80 --pii-type names --layer 12
 """
 
 from __future__ import annotations
@@ -17,7 +17,8 @@ from pathlib import Path
 import torch
 from sae_lens import SAE, HookedSAETransformer
 
-ROOT = Path(__file__).resolve().parents[1]
+from _root import find_project_root  # noqa: E402
+ROOT = find_project_root()
 PRIVACY_DIR = ROOT / "data" / "contrastive_pairs"
 OUT_DIR = ROOT / "results" / "sae_probe"
 

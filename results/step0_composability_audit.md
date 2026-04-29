@@ -109,7 +109,7 @@ For each of the six tone-variant inputs, the current hybrid pipeline was run (si
 # 5  Reproduction
 
 ```
-python src/step0_composability_audit.py
+python src/eval/composability.py
 ```
 
 Artefacts: this markdown; `results/figs/step0/*.png`; `results/outputs/step0_composability_audit.json` (the full structured dict containing geometry + per-sentence results).

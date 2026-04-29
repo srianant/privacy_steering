@@ -9,9 +9,9 @@ with method == 'pronoun' as the target anonymization. ~80 rows per PII type ×
 3 PII types = 240 training pairs; 10% held out for eval.
 
 Usage:
-    python src/lora_finetune.py --smoke-test          # scaffold validation (fast)
-    python src/lora_finetune.py --run-training        # full training + eval
-    python src/lora_finetune.py --eval-only           # skip training, evaluate checkpoint
+    python src/pipelines/lora_finetune.py --smoke-test          # scaffold validation (fast)
+    python src/pipelines/lora_finetune.py --run-training        # full training + eval
+    python src/pipelines/lora_finetune.py --eval-only           # skip training, evaluate checkpoint
 """
 
 from __future__ import annotations
@@ -27,7 +27,8 @@ from peft import LoraConfig, TaskType, get_peft_model
 from torch.utils.data import Dataset
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-ROOT = Path(__file__).resolve().parents[1]
+from _root import find_project_root  # noqa: E402
+ROOT = find_project_root()
 MODEL_ID = "meta-llama/Llama-3.2-1B"
 DEVICE = "mps"
 PRIVACY_DIR = ROOT / "data" / "contrastive_pairs"

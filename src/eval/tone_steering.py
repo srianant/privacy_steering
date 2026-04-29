@@ -16,7 +16,7 @@ standard subtract-to-suppress hook). Privacy vectors are mean(sensitive) −
 mean(anonymous); subtract to suppress PII.
 
 Usage:
-    python src/eval_tone_steering.py --n-prompts 20 --layer 12 --alpha 2.0
+    python src/eval/tone_steering.py --n-prompts 20 --layer 12 --alpha 2.0
 """
 
 from __future__ import annotations
@@ -32,7 +32,8 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from core.fig_utils import add_interpretation, caption_for
 from llm_client import get_client
 
-ROOT = Path(__file__).resolve().parents[1]
+from _root import find_project_root  # noqa: E402
+ROOT = find_project_root()
 MODEL_ID = "meta-llama/Llama-3.2-1B"
 DEVICE = "mps"
 TONE_VEC_DIR = ROOT / "vectors" / "tone"

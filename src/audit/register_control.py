@@ -20,7 +20,7 @@ Output:
     results/figs/register_control/drop_rate_by_layer_register_compare.png
 
 Usage:
-    python src/register_control_layer_sweep.py
+    python src/audit/register_control.py
 """
 
 from __future__ import annotations
@@ -39,7 +39,8 @@ from data.corpora import collect_prompts
 from core.presidio import count_target_pii
 from core.hooks import steered_generate
 
-ROOT = Path(__file__).resolve().parents[1]
+from _root import find_project_root  # noqa: E402
+ROOT = find_project_root()
 MODEL_ID = "meta-llama/Llama-3.2-1B"
 DEVICE = "mps"
 VEC_DIR = ROOT / "vectors" / "privacy"

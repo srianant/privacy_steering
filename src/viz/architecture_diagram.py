@@ -4,7 +4,7 @@ Pure matplotlib — draws Llama-3.2-1B's 16 decoder blocks as a vertical stack,
 highlights L03 and L12 where the two forward hooks attach, and annotates each
 hook with its operation. Regenerate with:
 
-    python src/_draw_hybrid_architecture.py
+    python src/viz/architecture_diagram.py
 """
 
 from __future__ import annotations
@@ -16,7 +16,8 @@ import matplotlib.pyplot as plt
 
 from core.fig_utils import add_interpretation
 
-ROOT = Path(__file__).resolve().parents[1]
+from _root import find_project_root  # noqa: E402
+ROOT = find_project_root()
 OUT = ROOT / "results" / "figs" / "hybrid_architecture.png"
 
 

@@ -2,7 +2,7 @@
 
 Sparse-autoencoder probe of the **privacy concept** inside Llama-3.2-1B's mid-stack residual, pulling together every `results/sae_probe/probe_*.md` into a single RQ4 story for the ACL interpretability venue. This is the per-concept monosemanticity check that sits alongside the dense-CAA overfitting audit in [`diagnostics_v0_vs_v1_vs_v2.md`](diagnostics_v0_vs_v1_vs_v2.md).
 
-- **Paired code:** raw probes in [`src/sae_probe.py`](../src/sae_probe.py); figure renderer for this report in [`src/_sae_disentanglement_figs.py`](../src/_sae_disentanglement_figs.py).
+- **Paired code:** raw probes in [`src/sae/probe.py`](../src/sae/probe.py); figure renderer for this report in [`src/sae/disentanglement_figs.py`](../src/sae/disentanglement_figs.py).
 - **Paired notebook:** [`notebooks/sae_probe.ipynb`](../notebooks/sae_probe.ipynb).
 
 ## Figures
@@ -75,7 +75,7 @@ This is the result that validates the "SAE-as-better-lens" claim the advisor fla
 
 and rank by δ. The top-20 per cell are saved to a `.pt` and summarised (along with max-activating token contexts from the sensitive set) in the paired markdown file. Candidate "privacy features" are those with the largest positive δ: they fire on the sensitive prompt but not its pronoun-anonymised counterpart.
 
-**Monosemanticity evidence.** For each top-20 feature we record its three highest max-activations on the sensitive set alongside a 5-token context window. This is the only monosemanticity signal available without re-running the probe (which costs ≈30 min on MPS). We classify each feature by hand into `{mono, poly, noise}` based on whether the three contexts belong to the same concept family. Verdicts are coded in `src/_sae_disentanglement_figs.py::VERDICTS` and reproduced alongside the tables below so a reviewer can re-label conservatively.
+**Monosemanticity evidence.** For each top-20 feature we record its three highest max-activations on the sensitive set alongside a 5-token context window. This is the only monosemanticity signal available without re-running the probe (which costs ≈30 min on MPS). We classify each feature by hand into `{mono, poly, noise}` based on whether the three contexts belong to the same concept family. Verdicts are coded in `src/sae/disentanglement_figs.py::VERDICTS` and reproduced alongside the tables below so a reviewer can re-label conservatively.
 
 **Cells probed.** 3 PII types × 1 method (pronoun, the primary anonymisation scheme) × 2 layers (L08, L12) = 6 cells, 12 artefacts (`.md` + `.pt` per cell). Placeholder and synthetic methods are deferred to M3 (§8).
 
@@ -134,7 +134,7 @@ The phone top-5 at L12 is the cleanest result in the entire probe: five out of f
 
 ## 4. Monosemanticity assessment
 
-Classification rule: a feature is **mono** if all three of its peak max-activating contexts belong to the same concept family (e.g. "all three are `street-type, city-state` spans"); **poly** if the contexts mix incompatible frames (e.g. reported-speech frame *plus* a name); **noise** if the contexts are inconsistent or generic. Per-feature labels for the top-10 of each cell are in `src/_sae_disentanglement_figs.py::VERDICTS`; the aggregate counts are below and in `results/figs/sae/sae_monosemanticity_counts.png`.
+Classification rule: a feature is **mono** if all three of its peak max-activating contexts belong to the same concept family (e.g. "all three are `street-type, city-state` spans"); **poly** if the contexts mix incompatible frames (e.g. reported-speech frame *plus* a name); **noise** if the contexts are inconsistent or generic. Per-feature labels for the top-10 of each cell are in `src/sae/disentanglement_figs.py::VERDICTS`; the aggregate counts are below and in `results/figs/sae/sae_monosemanticity_counts.png`.
 
 | pii_type | layer | mono / 10 | poly / 10 | noise / 10 |
 |---|---:|---:|---:|---:|

@@ -11,8 +11,8 @@ and project to 2D with PCA and t-SNE. Emits one multi-subplot figure per
 projection method to results/figs/.
 
 Usage:
-    python src/visualize_vectors.py
-    python src/visualize_vectors.py --layers 4 8 10 12 14
+    python src/viz/vector_viz.py
+    python src/viz/vector_viz.py --layers 4 8 10 12 14
 """
 
 from __future__ import annotations
@@ -28,7 +28,8 @@ from sklearn.manifold import TSNE
 
 from core.fig_utils import add_interpretation, caption_for
 
-ROOT = Path(__file__).resolve().parents[1]
+from _root import find_project_root  # noqa: E402
+ROOT = find_project_root()
 VEC_DIR = ROOT / "vectors" / "privacy"
 OUT_DIR = ROOT / "results" / "figs"
 

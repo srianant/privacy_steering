@@ -30,8 +30,8 @@ Outputs:
     results/outputs/privacy_orthogonalization.json
 
 Usage:
-    python src/orthogonalize_privacy.py                # full run (~50 min)
-    python src/orthogonalize_privacy.py --smoke        # tiny budget for sanity
+    python src/pipelines/orthogonalize.py                # full run (~50 min)
+    python src/pipelines/orthogonalize.py --smoke        # tiny budget for sanity
 """
 
 from __future__ import annotations
@@ -50,7 +50,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from core.presidio import TARGET_ENTITY, count_target_pii
 from data.corpora import collect_prompts as collect_ood_prompts
-from eval_tone_steering import NEUTRAL_PROMPTS, judge_tone, load_tone_vector
+from eval.tone_steering import NEUTRAL_PROMPTS, judge_tone, load_tone_vector
 from core.fig_utils import add_interpretation, caption_for
 from llm_client import get_client
 from pipelines.hybrid_steer import HybridSteerConfig, HybridSteerer, _vec_path
@@ -64,7 +64,8 @@ L12_LAYER_IDX = 11
 V_ADDR_L03 = _vec_path("addresses", "pronoun", "v0_minimal", 3, "llama-3-2-1b")
 V_NAMES_L12 = _vec_path("names", "multi_pronoun", "v1_multipronoun", 12, "llama-3-2-1b")
 
-ROOT = Path(__file__).resolve().parents[1]
+from _root import find_project_root  # noqa: E402
+ROOT = find_project_root()
 PRIV_DIR = ROOT / "vectors" / "privacy"
 OUT_MD = ROOT / "results" / "privacy_orthogonalization.md"
 OUT_JSON = ROOT / "results" / "outputs" / "privacy_orthogonalization.json"

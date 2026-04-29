@@ -24,7 +24,7 @@ Output:
     results/pavlick_survival.md  — the three numbers + verdict.
 
 Usage:
-    python src/check_pavlick_survival.py
+    python src/audit/pavlick_survival.py
 """
 
 from __future__ import annotations
@@ -37,7 +37,8 @@ from presidio_analyzer import AnalyzerEngine
 
 from data.tone_dataset_prep import clean_ok
 
-ROOT = Path(__file__).resolve().parents[1]
+from _root import find_project_root  # noqa: E402
+ROOT = find_project_root()
 OUT_MD = ROOT / "results" / "pavlick_survival.md"
 
 PRESIDIO_ENTITIES = (

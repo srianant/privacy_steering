@@ -184,7 +184,7 @@ python src/privacy_steer_hybrid.py \
 
 JSON artefact from the run used in this report: `results/outputs/hybrid_steer_run.json` (local-only; `results/outputs/` is gitignored).
 
-**Constraints honoured.** No existing project code was modified (the request required approval before changing any existing methods). The pipeline consumes only pre-existing artefacts (dense vectors, SAE probes, Presidio). The only new files are `src/privacy_steer_hybrid.py`, `src/_draw_hybrid_architecture.py` (for this report's diagram), and the paired notebook.
+**Constraints honoured.** No existing project code was modified (the request required approval before changing any existing methods). The pipeline consumes only pre-existing artefacts (dense vectors, SAE probes, Presidio). The only new files are `src/privacy_steer_hybrid.py`, `src/viz/architecture_diagram.py` (for this report's diagram), and the paired notebook.
 
 ---
 

@@ -10,7 +10,7 @@ Four measurements (per project_plan/M2_pilot_context_length.md):
 Outcome classification (H_A / H_B / H_C) follows the decision rule in the plan doc.
 
 Usage:
-    python src/pilot_context_length.py
+    python src/pipelines/pilot_context_length.py
 """
 
 from __future__ import annotations
@@ -26,7 +26,8 @@ from rank_bm25 import BM25Okapi
 from scipy.stats import spearmanr
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-ROOT = Path(__file__).resolve().parents[1]
+from _root import find_project_root  # noqa: E402
+ROOT = find_project_root()
 MODEL_ID = "meta-llama/Llama-3.2-1B"
 DEVICE = "mps"
 

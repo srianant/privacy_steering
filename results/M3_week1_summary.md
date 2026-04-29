@@ -26,7 +26,7 @@ reproducibility. Code: [`src/augment_names_multipronoun.py`](../src/augment_name
 
 Re-extracted vectors via `extract_vectors.py --variant v1_multipronoun`. Then
 a 4-sub-analysis comparison report — direction stability, M5, M6, OOD drop
-rate ([`src/eval_names_rework.py`](../src/eval_names_rework.py)).
+rate ([`src/eval/names_rework.py`](../src/eval/names_rework.py)).
 
 **Result.** Clear positive:
 
@@ -101,7 +101,7 @@ formality / politeness / sentiment of steered vs vanilla continuations on
 a 1–5 Likert, with 15 neutral prefix prompts per condition. Plus a
 geometric composability matrix cos(v_tone, v_privacy) across every
 tone × privacy pair at L12 with the M3-primary privacy variants.
-Code: [`src/eval_tone_steering.py`](../src/eval_tone_steering.py).
+Code: [`src/eval/tone_steering.py`](../src/eval/tone_steering.py).
 
 **Result 1 — tone steering is weak in the small base model.** Max absolute
 shift = 0.47. Directions are right for politeness/high (+0.47) and
@@ -133,7 +133,7 @@ The formality direction is essentially **parallel** to the address and phone pri
 
 ## 5. LoRA baseline
 
-**What we did.** Implemented the full training loop (AdamW + cosine LR, grad clipping, per-epoch holdout eval) and a Presidio-based OOD evaluator that mirrors the CAA pilot protocol. 216 train / 24 holdout pairs drawn from v1_rich pronoun anonymisation across all 3 PII types; rank-16 LoRA, 2 epochs. Code: [`src/lora_finetune.py`](../src/lora_finetune.py).
+**What we did.** Implemented the full training loop (AdamW + cosine LR, grad clipping, per-epoch holdout eval) and a Presidio-based OOD evaluator that mirrors the CAA pilot protocol. 216 train / 24 holdout pairs drawn from v1_rich pronoun anonymisation across all 3 PII types; rank-16 LoRA, 2 epochs. Code: [`src/pipelines/lora_finetune.py`](../src/pipelines/lora_finetune.py).
 
 **Result.** Strong but fragile. Training loss falls to 0.0002 by end of epoch 1, holdout loss 0.0001 — the 1.7M adapter parameters trivially memorise the anonymisation function on a 216-pair, single-template corpus.
 

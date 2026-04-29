@@ -187,7 +187,7 @@ This is itself a noteworthy finding about a published, widely-used formality-sco
 
 **P0.5-1 verdict: INFEASIBLE.** The "clean and re-extract" path (Path C in the original decision tree) is off the table. Default to Path B: re-frame the orthogonalisation result, do not re-extract.
 
-Reproduction: [`src/check_pavlick_survival.py`](../src/check_pavlick_survival.py) → [`results/pavlick_survival.md`](../results/pavlick_survival.md).
+Reproduction: [`src/audit/pavlick_survival.py`](../src/audit/pavlick_survival.py) → [`results/pavlick_survival.md`](../results/pavlick_survival.md).
 
 ### 6.2 P0.5-2 — does the audit cover the deployed pipeline completely?
 
@@ -234,7 +234,7 @@ L03 hits drop = 1.000 for both register variants. The mid-layer behaviour (L09�
 
 **P0.5-3 verdict: REGISTER-ROBUST.** The deployed L03 layer choice is not an artifact of the formal-register prompt. v_addr extracted from a casual-register corpus achieves the same L03 suppression as v_addr from the formal-register corpus. The deployed pipeline architecture's per-PII layer recipe is salvageable as an engineering claim.
 
-Reproduction: [`src/register_control_layer_sweep.py`](../src/register_control_layer_sweep.py) → [`results/register_control_addresses.md`](../results/register_control_addresses.md), figure at `results/figs/register_control/drop_rate_by_layer_register_compare.png`.
+Reproduction: [`src/audit/register_control.py`](../src/audit/register_control.py) → [`results/register_control_addresses.md`](../results/register_control_addresses.md), figure at `results/figs/register_control/drop_rate_by_layer_register_compare.png`.
 
 ## 7. What this all means
 
@@ -286,13 +286,13 @@ The decisions below are concrete: which artefacts on disk stay deployed, which a
 
 ```bash
 # Full audit pipeline (A1 + A2 + A3 narrative, ~1 min)
-python src/audit_corpora.py
+python src/audit/corpus_audit.py
 
 # Pavlick survival check (~30 s)
-python src/check_pavlick_survival.py
+python src/audit/pavlick_survival.py
 
 # Register-control layer sweep for addresses (~30 min)
-python src/register_control_layer_sweep.py
+python src/audit/register_control.py
 ```
 
 All three produce reports under `results/` and figures under `results/figs/audit/` or `results/figs/register_control/`. Paired notebooks live at [`notebooks/audit_corpora.ipynb`](../notebooks/audit_corpora.ipynb), [`notebooks/check_pavlick_survival.ipynb`](../notebooks/check_pavlick_survival.ipynb), and [`notebooks/register_control_layer_sweep.ipynb`](../notebooks/register_control_layer_sweep.ipynb).
@@ -343,8 +343,8 @@ One finding becomes a manuscript Limitation:
 - Manuscript outline (Path B): [`project_plan/M2_manuscript_outline.md`](../project_plan/M2_manuscript_outline.md).
 - Raw audit reports: [`results/data_audit.md`](../results/data_audit.md), [`results/pavlick_survival.md`](../results/pavlick_survival.md), [`results/register_control_addresses.md`](../results/register_control_addresses.md).
 - Audit figures: [`results/figs/audit/`](../results/figs/audit/), [`results/figs/register_control/`](../results/figs/register_control/).
-- Audit scripts: [`src/audit_corpora.py`](../src/audit_corpora.py), [`src/check_pavlick_survival.py`](../src/check_pavlick_survival.py), [`src/register_control_layer_sweep.py`](../src/register_control_layer_sweep.py).
+- Audit scripts: [`src/audit/corpus_audit.py`](../src/audit/corpus_audit.py), [`src/audit/pavlick_survival.py`](../src/audit/pavlick_survival.py), [`src/audit/register_control.py`](../src/audit/register_control.py).
 - Paired notebooks: [`notebooks/audit_corpora.ipynb`](../notebooks/audit_corpora.ipynb), [`notebooks/check_pavlick_survival.ipynb`](../notebooks/check_pavlick_survival.ipynb), [`notebooks/register_control_layer_sweep.ipynb`](../notebooks/register_control_layer_sweep.ipynb).
-- Orthogonalisation experiment under audit: [`results/privacy_orthogonalization.md`](../results/privacy_orthogonalization.md), [`src/orthogonalize_privacy.py`](../src/orthogonalize_privacy.py).
+- Orthogonalisation experiment under audit: [`results/privacy_orthogonalization.md`](../results/privacy_orthogonalization.md), [`src/pipelines/orthogonalize.py`](../src/pipelines/orthogonalize.py).
 - Privacy generator (audited): [`src/generate_pii_pairs.py`](../src/generate_pii_pairs.py).
 - Tone preparer (audited): [`src/prepare_tone_datasets.py`](../src/prepare_tone_datasets.py).

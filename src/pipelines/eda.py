@@ -3,8 +3,8 @@
 Writes a Markdown report and PNG plots to results/. Fulfills roadmap M2 Step 5.
 
 Usage:
-    python src/eda.py
-    python src/eda.py --presidio-sample 100  # deeper leak-check
+    python src/pipelines/eda.py
+    python src/pipelines/eda.py --presidio-sample 100  # deeper leak-check
 """
 
 from __future__ import annotations
@@ -21,7 +21,8 @@ from presidio_analyzer import AnalyzerEngine
 
 from core.fig_utils import add_interpretation, caption_for
 
-ROOT = Path(__file__).resolve().parents[1]
+from _root import find_project_root  # noqa: E402
+ROOT = find_project_root()
 PII_DIR = ROOT / "data" / "contrastive_pairs"
 TONE_DIR = ROOT / "data" / "tone"
 CLIN_PATH = ROOT / "data" / "ood_test" / "synthetic_clinical" / "notes.jsonl"

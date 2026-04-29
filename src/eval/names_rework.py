@@ -10,7 +10,7 @@ Outputs (results/):
     figs/names_rework/*.png       — cos vs layer, M5 ρ bar, OOD drop bar
 
 Usage:
-    python src/eval_names_rework.py
+    python src/eval/names_rework.py
 """
 
 from __future__ import annotations
@@ -28,7 +28,8 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from core.fig_utils import add_interpretation, caption_for
 
-ROOT = Path(__file__).resolve().parents[1]
+from _root import find_project_root  # noqa: E402
+ROOT = find_project_root()
 MODEL_ID = "meta-llama/Llama-3.2-1B"
 DEVICE = "mps"
 

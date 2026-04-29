@@ -1,6 +1,8 @@
-# Phase 0 — Corpus Audit (A1 + A2 + A3)
+# Cross-Corpus Audit — A1 + A2 + A3
 
-Companion to `project_plan/M2_tone_tuning_plan.md` and `results/privacy_orthogonalization.md`. Three audits gate Phase 1 (n-expanded orthogonalisation with bootstrap CIs). The orthogonalisation claim depends on the geometric relationship between privacy and tone vectors; if either corpus side encodes signal from the other dimension, the cosine measurements are partly trivial.
+_Labelled *Phase 0* in the audit dossier (`audit/data_audit.md`). The three reviewer-driven follow-up checks — Pavlick survival, phones audit extension, register-control layer sweep — are run by separate scripts and collectively labelled *Phase 0.5*._
+
+Companion to `project_plan/M2_tone_tuning_plan.md` and `results/privacy_orthogonalization.md`. Three audits gate the planned n-expanded orthogonalisation with bootstrap CIs (originally labelled *Phase 1* in the project plan; cancelled after the audit reframed the addresses finding as corpus-driven). The orthogonalisation claim depends on the geometric relationship between privacy and tone vectors; if either corpus side encodes signal from the other dimension, the cosine measurements are partly trivial.
 
 ## Figures
 
@@ -100,7 +102,7 @@ The v1_rich (and v1_multipronoun, derived from v1_rich) generation prompt specif
 
 That is a **conversational/low-formality prompt**. v_names was extracted from text Claude was instructed to write in casual register. The cos(v_names_L12, v_formality_L12) = 0.787 reading is also register-confounded — but in the *opposite* direction. Names being "conversational" means v_names projects onto the (negative) formality axis differently from how v_addr does.
 
-This single asymmetry — formal-register prompt for addresses vs conversational-register prompt for names — is a parsimonious alternative explanation for both the absolute cosine magnitudes and the asymmetric Mode-B-collapse pattern in `results/privacy_orthogonalization.md`. It does not make the orthogonalisation finding wrong, but it materially changes its interpretation: orthogonalising against v_formality is in large part orthogonalising against the v0_minimal generation prompt's register, which is exactly what we would *want* an orthogonalisation procedure to do for clean privacy directions.
+This single asymmetry — formal-register prompt for addresses vs conversational-register prompt for names — is a parsimonious alternative explanation for both the absolute cosine magnitudes and the asymmetric joint-subspace orthogonalisation pattern (addresses recovers, names collapses; labelled *Mode B* in `results/privacy_orthogonalization.md`). It does not make the orthogonalisation finding wrong, but it materially changes its interpretation: orthogonalising against v_formality is in large part orthogonalising against the v0_minimal generation prompt's register, which is exactly what we would *want* an orthogonalisation procedure to do for clean privacy directions.
 
 ### A3.3 Length-filter asymmetry across tone dims
 
@@ -137,13 +139,13 @@ The formality corpus has higher within-corpus heterogeneity than politeness or s
 ### A3.6 Items the audit cannot answer programmatically
 
 - Whether the *Claude-generated v0_minimal text* introduced register signal at the *generation step* beyond what the prompt requested (model defaults bleeding through). The closest empirical handle is to compare lexical / POS profiles between v0_minimal and tone-formality-high (A2) — high overlap on stylistic features would corroborate the prompt-driven register hypothesis.
-- Whether the AI4Privacy reference set used for M3 of the diagnostic suite is register-matched to v0_minimal. Out of scope for this Phase 0 audit; flag for follow-up if MMD-vs-gold results become a manuscript claim.
+- Whether the AI4Privacy reference set used for M3 of the diagnostic suite is register-matched to v0_minimal. Out of scope for this audit (labelled *Phase 0* in the dossier); flag for follow-up if MMD-vs-gold results become a manuscript claim.
 
-## Phase 0 overall verdict
+## Overall audit verdict
 
 **FLAG.** A1 or A2 surfaced asymmetry — see flags above.
 
-## Phase 0 implications — the orthogonalisation finding needs reframing
+## Implications — the orthogonalisation finding needs reframing
 
 **The headline cos = 0.994 between v_addr_L03 and v_formality_L12 is now substantially explained by corpus-level confounds, independent of any model-level concept superposition.** Three converging signals:
 
@@ -153,13 +155,13 @@ The formality corpus has higher within-corpus heterogeneity than politeness or s
 
 **What this means for the orthogonalisation result:** projecting v_addr onto null(v_formality) is in substantial part removing the long-text + PROPN-density axis from v_addr — which is *also* what Presidio uses to detect addresses. So 'orth-v_addr improves OOD drop from 0.167 to 0.667' may be largely the orth procedure removing length-axis noise, not removing a tone-superposition component. The improvement is real on the metric but the mechanism is corpus-driven, not concept-superposition-driven.
 
-**What this means for Mode B's names-collapse finding:** v_names was extracted from v1_multipronoun (conversational register, in_domain length 86 chars sensitive vs 76 anonymous — small Δ). Names is less corpus-confounded than addresses on length and PROPN axes. The Mode-B names-collapse finding (drop 1.000 → 0.000 when projecting onto null span(tone)) is therefore the more interpretability-defensible result, but the headline framing has to specify *which* result is defensible against corpus confound and which is mostly artifact.
+**What this means for the joint-subspace orthogonalisation names-collapse finding** (labelled *Mode B* in `results/privacy_orthogonalization.md`)**:** v_names was extracted from v1_multipronoun (conversational register, in_domain length 86 chars sensitive vs 76 anonymous — small Δ). Names is less corpus-confounded than addresses on length and PROPN axes. The joint-subspace names-collapse finding (drop 1.000 → 0.000 when projecting onto null span(tone)) is therefore the more interpretability-defensible result, but the headline framing has to specify *which* result is defensible against corpus confound and which is mostly artifact.
 
 ## Recommended next steps
 
-1. **Do NOT proceed to Phase 1 (E1 n-expansion) until corpus-confound is addressed.** The current orthogonalisation numbers are not artifact-free — running E1 with bigger n only tightens CIs around a confounded mechanism.
+1. **Do NOT proceed to the planned n-expansion (E1; originally labelled *Phase 1* in the project plan) until corpus-confound is addressed.** The current orthogonalisation numbers are not artifact-free — running E1 with bigger n only tightens CIs around a confounded mechanism.
 2. **Two paths to choose between:**
    - **Path A — clean the tone corpora and re-extract v_tone.** Run Presidio over tone-high cells, drop any text with ≥1 entity hit, top-up to n=100 per polarity by sampling more from Pavlick / Polite-Guard / Yelp source datasets. Match length distributions across high/low by stratified sampling. Re-extract `vectors/tone/...`. Re-run Step 0 composability + the orthogonalisation experiment. The post-clean cosine is what should appear in the manuscript.
-   - **Path B — change manuscript framing to embrace the corpus-driven finding.** Drop the 'concept superposition at L12' framing for addresses; keep it only for names (Mode B collapse). Frame the addresses result as a *deployment improvement via length-axis denoising*, citing the corpus stats above as the mechanism. Different (lower) venue, but the data already supports this story.
+   - **Path B — change manuscript framing to embrace the corpus-driven finding.** Drop the 'concept superposition at L12' framing for addresses; keep it only for names (joint-subspace orthogonalisation collapse — *Mode B* in `results/privacy_orthogonalization.md`). Frame the addresses result as a *deployment improvement via length-axis denoising*, citing the corpus stats above as the mechanism. Different (lower) venue, but the data already supports this story.
 3. **Path A is the higher-value path** if there is ≥1 day of compute budget to redo extraction + downstream experiments. Path B is the honest fallback if not.
 4. **Add a §Methodology subsection in any future manuscript** that reports the audit results table above. This becomes a citable methodological contribution: 'cross-corpus PII / length / POS audit for activation-steering composition experiments.'

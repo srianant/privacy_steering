@@ -33,7 +33,7 @@ Outputs:
     results/figs/audit/{tone_pii_density,length_distributions,vocab_jaccard}.png
 
 Usage:
-    python src/audit_corpora.py
+    python src/audit/corpus_audit.py
 """
 
 from __future__ import annotations
@@ -49,7 +49,8 @@ from presidio_analyzer import AnalyzerEngine
 
 from core.fig_utils import add_interpretation, caption_for
 
-ROOT = Path(__file__).resolve().parents[1]
+from _root import find_project_root  # noqa: E402
+ROOT = find_project_root()
 TONE_DIR = ROOT / "data" / "tone"
 PRIV_DIR = ROOT / "data" / "contrastive_pairs"
 OUT_MD = ROOT / "results" / "data_audit.md"

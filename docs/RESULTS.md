@@ -132,7 +132,7 @@ Two M3 Week-1 results that jointly constrain how privacy × tone composition can
 
 cos(v_formality, v_address) = **0.99**. cos(v_formality, v_phones) = **0.99**. These are near-parallel — at a single steering layer, (privacy + tone) would compete for the same residual-stream axis. **This forces multi-layer composition:** the deployed path uses privacy at L03/L12 and tone at L12, with an explicit pre-tone baseline measured in [results/step0_composability_audit.md](../results/step0_composability_audit.md) to check that layering doesn't re-introduce interference.
 
-**Orthogonalisation experiment** (`src/orthogonalize_privacy.py`, [results/privacy_orthogonalization.md](../results/privacy_orthogonalization.md)). Two variants — labelled *Mode A* and *Mode B* in the technical report:
+**Orthogonalisation experiment** (`src/pipelines/orthogonalize.py`, [results/privacy_orthogonalization.md](../results/privacy_orthogonalization.md)). Two variants — labelled *Mode A* and *Mode B* in the technical report:
 
 - **Per-cell orthogonalisation** (Mode A in the report): for one (priv, tone) pair, project `v_priv` onto the null space of that single tone direction — `v_priv_orth = v_priv − (v_priv · v̂_tone) v̂_tone`. Run six (2 priv × 3 tone) cells. Addresses' OOD drop jumped from 0.167 → 0.667–1.000 across three tone dims.
 - **Joint-subspace orthogonalisation** (Mode B in the report): project both dense priv vectors simultaneously onto the null space of *span*{v_formality, v_politeness, v_sentiment} via QR. Result is asymmetric — names' drop **collapsed from 1.000 → 0.000**, while addresses *improved* to 0.833.
@@ -233,24 +233,41 @@ Full architecture diagram + run logs: [results/hybrid_steer_experiment_report.md
 
 ## 8. Open threads
 
+> **Venue context (2026-04-28):** Main-track committed per [`project_plan/main_track_plan.md`](../project_plan/main_track_plan.md). The phase IDs below (Phase 1.1, 2.1, etc.) refer to that plan. Each open item is now scheduled rather than just listed — main-track-specific items (multi-LLM, comprehensive tests, vendor closure, human eval) appear here as named open threads alongside the previously-tracked items.
+
 **Cancelled / resolved by the audit follow-ups:**
 
-- **The planned n=60 expansion + bootstrap CIs on the addresses orthogonalisation result (originally labelled *Phase 1*)** — cancelled. The addresses metric improvement is corpus-driven; tightening CIs around a corpus-driven mechanism is uninformative.
+- **The planned n=60 expansion + bootstrap CIs on the addresses orthogonalisation result (originally labelled *Phase 1* in the project plan; distinct from `main_track_plan.md` Phase 1)** — cancelled. The addresses metric improvement is corpus-driven; tightening CIs around a corpus-driven mechanism is uninformative.
 - **Path A / Path C re-extraction of tone vectors** — cancelled. Pavlick is structurally length-bimodal (P0.5-1) and cannot be cleaned in place.
-- **v3 ensemble corpus** — downgraded already (v0_minimal pilot did most of what ensemble was designed for); audit confirmed the residual confound is upstream of the LLM choice, so ensemble is documented as Future Work, not critical path.
 
-**Optional, recommended pre-submission polishing (low cost):**
+**Re-elevated under main-track ambition:**
 
-- **Names joint-subspace orthogonalisation with bigger n + bootstrap CIs (~2 h).** Tightens the surviving headline interpretability claim.
-- **Names register-control test (~2 h).** Extract v_names from a formal-register variant, re-run joint-subspace orthogonalisation; if the collapse persists, names superposition is register-robust.
-- **TriviaQA-on-people pre/post joint-subspace orthogonalisation (~3 h).** Required only if the manuscript wants to claim "concept collision destroys downstream capability."
+- **v3 ensemble corpus.** Was downgraded post-audit because the residual confound is upstream of the LLM choice. Re-elevated as `main_track_plan.md` Phase 2.4 (vendor-confound closure decision): execute the ensemble cycle (~1–2 days, ~$30 API spend) to demonstrate the cosine-inflation finding generalises across generators, OR defend with the audit-as-protocol framing alone. Path A recommended for main-track.
+- **Names joint-subspace orthogonalisation with bigger n + bootstrap CIs.** Was workshop-polishing; now part of the main-track Phase 4 manuscript-strengthening pass. Tightens the surviving headline interpretability claim.
+- **Names register-control test.** Same status — main-track manuscript polishing. Extract v_names from a formal-register variant, re-run joint-subspace orthogonalisation; if the collapse persists, names superposition is register-robust.
+- **TriviaQA-on-people pre/post joint-subspace orthogonalisation.** Required if the main-track manuscript claims "concept collision destroys downstream capability" (likely under the names headline).
 
-**Still open:**
+**Phase 1 items (advisor non-negotiables; foundation for main-track):**
 
-- **Phones @ L12 remains weak** (OOD drop 0.133). Phones is corpus-clean per P0.5-2, so the weakness is genuine — Week-2 priority is to expand the phones OOD prompt set to ≥100 and re-run the layer sweep.
-- **MIMIC-IV-Note DUA pending.** PhysioNet credentialing completed 2026-04-21; data delivery is outside our control. If it arrives before M3 Week 6, clinical OOD evaluation lands as RQ5; if not, synthetic clinical carries RQ5 alone and MIMIC becomes a v2 appendix.
-- **OOD-set audit** — `pii_varying_v1_rich.jsonl` and `data/ood_test/synthetic_clinical/notes_v2_noisy.jsonl` were not subjected to the A1+A2 confound audit. In scope if the manuscript claims OOD generalisation.
-- **Tone signal strength.** Larger α sweep needed; tone re-extraction is blocked by P0.5-1's Pavlick infeasibility.
+- **Phones @ L12 remains weak** (OOD drop 0.133). Phones is corpus-clean per P0.5-2, so the weakness is genuine — `main_track_plan.md` Phase 1.1: expand the phones OOD prompt set to n=100, run the full L0–L16 sweep with 3 seeds. If L03 (or any other layer) lifts phones, recipe updates; if not, phones is scoped out of the abstract and named as a `§Limitation`.
+- **Tone signal strength.** Larger α sweep needed — `main_track_plan.md` Phase 1.2 with the repetition-rate guard from `M2_tone_tuning_plan.md` Step 3. Tone re-extraction is blocked by P0.5-1's Pavlick infeasibility, so this is the only remaining lever before tone composability is removed from contributions.
+- **Test infrastructure bootstrap.** Zero tests across 37 src modules today. Phase 1.4 lands pytest config + `tests/` skeleton + tests for the three load-bearing components (mean-diff, M5 ρ, Presidio counts). Comprehensive coverage continues in Phase 3.
+
+**Phase 2 items (main-track-specific extensions):**
+
+- **Multi-LLM replication.** Llama-3.2-1B is the only LLM exercised today. `main_track_plan.md` Phase 2.1: replicate per-PII recipe + diagnostics + hybrid pipeline on Llama-3.1-8B and one non-Llama 7B (Qwen-2.5-7B or Mistral-7B). Establishes that L03/L12 isn't a 1B artifact. The existing scaffold is [`project_plan/run_any_llm.md`](../project_plan/run_any_llm.md), now in-scope.
+- **4-baseline × 15-metric matrix.** Currently LoRA + CAA only, partly qualitative. Phase 2.2 executes M3_plan.md §2.1 + §2.4 + §2.8 across all three model scales.
+- **MIMIC-IV-Note DUA pending.** PhysioNet credentialing completed 2026-04-21; data delivery is outside our control. Phase 2.3 (RQ5 transferability) executes synthetic clinical + TAB legal regardless; MIMIC slots in if it arrives, otherwise becomes a v2 appendix.
+- **OOD-set audit.** `pii_varying_v1_rich.jsonl` and `data/ood_test/synthetic_clinical/notes_v2_noisy.jsonl` were not subjected to the A1+A2 confound audit. In scope as part of Phase 2.3 if the manuscript claims OOD generalisation.
+- **Robustness suite.** None of M3_plan.md §3.1–§3.5 executed yet. Phase 2.5 lands them all (per-model where it matters).
+- **Human evaluation (roadmap Metric 15).** Was deferred to M4 for workshop; Phase 2.6 promotes it to in-scope under main-track ambition. ~$200–$500 annotation cost via Prolific; wall-time ~1 week.
+
+**Phase 3 items (comprehensive tests — User Requirement A):**
+
+- **Per-module tests** for 37 src modules grouped by pipeline phase (generation / extraction / steering / diagnostics / evaluation / audit / SAE / misc).
+- **Phase-level integration tests** — one per pipeline stage with numerical-invariant assertions.
+- **End-to-end smoke** — recipe reproduction on a fixed 5-prompt OOD set per PII type, drop-rate within tolerance.
+- **CI coverage gate** — line ≥80%, branch ≥60%, per-PR diff-coverage ≥90%.
 
 ---
 
@@ -299,7 +316,9 @@ Grouped by topic, newest first within each group. Report-level summaries already
 - [privacy_orthogonalization.md](../results/privacy_orthogonalization.md) — per-cell + joint-subspace orthogonalisation experiment (labelled Mode A / Mode B in that report; interpretation now reframed via the audit)
 - [data_audit.md (audit dossier)](../audit/data_audit.md) — standalone narrative + technical reference for the cross-corpus audit
 - [project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md) — analytical writeup with Path A/B/C decision discussion (Path B committed)
-- [project_plan/M2_manuscript_outline.md](../project_plan/M2_manuscript_outline.md) — Path B manuscript outline (workshop-track)
+- [project_plan/M2_manuscript_outline.md](../project_plan/M2_manuscript_outline.md) — Path B manuscript outline (workshop-targeted; absorbed as a *source* for main-track manuscript §6 per `project_plan/main_track_plan.md` Phase 4.1)
+- [project_plan/main_track_plan.md](../project_plan/main_track_plan.md) — main-track execution plan (4 phases; advisor items as Phase 1; multi-LLM + comprehensive tests + vendor closure + human eval as Phases 2–3; manuscript main-track rewrite as Phase 4)
+- [project_plan/advisory_feedback.txt](../project_plan/advisory_feedback.txt) — advisor's review (workshop-track recommendation); every flagged item incorporated into main-track Phase 1 as a non-negotiable foundation
 - [data_audit.md (raw output)](../results/data_audit.md) — script-generated audit numbers (A1 + A2 + A3)
 - [pavlick_survival.md](../results/pavlick_survival.md) — Pavlick survival check (audit follow-up *P0.5-1*; n=134, infeasible)
 - [register_control_addresses.md](../results/register_control_addresses.md) — register-control layer sweep (audit follow-up *P0.5-3*; REGISTER-ROBUST)

@@ -4,7 +4,7 @@ Consumes only results/sae_probe/*.pt — no re-encoding, no model load.
 Labels and monosemanticity verdicts are baked in from manual inspection of the
 paired probe_*.md max-activating contexts. Kept as a standalone helper because
 it is a one-shot renderer for the RQ4 write-up; the recurring SAE probe pipeline
-lives in src/sae_probe.py.
+lives in src/sae/probe.py.
 """
 
 from __future__ import annotations
@@ -17,7 +17,8 @@ import torch
 
 from core.fig_utils import add_interpretation, caption_for
 
-ROOT = Path(__file__).resolve().parents[1]
+from _root import find_project_root  # noqa: E402
+ROOT = find_project_root()
 PT_DIR = ROOT / "results" / "sae_probe"
 FIG_DIR = ROOT / "results" / "figs" / "sae"
 
