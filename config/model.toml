@@ -39,11 +39,9 @@ device = "mps"
 sae_release = ""
 notes = "Phase 2.1 vendor-class diversity test (non-Llama). fp16 weights ~14 GB."
 
-[models.mistral-7b-v0-3]
-hf_id = "mistralai/Mistral-7B-v0.3"
-n_layers = 32
-d_model = 4096
-dtype = "float16"
-device = "mps"
-sae_release = ""
-notes = "Phase 2.1 vendor-class diversity test alternative. fp16 weights ~14 GB."
+# Mistral-7B-v0.3 was registered for Phase 2.1 alongside Qwen but was de-scoped
+# on 2026-04-29: same architectural family as Llama (RMSNorm + GQA + RoPE +
+# SwiGLU; v0.1's sliding-window attention was dropped in v0.3), so it adds a
+# third 7B-class sample without distinguishing the scale or vendor axes that
+# Phase 2.1 actually tests. {1B, 8B, Qwen-7B} covers scale (16× Llama family)
+# and vendor (Llama → Qwen) cleanly.

@@ -181,3 +181,32 @@ git log --follow \
 Should show this criteria-commit's commit predating each result file. The
 `--follow` flag traces filename history, so the rename does not break the
 ordering check.
+
+---
+
+## §E Mistral-7B-v0.3 de-scope addendum (2026-04-29)
+
+**Not a retroactive amendment to §B** — the §B prediction table for
+Mistral-7B-v0.3 stays committed verbatim. This addendum records that
+Mistral-7B-v0.3 was dropped from the Phase 2.1 scope on 2026-04-29 because
+the architecture-axis information it contributes is redundant against the
+already-scheduled cells:
+
+- {1B, 8B} cover the **scale axis** within the Llama-3 family (RMSNorm + GQA
+  + RoPE + SwiGLU + 128k BPE tokenizer; 16× param scaling).
+- {Llama, Qwen-7B} cover the **vendor / tokenizer axis** (BBPE 152k, different
+  pretraining mix, different training-data cutoff).
+- Mistral-7B-v0.3 is the same general architectural family as Llama (RMSNorm,
+  GQA, RoPE, SwiGLU; v0.1's sliding-window attention was dropped in v0.3),
+  so it adds a third 7B-class sample without distinguishing either axis.
+
+Effect on §B:
+- The §B prediction row for Mistral-7B-v0.3 is recorded as **scope-skipped**;
+  it is not "falsified" or "unfired", and no Mistral compute will run.
+- The §B B1–B6 outcome aggregation remains valid over the {1B, 8B, Qwen-7B}
+  cells alone.
+- Result-file expectation: `results/layer_sweep__mistral-7b-v0-3.md` is **not
+  required** for the criteria commit's audit trail.
+- `config/model.toml` removed the `[models.mistral-7b-v0-3]` registry entry
+  alongside this addendum (commented stub left in place explaining the
+  de-scope).

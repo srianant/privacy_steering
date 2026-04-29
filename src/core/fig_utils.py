@@ -89,10 +89,6 @@ CAPTIONS: dict[str, str] = {
         "Phase 2.1 multi-LLM layer sweep on Qwen-2.5-7B (28 transformer blocks). Committed "
         "bands map to L0–L7 (addresses) and L17–L23 (names). Cleanness criterion ≥0.5 dotted."
     ),
-    "drop_by_layer__mistral-7b-v0-3.png": (
-        "Phase 2.1 multi-LLM layer sweep on Mistral-7B-v0.3 (32 transformer blocks). Committed "
-        "bands map to L0–L8 (addresses) and L19–L27 (names). Cleanness criterion ≥0.5 dotted."
-    ),
     "drop_by_layer__llama-3-2-1b__phones.png": (
         "Phase 1.1 phones-only re-sweep on Llama-3.2-1B with multi-seed protocol "
         "(n=100/seed × 3 seeds). Shaded green = committed 0–25% depth band (L0–L4 per "
