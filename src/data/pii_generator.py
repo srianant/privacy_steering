@@ -10,6 +10,7 @@ Usage:
 
 from __future__ import annotations
 
+from _root import find_project_root
 import argparse
 import json
 import sys
@@ -18,8 +19,7 @@ from pathlib import Path
 
 from llm_client import get_client
 
-ROOT = Path(__file__).resolve().parents[1]
-
+ROOT = find_project_root()
 BATCH_SIZE = 10
 
 # PII-varying / content-fixed: same sentence template, vary the PII value.

@@ -14,6 +14,7 @@ Usage:
 
 from __future__ import annotations
 
+from _root import find_project_root
 import argparse
 import json
 import random
@@ -22,7 +23,7 @@ from pathlib import Path
 
 from datasets import load_dataset
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = find_project_root()
 OUT_DIR = ROOT / "data" / "tone"
 
 URL_RE = re.compile(r"https?://|www\.")

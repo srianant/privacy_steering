@@ -16,13 +16,14 @@ Usage:
 
 from __future__ import annotations
 
+from _root import find_project_root
 import argparse
 import json
 import random
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = find_project_root()
 PRIVACY_DIR = ROOT / "data" / "contrastive_pairs"
 CLINICAL_PATH = ROOT / "data" / "ood_test" / "synthetic_clinical" / "notes.jsonl"
 

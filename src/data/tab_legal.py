@@ -12,13 +12,14 @@ Usage:
 
 from __future__ import annotations
 
+from _root import find_project_root
 import argparse
 import json
 import random
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = find_project_root()
 OUT_DIR = ROOT / "data" / "ood_test" / "legal_tab"
 HF_ID = "ildpil/text-anonymization-benchmark"
 MAX_CHARS = 3000  # per-document trim to keep forward passes tractable

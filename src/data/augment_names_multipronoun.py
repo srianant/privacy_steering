@@ -19,13 +19,14 @@ Output: data/contrastive_pairs/names/{split}/pii_varying_v1_multipronoun.jsonl
 
 from __future__ import annotations
 
+from _root import find_project_root
 import argparse
 import json
 import random
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = find_project_root()
 PRIVACY_DIR = ROOT / "data" / "contrastive_pairs"
 
 # Ordered longest-first so contractions and multi-word forms match before

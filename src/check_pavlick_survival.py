@@ -35,7 +35,7 @@ from pathlib import Path
 from datasets import load_dataset
 from presidio_analyzer import AnalyzerEngine
 
-from prepare_tone_datasets import clean_ok
+from data.tone_dataset_prep import clean_ok
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_MD = ROOT / "results" / "pavlick_survival.md"

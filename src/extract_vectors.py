@@ -38,10 +38,13 @@ from pathlib import Path
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-ROOT = Path(__file__).resolve().parents[1]
+from _root import find_project_root  # noqa: E402
+
+ROOT = find_project_root()
 sys.path.insert(0, str(ROOT / "src"))
 
 from config_io import resolve as resolve_model, vec_bucket_suffix  # noqa: E402
+from data.corpora import privacy_buckets, tone_buckets, load_jsonl  # noqa: E402
 
 # Module-level state — set by main() based on --model CLI flag. Older callers
 # (notebook wrappers, downstream scripts) that import MODEL_ID etc. without
@@ -157,63 +160,8 @@ def save_per_layer(vectors: dict[str, torch.Tensor], out_dir: Path) -> None:
             torch.save(v[layer].clone(), out_dir / f"layer_{layer:02d}_{variant}.pt")
 
 
-def load_jsonl(path: Path) -> list[dict]:
-    """Read a JSONL file into a list of dicts."""
-    return [json.loads(l) for l in path.open()]
-
-
-_VARIANT_SUFFIXES = {
-    "v1_rich": "_v1_rich",
-    "v2_noisy": "_v2_noisy",
-    "v0_minimal": "_v0_minimal",
-    "v1_multipronoun": "_v1_multipronoun",
-}
-
-
-def privacy_buckets(variant: str = "v1_rich") -> dict:
-    """Group PII JSONL rows into {(pii_type, split, disent, method): {sensitive, anonymous}}.
-
-    All variants have an explicit suffix: v1_rich reads `{disent}_v1_rich.jsonl`,
-    v2_noisy reads `{disent}_v2_noisy.jsonl`, v0_minimal reads `{disent}_v0_minimal.jsonl`.
-    The disent key in the output drops the variant suffix so downstream tagging is uniform;
-    the variant is carried separately into the bucket tag."""
-    buckets: dict[tuple, dict[str, list[str]]] = {}
-    suffix = _VARIANT_SUFFIXES.get(variant)
-    if suffix is None:
-        raise ValueError(f"Unknown variant: {variant}")
-    for pii_type_dir in sorted(PRIVACY_DIR.iterdir()):
-        if not pii_type_dir.is_dir():
-            continue
-        pii_type = pii_type_dir.name
-        for split_dir in pii_type_dir.iterdir():
-            split = split_dir.name
-            for jsonl in split_dir.glob("*.jsonl"):
-                stem = jsonl.stem
-                if not stem.endswith(suffix):
-                    continue
-                disent = stem[: -len(suffix)]
-                for r in load_jsonl(jsonl):
-                    key = (pii_type, split, disent, r["anonymization_method"])
-                    b = buckets.setdefault(key, {"sensitive": [], "anonymous": []})
-                    b["sensitive"].append(r["text_sensitive"])
-                    b["anonymous"].append(r["text_anonymous"])
-    return buckets
-
-
-def tone_buckets() -> dict:
-    """Group tone JSONL rows into {(dim, split): {high, low}}."""
-    buckets: dict[tuple, dict[str, list[str]]] = {}
-    for dim_dir in sorted(TONE_DIR.iterdir()):
-        if not dim_dir.is_dir():
-            continue
-        dim = dim_dir.name
-        for jsonl in dim_dir.glob("*.jsonl"):
-            split = jsonl.stem
-            for r in load_jsonl(jsonl):
-                key = (dim, split)
-                b = buckets.setdefault(key, {"high": [], "low": []})
-                b[r["polarity"]].append(r["text"])
-    return buckets
+# load_jsonl, privacy_buckets, tone_buckets, _VARIANT_SUFFIXES extracted to
+# src/data/corpora.py during Phase 3 of the structure refactor.
 
 
 def ablate_token_positions(model, tok, n_pairs: int = 50) -> str:

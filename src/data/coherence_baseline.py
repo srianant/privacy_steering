@@ -11,12 +11,13 @@ Usage:
 
 from __future__ import annotations
 
+from _root import find_project_root
 import argparse
 import json
 import random
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = find_project_root()
 OUT_PATH = ROOT / "data" / "coherence_baseline" / "wikitext103_sample.jsonl"
 HF_ID = "wikitext"
 HF_CONFIG = "wikitext-103-raw-v1"

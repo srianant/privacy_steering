@@ -9,13 +9,14 @@ Usage:
 
 from __future__ import annotations
 
+from _root import find_project_root
 import json
 from collections import Counter
 from datetime import date
 from pathlib import Path
 from statistics import mean, median
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = find_project_root()
 DATA = ROOT / "data"
 CARDS = ROOT / "docs" / "data_cards"
 

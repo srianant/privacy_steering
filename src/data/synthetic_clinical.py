@@ -13,6 +13,7 @@ Usage:
 
 from __future__ import annotations
 
+from _root import find_project_root
 import argparse
 import json
 import random
@@ -22,8 +23,7 @@ from pathlib import Path
 
 from llm_client import get_client
 
-ROOT = Path(__file__).resolve().parents[1]
-
+ROOT = find_project_root()
 MTSAMPLES_HF_ID = "harishnair04/mtsamples"
 OUTPUT = ROOT / "data" / "ood_test" / "synthetic_clinical" / "notes.jsonl"
 
