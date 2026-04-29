@@ -56,6 +56,47 @@ def test_recipe_loader_unknown_alias_raises():
         load_recipe("gpt-9-trillion-preview")
 
 
+def test_parse_recipe_returns_typed_dataclass():
+    from pipelines.hybrid_steer import parse_recipe
+    from _types import Recipe, RecipeHook
+
+    r = parse_recipe("llama-3-2-1b")
+    assert isinstance(r, Recipe)
+    assert r.alias == "llama-3-2-1b"
+    assert r.hf_id == "meta-llama/Llama-3.2-1B"
+    assert isinstance(r.hooks, tuple)
+    assert len(r.hooks) == 3
+    for hk in r.hooks:
+        assert isinstance(hk, RecipeHook)
+        assert hk.kind in {"dense_caa", "sae_feature_ablation"}
+
+
+def test_parse_recipe_hook_extras_carry_kind_specific_fields():
+    """SAE hooks should expose sae_release/probe_path/top_k via extras;
+    dense_caa hooks expose variant/method/norm."""
+    from pipelines.hybrid_steer import parse_recipe
+
+    r = parse_recipe("llama-3-2-1b")
+    by_kind = {hk.kind: hk for hk in r.hooks}
+    sae_hook = by_kind["sae_feature_ablation"]
+    assert "sae_release" in sae_hook.extras
+    assert "probe_path" in sae_hook.extras
+    assert "top_k" in sae_hook.extras
+
+    dense_hook = next(hk for hk in r.hooks if hk.kind == "dense_caa")
+    assert "variant" in dense_hook.extras
+    assert "method" in dense_hook.extras
+
+
+def test_parse_recipe_qwen_partial():
+    from pipelines.hybrid_steer import parse_recipe
+    r = parse_recipe("qwen-2-5-7b")
+    assert r.alias == "qwen-2-5-7b"
+    assert len(r.hooks) == 1
+    assert r.hooks[0].pii_type == "addresses"
+    assert r.hooks[0].recipe_status == "candidate"
+
+
 def test_vec_path_default_alias_no_suffix():
     """Default alias (1B) keeps the legacy path layout — no `__alias` suffix."""
     from pipelines.hybrid_steer import _vec_path

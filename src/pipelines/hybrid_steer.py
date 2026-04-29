@@ -45,6 +45,7 @@ if sys.version_info >= (3, 11):
 else:  # pragma: no cover
     import tomli as tomllib
 
+from _types import Recipe, RecipeHook  # noqa: E402
 from config_io import resolve as resolve_model, vec_bucket_suffix  # noqa: E402
 from core.llm_loader import load_model  # noqa: E402
 from core.presidio import TARGET_ENTITY  # noqa: E402
@@ -65,7 +66,11 @@ REWRITE_PROMPT = (
 # ---------------------------------------------------------------------------
 
 def load_recipe(alias: str) -> dict:
-    """Load `config/recipes/{alias}.toml` and return the parsed dict."""
+    """Load `config/recipes/{alias}.toml` and return the parsed dict.
+
+    Internals here still consume the raw dict; for typed callers
+    (orthogonalize, audit scripts, future tooling) use `parse_recipe(alias)`
+    which wraps the same TOML in a Recipe dataclass."""
     path = RECIPE_DIR / f"{alias}.toml"
     if not path.exists():
         raise FileNotFoundError(
@@ -77,6 +82,44 @@ def load_recipe(alias: str) -> dict:
     if "hooks" not in recipe or not recipe["hooks"]:
         raise ValueError(f"Recipe {path} has no [[hooks]] entries.")
     return recipe
+
+
+# Fields that every hook entry must declare. Anything else (sae_release,
+# probe_path, variant, method, norm, top_k, ...) is preserved on
+# RecipeHook.extras so kind-specific fields don't bake into the schema.
+_HOOK_REQUIRED_FIELDS = {"name", "kind", "pii_type", "layer", "recipe_status"}
+
+
+def parse_recipe(alias: str) -> Recipe:
+    """Typed Recipe dataclass for the same TOML `load_recipe` returns. Built on
+    top of `load_recipe` so the parsing is shared. RecipeHook.extras carries
+    kind-specific fields (sae_release for SAE hooks; variant/method/norm for
+    dense_caa hooks)."""
+    raw = load_recipe(alias)
+    meta = raw.get("meta", {})
+    hooks: list[RecipeHook] = []
+    for hk in raw["hooks"]:
+        for field_name in _HOOK_REQUIRED_FIELDS:
+            if field_name not in hk:
+                raise ValueError(
+                    f"Recipe '{alias}' hook '{hk.get('name', '?')}' missing "
+                    f"required field '{field_name}'."
+                )
+        extras = {k: v for k, v in hk.items() if k not in _HOOK_REQUIRED_FIELDS}
+        hooks.append(RecipeHook(
+            name=hk["name"],
+            kind=hk["kind"],
+            pii_type=hk["pii_type"],
+            layer=int(hk["layer"]),
+            recipe_status=hk["recipe_status"],
+            extras=extras,
+        ))
+    return Recipe(
+        alias=meta.get("alias", alias),
+        hf_id=meta.get("hf_id", ""),
+        notes=meta.get("notes", ""),
+        hooks=tuple(hooks),
+    )
 
 
 # ---------------------------------------------------------------------------

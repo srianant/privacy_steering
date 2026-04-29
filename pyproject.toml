@@ -65,6 +65,25 @@ filterwarnings = [
     "ignore::FutureWarning",
 ]
 
+# Mypy config (Phase 11). Targets the typed surface area added in this phase
+# only — pipelines/layer_sweep, hybrid_steer recipe loader, _types, sae/feature_ablation.
+# Other modules still pass dicts; broaden coverage in later phases.
+[tool.mypy]
+python_version = "3.11"
+files = [
+    "src/_types.py",
+    "src/pipelines/layer_sweep.py",
+    "src/pipelines/hybrid_steer.py",
+    "src/sae/feature_ablation.py",
+]
+warn_unused_ignores = true
+warn_redundant_casts = true
+ignore_missing_imports = true  # third-party (sae_lens, presidio, transformers)
+
+[[tool.mypy.overrides]]
+module = ["sae_lens", "transformers", "presidio_analyzer", "datasets"]
+ignore_missing_imports = true
+
 [tool.coverage.run]
 source = ["src"]
 omit = [

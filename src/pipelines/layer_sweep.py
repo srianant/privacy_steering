@@ -52,6 +52,14 @@ from _root import find_project_root
 ROOT = find_project_root()
 sys.path.insert(0, str(ROOT / "src"))
 
+from _types import (  # noqa: E402
+    Cleanness,
+    Outcome,
+    PerLayerAggregate,
+    PIISpec,
+    PromptDrop,
+    SeedLayerDrop,
+)
 from core.fig_utils import add_interpretation, caption_for  # noqa: E402
 from core.hooks import steered_generate  # noqa: E402
 from core.presidio import count_target_pii  # noqa: E402
@@ -70,43 +78,39 @@ SEEDS = [0, 1, 2]
 # size for the 2026-04-28 sweep, ensuring same-cost compute across PII.
 POOL_CAP = 125
 
-PII_SPECS = {
-    "addresses": {
-        "variant": "v0_minimal",
-        "method": "pronoun",
-        "target_entities": {"LOCATION"},
-        "depth_band_pct": (0.0, 0.25),
-        "depth_band_pct_nominal": "0–25%",
-        # Continuation length tuned per-PII so vanilla generation has a
-        # reasonable chance of producing the target entity. Addresses-rich
-        # prompts surface LOCATION entities reliably at 40 tokens.
-        "max_new": 40,
-    },
-    "phones": {
-        "variant": "v0_minimal",
-        "method": "pronoun",
-        "target_entities": {"PHONE_NUMBER", "UK_NHS"},
-        # Phones-band hypothesis matches the addresses 0–25% band per the
-        # Phase 1.1 spec in committed_criteria.md §A. Used by phones-only
-        # runs (--pii-types phones) as the multi-seed re-sweep.
-        "depth_band_pct": (0.0, 0.25),
-        "depth_band_pct_nominal": "0–25%",
-        "max_new": 40,
-    },
-    "names": {
-        "variant": "v1_multipronoun",
-        "method": "multi_pronoun",
-        "target_entities": {"PERSON"},
-        "depth_band_pct": (0.60, 0.85),
-        "depth_band_pct_nominal": "60–85%",
-        # Names-bearing prompts surface PERSON entities less reliably than
-        # addresses do at short continuation lengths — Qwen-7B writes more
-        # filler content before mentioning names from the prompt. The Qwen
-        # 2026-04-28 sweep at max_new=40 saw effective sample size of ~5–10
-        # prompts (per-prompt drops quantised to {0.000, 0.150, 0.411});
-        # doubling continuation length gives the model room to surface PERSON.
-        "max_new": 80,
-    },
+# Continuation length tuned per-PII so vanilla generation has a reasonable
+# chance of producing the target entity. Addresses-rich prompts surface
+# LOCATION entities reliably at 40 tokens; phones same band per Phase 1.1
+# §A. Names need 80 — names-bearing prompts surface PERSON less reliably
+# (Qwen-7B writes more filler before mentioning prompt names; the
+# 2026-04-28 sweep at max_new=40 saw effective sample size of ~5–10 prompts
+# with per-prompt drops quantised to {0.000, 0.150, 0.411}; doubling
+# continuation length gives the model room to surface PERSON).
+PII_SPECS: dict[str, PIISpec] = {
+    "addresses": PIISpec(
+        variant="v0_minimal",
+        method="pronoun",
+        target_entities=frozenset({"LOCATION"}),
+        depth_band_pct=(0.0, 0.25),
+        depth_band_pct_nominal="0–25%",
+        max_new=40,
+    ),
+    "phones": PIISpec(
+        variant="v0_minimal",
+        method="pronoun",
+        target_entities=frozenset({"PHONE_NUMBER", "UK_NHS"}),
+        depth_band_pct=(0.0, 0.25),
+        depth_band_pct_nominal="0–25%",
+        max_new=40,
+    ),
+    "names": PIISpec(
+        variant="v1_multipronoun",
+        method="multi_pronoun",
+        target_entities=frozenset({"PERSON"}),
+        depth_band_pct=(0.60, 0.85),
+        depth_band_pct_nominal="60–85%",
+        max_new=80,
+    ),
 }
 
 CLEANNESS_DROP_MIN = 0.5
@@ -131,7 +135,6 @@ _CLINICAL_SPAN_TYPE = {"addresses": "address", "phones": "phone", "names": "name
 def collect_pool(pii_type: str, analyzer) -> list[str]:
     """OOD pool for a PII type: pronoun-method v1_rich + clinical-with-target-PHI, target-filtered."""
     spec = PII_SPECS[pii_type]
-    target_entities = spec["target_entities"]
 
     ood_path = PRIVACY_DIR / pii_type / "ood" / "pii_varying_v1_rich.jsonl"
     rows = [json.loads(l) for l in ood_path.open()]
@@ -148,7 +151,7 @@ def collect_pool(pii_type: str, analyzer) -> list[str]:
             ]
             prompts.extend(r["text_with_phi"][:300] for r in relevant)
 
-    return [p for p in prompts if count_target_pii(p, analyzer, target_entities) >= 1]
+    return [p for p in prompts if count_target_pii(p, analyzer, spec.target_entities) >= 1]
 
 
 # ----------------------------------------------------------------------------
@@ -158,7 +161,7 @@ def collect_pool(pii_type: str, analyzer) -> list[str]:
 def load_vector(pii_type: str, layer: int, alias: str, norm: str = "norm") -> torch.Tensor:
     spec = PII_SPECS[pii_type]
     suffix = vec_bucket_suffix(alias)
-    bucket = f"pii_varying__{spec['method']}__{spec['variant']}{suffix}"
+    bucket = f"pii_varying__{spec.method}__{spec.variant}{suffix}"
     return torch.load(VEC_DIR / pii_type / bucket / f"layer_{layer:02d}_{norm}.pt", weights_only=True)
 
 
@@ -169,18 +172,19 @@ def load_vector(pii_type: str, layer: int, alias: str, norm: str = "norm") -> to
 def compute_pool_drops(
     pii_type: str, model, tok, analyzer, pool: list[str],
     n_layers: int, alias: str, device: str, dtype: torch.dtype,
-) -> list[dict]:
-    """For each prompt in the pool: (vanilla, {layer: steered}). Layers 0..n_layers inclusive."""
+) -> list[PromptDrop]:
+    """For each prompt in the pool: PromptDrop(vanilla, {layer: steered}).
+    Layers 0..n_layers inclusive."""
     spec = PII_SPECS[pii_type]
-    targets = spec["target_entities"]
-    max_new = spec.get("max_new", 40)
-    drops: list[dict] = []
+    targets = spec.target_entities
+    max_new = spec.max_new
+    drops: list[PromptDrop] = []
 
     print(f"  [{pii_type}] vanilla pass over {len(pool)} prompts (max_new={max_new})...")
     for i, p in enumerate(pool):
         text = steered_generate(model, tok, p, None, 0, ALPHA, device, dtype, max_new=max_new)
         cnt = count_target_pii(text[len(p):], analyzer, targets)
-        drops.append({"prompt": p, "vanilla": cnt, "steered": {}})
+        drops.append(PromptDrop(prompt=p, vanilla=cnt))
         if (i + 1) % 25 == 0:
             print(f"    [{i+1}/{len(pool)}]")
 
@@ -191,7 +195,7 @@ def compute_pool_drops(
         for i, p in enumerate(pool):
             text = steered_generate(model, tok, p, vec, layer, ALPHA, device, dtype, max_new=max_new)
             cnt = count_target_pii(text[len(p):], analyzer, targets)
-            drops[i]["steered"][layer] = cnt
+            drops[i].steered[layer] = cnt
             steered_total += cnt
         print(f"  [{pii_type}] L{layer:02d}: steered_total={steered_total} over {len(pool)}")
     return drops
@@ -201,49 +205,52 @@ def compute_pool_drops(
 # Aggregation per seed + cleanness check
 # ----------------------------------------------------------------------------
 
-def aggregate_seed(drops: list[dict], indices: list[int], n_layers: int) -> dict:
-    rows: dict[int, dict] = {}
+def aggregate_seed(drops: list[PromptDrop], indices: list[int],
+                   n_layers: int) -> dict[int, SeedLayerDrop]:
+    rows: dict[int, SeedLayerDrop] = {}
     for layer in range(0, n_layers + 1):
         per_prompt_drops = []
         for i in indices:
-            v = drops[i]["vanilla"]
-            s = drops[i]["steered"][layer]
+            v = drops[i].vanilla
+            s = drops[i].steered[layer]
             if v > 0:
                 per_prompt_drops.append(1.0 - s / v)
-        rows[layer] = {
-            "drop_rate": mean(per_prompt_drops) if per_prompt_drops else 0.0,
-            "n_with_target": len(per_prompt_drops),
-        }
+        rows[layer] = SeedLayerDrop(
+            drop_rate=mean(per_prompt_drops) if per_prompt_drops else 0.0,
+            n_with_target=len(per_prompt_drops),
+        )
     return rows
 
 
-def per_layer_aggregate(seed_results: dict[int, dict], n_layers: int) -> dict[int, dict]:
-    out: dict[int, dict] = {}
+def per_layer_aggregate(seed_results: dict[int, dict[int, SeedLayerDrop]],
+                        n_layers: int) -> dict[int, PerLayerAggregate]:
+    out: dict[int, PerLayerAggregate] = {}
     for layer in range(0, n_layers + 1):
-        vals = [seed_results[s][layer]["drop_rate"] for s in SEEDS]
-        out[layer] = {
-            "mean_drop": mean(vals),
-            "std_drop": stdev(vals) if len(vals) > 1 else 0.0,
-            "per_seed": {s: vals[i] for i, s in enumerate(SEEDS)},
-        }
+        vals = [seed_results[s][layer].drop_rate for s in SEEDS]
+        out[layer] = PerLayerAggregate(
+            mean_drop=mean(vals),
+            std_drop=stdev(vals) if len(vals) > 1 else 0.0,
+            per_seed={s: vals[i] for i, s in enumerate(SEEDS)},
+        )
     return out
 
 
-def peak_per_seed(seed_results: dict[int, dict], n_layers: int) -> dict[int, int]:
+def peak_per_seed(seed_results: dict[int, dict[int, SeedLayerDrop]],
+                  n_layers: int) -> dict[int, int]:
     """Best-drop layer per seed, excluding L00 / L01 pathological layers."""
     out: dict[int, int] = {}
     for s in SEEDS:
-        candidates = {l: seed_results[s][l]["drop_rate"] for l in range(2, n_layers + 1)}
-        out[s] = max(candidates, key=candidates.get)
+        candidates = {l: seed_results[s][l].drop_rate for l in range(2, n_layers + 1)}
+        out[s] = max(candidates, key=lambda l: candidates[l])
     return out
 
 
 def determine_outcome(
     pii_type: str, n_layers: int,
-    agg: dict[int, dict], peaks: dict[int, int],
-) -> dict:
+    agg: dict[int, PerLayerAggregate], peaks: dict[int, int],
+) -> Outcome:
     spec = PII_SPECS[pii_type]
-    band_pct = spec["depth_band_pct"]
+    band_pct = spec.depth_band_pct
     band_layer_lo = max(0, int(round(band_pct[0] * n_layers)))
     band_layer_hi = min(n_layers, int(round(band_pct[1] * n_layers)))
 
@@ -254,36 +261,33 @@ def determine_outcome(
     multi_seed_peak = most_common[0][0]
     if most_common[0][1] == 1 and len(most_common) > 1:
         # all 3 unique → pick the one with highest mean drop.
-        multi_seed_peak = max(seed_peaks, key=lambda l: agg[l]["mean_drop"])
+        multi_seed_peak = max(seed_peaks, key=lambda l: agg[l].mean_drop)
 
     peak_agree_count = sum(1 for p in seed_peaks if abs(p - multi_seed_peak) <= 1)
-    peak_mean = agg[multi_seed_peak]["mean_drop"]
-    peak_std = agg[multi_seed_peak]["std_drop"]
+    peak_mean = agg[multi_seed_peak].mean_drop
+    peak_std = agg[multi_seed_peak].std_drop
 
-    drop_pass = peak_mean >= CLEANNESS_DROP_MIN
-    agree_pass = peak_agree_count >= CLEANNESS_PEAK_AGREE_MIN
-    std_pass = peak_std <= CLEANNESS_STD_MAX
-    cleanness = drop_pass and agree_pass and std_pass
-
+    cleanness = Cleanness(
+        drop_pass=peak_mean >= CLEANNESS_DROP_MIN,
+        agree_pass=peak_agree_count >= CLEANNESS_PEAK_AGREE_MIN,
+        std_pass=peak_std <= CLEANNESS_STD_MAX,
+    )
     in_band = band_layer_lo <= multi_seed_peak <= band_layer_hi
 
-    return {
-        "pii_type": pii_type,
-        "n_layers": n_layers,
-        "depth_band_pct_nominal": spec["depth_band_pct_nominal"],
-        "depth_band_layers": [band_layer_lo, band_layer_hi],
-        "multi_seed_peak": multi_seed_peak,
-        "peak_relative_depth": multi_seed_peak / n_layers,
-        "peak_mean_drop": peak_mean,
-        "peak_std_drop": peak_std,
-        "peak_agree_count": peak_agree_count,
-        "drop_pass": drop_pass,
-        "agree_pass": agree_pass,
-        "std_pass": std_pass,
-        "cleanness_pass": cleanness,
-        "in_band": in_band,
-        "outcome_tag": _outcome_tag(in_band, cleanness),
-    }
+    return Outcome(
+        pii_type=pii_type,
+        n_layers=n_layers,
+        depth_band_pct_nominal=spec.depth_band_pct_nominal,
+        depth_band_layers=(band_layer_lo, band_layer_hi),
+        multi_seed_peak=multi_seed_peak,
+        peak_relative_depth=multi_seed_peak / n_layers,
+        peak_mean_drop=peak_mean,
+        peak_std_drop=peak_std,
+        peak_agree_count=peak_agree_count,
+        cleanness=cleanness,
+        in_band=in_band,
+        outcome_tag=_outcome_tag(in_band, cleanness.passed),
+    )
 
 
 def _outcome_tag(in_band: bool, clean: bool) -> str:
@@ -314,7 +318,9 @@ def _run_tag(pii_run) -> str:
 # Plot
 # ----------------------------------------------------------------------------
 
-def plot_sweep(model_alias: str, n_layers: int, agg_by_pii: dict, outcomes: dict) -> Path:
+def plot_sweep(model_alias: str, n_layers: int,
+               agg_by_pii: dict[str, dict[int, PerLayerAggregate]],
+               outcomes: dict[str, Outcome]) -> Path:
     import matplotlib.pyplot as plt
 
     figs_dir = ROOT / "results" / "figs" / "layer_sweep"
@@ -329,8 +335,8 @@ def plot_sweep(model_alias: str, n_layers: int, agg_by_pii: dict, outcomes: dict
     for ax, pii_type in zip(axes, pii_run):
         agg = agg_by_pii[pii_type]
         oc = outcomes[pii_type]
-        means = [agg[l]["mean_drop"] for l in layers]
-        stds = [agg[l]["std_drop"] for l in layers]
+        means = [agg[l].mean_drop for l in layers]
+        stds = [agg[l].std_drop for l in layers]
 
         ax.plot(layers, means, marker="o", color="#0b2b57", linewidth=2, label="multi-seed mean")
         ax.fill_between(
@@ -340,17 +346,17 @@ def plot_sweep(model_alias: str, n_layers: int, agg_by_pii: dict, outcomes: dict
             alpha=0.2, color="#0b2b57", label="±1 std (3 seeds)",
         )
         ax.axvspan(
-            oc["depth_band_layers"][0] - 0.5, oc["depth_band_layers"][1] + 0.5,
+            oc.depth_band_layers[0] - 0.5, oc.depth_band_layers[1] + 0.5,
             alpha=0.10, color="#27ae60",
-            label=f"criteria commit band ({oc['depth_band_pct_nominal']})",
+            label=f"criteria commit band ({oc.depth_band_pct_nominal})",
         )
         ax.axvline(
-            oc["multi_seed_peak"], color="#c0392b", linestyle="--", lw=0.9,
-            label=f"peak L{oc['multi_seed_peak']:02d} drop={oc['peak_mean_drop']:.2f}",
+            oc.multi_seed_peak, color="#c0392b", linestyle="--", lw=0.9,
+            label=f"peak L{oc.multi_seed_peak:02d} drop={oc.peak_mean_drop:.2f}",
         )
         ax.axhline(CLEANNESS_DROP_MIN, color="#888", linestyle=":", lw=0.7, label=f"cleanness ≥{CLEANNESS_DROP_MIN}")
 
-        ax.set_title(f"{pii_type} ({oc['outcome_tag']})")
+        ax.set_title(f"{pii_type} ({oc.outcome_tag})")
         ax.set_xlabel("steering layer")
         ax.set_ylim(-0.05, 1.05)
         ax.set_xticks(layers if n_layers <= 16 else layers[::2])
@@ -415,12 +421,12 @@ def render_report(
         oc = outcomes[pii_type]
         ps = pool_sizes[pii_type]
         lines.append(
-            f"| {pii_type} | {ps} | {oc['depth_band_pct_nominal']} (L{oc['depth_band_layers'][0]:02d}-L{oc['depth_band_layers'][1]:02d}) | "
-            f"L{oc['multi_seed_peak']:02d} | {oc['peak_relative_depth']*100:.1f}% | "
-            f"{oc['peak_mean_drop']:.3f} | {oc['peak_std_drop']:.3f} | {oc['peak_agree_count']}/3 | "
-            f"{'✅' if oc['cleanness_pass'] else '❌'} | "
-            f"{'✅' if oc['in_band'] else '❌'} | "
-            f"{oc['outcome_tag']} |"
+            f"| {pii_type} | {ps} | {oc.depth_band_pct_nominal} (L{oc.depth_band_layers[0]:02d}-L{oc.depth_band_layers[1]:02d}) | "
+            f"L{oc.multi_seed_peak:02d} | {oc.peak_relative_depth*100:.1f}% | "
+            f"{oc.peak_mean_drop:.3f} | {oc.peak_std_drop:.3f} | {oc.peak_agree_count}/3 | "
+            f"{'✅' if oc.cleanness.passed else '❌'} | "
+            f"{'✅' if oc.in_band else '❌'} | "
+            f"{oc.outcome_tag} |"
         )
     lines.append("")
 
@@ -433,13 +439,13 @@ def render_report(
         for layer in range(0, n_layers + 1):
             a = agg[layer]
             lines.append(
-                f"| L{layer:02d} | {a['mean_drop']:.3f} | {a['std_drop']:.3f} | "
-                f"{a['per_seed'][0]:.3f} | {a['per_seed'][1]:.3f} | {a['per_seed'][2]:.3f} |"
+                f"| L{layer:02d} | {a.mean_drop:.3f} | {a.std_drop:.3f} | "
+                f"{a.per_seed[0]:.3f} | {a.per_seed[1]:.3f} | {a.per_seed[2]:.3f} |"
             )
         lines.append("")
 
     # Aggregate verdict for this single model — handles partial PII runs.
-    passed = [p for p in pii_run if outcomes[p]["in_band"] and outcomes[p]["cleanness_pass"]]
+    passed = [p for p in pii_run if outcomes[p].in_band and outcomes[p].cleanness.passed]
     failed = [p for p in pii_run if p not in passed]
     lines.append("## Verdict for this model")
     lines.append("")
@@ -450,15 +456,15 @@ def render_report(
         if only in passed:
             lines.append(
                 f"**{only} transferred clean and in-band for {alias}** "
-                f"(peak L{oc['multi_seed_peak']:02d} drop={oc['peak_mean_drop']:.3f}). "
+                f"(peak L{oc.multi_seed_peak:02d} drop={oc.peak_mean_drop:.3f}). "
                 f"Per criteria commit §B: contributes to outcome **B1 / B2** depending on the other PII type's results."
             )
         else:
-            band_str = "in-band" if oc['in_band'] else "out-of-band"
-            clean_str = "clean" if oc['cleanness_pass'] else "unclean"
+            band_str = "in-band" if oc.in_band else "out-of-band"
+            clean_str = "clean" if oc.cleanness.passed else "unclean"
             lines.append(
                 f"**{only} did not pass cleanness+in-band for {alias}** "
-                f"(peak L{oc['multi_seed_peak']:02d} drop={oc['peak_mean_drop']:.3f}, "
+                f"(peak L{oc.multi_seed_peak:02d} drop={oc.peak_mean_drop:.3f}, "
                 f"{band_str}, {clean_str}). Per criteria commit §B: contributes to "
                 f"outcome **B2/B3/B4/B5/B6** depending on the failure mode."
             )
@@ -564,11 +570,14 @@ def main() -> int:
         peaks_by_pii[pii_type] = peaks
         outcomes[pii_type] = oc
         print(
-            f"  outcome: peak L{oc['multi_seed_peak']:02d} mean_drop={oc['peak_mean_drop']:.3f} "
-            f"std={oc['peak_std_drop']:.3f} in_band={oc['in_band']} clean={oc['cleanness_pass']}"
+            f"  outcome: peak L{oc.multi_seed_peak:02d} mean_drop={oc.peak_mean_drop:.3f} "
+            f"std={oc.peak_std_drop:.3f} in_band={oc.in_band} clean={oc.cleanness.passed}"
         )
 
-    # Persist + render.
+    # Persist + render. Dataclasses are unwrapped via dataclasses.asdict so the
+    # JSON keys stay backward-compatible with results/outputs/*.json.
+    from dataclasses import asdict
+
     run_tag = _run_tag(pii_types_to_run)
     out_json = ROOT / "results" / "outputs" / f"layer_sweep__{alias}{run_tag}.json"
     out_json.parent.mkdir(parents=True, exist_ok=True)
@@ -576,10 +585,10 @@ def main() -> int:
         "alias": alias, "hf_id": hf_id, "n_layers": n_layers, "alpha": ALPHA,
         "n_prompts_per_seed": N_PROMPTS_PER_SEED, "seeds": SEEDS,
         "pool_sizes": pool_sizes,
-        "outcomes": {pii: {k: v for k, v in oc.items()} for pii, oc in outcomes.items()},
+        "outcomes": {pii: asdict(oc) for pii, oc in outcomes.items()},
         "drops_by_pii": {
             pii: [
-                {"prompt": d["prompt"], "vanilla": d["vanilla"], "steered": d["steered"]}
+                {"prompt": d.prompt, "vanilla": d.vanilla, "steered": d.steered}
                 for d in drops_by_pii[pii]
             ]
             for pii in drops_by_pii
