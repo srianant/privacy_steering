@@ -1,8 +1,51 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "privacy-steering"
 version = "0.1.0"
 description = "Privacy-steering on Llama-class models — main-track submission per project_plan/main_track_plan.md"
 requires-python = ">=3.10"
+
+# Console-script entry points (Phase 10). After `pip install -e .` you can
+# invoke any pipeline by its hyphenated name, e.g. `layer-sweep --model
+# llama-3-2-1b`. The thin wrappers in cli/ delegate to pipelines.<name>.main().
+[project.scripts]
+extract-vectors      = "cli.extract_vectors:main"
+layer-sweep          = "cli.layer_sweep:main"
+vector-quality-check = "cli.vector_quality_check:main"
+hybrid-steer         = "cli.hybrid_steer:main"
+orthogonalize        = "cli.orthogonalize:main"
+lora-finetune        = "cli.lora_finetune:main"
+pilot-context-length = "cli.pilot_context_length:main"
+sanity-check         = "cli.sanity_check:main"
+steer                = "cli.steer:main"
+tone-alpha-sweep     = "cli.tone_alpha_sweep:main"
+eda                  = "cli.eda:main"
+
+# Editable install layout. src/ is a flat namespace package root containing
+# core/, data/, metrics/, pipelines/, audit/, eval/, sae/, viz/. cli/ ships
+# alongside as a separate top-level package (entry-point shims only). Packages
+# are listed explicitly because `find` would otherwise pick up the data/ corpus
+# directory at the project root (no __init__.py, but matches the `data*`
+# include pattern).
+[tool.setuptools]
+package-dir = {"" = "src", "cli" = "cli"}
+packages = [
+    "core",
+    "data",
+    "metrics",
+    "pipelines",
+    "audit",
+    "eval",
+    "sae",
+    "viz",
+    "cli",
+]
+# Top-level modules under src/ (loose .py files, not packages). Without this
+# block setuptools skips them and `from _root import ...` fails post-install.
+py-modules = ["_root", "_types", "config_io", "llm_client", "utils"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -30,7 +73,7 @@ omit = [
 ]
 
 [tool.coverage.report]
-fail_under = 0  # placeholder until Phase 3 lands the 80% target
+fail_under = 0  # placeholder until Phase 13 lands the 80% target
 exclude_lines = [
     "pragma: no cover",
     "if __name__ == .__main__.:",

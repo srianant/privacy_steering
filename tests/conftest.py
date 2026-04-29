@@ -1,14 +1,7 @@
-"""Shared pytest fixtures + sys.path setup so tests can import from src/.
+"""Shared pytest fixtures.
 
-The project lays src/ flat (no package wrapper) and uses absolute imports inside.
-The conftest below makes src/ importable from any test module without requiring
-each test file to manipulate sys.path itself.
+Imports are resolved by the editable install (Phase 10 of the src/ structure
+refactor; `[tool.setuptools]` + `pip install -e .` in pyproject.toml). Before
+Phase 10 this conftest manipulated sys.path manually; it's now empty by
+design and exists for future fixtures.
 """
-
-import sys
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
