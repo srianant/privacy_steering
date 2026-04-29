@@ -41,14 +41,13 @@ import numpy as np
 import torch
 
 from core.fig_utils import add_interpretation
-from privacy_steer_hybrid import (
-    HybridSteerConfig,
-    HybridSteerer,
-    L03_LAYER_IDX,
-    L12_LAYER_IDX,
-    V_ADDR_L03,
-    V_NAMES_L12,
-)
+from pipelines.hybrid_steer import HybridSteerConfig, HybridSteerer, _vec_path
+
+# 1B-deployed-recipe constants (this script is 1B-only).
+L03_LAYER_IDX = 2
+L12_LAYER_IDX = 11
+V_ADDR_L03 = _vec_path("addresses", "pronoun", "v0_minimal", 3, "llama-3-2-1b")
+V_NAMES_L12 = _vec_path("names", "multi_pronoun", "v1_multipronoun", 12, "llama-3-2-1b")
 
 ROOT = Path(__file__).resolve().parents[1]
 TONE_VEC_DIR = ROOT / "vectors" / "tone"
@@ -137,9 +136,10 @@ def compute_geometric_matrix(steerer: HybridSteerer) -> dict:
     v_names_l12 = torch.load(V_NAMES_L12, weights_only=True).float().cpu()
 
     # SAE phone-feature decoder rows — the subspace into which the SAE ablation
-    # projects its subtraction. (steerer.phone_feat_ids is a torch tensor on MPS.)
-    phone_ids = steerer.phone_feat_ids.cpu()
-    W_dec_phones = steerer.sae.W_dec.detach().cpu().float()[phone_ids]   # (k, d_model)
+    # projects its subtraction.
+    sae_state = steerer.sae_state(layer=12)
+    phone_ids = sae_state["feat_ids"].cpu()
+    W_dec_phones = sae_state["sae"].W_dec.detach().cpu().float()[phone_ids]  # (k, d_model)
 
     rows = {}
     for dim in TONE_DIMS:
@@ -469,8 +469,8 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
 def main() -> int:
     # One steerer instance is shared by the geometric and per-sentence sections;
     # it owns the backbone, dense vectors, and SAE.
-    cfg = HybridSteerConfig(alpha=2.0, top_k_phone=10, max_new_tokens=80,
-                             mode="continuation")
+    cfg = HybridSteerConfig(alias="llama-3-2-1b", alpha=2.0, max_new_tokens=80,
+                            mode="continuation")
     steerer = HybridSteerer(cfg)
 
     print("\n[step0] Computing geometric composability matrix at M3 hybrid layers...")

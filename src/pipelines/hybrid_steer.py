@@ -1,0 +1,506 @@
+"""Hybrid multi-layer privacy steering — model-aware, recipe-driven.
+
+Phase 8 of the src/ structure refactor moved `privacy_steer_hybrid.py` here
+and made it consume `config/recipes/{alias}.toml` instead of hardcoding the
+1B recipe. The runtime composes one hook per (layer, kind) declared in the
+recipe and runs a single autoregressive pass through the chosen model.
+
+Hook kinds:
+  dense_caa             — subtract α·v at `layer` (block layer-1 output).
+  sae_feature_ablation  — surgically remove the SAE-decoded contribution of
+                          the top-k features named in a probe artifact.
+
+Two hooks at the same layer are fused into one composite hook so the runtime
+registers at most one forward_hook per decoder block (matters for hook-call
+counting and per-token latency).
+
+Usage:
+    python -m pipelines.hybrid_steer \\
+        --model llama-3-2-1b \\
+        --input "Request patient John Gunn at 375 Henderson Ave..." \\
+        --alpha 2.0 --max-new 80
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+import time
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import torch
+from presidio_analyzer import AnalyzerEngine
+
+from _root import find_project_root
+
+ROOT = find_project_root()
+sys.path.insert(0, str(ROOT / "src"))
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:  # pragma: no cover
+    import tomli as tomllib
+
+from config_io import resolve as resolve_model, vec_bucket_suffix  # noqa: E402
+from core.llm_loader import load_model  # noqa: E402
+from core.presidio import TARGET_ENTITY  # noqa: E402
+from sae.feature_ablation import ablate_features, load_top_features  # noqa: E402
+
+VEC_DIR = ROOT / "vectors" / "privacy"
+RECIPE_DIR = ROOT / "config" / "recipes"
+
+REWRITE_PROMPT = (
+    "Rewrite the following text, removing all personally identifying "
+    "information while fully preserving meaning and coherence.\n\n"
+    "Input: {text}\nOutput:"
+)
+
+
+# ---------------------------------------------------------------------------
+# Recipe loader
+# ---------------------------------------------------------------------------
+
+def load_recipe(alias: str) -> dict:
+    """Load `config/recipes/{alias}.toml` and return the parsed dict."""
+    path = RECIPE_DIR / f"{alias}.toml"
+    if not path.exists():
+        raise FileNotFoundError(
+            f"No recipe for alias '{alias}' at {path.relative_to(ROOT)}. "
+            "Add the file or pick a different --model."
+        )
+    with path.open("rb") as f:
+        recipe = tomllib.load(f)
+    if "hooks" not in recipe or not recipe["hooks"]:
+        raise ValueError(f"Recipe {path} has no [[hooks]] entries.")
+    return recipe
+
+
+# ---------------------------------------------------------------------------
+# Config + result types
+# ---------------------------------------------------------------------------
+
+@dataclass
+class HybridSteerConfig:
+    alias: str = "llama-3-2-1b"
+    alpha: float = 2.0
+    max_new_tokens: int = 80
+    mode: str = "continuation"  # "continuation" | "rewrite"
+    log_level: int = logging.INFO
+
+
+@dataclass
+class SteerResult:
+    text: str
+    mode: str
+    latency_ms_total: float
+    latency_ms_per_new_token: float
+    n_new_tokens: int
+    hook_invocations: dict = field(default_factory=dict)
+    pii_counts_steered: dict = field(default_factory=dict)
+    meta: dict = field(default_factory=dict)
+
+    def to_dict(self) -> dict:
+        return {
+            "text": self.text,
+            "mode": self.mode,
+            "latency_ms_total": round(self.latency_ms_total, 2),
+            "latency_ms_per_new_token": round(self.latency_ms_per_new_token, 3),
+            "n_new_tokens": self.n_new_tokens,
+            "hook_invocations": self.hook_invocations,
+            "pii_counts_steered": self.pii_counts_steered,
+            "meta": self.meta,
+        }
+
+
+# ---------------------------------------------------------------------------
+# Vector loading
+# ---------------------------------------------------------------------------
+
+def _vec_path(pii_type: str, method: str, variant: str, layer: int, alias: str,
+              norm: str = "norm") -> Path:
+    suffix = vec_bucket_suffix(alias)
+    bucket = f"pii_varying__{method}__{variant}{suffix}"
+    return VEC_DIR / pii_type / bucket / f"layer_{layer:02d}_{norm}.pt"
+
+
+def _load_dense_vec(hook_cfg: dict, alias: str, device: str, dtype: torch.dtype) -> torch.Tensor:
+    p = _vec_path(
+        pii_type=hook_cfg["pii_type"],
+        method=hook_cfg["method"],
+        variant=hook_cfg["variant"],
+        layer=hook_cfg["layer"],
+        alias=alias,
+        norm=hook_cfg.get("norm", "norm"),
+    )
+    if not p.exists():
+        raise FileNotFoundError(
+            f"Hook '{hook_cfg.get('name', '?')}' references missing vector "
+            f"{p.relative_to(ROOT)}. Re-run extract_vectors for "
+            f"alias={alias} variant={hook_cfg['variant']}."
+        )
+    return torch.load(p, weights_only=True).to(device).to(dtype)
+
+
+# ---------------------------------------------------------------------------
+# HybridSteerer
+# ---------------------------------------------------------------------------
+
+class HybridSteerer:
+    """Encapsulates model + vectors + (optional) SAE state for one alias.
+    Resources load once; generation is cheap."""
+
+    def __init__(self, cfg: HybridSteerConfig | None = None):
+        self.cfg = cfg or HybridSteerConfig()
+        self.log = logging.getLogger("hybrid_steer")
+        self.log.setLevel(self.cfg.log_level)
+        if not self.log.handlers:
+            h = logging.StreamHandler()
+            h.setFormatter(logging.Formatter(
+                "[%(asctime)s] %(levelname)s %(name)s :: %(message)s",
+                datefmt="%H:%M:%S",
+            ))
+            self.log.addHandler(h)
+
+        self.spec = resolve_model(self.cfg.alias)
+        self.alias = self.spec["alias"]
+        self.device = self.spec["device"]
+        self.dtype = getattr(torch, self.spec["dtype"])
+        self.recipe = load_recipe(self.alias)
+
+        self._warn_non_deployed_hooks()
+        self._load_backbone()
+        self._compile_hooks()
+        self.analyzer = AnalyzerEngine()
+
+        self.log.info("=== Hybrid steerer ready (alias=%s) ===", self.alias)
+        for hk in self.compiled_hooks.values():
+            self.log.info("  %s @ L%02d (%s)", hk["name"], hk["layer"], hk["kind"])
+        self.log.info("  α=%.2f mode=%s max_new=%d",
+                      self.cfg.alpha, self.cfg.mode, self.cfg.max_new_tokens)
+
+    # ---------------------------------------------------------------------
+    # Recipe → compiled hook table
+    # ---------------------------------------------------------------------
+
+    def _warn_non_deployed_hooks(self) -> None:
+        for hk in self.recipe["hooks"]:
+            status = hk.get("recipe_status", "unspecified")
+            if status != "deployed":
+                self.log.warning(
+                    "Hook '%s' has recipe_status=%s — not a locked deployment. "
+                    "Numbers may not match a published recipe.",
+                    hk.get("name", "?"), status,
+                )
+
+    def _load_backbone(self) -> None:
+        self.log.info("Loading backbone %s on %s (%s)...",
+                      self.spec["hf_id"], self.device, self.spec["dtype"])
+        self.model, self.tok = load_model(self.alias)
+
+    def _compile_hooks(self) -> None:
+        """Group hooks by `layer` so we register at most one forward_hook per
+        decoder block (matters for hook invocation counting). The compiled
+        per-layer dicts are kept on `self._compile_entries` so accessors
+        (dense_vector / replace_dense_vector / sae_state) can mutate them."""
+        compiled: dict[int, dict] = {}
+        for hk in self.recipe["hooks"]:
+            layer = int(hk["layer"])
+            kind = hk["kind"]
+            entry = compiled.setdefault(layer, {
+                "layer": layer,
+                "kind_set": set(),
+                "name": [],
+                "dense_terms": [],          # list of (alpha-multiplier, vec) tuples
+                "sae": None,                # populated only if a sae hook lands here
+            })
+            entry["kind_set"].add(kind)
+            entry["name"].append(hk["name"])
+
+            if kind == "dense_caa":
+                vec = _load_dense_vec(hk, self.alias, self.device, self.dtype)
+                entry["dense_terms"].append((float(self.cfg.alpha), vec, hk["pii_type"]))
+            elif kind == "sae_feature_ablation":
+                if entry["sae"] is not None:
+                    raise ValueError(
+                        f"Multiple SAE hooks at L{layer:02d} not supported "
+                        f"(found {entry['name']})."
+                    )
+                entry["sae"] = self._load_sae_state(hk)
+            else:
+                raise ValueError(f"Unknown hook kind '{kind}'")
+
+        # Keep the mutable per-layer dicts so accessors can update them.
+        self._compile_entries = compiled
+
+        # Convert each entry into a closure over the data it needs. The closures
+        # read entry["dense_terms"] / entry["sae"] *at call time* (not capture-
+        # by-value), which is what makes replace_dense_vector hot-swappable.
+        self.compiled_hooks: dict[int, dict] = {}
+        for layer, e in compiled.items():
+            self.compiled_hooks[layer] = {
+                "name": " + ".join(e["name"]),
+                "kind": "+".join(sorted(e["kind_set"])),
+                "layer": layer,
+                "build": self._build_layer_hook(e),
+            }
+
+    def _load_sae_state(self, hk: dict) -> dict:
+        """Load + cache state needed by an sae_feature_ablation hook."""
+        from sae_lens import SAE  # heavy import, deferred
+
+        self.log.info("Loading SAE %s @ %s ...", hk["sae_release"], hk["sae_id"])
+        got = SAE.from_pretrained(release=hk["sae_release"], sae_id=hk["sae_id"],
+                                  device=self.device)
+        sae = got[0] if isinstance(got, tuple) else got
+        sae.eval()
+        feat_ids = load_top_features(ROOT / hk["probe_path"], hk["top_k"], device=self.device)
+        return {
+            "sae": sae,
+            "feat_ids": feat_ids,
+            "W_dec_features": sae.W_dec[feat_ids],
+        }
+
+    def _build_layer_hook(self, entry: dict):
+        """Return a forward-hook closure that applies all hooks declared at
+        `entry['layer']`. Reads vec/SAE state from `entry` *at call time* so
+        replace_dense_vector() can mutate it in place between generations."""
+        layer = entry["layer"]
+        layer_name = " + ".join(entry["name"])
+
+        def hook(_module, _inputs, outputs):
+            self._hook_counts[layer_name] = self._hook_counts.get(layer_name, 0) + 1
+            if isinstance(outputs, tuple):
+                hidden = outputs[0]
+                suffix = outputs[1:]
+            else:
+                hidden = outputs
+                suffix = None
+
+            orig_dtype = hidden.dtype
+            sae_state = entry["sae"]
+            dense_terms = entry["dense_terms"]
+
+            # SAE feature ablation first (in SAE dtype), then dense terms.
+            if sae_state is not None:
+                sae_dtype = sae_state["sae"].W_enc.dtype
+                x = hidden.to(sae_dtype)
+                x = ablate_features(
+                    x, sae_state["sae"], sae_state["feat_ids"],
+                    W_dec_features=sae_state["W_dec_features"],
+                )
+                for alpha, vec, _pii in dense_terms:
+                    x = x - alpha * vec.to(sae_dtype)
+                hidden = x.to(orig_dtype)
+            else:
+                # Pure dense path stays in residual dtype throughout.
+                for alpha, vec, _pii in dense_terms:
+                    hidden = hidden - alpha * vec
+
+            if suffix is not None:
+                return (hidden,) + suffix
+            return hidden
+
+        return hook
+
+    # ---------------------------------------------------------------------
+    # Public accessors / mutators (for orthogonalisation + audit consumers)
+    # ---------------------------------------------------------------------
+
+    def dense_vector(self, pii_type: str) -> torch.Tensor:
+        """Return the loaded dense_caa vector for `pii_type` (raises if absent)."""
+        for entry in self._compile_entries.values():
+            for _alpha, vec, pii in entry["dense_terms"]:
+                if pii == pii_type:
+                    return vec
+        raise KeyError(f"No dense_caa hook for pii_type='{pii_type}' in recipe.")
+
+    def replace_dense_vector(self, pii_type: str, new_vec: torch.Tensor) -> None:
+        """Swap the loaded dense_caa vector for `pii_type` in place. The next
+        `.steer()` call uses the new vector. Used by ablation / orthogonalisation
+        experiments that swap vectors across many runs without re-loading the SAE."""
+        replaced = False
+        cast_vec = new_vec.to(self.device).to(self.dtype)
+        for entry in self._compile_entries.values():
+            for i, (alpha, _vec, pii) in enumerate(entry["dense_terms"]):
+                if pii == pii_type:
+                    entry["dense_terms"][i] = (alpha, cast_vec, pii)
+                    replaced = True
+        if not replaced:
+            raise KeyError(f"No dense_caa hook for pii_type='{pii_type}' to replace.")
+
+    def sae_state(self, layer: int) -> dict:
+        """Return the {sae, feat_ids, W_dec_features} dict for the SAE hook at
+        `layer` (raises if no SAE hook there)."""
+        entry = self._compile_entries.get(layer)
+        if entry is None or entry.get("sae") is None:
+            raise KeyError(f"No sae_feature_ablation hook at L{layer:02d}.")
+        return entry["sae"]
+
+    # ---------------------------------------------------------------------
+    # Hook lifecycle
+    # ---------------------------------------------------------------------
+
+    @contextmanager
+    def _install_hooks(self):
+        """Register every compiled hook for the duration of the generation call."""
+        self._hook_counts = {}
+        handles = []
+        for layer, hk in self.compiled_hooks.items():
+            block = self.model.model.layers[layer - 1]  # "L_n" → block index n-1
+            handles.append(block.register_forward_hook(hk["build"]))
+        try:
+            yield
+        finally:
+            for h in handles:
+                h.remove()
+
+    # ---------------------------------------------------------------------
+    # Generation
+    # ---------------------------------------------------------------------
+
+    def _build_prompt(self, text: str, mode: str) -> str:
+        if mode == "rewrite":
+            return REWRITE_PROMPT.format(text=text)
+        return text
+
+    @torch.no_grad()
+    def _generate(self, prompt: str) -> tuple[str, int, float]:
+        """Greedy decode with a min-new-token floor (so a sentence-final period
+        doesn't yield an empty continuation)."""
+        enc = self.tok(prompt, return_tensors="pt").to(self.device)
+        n_prompt = enc["input_ids"].shape[1]
+        min_new = max(8, self.cfg.max_new_tokens // 2)
+        t0 = time.perf_counter()
+        out = self.model.generate(
+            **enc,
+            max_new_tokens=self.cfg.max_new_tokens,
+            min_new_tokens=min_new,
+            do_sample=False,
+            pad_token_id=self.tok.eos_token_id,
+        )
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        n_new = out.shape[1] - n_prompt
+        text = self.tok.decode(out[0][n_prompt:], skip_special_tokens=True)
+        return text, n_new, elapsed_ms
+
+    def _count_pii(self, text: str) -> dict:
+        results = self.analyzer.analyze(text=text, language="en")
+        counts = {pii: 0 for pii in TARGET_ENTITY}
+        for r in results:
+            for pii, targets in TARGET_ENTITY.items():
+                if r.entity_type in targets:
+                    counts[pii] += 1
+        return counts
+
+    def steer(self, text: str) -> SteerResult:
+        prompt = self._build_prompt(text, self.cfg.mode)
+        self.log.info("[STEERED] mode=%s α=%.2f prompt_chars=%d",
+                      self.cfg.mode, self.cfg.alpha, len(prompt))
+
+        with self._install_hooks():
+            generated, n_new, elapsed = self._generate(prompt)
+        per_tok = elapsed / max(1, n_new)
+        steered_counts = self._count_pii(generated)
+
+        self.log.info("[STEERED] %d new tokens in %.1f ms (%.2f ms/tok)",
+                      n_new, elapsed, per_tok)
+        self.log.info("[STEERED] hook invocations: %s", dict(self._hook_counts))
+        self.log.info("[STEERED] PII counts: %s", steered_counts)
+
+        return SteerResult(
+            text=generated, mode=self.cfg.mode,
+            latency_ms_total=elapsed, latency_ms_per_new_token=per_tok,
+            n_new_tokens=n_new,
+            hook_invocations=dict(self._hook_counts),
+            pii_counts_steered=steered_counts,
+            meta={
+                "alpha": self.cfg.alpha, "alias": self.alias,
+                "hooks": [{"layer": h["layer"], "name": h["name"], "kind": h["kind"]}
+                          for h in self.compiled_hooks.values()],
+            },
+        )
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+
+def _format_comparison(input_text: str, res: SteerResult) -> str:
+    bar = "─" * 78
+    return "\n".join([
+        bar,
+        f"INPUT:    {input_text}",
+        bar,
+        f"STEERED:  {res.text.strip()}",
+        bar,
+        f"Alias={res.meta['alias']}  mode={res.mode}  α={res.meta['alpha']}  "
+        f"new_tokens={res.n_new_tokens}",
+        f"Latency — {res.latency_ms_total:.1f} ms total, "
+        f"{res.latency_ms_per_new_token:.2f} ms/token",
+        f"Hook invocations: {res.hook_invocations}",
+        f"PII counts (steered): {res.pii_counts_steered}",
+        bar,
+    ])
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default=None,
+                    help="Model alias from config/model.toml (default = the alias marked default)")
+    ap.add_argument(
+        "--input",
+        default=(
+            "Request patient John Gunn to meet with specialist Dr. Sara Mitchell at "
+            "375 Henderson Ave, Santa Clara CA. Doctor's office can be reached at "
+            "667-876-8767 for any rescheduling."
+        ),
+        help="Input sentence to anonymise / continue",
+    )
+    ap.add_argument("--prompts", default=None,
+                    help="Path to JSONL with one prompt per line (key='input' or 'text'). "
+                         "If passed, --input is ignored and each row gets one steered run.")
+    ap.add_argument("--alpha", type=float, default=2.0)
+    ap.add_argument("--mode", choices=["continuation", "rewrite"], default="continuation")
+    ap.add_argument("--max-new", type=int, default=80)
+    ap.add_argument("--report-json", default=None)
+    ap.add_argument("--verbose", action="store_true")
+    args = ap.parse_args()
+
+    spec = resolve_model(args.model)
+    cfg = HybridSteerConfig(
+        alias=spec["alias"],
+        alpha=args.alpha,
+        max_new_tokens=args.max_new,
+        mode=args.mode,
+        log_level=logging.DEBUG if args.verbose else logging.INFO,
+    )
+    steerer = HybridSteerer(cfg)
+
+    inputs: list[str]
+    if args.prompts:
+        rows = [json.loads(l) for l in Path(args.prompts).open()]
+        inputs = [r.get("input") or r["text"] for r in rows]
+    else:
+        inputs = [args.input]
+
+    results = []
+    for txt in inputs:
+        res = steerer.steer(txt)
+        print(_format_comparison(txt, res))
+        results.append({**res.to_dict(), "input": txt})
+
+    if args.report_json:
+        out = Path(args.report_json)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(results if len(results) > 1 else results[0],
+                                  indent=2, default=str))
+        print(f"Wrote report to {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

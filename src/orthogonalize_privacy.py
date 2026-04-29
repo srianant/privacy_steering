@@ -53,15 +53,16 @@ from data.corpora import collect_prompts as collect_ood_prompts
 from eval_tone_steering import NEUTRAL_PROMPTS, judge_tone, load_tone_vector
 from core.fig_utils import add_interpretation, caption_for
 from llm_client import get_client
-from privacy_steer_hybrid import (
-    DEVICE,
-    L12_LAYER_IDX,
-    MODEL_ID,
-    V_ADDR_L03,
-    V_NAMES_L12,
-    HybridSteerConfig,
-    HybridSteerer,
-)
+from pipelines.hybrid_steer import HybridSteerConfig, HybridSteerer, _vec_path
+
+# This script is 1B-only — `make_orth_vectors` references the deployed 1B
+# recipe directly (L03 addresses + L12 names). Constants below are derived
+# from the 1B recipe so they stay in sync if config/recipes/llama-3-2-1b.toml
+# is updated.
+DEVICE = "mps"
+L12_LAYER_IDX = 11
+V_ADDR_L03 = _vec_path("addresses", "pronoun", "v0_minimal", 3, "llama-3-2-1b")
+V_NAMES_L12 = _vec_path("names", "multi_pronoun", "v1_multipronoun", 12, "llama-3-2-1b")
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIV_DIR = ROOT / "vectors" / "privacy"
@@ -271,19 +272,25 @@ def hybrid_plus_tone_gens_and_scores(steerer, client, dim: str, prompts: list[st
 # =====================================================================
 
 
+_ATTR_TO_PII = {"v_addr": "addresses", "v_names": "names"}
+
+
 @contextmanager
 def patch_priv_vectors(steerer: HybridSteerer, **swaps):
-    """Temporarily replace `steerer.<attr>` for each (attr → tensor) in swaps.
-    Hybrid hooks read self.<attr> at call time, so this affects subsequent .steer()s."""
+    """Temporarily swap the dense_caa vector for each (attr → tensor) in swaps.
+    `attr` is the legacy `'v_addr' / 'v_names'` name; we map it to the
+    underlying pii_type and call `steerer.replace_dense_vector`. Restores the
+    original vectors on exit so subsequent runs see the unmodified recipe."""
     saved: dict = {}
     for attr, new in swaps.items():
-        saved[attr] = getattr(steerer, attr)
-        setattr(steerer, attr, new.to(DEVICE).to(torch.float16))
+        pii = _ATTR_TO_PII[attr]
+        saved[attr] = steerer.dense_vector(pii).clone()
+        steerer.replace_dense_vector(pii, new)
     try:
         yield
     finally:
         for attr, prev in saved.items():
-            setattr(steerer, attr, prev)
+            steerer.replace_dense_vector(_ATTR_TO_PII[attr], prev)
 
 
 # =====================================================================
