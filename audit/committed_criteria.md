@@ -210,3 +210,70 @@ Effect on §B:
 - `config/model.toml` removed the `[models.mistral-7b-v0-3]` registry entry
   alongside this addendum (commented stub left in place explaining the
   de-scope).
+
+---
+
+## §F Qwen-2.5-7B → Qwen3-8B substitution addendum (2026-04-29)
+
+**Not a retroactive amendment to §B** — the §B prediction row for
+Qwen-2.5-7B stays committed verbatim per Procedural rule 1. This addendum
+records that the Qwen vendor-axis cell of Phase 2.1 was switched from
+Qwen-2.5-7B to Qwen3-8B on 2026-04-29 because of a sparse-autoencoder
+availability finding:
+
+- The §B caveat originally read *"sae_release = '' — Phase 2.1 multi-LLM =
+  dense-only"*, premised on no published SAE existing for any non-Llama 7B
+  base model. A 2026-04-29 audit found:
+  - **Llama-3.1-8B**: [`fnlp/Llama-Scope`](https://huggingface.co/fnlp/Llama-Scope) — TopK SAEs at every layer
+    (sae_lens-loadable). The 8B half of the §B SAE caveat is dropped.
+  - **Qwen-2.5-7B-Base**: no sae_lens-compatible SAE found.
+  - **Qwen3-8B-Base**: [`adamkarvonen/qwen3-8b-saes`](https://huggingface.co/adamkarvonen/qwen3-8b-saes) — BatchTopK SAEs at
+    25 / 50 / 75 % depth (`dictionary_learning` format; needs an adapter
+    shim into the project's existing `src/sae/feature_ablation.py`).
+
+- Switching the Qwen cell from 2.5-7B to 3-8B buys SAE-feature-ablation
+  coverage on a non-Llama model, which lifts the multi-LLM
+  contribution from "dense-only transferability" to "transferability
+  including Hook #2 SAE ablation across both scale and vendor axes."
+
+Effect on §B:
+- The §B prediction row for Qwen-2.5-7B is recorded as **scope-skipped**;
+  the Qwen-2.5-7B Phase 2.1 sweep already executed
+  ([`results/layer_sweep__qwen-2-5-7b.md`](../results/layer_sweep__qwen-2-5-7b.md))
+  is preserved as historical evidence (B4 outcome — addresses in-band/unclean
+  at L04 drop=0.473) but is no longer the active vendor-axis test.
+- A **new Qwen3-8B prediction** is recorded here (additive — does not modify
+  §B):
+
+  | PII | predicted depth band | Qwen3-8B (36L) prediction |
+  |---|---|---:|
+  | addresses | 0–25% | L0–L9 |
+  | names | 60–85% | L22–L31 |
+  | phones (dense) | 0–25% (per Phase 1.1 outcome A3 — dense unlikely to land clean) | L0–L9 |
+  | phones (SAE) | n/a | L18 only (the 50%-depth SAE in the karvonen release) |
+
+- Cleanness criterion is unchanged from §B: peak drop ≥ 0.5; ≥ 2 of 3
+  seeds agree on the peak ±1; multi-seed std-dev ≤ 0.10 at the peak.
+
+- Result-file expectation: `results/layer_sweep__qwen-3-8b.md` is the
+  expected Phase 2.1 vendor-axis output; its commit timestamp must postdate
+  this addendum's commit.
+
+- `config/model.toml` removed `[models.qwen-2-5-7b]` and added
+  `[models.qwen-3-8b]` alongside this addendum (commented stub left in
+  place explaining the substitution).
+- `config/recipes/qwen-2-5-7b.toml` was renamed to
+  `config/recipes/qwen-3-8b.toml` and reset to a single `untested`
+  placeholder hook at the predicted band centre (L05). Hooks become
+  `candidate` / `deployed` only after the Phase 2.1 re-run.
+
+Caveats unique to Qwen3-8B:
+- **Attention-sink filtering**: Qwen models exhibit attention sinks that
+  produce activations >10× median; the karvonen SAE training filtered these
+  during training, and inference must apply the same filter or the
+  reconstruction error spikes. Adapter implementation in
+  `src/sae/feature_ablation.py` must include this check before any phones
+  feature ablation is reported.
+- **Sparse layer coverage**: only 3 SAE layers are released (vs every-layer
+  for chanind/Llama-Scope). Phones SAE ablation can only be evaluated at
+  the 50%-depth layer (L18 for Qwen3-8B).

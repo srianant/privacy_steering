@@ -37,16 +37,18 @@ def test_recipe_loader_1b():
     assert addr["recipe_status"] == "deployed"
 
 
-def test_recipe_loader_qwen_partial():
+def test_recipe_loader_qwen_placeholder():
     from pipelines.hybrid_steer import load_recipe
 
-    r = load_recipe("qwen-2-5-7b")
-    assert r["meta"]["alias"] == "qwen-2-5-7b"
-    # Qwen Phase 2.1 only produced an in-band/unclean addresses peak; names
-    # and phones are explicitly absent until those sweeps run.
+    r = load_recipe("qwen-3-8b")
+    assert r["meta"]["alias"] == "qwen-3-8b"
+    # Qwen3-8B recipe is a placeholder pending the Phase 2.1 re-run on the
+    # Qwen3-8B base model (substituted from Qwen-2.5-7B on 2026-04-29 per
+    # committed_criteria.md §F). Single untested addresses hook at the
+    # predicted-band centre keeps the recipe structurally valid.
     assert len(r["hooks"]) == 1
     assert r["hooks"][0]["pii_type"] == "addresses"
-    assert r["hooks"][0]["recipe_status"] == "candidate"
+    assert r["hooks"][0]["recipe_status"] == "untested"
 
 
 def test_recipe_loader_unknown_alias_raises():
@@ -88,13 +90,14 @@ def test_parse_recipe_hook_extras_carry_kind_specific_fields():
     assert "method" in dense_hook.extras
 
 
-def test_parse_recipe_qwen_partial():
+def test_parse_recipe_qwen_placeholder():
     from pipelines.hybrid_steer import parse_recipe
-    r = parse_recipe("qwen-2-5-7b")
-    assert r.alias == "qwen-2-5-7b"
+    r = parse_recipe("qwen-3-8b")
+    assert r.alias == "qwen-3-8b"
+    assert r.hf_id == "Qwen/Qwen3-8B-Base"
     assert len(r.hooks) == 1
     assert r.hooks[0].pii_type == "addresses"
-    assert r.hooks[0].recipe_status == "candidate"
+    assert r.hooks[0].recipe_status == "untested"
 
 
 def test_vec_path_default_alias_no_suffix():
@@ -111,9 +114,9 @@ def test_vec_path_non_default_alias_has_suffix():
     """Non-default aliases append `__alias` to the bucket dir."""
     from pipelines.hybrid_steer import _vec_path
 
-    p = _vec_path("addresses", "pronoun", "v0_minimal", 4, "qwen-2-5-7b")
-    assert "pii_varying__pronoun__v0_minimal__qwen-2-5-7b" in str(p)
-    assert p.name == "layer_04_norm.pt"
+    p = _vec_path("addresses", "pronoun", "v0_minimal", 5, "qwen-3-8b")
+    assert "pii_varying__pronoun__v0_minimal__qwen-3-8b" in str(p)
+    assert p.name == "layer_05_norm.pt"
 
 
 def test_hybrid_steer_config_defaults():

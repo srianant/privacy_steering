@@ -2,12 +2,12 @@
 # Resolves a short alias (used in CLI flags and vector-path suffixes) to a
 # HuggingFace model ID plus per-model architecture knobs.
 #
-# When src/* code reads MODEL_ID, it goes through src/model_registry.py:resolve()
+# When src/* code reads MODEL_ID, it goes through src/config_io.py:resolve()
 # which honours a --model CLI flag, falling back to default = true below.
 #
 # Vector path convention: vectors land at
 #   vectors/privacy/{pii_type}/pii_varying__{method}__{variant}__{alias}/layer_NN_norm.pt
-# EXCEPT for the default alias (llama-3.2-1b) where the suffix is omitted —
+# EXCEPT for the default alias (llama-3-2-1b) where the suffix is omitted —
 # preserves backward compatibility with all existing 1B vectors on disk.
 
 [models.llama-3-2-1b]
@@ -19,7 +19,7 @@ device = "mps"
 default = true
 sae_release = "chanind/sae-llama-3.2-1b-topk-res"
 sae_id_pattern = "blocks.{layer}.hook_resid_post__l0-10"
-notes = "Project default; only model with a published TopK SAE matching the chanind setup."
+notes = "Project default; the chanind TopK SAE covers every layer × every sublayer (sae_lens-loadable)."
 
 [models.llama-3-1-8b]
 hf_id = "meta-llama/Llama-3.1-8B"
@@ -27,21 +27,24 @@ n_layers = 32
 d_model = 4096
 dtype = "float16"
 device = "mps"
-sae_release = ""  # SAE caveat per main_track_phase2_1_preregistration.md §B — multi-LLM = dense-only
-notes = "Phase 2.1 primary scaling test (Meta-Llama family). fp16 weights ~16 GB. Substituted from Llama-3-8B due to HF access; identical architecture (32L, 4096d)."
+sae_release = "fnlp/Llama-Scope"
+sae_id_pattern = "L{layer}R-8x"  # 32K-feature TopK SAE on hook_resid_post; 32x variant L{layer}R-32x has 128K features
+notes = "Phase 2.1 primary scaling test (Meta-Llama family). fp16 weights ~16 GB. Llama-Scope SAEs are sae_lens-loadable; SAE caveat in committed_criteria.md §B is updated by §F (2026-04-29) — 8B is no longer SAE-locked-out."
 
-[models.qwen-2-5-7b]
-hf_id = "Qwen/Qwen2.5-7B"
-n_layers = 28
-d_model = 3584
+[models.qwen-3-8b]
+hf_id = "Qwen/Qwen3-8B-Base"
+n_layers = 36
+d_model = 4096
 dtype = "float16"
 device = "mps"
-sae_release = ""
-notes = "Phase 2.1 vendor-class diversity test (non-Llama). fp16 weights ~14 GB."
+sae_release = "adamkarvonen/qwen3-8b-saes"
+sae_id_pattern = ""  # BatchTopK SAEs trained with `dictionary_learning`; require an adapter shim (see src/sae/feature_ablation.py) — only L9 / L18 / L27 (25/50/75% depth) are released, not every layer
+notes = "Phase 2.1 vendor-class diversity test (non-Llama). fp16 weights ~16 GB. Switched from Qwen-2.5-7B on 2026-04-29 because adamkarvonen released base-Qwen3 SAEs and the 2.5 base did not have any sae_lens-compatible coverage. Qwen attention-sink filter (>10× median activation drop) must be applied at inference; see committed_criteria.md §F."
 
-# Mistral-7B-v0.3 was registered for Phase 2.1 alongside Qwen but was de-scoped
-# on 2026-04-29: same architectural family as Llama (RMSNorm + GQA + RoPE +
-# SwiGLU; v0.1's sliding-window attention was dropped in v0.3), so it adds a
-# third 7B-class sample without distinguishing the scale or vendor axes that
-# Phase 2.1 actually tests. {1B, 8B, Qwen-7B} covers scale (16× Llama family)
-# and vendor (Llama → Qwen) cleanly.
+# Previously-registered aliases removed from the registry on 2026-04-29:
+# - mistral-7b-v0-3: architecturally redundant with Llama (committed_criteria.md §E).
+# - qwen-2-5-7b:    superseded by qwen-3-8b — Qwen3-8B has a published BatchTopK SAE
+#                   (adamkarvonen/qwen3-8b-saes) covering 25/50/75% depth, while
+#                   Qwen-2.5-7B base had no sae_lens-compatible release. Switching
+#                   buys the multi-LLM SAE-feature-ablation contribution.
+#                   See committed_criteria.md §F.

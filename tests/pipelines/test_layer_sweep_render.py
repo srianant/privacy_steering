@@ -125,15 +125,15 @@ def test_render_report_partial_transfer_verdict(tmp_path, monkeypatch):
     monkeypatch.setattr(layer_sweep, "ROOT", tmp_path)
     (tmp_path / "results").mkdir()
     layer_sweep.render_report(
-        alias="qwen-2-5-7b", hf_id="Qwen/Qwen2.5-7B",
+        alias="qwen-3-8b", hf_id="Qwen/Qwen3-8B-Base",
         n_layers=n_layers, pool_sizes=pool_sizes,
         seed_results_by_pii={}, agg_by_pii=agg_by_pii,
         peaks_by_pii={}, outcomes=outcomes,
-        fig_path=Path("figs/layer_sweep/drop_by_layer__qwen-2-5-7b.png"),
+        fig_path=Path("figs/layer_sweep/drop_by_layer__qwen-3-8b.png"),
     )
 
-    md = (tmp_path / "results" / "layer_sweep__qwen-2-5-7b.md").read_text()
-    assert "Partial transfer for qwen-2-5-7b" in md
+    md = (tmp_path / "results" / "layer_sweep__qwen-3-8b.md").read_text()
+    assert "Partial transfer for qwen-3-8b" in md
     # PII-axis partial outcome label
     assert "B2" in md
 

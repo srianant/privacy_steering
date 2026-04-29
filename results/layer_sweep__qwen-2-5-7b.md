@@ -1,5 +1,7 @@
 # Phase 2.1 Layer Sweep — qwen-2-5-7b (`Qwen/Qwen2.5-7B`)
 
+> **⚠️ SUPERSEDED 2026-04-29.** The Qwen vendor-axis cell of Phase 2.1 was switched from Qwen-2.5-7B to **Qwen3-8B** because Qwen3-8B has published BatchTopK SAEs ([adamkarvonen/qwen3-8b-saes](https://huggingface.co/adamkarvonen/qwen3-8b-saes)) and Qwen-2.5-7B-Base does not. See [`audit/committed_criteria.md`](../audit/committed_criteria.md) §F for the substitution rationale. **This file is preserved as historical evidence** of the Qwen-2.5-7B B4 outcome (in-band/unclean addresses peak at L04, drop=0.473) but is no longer the active vendor-axis test. The active result file is `results/layer_sweep__qwen-3-8b.md` (pending; tracked in [`project_plan/M3_plan.md`](../project_plan/M3_plan.md)).
+
 Committed protocol locked in [`audit/committed_criteria.md`](../audit/committed_criteria.md) §B (commit `de5fbf0`, 2026-04-28). This result file's commit timestamp postdates the criteria commit; verify with `git log --follow audit/committed_criteria.md results/layer_sweep__qwen-2-5-7b.md`.
 
 Model: `Qwen/Qwen2.5-7B` (28 transformer blocks). Steering α=2.0, n=100/seed × 3 seeds.

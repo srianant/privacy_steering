@@ -23,8 +23,8 @@ def test_act_cache_path_non_default_alias_has_suffix():
     from pipelines.vector_quality_check import _act_cache_path
 
     p = _act_cache_path("phones", "pronoun", "pii_varying", "v0_minimal",
-                       alias="qwen-2-5-7b")
-    assert "__qwen-2-5-7b" in str(p)
+                       alias="qwen-3-8b")
+    assert "__qwen-3-8b" in str(p)
 
 
 def test_vec_path_round_trip():

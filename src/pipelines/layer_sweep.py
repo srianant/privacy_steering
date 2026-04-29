@@ -25,7 +25,7 @@ Outputs:
 
 Usage:
     # Phase 2.1 multi-LLM (addresses + names)
-    python -m pipelines.layer_sweep --model qwen-2-5-7b
+    python -m pipelines.layer_sweep --model qwen-3-8b
 
     # Phase 1.1 phones-only on 1B
     python -m pipelines.layer_sweep --model llama-3-2-1b --pii-types phones

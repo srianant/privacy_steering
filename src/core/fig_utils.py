@@ -85,9 +85,15 @@ CAPTIONS: dict[str, str] = {
         "8B has 32 transformer blocks, so the committed bands map to L0–L8 "
         "(addresses) and L19–L27 (names). Cleanness criterion ≥0.5 marked dotted."
     ),
+    "drop_by_layer__qwen-3-8b.png": (
+        "Phase 2.1 multi-LLM layer sweep on Qwen3-8B (36 transformer blocks). Committed "
+        "bands map to L0–L9 (addresses) and L22–L31 (names). Cleanness criterion ≥0.5 dotted. "
+        "Substituted from Qwen-2.5-7B on 2026-04-29 (committed_criteria.md §F) so SAE-feature "
+        "ablation extends to a non-Llama model via adamkarvonen/qwen3-8b-saes."
+    ),
     "drop_by_layer__qwen-2-5-7b.png": (
-        "Phase 2.1 multi-LLM layer sweep on Qwen-2.5-7B (28 transformer blocks). Committed "
-        "bands map to L0–L7 (addresses) and L17–L23 (names). Cleanness criterion ≥0.5 dotted."
+        "[SUPERSEDED] Phase 2.1 sweep on Qwen-2.5-7B (28 transformer blocks). The Qwen vendor-"
+        "axis test moved to Qwen3-8B on 2026-04-29 (committed_criteria.md §F). Kept as historical."
     ),
     "drop_by_layer__llama-3-2-1b__phones.png": (
         "Phase 1.1 phones-only re-sweep on Llama-3.2-1B with multi-seed protocol "

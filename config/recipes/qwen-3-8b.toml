@@ -1,0 +1,46 @@
+# Qwen3-8B placeholder recipe (Phase 2.1 multi-LLM sweep — pending).
+#
+# Status — no Qwen3-8B sweep has run yet. Switched from Qwen-2.5-7B on
+# 2026-04-29 because Qwen3-8B has a published BatchTopK SAE
+# (adamkarvonen/qwen3-8b-saes) at 25/50/75% depth, enabling SAE-feature
+# ablation on a non-Llama model. The Qwen-2.5-7B sweep results
+# (results/layer_sweep__qwen-2-5-7b.md) are kept as historical record but
+# are no longer the active Phase 2.1 vendor-axis test.
+#
+# Substitution rationale: committed_criteria.md §F (2026-04-29).
+# Re-run roadmap: project_plan/M3_plan.md §Qwen3-8B re-extraction.
+#
+# This file holds zero hooks until the Qwen3-8B sweep lands; the runtime
+# refuses to load a recipe with no hooks (load_recipe → ValueError), which
+# is intentional — `hybrid-steer --model qwen-3-8b` should fail until the
+# sweep has produced cleanness-passing layers.
+#
+# Predicted depth bands (from committed_criteria.md §B + §F):
+#   addresses (0–25%):    L0–L9   on Qwen3-8B (36 layers)
+#   names     (60–85%):   L22–L31
+#   phones — dense:       per Phase 1.1 outcome A3 (no clean peak on 1B);
+#                          treated as out-of-scope for the §B claim per §A
+#                          unless the 8B sweep finds an unexpectedly clean peak.
+#   phones — SAE:         L18 only (the 50%-depth Qwen3-8B SAE in the
+#                          adamkarvonen release; 25%/75% are also released).
+
+[meta]
+alias = "qwen-3-8b"
+hf_id = "Qwen/Qwen3-8B-Base"
+notes = "Pending Phase 2.1 sweep + Qwen attention-sink filter validation; see project_plan/M3_plan.md."
+
+# Placeholder addresses hook at the predicted-band centre (L05 ≈ 14% depth on
+# 36-layer Qwen3-8B). recipe_status=untested means the runtime warns; the
+# vector load also fails (FileNotFoundError) until `extract-vectors --model
+# qwen-3-8b --variant v0_minimal` has run. This keeps the recipe file
+# structurally valid (load_recipe requires ≥1 hook) so callers fail with a
+# clear "missing vector" error rather than "no hooks" — the cleaner gate.
+[[hooks]]
+name = "l05_addresses_dense_predicted"
+kind = "dense_caa"
+pii_type = "addresses"
+layer = 5
+variant = "v0_minimal"
+method = "pronoun"
+norm = "norm"
+recipe_status = "untested"
