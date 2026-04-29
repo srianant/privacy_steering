@@ -1,0 +1,64 @@
+# PR-blocking CI gate (Phase 13 of the src/ structure refactor).
+#
+# Runs the fast test suite + coverage gate on every PR and on pushes to main.
+# The `pytest -m "not slow"` deselection skips the slow reproduction tests
+# (which load Llama-3.2-1B + SAE — too expensive for CI). Coverage threshold
+# is 70% on the library-code subset configured in pyproject.toml.
+#
+# To make this a required check on the main branch, add it under
+# Settings → Branches → Branch protection rules → Require status checks.
+
+name: tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  fast-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install editable + test deps
+        run: |
+          pip install --upgrade pip
+          pip install -e .
+          pip install pytest pytest-cov mypy
+          # Project runtime deps that the fast tests touch.
+          pip install \
+            torch \
+            transformers \
+            "presidio-analyzer[en_core_web_lg]" \
+            rank_bm25 scipy scikit-learn \
+            matplotlib pillow \
+            datasets \
+            tomli
+
+      - name: Download Presidio spaCy model
+        run: python -m spacy download en_core_web_lg
+
+      - name: Run fast tests with coverage gate
+        run: |
+          pytest tests/ -m "not slow" \
+            --cov=src \
+            --cov-report=term \
+            --cov-report=xml \
+            --cov-fail-under=70
+
+      - name: Run mypy on the typed surface
+        run: |
+          python -m mypy \
+            src/_types.py \
+            src/sae/feature_ablation.py \
+            src/pipelines/layer_sweep.py \
+            src/pipelines/hybrid_steer.py
