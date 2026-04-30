@@ -28,6 +28,28 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 mkdir -p logs
 
+# Activate the project venv so the setuptools console scripts
+# (extract-vectors, layer-sweep, vector-quality-check, hf, ...) resolve
+# under nohup / cron / any non-interactive shell. PATH inheritance from
+# the parent shell isn't enough — `nohup` strips most of it.
+if [[ -f "$ROOT/.venv/bin/activate" ]]; then
+  # shellcheck disable=SC1091
+  source "$ROOT/.venv/bin/activate"
+elif [[ -f "$ROOT/venv/bin/activate" ]]; then
+  # shellcheck disable=SC1091
+  source "$ROOT/venv/bin/activate"
+else
+  echo "ERROR: no .venv or venv/ at $ROOT — please run \`pip install -e .\` first" >&2
+  exit 2
+fi
+
+# Sanity check — the editable install must register the console scripts.
+if ! command -v extract-vectors >/dev/null; then
+  echo "ERROR: extract-vectors not on PATH after venv activation. The editable install" >&2
+  echo "  may have failed. Re-run: pip install -e ." >&2
+  exit 2
+fi
+
 # ----------------------------------------------------------------------------
 # Args
 # ----------------------------------------------------------------------------
