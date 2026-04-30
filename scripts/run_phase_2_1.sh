@@ -50,6 +50,12 @@ if ! command -v extract-vectors >/dev/null; then
   exit 2
 fi
 
+# Force unbuffered stdout/stderr so per-layer progress markers stream into
+# the per-step logs in real time. Without this, Python under `tee` uses
+# block-buffered I/O (4–8 KB blocks), so a ~30-min sweep emits its first
+# line only after model load and then nothing until the final flush.
+export PYTHONUNBUFFERED=1
+
 # ----------------------------------------------------------------------------
 # Args
 # ----------------------------------------------------------------------------
