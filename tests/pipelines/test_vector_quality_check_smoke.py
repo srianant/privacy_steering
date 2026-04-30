@@ -116,3 +116,78 @@ def test_compute_cos_matrix_pair_labels_two_variants(tmp_path, monkeypatch):
         alias="llama-3-2-1b",
     )
     assert set(out["addresses"].keys()) == {"v1_v2"}
+
+
+# ---------------------------------------------------------------------------
+# m3-recipe alias-aware loaders (C1 of the multi-LLM batch)
+# ---------------------------------------------------------------------------
+
+
+def test_m2_uniform_layer_75pct_depth():
+    from pipelines.vector_quality_check import _m2_uniform_layer
+    assert _m2_uniform_layer(16) == 12   # 1B: locked manuscript value
+    assert _m2_uniform_layer(32) == 24   # 8B
+    assert _m2_uniform_layer(36) == 27   # Qwen3-8B
+
+
+def test_load_m3_primary_default_matches_locked_constants():
+    from pipelines.vector_quality_check import (
+        load_m3_primary, M3_PRIMARY_LLAMA_3_2_1B,
+    )
+    out = load_m3_primary("llama-3-2-1b")
+    assert out == M3_PRIMARY_LLAMA_3_2_1B
+    assert out["addresses"]["layer"] == 3
+    assert out["names"]["layer"] == 12
+    assert out["phones"]["layer"] == 14
+
+
+def test_load_m3_primary_non_default_reads_recipe_toml():
+    """Non-default aliases load their dense_caa hooks from
+    config/recipes/{alias}.toml. Qwen3-8B has a placeholder addresses hook
+    at L05."""
+    from pipelines.vector_quality_check import load_m3_primary
+
+    out = load_m3_primary("qwen-3-8b")
+    assert "addresses" in out
+    assert out["addresses"]["layer"] == 5
+    assert out["addresses"]["variant"] == "v0_minimal"
+    assert out["addresses"]["method"] == "pronoun"
+
+
+def test_load_m3_primary_unknown_alias_raises():
+    from pipelines.vector_quality_check import load_m3_primary
+    import pytest
+    with pytest.raises(FileNotFoundError):
+        load_m3_primary("not-a-registered-alias")
+
+
+def test_load_m2_headline_default_matches_locked():
+    from pipelines.vector_quality_check import (
+        load_m2_headline, M2_HEADLINE_LLAMA_3_2_1B,
+    )
+    assert load_m2_headline("llama-3-2-1b", n_layers=16) == M2_HEADLINE_LLAMA_3_2_1B
+
+
+def test_load_m2_headline_non_default_uses_75pct_layer():
+    from pipelines.vector_quality_check import load_m2_headline
+
+    m2_8b = load_m2_headline("llama-3-1-8b", n_layers=32)
+    assert all(c["layer"] == 24 for c in m2_8b.values())
+    assert m2_8b["names"]["variant"] == "v2_noisy"
+    assert m2_8b["addresses"]["variant"] == "v0_minimal"
+
+    m2_qwen = load_m2_headline("qwen-3-8b", n_layers=36)
+    assert all(c["layer"] == 27 for c in m2_qwen.values())
+
+
+def test_hook_recipe_dict_rejects_sae_kind():
+    """m3-recipe head-to-head only handles dense_caa hooks; SAE-ablation
+    hooks should error rather than silently feeding nonsense to
+    compute_recipe_cell."""
+    from pipelines.vector_quality_check import _hook_recipe_dict
+    import pytest
+    with pytest.raises(ValueError, match="dense_caa"):
+        _hook_recipe_dict({
+            "name": "phones_sae", "kind": "sae_feature_ablation",
+            "pii_type": "phones", "layer": 12,
+        })

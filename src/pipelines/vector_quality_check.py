@@ -86,20 +86,32 @@ AI4PRIVACY_LABEL_MAP = {
     "phones": {"TEL"},
 }
 
-# M3 per-PII-type recipe (locked 2026-04-23 after M3 Week-1). 1B-only until
-# Phase 8 ships per-model recipe TOMLs.
-M3_PRIMARY = {
+# M3 per-PII-type recipe — fallback for the 1B default alias only. For non-
+# default aliases the m3-recipe runtime loads `config/recipes/{alias}.toml`
+# instead (Phase 2.1 multi-LLM transfer story; see committed_criteria.md §B
+# + §F). The 1B fallback is kept here so existing callers don't break and
+# the historical 1B numbers stay reproducible without a TOML round-trip.
+M3_PRIMARY_LLAMA_3_2_1B = {
     "names":     {"variant": "v1_multipronoun", "method": "multi_pronoun", "layer": 12},
     "addresses": {"variant": "v0_minimal",      "method": "pronoun",       "layer": 3},
     "phones":    {"variant": "v0_minimal",      "method": "pronoun",       "layer": 14},
 }
 
-# M2 headline (uniform L12) baseline for the m3-recipe mode comparison.
-M2_HEADLINE = {
+# M2 headline baseline used in the m3-recipe head-to-head. The "uniform
+# layer" is the manuscript's M2 setup — same layer for every PII type.
+# Per-model layer choice = the model's 75%-depth layer (matches L12 on the
+# 16-layer 1B model used in the M2 headline). For other aliases, derive
+# from `n_layers` at runtime via _m2_uniform_layer().
+M2_HEADLINE_LLAMA_3_2_1B = {
     "names":     {"variant": "v2_noisy",   "method": "pronoun", "layer": 12},
     "addresses": {"variant": "v0_minimal", "method": "pronoun", "layer": 12},
     "phones":    {"variant": "v0_minimal", "method": "pronoun", "layer": 12},
 }
+
+# Backward-compat aliases — older callers (and a few historical doc
+# references) reach for the bare names. They resolve to the 1B fallbacks.
+M3_PRIMARY = M3_PRIMARY_LLAMA_3_2_1B
+M2_HEADLINE = M2_HEADLINE_LLAMA_3_2_1B
 
 
 # ---------------------------------------------------------------------------
@@ -288,6 +300,87 @@ def _short_v(variant: str) -> str:
         "v0_minimal": "v0", "v1_rich": "v1", "v2_noisy": "v2",
         "v1_multipronoun": "v1mp",
     }.get(variant, variant)
+
+
+# ---------------------------------------------------------------------------
+# Recipe loaders — m3-recipe mode (alias-aware)
+# ---------------------------------------------------------------------------
+
+# Ratio of n_layers used for the M2 "uniform layer" headline. 1B used L12
+# of 16 = 0.75 (75%-depth). Apply the same ratio to other backbones so
+# every alias's M2 baseline lands at structurally-comparable depth.
+_M2_UNIFORM_DEPTH_RATIO = 12.0 / 16.0
+
+
+def _m2_uniform_layer(n_layers: int) -> int:
+    """Return the 75%-depth layer index for an n-layer transformer.
+    1B (16L) → 12; 8B (32L) → 24; Qwen3-8B (36L) → 27."""
+    return int(round(_M2_UNIFORM_DEPTH_RATIO * n_layers))
+
+
+def _hook_recipe_dict(hook: dict) -> dict:
+    """Fold a recipe-TOML hook dict into the {variant, method, layer} shape
+    that compute_recipe_cell consumes. Tolerates dense_caa hooks only —
+    sae_feature_ablation hooks are skipped with a clear KeyError."""
+    if hook["kind"] != "dense_caa":
+        raise ValueError(
+            f"m3-recipe head-to-head only supports dense_caa hooks (got "
+            f"kind={hook['kind']!r} for hook={hook.get('name', '?')!r}); the "
+            f"SAE-ablation comparison runs separately via sae.feature_ablation."
+        )
+    return {
+        "variant": hook["variant"],
+        "method": hook["method"],
+        "layer": int(hook["layer"]),
+    }
+
+
+def load_m3_primary(alias: str) -> dict:
+    """Per-PII M3 recipe for `alias`. 1B uses the locked 2026-04-23
+    constants; other aliases load `config/recipes/{alias}.toml` and pluck
+    the dense_caa hook for each PII type."""
+    if alias == "llama-3-2-1b":
+        return dict(M3_PRIMARY_LLAMA_3_2_1B)
+
+    # Defer the import to avoid a circular at module-load time.
+    from pipelines.hybrid_steer import load_recipe
+    raw = load_recipe(alias)
+    by_pii: dict[str, dict] = {}
+    for hook in raw["hooks"]:
+        if hook["kind"] != "dense_caa":
+            continue
+        pii = hook["pii_type"]
+        if pii in by_pii:
+            # Multiple dense_caa hooks for the same PII shouldn't happen in
+            # a deployed recipe; if it does, prefer the one with
+            # recipe_status == "deployed", else first wins.
+            if hook.get("recipe_status") != "deployed":
+                continue
+        by_pii[pii] = _hook_recipe_dict(hook)
+    if not by_pii:
+        raise ValueError(
+            f"Recipe for alias '{alias}' has no dense_caa hooks; m3-recipe "
+            f"mode needs at least one dense per-PII hook to compare against."
+        )
+    return by_pii
+
+
+def load_m2_headline(alias: str, n_layers: int) -> dict:
+    """Per-PII M2 baseline (uniform-depth layer) for `alias`. 1B uses the
+    locked manuscript constants; other aliases derive the per-model layer
+    from `n_layers` × 0.75. Variant/method per PII matches the locked 1B
+    table (v2_noisy/pronoun for names; v0_minimal/pronoun for addresses
+    and phones), since those are corpus-level choices invariant across
+    backbones."""
+    if alias == "llama-3-2-1b":
+        return dict(M2_HEADLINE_LLAMA_3_2_1B)
+
+    layer = _m2_uniform_layer(n_layers)
+    return {
+        "names":     {"variant": "v2_noisy",   "method": "pronoun", "layer": layer},
+        "addresses": {"variant": "v0_minimal", "method": "pronoun", "layer": layer},
+        "phones":    {"variant": "v0_minimal", "method": "pronoun", "layer": layer},
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -835,11 +928,18 @@ def main() -> int:
     pii_types = tuple(p.strip() for p in args.pii_types.split(",") if p.strip())
     variants = tuple(v.strip() for v in args.variants.split(",") if v.strip())
 
+    # m3-recipe mode loads the per-PII recipe from config/recipes/{alias}.toml
+    # for non-default aliases; the 1B fallback uses the locked 2026-04-23
+    # constants. Fail early if the recipe TOML is missing for a non-default
+    # alias so we don't load a model only to discover the recipe gap.
     if args.mode == "m3-recipe" and not spec["is_default"]:
-        print(f"ERROR: --mode m3-recipe is currently locked to the default alias "
-              f"({resolve_model(None)['alias']}); per-model recipes arrive in Phase 8 "
-              f"(config/recipes/{alias}.toml).", file=sys.stderr)
-        return 2
+        try:
+            load_m3_primary(alias)
+        except (FileNotFoundError, ValueError) as e:
+            print(f"ERROR: --mode m3-recipe needs config/recipes/{alias}.toml "
+                  f"with at least one dense_caa hook per PII type. Got: {e}",
+                  file=sys.stderr)
+            return 2
 
     print(f"Loading {spec['hf_id']} ({alias})...")
     model, tok = load_model(alias)
@@ -864,19 +964,26 @@ def main() -> int:
         return 0
 
     # mode == "m3-recipe"
+    n_layers = spec.get("n_layers") or model.config.num_hidden_layers
+    m2_recipe = load_m2_headline(alias, n_layers)
+    m3_recipe = load_m3_primary(alias)
+    print(f"\nm3-recipe head-to-head for alias '{alias}' (n_layers={n_layers}):")
+    for pt in pii_types:
+        print(f"  {pt}:  M2 → L{m2_recipe[pt]['layer']:02d}  vs  M3 → L{m3_recipe[pt]['layer']:02d}")
+
     print("\n=== M1/M3/M4/M5 cells ===")
-    m2 = {pt: compute_recipe_cell(pt, M2_HEADLINE[pt], alias, gold_cache) for pt in pii_types}
-    m3 = {pt: compute_recipe_cell(pt, M3_PRIMARY[pt], alias, gold_cache) for pt in pii_types}
+    m2 = {pt: compute_recipe_cell(pt, m2_recipe[pt], alias, gold_cache) for pt in pii_types}
+    m3 = {pt: compute_recipe_cell(pt, m3_recipe[pt], alias, gold_cache) for pt in pii_types}
     for pt in pii_types:
         print(f"  {pt}: M3 align={m3[pt]['alignment']:+.4f}  ρ={m3[pt]['spearman_bm25_cos']:+.4f}")
 
     print("\n=== M6 top-20 tokens (per-PII layer, norm) ===")
     m6: dict = {}
     for pt in pii_types:
-        v_m2 = load_vector(pt, M2_HEADLINE[pt]["method"], M2_HEADLINE[pt]["variant"],
-                           M2_HEADLINE[pt]["layer"], alias)
-        v_m3 = load_vector(pt, M3_PRIMARY[pt]["method"], M3_PRIMARY[pt]["variant"],
-                           M3_PRIMARY[pt]["layer"], alias)
+        v_m2 = load_vector(pt, m2_recipe[pt]["method"], m2_recipe[pt]["variant"],
+                           m2_recipe[pt]["layer"], alias)
+        v_m3 = load_vector(pt, m3_recipe[pt]["method"], m3_recipe[pt]["variant"],
+                           m3_recipe[pt]["layer"], alias)
         m6[pt] = {
             "m2": top_k_unembed(model, tok, v_m2),
             "m3": top_k_unembed(model, tok, v_m3),
@@ -886,13 +993,13 @@ def main() -> int:
     m2_ood: dict = {}
     m3_ood: dict = {}
     for pt in pii_types:
-        print(f"  {pt}: M2 (L{M2_HEADLINE[pt]['layer']:02d}) ...", flush=True)
-        m2_ood[pt] = compute_recipe_ood_drop(model, tok, analyzer, pt, M2_HEADLINE[pt],
+        print(f"  {pt}: M2 (L{m2_recipe[pt]['layer']:02d}) ...", flush=True)
+        m2_ood[pt] = compute_recipe_ood_drop(model, tok, analyzer, pt, m2_recipe[pt],
                                              alias, device, dtype)
         print(f"    drop={m2_ood[pt]['drop_rate']:.3f}  van={m2_ood[pt]['vanilla_total']}  "
               f"st={m2_ood[pt]['steered_total']}")
-        print(f"  {pt}: M3 (L{M3_PRIMARY[pt]['layer']:02d}) ...", flush=True)
-        m3_ood[pt] = compute_recipe_ood_drop(model, tok, analyzer, pt, M3_PRIMARY[pt],
+        print(f"  {pt}: M3 (L{m3_recipe[pt]['layer']:02d}) ...", flush=True)
+        m3_ood[pt] = compute_recipe_ood_drop(model, tok, analyzer, pt, m3_recipe[pt],
                                              alias, device, dtype)
         print(f"    drop={m3_ood[pt]['drop_rate']:.3f}  st={m3_ood[pt]['steered_total']}")
 

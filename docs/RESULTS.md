@@ -250,7 +250,7 @@ Full architecture diagram + run logs: [results/hybrid_steer_experiment_report.md
 **Phase 1 items (advisor non-negotiables; foundation for main-track):**
 
 - **Phones @ L12 remains weak** (OOD drop 0.133). Phones is corpus-clean per P0.5-2, so the weakness is genuine — `main_track_plan.md` Phase 1.1: expand the phones OOD prompt set to n=100, run the full L0–L16 sweep with 3 seeds. If L03 (or any other layer) lifts phones, recipe updates; if not, phones is scoped out of the abstract and named as a `§Limitation`.
-- **Tone signal strength.** Larger α sweep needed — `main_track_plan.md` Phase 1.2 with the repetition-rate guard from `M2_tone_tuning_plan.md` Step 3. Tone re-extraction is blocked by P0.5-1's Pavlick infeasibility, so this is the only remaining lever before tone composability is removed from contributions.
+- **Tone signal strength.** Larger α sweep needed — `main_track_plan.md` Phase 1.2 with the repetition-rate guard from `M2_tone_tuning_plan.md` Step 3 (1B outcome FAIL recorded; see Phase 1.2 §1.3 limitations entry). **Tone re-extraction on 1B is blocked by P0.5-1's Pavlick infeasibility**, but `tone_alpha_sweep` is now queued on Llama-3.1-8B + Qwen3-8B (M3_plan §M.x) using the same Pavlick / Yelp / Politeness corpora — to confirm whether the 1B FAIL is a model-scale issue or a corpus-level ceiling. Tone composability stays "removed from contributions" until that test reports.
 - **Test infrastructure bootstrap.** Zero tests across 37 src modules today. Phase 1.4 lands pytest config + `tests/` skeleton + tests for the three load-bearing components (mean-diff, M5 ρ, Presidio counts). Comprehensive coverage continues in Phase 3.
 
 **Phase 2 items (main-track-specific extensions):**
