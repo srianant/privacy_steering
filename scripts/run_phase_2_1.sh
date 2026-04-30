@@ -1,0 +1,182 @@
+#!/usr/bin/env bash
+# Phase 2.1 multi-LLM batch runner — Llama-3.1-8B + Qwen3-8B
+#
+# Implements Batch B of the multi-LLM plan: HF prefetch → privacy + tone
+# vector extraction → layer sweeps → vector_quality_check m3-recipe head-
+# to-head. Each step writes a per-step log under logs/ and short-circuits
+# if its output already exists, so re-running after a partial run resumes
+# at the first missing step.
+#
+# Total wall-time on Apple M4 Max:
+#   Llama-3.1-8B:  ~6–10 h   (model already cached locally)
+#   Qwen3-8B-Base: ~7–11 h  (incl. ~10–30 min HF download)
+# Both can run in the background; monitor logs/ for progress.
+#
+# Usage:
+#   scripts/run_phase_2_1.sh              # both models, sequential
+#   scripts/run_phase_2_1.sh llama-3-1-8b # one model only
+#   scripts/run_phase_2_1.sh qwen-3-8b
+#   scripts/run_phase_2_1.sh --skip-extract llama-3-1-8b   # skip CP2/CP3
+#   scripts/run_phase_2_1.sh --dry-run llama-3-1-8b        # print, don't run
+#
+# Per-step exit on first failure. Each command is wrapped in `time`
+# to capture wall-time; final summary printed at the end.
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+mkdir -p logs
+
+# ----------------------------------------------------------------------------
+# Args
+# ----------------------------------------------------------------------------
+
+ALIASES=()
+SKIP_EXTRACT=0
+SKIP_TONE=0
+DRY_RUN=0
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    --skip-extract)  SKIP_EXTRACT=1; shift ;;
+    --skip-tone)     SKIP_TONE=1;    shift ;;
+    --dry-run)       DRY_RUN=1;      shift ;;
+    -h|--help)
+      sed -n '1,30p' "$0" | grep '^#' | cut -c3-
+      exit 0
+      ;;
+    llama-3-1-8b|qwen-3-8b) ALIASES+=("$1"); shift ;;
+    *) echo "ERROR: unknown arg '$1'"; exit 2 ;;
+  esac
+done
+if [[ ${#ALIASES[@]} -eq 0 ]]; then
+  ALIASES=(llama-3-1-8b qwen-3-8b)
+fi
+
+# ----------------------------------------------------------------------------
+# Helpers
+# ----------------------------------------------------------------------------
+
+log_step() {
+  local label="$1"
+  echo
+  echo "========================================================================"
+  echo "[$(date +'%H:%M:%S')] $label"
+  echo "========================================================================"
+}
+
+run() {
+  local label="$1"; shift
+  local logfile="$1"; shift
+  if [[ $DRY_RUN -eq 1 ]]; then
+    echo "[dry-run] $label  →  $logfile"
+    echo "[dry-run] cmd: $*"
+    return
+  fi
+  log_step "$label  →  $logfile"
+  echo "cmd: $*"
+  /usr/bin/time -p "$@" 2>&1 | tee -a "$logfile"
+}
+
+# Marker-file gate: skip a step if the marker exists.
+gate() {
+  local marker="$1"
+  if [[ -e "$marker" ]]; then
+    echo "[skip — already exists] $marker"
+    return 1
+  fi
+  return 0
+}
+
+# ----------------------------------------------------------------------------
+# Per-alias workflow
+# ----------------------------------------------------------------------------
+
+run_alias() {
+  local alias="$1"
+  local hf_id
+  case "$alias" in
+    llama-3-1-8b) hf_id="meta-llama/Llama-3.1-8B" ;;
+    qwen-3-8b)    hf_id="Qwen/Qwen3-8B-Base" ;;
+    *) echo "ERROR: unknown alias $alias"; exit 2 ;;
+  esac
+
+  # CP1 — HF prefetch (skip if already cached locally)
+  local cache_marker="$HOME/.cache/huggingface/hub/models--${hf_id//\//--}/snapshots"
+  if gate "$cache_marker"; then
+    run "CP1 [$alias] HF prefetch ($hf_id)" "logs/prefetch_${alias}.log" \
+      huggingface-cli download "$hf_id"
+  fi
+
+  if [[ $SKIP_EXTRACT -eq 0 ]]; then
+    # CP2 — privacy vector extraction (4 variants per model)
+    for variant in v0_minimal v1_rich v2_noisy v1_multipronoun; do
+      local marker="vectors/privacy/addresses/pii_varying__pronoun__${variant}__${alias}"
+      if gate "$marker"; then
+        run "CP2 [$alias] extract-vectors --variant $variant" \
+          "logs/extract_${alias}_${variant}.log" \
+          extract-vectors --model "$alias" --variant "$variant"
+      fi
+    done
+
+    if [[ $SKIP_TONE -eq 0 ]]; then
+      # CP3 — tone vector extraction (per model — see committed_criteria.md §F)
+      local tone_marker="vectors/tone/formality__${alias}"
+      if gate "$tone_marker"; then
+        run "CP3 [$alias] extract-vectors --variant tone" \
+          "logs/extract_${alias}_tone.log" \
+          extract-vectors --model "$alias" --variant tone
+      fi
+    fi
+  fi
+
+  # CP4a — Phase 2.1 canonical sweep (addresses + names)
+  local sweep_md="results/layer_sweep__${alias}.md"
+  if gate "$sweep_md"; then
+    run "CP4a [$alias] layer-sweep canonical (addr+names)" \
+      "logs/sweep_${alias}.log" \
+      layer-sweep --model "$alias"
+  fi
+
+  # CP4b — Phase 1.1 phones-only sweep (replicates the 1B A3 outcome on 8B class)
+  local phones_md="results/layer_sweep__${alias}__phones.md"
+  if gate "$phones_md"; then
+    run "CP4b [$alias] layer-sweep phones-only" \
+      "logs/sweep_${alias}_phones.log" \
+      layer-sweep --model "$alias" --pii-types phones
+  fi
+
+  # P1 — vector_quality_check m3-recipe (depends on the per-model recipe TOML
+  # being filled in from CP4 results; warn if the recipe has only `untested`
+  # hooks).
+  local vqc_md="results/vector_quality_check__${alias}__m3-recipe.md"
+  if gate "$vqc_md"; then
+    run "P1 [$alias] vector-quality-check --mode m3-recipe" \
+      "logs/vqc_${alias}_m3recipe.log" \
+      vector-quality-check --model "$alias" --mode m3-recipe || \
+      echo "(non-fatal) m3-recipe needs config/recipes/${alias}.toml with cleanness-passing hooks; verify CP4a outcome before retrying"
+  fi
+}
+
+# ----------------------------------------------------------------------------
+# Drive
+# ----------------------------------------------------------------------------
+
+START_TS=$(date +%s)
+echo "Phase 2.1 batch runner — aliases: ${ALIASES[*]}  (dry_run=$DRY_RUN  skip_extract=$SKIP_EXTRACT  skip_tone=$SKIP_TONE)"
+for a in "${ALIASES[@]}"; do
+  run_alias "$a"
+done
+END_TS=$(date +%s)
+echo
+echo "========================================================================"
+echo "All done. Total wall-time: $(( (END_TS - START_TS) / 60 )) min"
+echo "========================================================================"
+echo "Next steps (manual):"
+echo "  1. Inspect results/layer_sweep__{alias}{,__phones}.md per alias."
+echo "  2. Update config/recipes/{alias}.toml with cleanness-passing hooks."
+echo "  3. Re-run 'vector-quality-check --model {alias} --mode m3-recipe'"
+echo "     (was tagged non-fatal above pending the recipe lock-in)."
+echo "  4. Run 'tone-alpha-sweep --model qwen-3-8b' (then llama-3-1-8b if Qwen passes)."
+echo "  5. Run 'audit.register_control --model {alias}' for register-robustness."
+echo "  6. Run sae.probe / sae.umap_atlas per model (see M3_plan.md M.5–M.6)."
