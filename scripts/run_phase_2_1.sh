@@ -105,7 +105,7 @@ run_alias() {
   local cache_marker="$HOME/.cache/huggingface/hub/models--${hf_id//\//--}/snapshots"
   if gate "$cache_marker"; then
     run "CP1 [$alias] HF prefetch ($hf_id)" "logs/prefetch_${alias}.log" \
-      huggingface-cli download "$hf_id"
+      hf download "$hf_id"
   fi
 
   if [[ $SKIP_EXTRACT -eq 0 ]]; then
