@@ -154,6 +154,18 @@ def test_load_m3_primary_non_default_reads_recipe_toml():
     assert out["addresses"]["method"] == "pronoun"
 
 
+def test_load_m3_primary_llama_3_1_8b_placeholder():
+    """Llama-3.1-8B has a placeholder addresses hook at L05 (matches the
+    16%-depth predicted band centre on the 32-layer 8B). recipe_status is
+    `untested` until the Phase 2.1 sweep lands a clean peak."""
+    from pipelines.vector_quality_check import load_m3_primary
+
+    out = load_m3_primary("llama-3-1-8b")
+    assert "addresses" in out
+    assert out["addresses"]["layer"] == 5
+    assert out["addresses"]["variant"] == "v0_minimal"
+
+
 def test_load_m3_primary_unknown_alias_raises():
     from pipelines.vector_quality_check import load_m3_primary
     import pytest

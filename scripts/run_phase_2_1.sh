@@ -101,9 +101,32 @@ run_alias() {
     *) echo "ERROR: unknown alias $alias"; exit 2 ;;
   esac
 
-  # CP1 — HF prefetch (skip if already cached locally)
+  # CP1 — HF prefetch (skip if already cached locally). Print the
+  # HF-declared license tag before fetching so the user can sanity-check
+  # against docs/LICENSES.md. Apache-2.0 / MIT pass silently; anything
+  # else (Llama Community License, CC, custom) gets printed and waits 3s
+  # so the user can spot it in interactive runs (the wait is a no-op
+  # under nohup / unattended).
   local cache_marker="$HOME/.cache/huggingface/hub/models--${hf_id//\//--}/snapshots"
   if gate "$cache_marker"; then
+    if [[ $DRY_RUN -eq 0 ]]; then
+      local license
+      license=$(/Users/admin/Code/privacy_steering/.venv/bin/python -c "
+import sys
+from huggingface_hub import HfApi
+try:
+    info = HfApi().model_info('$hf_id')
+    print((info.card_data or {}).get('license', 'unknown') if info.card_data else 'unknown')
+except Exception as e:
+    print(f'<lookup-failed: {e}>')
+" 2>&1 | tail -1)
+      echo "[license check] $hf_id → license=$license  (see docs/LICENSES.md)"
+      case "$license" in
+        apache-2.0|mit) ;;  # permissive; proceed silently
+        *) echo "  ⚠️  non-permissive license; verify usage rights before continuing"
+           sleep 3 ;;
+      esac
+    fi
     run "CP1 [$alias] HF prefetch ($hf_id)" "logs/prefetch_${alias}.log" \
       hf download "$hf_id"
   fi
