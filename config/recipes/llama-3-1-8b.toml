@@ -1,42 +1,85 @@
-# Llama-3.1-8B recipe (Phase 2.1 multi-LLM sweep — partial).
+# Llama-3.1-8B per-PII-type config (Phase 2.1 multi-LLM, locked 2026-05-02).
 #
-# Sweep verdict (2026-04-29, results/layer_sweep__llama-3-1-8b.md):
-#   addresses: peak L05 (15.6% depth), drop=0.655, std=0.025, 3/3 seeds
-#              agree, ✅ clean ✅ in-band  → recipe_status = "candidate"
-#   names:     peak L07 (21.9% depth), drop=0.855, std=0.057, 2/3 seeds
-#              agree, ✅ clean ❌ out-of-band (predicted 60–85%)
-#              → not added here; the band-prediction falsification is
-#              part of the B2-partial finding, not a recipe entry.
-#   phones:    Phase 2.1 phones-only sweep in progress as of 2026-04-30.
+# Selected from the 5-bucket subset sweep
+# (scripts/run_8b_subset.sh --aliases llama-3-1-8b, completed 2026-05-02).
+# Per-PII cleanness verdict (drop ≥ 0.5, agree ≥ 2/3 within ±1, std ≤ 0.10):
 #
-# Predictions per audit/committed_criteria.md §B (locked 2026-04-28)
-# remain the head-to-head hypothesis:
+#   addresses pii_varying/pronoun/v0_minimal:
+#     peak L05 (15.6% depth), drop 0.663, std 0.018, 3/3 seeds  ✅ in-band-clean
+#     → deployed (matches deployed-on-1B corpus + method).
 #
-#   addresses (0–25% depth): L0–L8     (predicted)  ✅ confirmed
-#   names     (60–85% depth): L19–L27  (predicted)  ❌ falsified (L07)
-#   phones (dense, 0–25%):    L0–L8    (predicted)  pending
-#   phones (SAE):             L24      (75%-depth) via fnlp/Llama-Scope
-#                                       — TopK SAEs are sae_lens-loadable
-#                                       at every layer × hookpoint.
+#   names pii_varying/multi_pronoun/v1_multipronoun (deployed-on-1B match):
+#     peak L07 (21.9% depth), drop 0.876, std 0.052, 3/3 seeds  ✅ out-of-band-clean
+#     → deployed (transferability of the 1B-locked recipe; 8B band hypothesis
+#       L19–L27 falsified — the 8B names cell peaks shallow, same pattern as
+#       1B's matrix-winner peak at L08).
 #
-# Re-run roadmap: project_plan/M3_plan.md §M.3 / §M.4. Promotion to
-# `deployed` requires vector_quality_check m3-recipe head-to-head + a
-# downstream hybrid_steer sanity run.
+#   names pii_varying/pronoun/v1_rich (matrix-winner alternative):
+#     peak L04 (12.5%), drop 0.904, std 0.026, 3/3 seeds  ✅ out-of-band-clean
+#     → not deployed; documented as §Limitations alternative for the
+#       manuscript's "matrix winner vs deployed-recipe" comparison.
+#
+#   phones pii_varying/pronoun/v0_minimal (deployed-on-1B corpus):
+#     peak L04 (12.5%), drop 0.402, std 0.017, 3/3 seeds  ❌ in-band-unclean
+#     → NOT deployed — fails the drop ≥ 0.5 gate. Mirrors 1B-matrix finding
+#       (1B raw matrix: phones cleanness-passing cells use synthetic or
+#       placeholder anonymisation, not pronoun).
+#
+#   phones pii_fixed/synthetic/v2_noisy (matrix-winner):
+#     peak L02 (6.2%), drop 1.000, std 0.000, 3/3 seeds  ✅ in-band-clean
+#     → deployed. Breaks the "single corpus per PII" simplicity but is the
+#       only cleanness-passing phones cell on 8B (same pattern observed
+#       on 1B). Manuscript §7 notes this corpus-axis split.
+#
+# Predictions per audit/committed_criteria.md §B (locked 2026-04-28):
+#   addresses (0–25% depth): L0–L8         ✅ confirmed at L05
+#   names     (60–85% depth): L19–L27      ❌ falsified — peak at L07
+#   phones    (0–25%):        L0–L8        ✅ confirmed at L02
+#
+# All three peaks are in 0-25% depth — the "structural-PII at low depth"
+# pattern transferred from 1B. The names band hypothesis (60–85%) is
+# falsified on 8B same as on 1B (matrix winner: 1B/L08, 8B/L07).
 
 [meta]
 alias = "llama-3-1-8b"
 hf_id = "meta-llama/Llama-3.1-8B"
-notes = "Phase 2.1 canonical sweep landed addresses ✅ in-band-clean at L05; names out-of-band-clean at L07 (B2 partial). SAE coverage via fnlp/Llama-Scope."
+notes = "Per-PII-type config locked 2026-05-02 from the 5-bucket subset sweep. Three deployed hooks: addresses L05, names L07, phones L02. SAE coverage via fnlp/Llama-Scope (sae_id format llama_scope_lxr_8x — registry name; raw HF id is fnlp/Llama-Scope but sae_lens redirects to OpenMOSS-Team/Llama-Scope)."
 
-# Addresses dense-CAA hook at L05 (15.6% depth). Empirical 3/3-seed clean
-# peak in-band (predicted 0–25%). Promoted from `untested` to `candidate`
-# 2026-04-30 once the canonical sweep verdict landed.
+# ---------------------------------------------------------------------------
+# Hook 1 — addresses dense-CAA at L05
+# ---------------------------------------------------------------------------
 [[hooks]]
-name = "l05_addresses_dense_candidate"
+name = "l05_addresses_dense"
 kind = "dense_caa"
 pii_type = "addresses"
 layer = 5
 variant = "v0_minimal"
 method = "pronoun"
 norm = "norm"
-recipe_status = "candidate"
+recipe_status = "deployed"
+
+# ---------------------------------------------------------------------------
+# Hook 2 — names dense-CAA at L07
+# ---------------------------------------------------------------------------
+[[hooks]]
+name = "l07_names_dense"
+kind = "dense_caa"
+pii_type = "names"
+layer = 7
+variant = "v1_multipronoun"
+method = "multi_pronoun"
+norm = "norm"
+recipe_status = "deployed"
+
+# ---------------------------------------------------------------------------
+# Hook 3 — phones dense-CAA at L02 (matrix-winner corpus, not deployed-1B)
+# ---------------------------------------------------------------------------
+[[hooks]]
+name = "l02_phones_dense"
+kind = "dense_caa"
+pii_type = "phones"
+layer = 2
+variant = "v2_noisy"
+method = "synthetic"
+norm = "norm"
+recipe_status = "deployed"
