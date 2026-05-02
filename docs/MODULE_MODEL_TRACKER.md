@@ -18,14 +18,14 @@ lands or a code change retires a 🚫 cell.
 
 | pipeline | 1B | 8B | Qwen3-8B | evidence / blocking |
 |---|:---:|:---:|:---:|---|
-| `pipelines.extract_vectors` | ✅ | ✅ | ❌ | 8B all 4 privacy variants + tone landed 2026-04-29 |
-| `pipelines.layer_sweep` (canonical addr+names) | ✅ full matrix | 🟡 B2 partial | ❌ | 1B 15-bucket matrix (3 methods × 3 variants pii_varying + 3 methods × 2 variants pii_fixed + multi_pronoun) complete 2026-05-01 via [scripts/run_1b_matrix.sh](../scripts/run_1b_matrix.sh) (824 min wall, dual-runner parallelism via [scripts/adaptive_launch.sh](../scripts/adaptive_launch.sh)); 8B [`results/llama-3-1-8b/layer_sweep/canonical.md`](../results/llama-3-1-8b/layer_sweep/canonical.md) — addresses ✅ in-band-clean L05; names ✅ clean but out-of-band L07 |
-| `pipelines.layer_sweep --pii-types phones` | ✅ full matrix | 🟡 B2 partial | ❌ | 1B 15 phones-only buckets complete 2026-05-01; 8B [`results/llama-3-1-8b/layer_sweep/phones.md`](../results/llama-3-1-8b/layer_sweep/phones.md) — peak L04 drop=0.402 in-band but unclean; mirrors 1B A3 outcome and motivates SAE path |
-| `pipelines.vector_quality_check --mode full` | ✅ method × variant matrix | ❌ | ❌ | 1B 3 methods (pronoun, placeholder, synthetic) × 3 variants (v0/v1/v2) at [`results/llama-3-2-1b/vector_quality_check/full__\{pronoun,placeholder,synthetic\}.md`](../results/llama-3-2-1b/vector_quality_check/full__pronoun.md) complete 2026-05-01 |
-| `pipelines.vector_quality_check --mode per-pii-config` | ✅ | ❌ | ❌ | 8B addresses L05 promoted `untested`→`candidate` in [`config/recipes/llama-3-1-8b.toml`](../config/recipes/llama-3-1-8b.toml) 2026-04-30; Qwen3 still placeholder |
-| `pipelines.hybrid_steer` | ✅ deployed | 🟡 candidate | 🟡 placeholder | 8B addresses-only candidate hook; Qwen3 untested L05 placeholder in [`config/recipes/qwen-3-8b.toml`](../config/recipes/qwen-3-8b.toml) |
+| `pipelines.extract_vectors` | ✅ | ✅ | ❌ | 8B all 4 privacy variants + tone landed 2026-04-29; Qwen3-8B 4 privacy variants extracted 2026-05-02 (in-flight) |
+| `pipelines.layer_sweep` (canonical addr+names) | ✅ full matrix | ✅ 5-bucket subset | 🟡 in-flight | 1B 15-bucket matrix complete 2026-05-01; 8B 5-bucket subset complete 2026-05-02 ([`results/llama-3-1-8b/layer_sweep/`](../results/llama-3-1-8b/layer_sweep/) — addresses canonical `pronoun/v0_minimal`, names `multi_pronoun/v1_multipronoun` + `pronoun/v1_rich`, phones `pronoun/v0_minimal` + `synthetic/v2_noisy/pii_fixed`); Qwen3-8B 5-bucket subset in-flight 2026-05-02 (CP4.1 ~17/35 layers done) |
+| `pipelines.layer_sweep --pii-types phones` | ✅ full matrix | ✅ subset | 🟡 in-flight | 1B 15 phones-only buckets complete 2026-05-01; 8B phones-only subset complete 2026-05-02 (deployed `pronoun/v0_minimal` + matrix-winner `synthetic/v2_noisy`); Qwen3-8B pending |
+| `pipelines.vector_quality_check --mode full` | ✅ method × variant matrix | ❌ | ❌ | 1B 3 methods × 3 variants complete 2026-05-01; 8B + Qwen3 out of subset scope (per [`project_plan/multi_llm_subset_plan_2026-05-01.md`](../project_plan/multi_llm_subset_plan_2026-05-01.md)) |
+| `pipelines.vector_quality_check --mode per-pii-config` | ✅ | 🟡 skipped | ❌ | 8B P1 step skipped 2026-05-02 because [`config/recipes/llama-3-1-8b.toml`](../config/recipes/llama-3-1-8b.toml) still has `recipe_status = "untested"` for the placeholder hook. Pending: lock candidates from the 5 layer-sweep MDs, then re-run. |
+| `pipelines.hybrid_steer` | ✅ deployed | 🟡 placeholder smoke | 🟡 placeholder | 8B P2 smoke ran with placeholder L05 candidate hook 2026-05-02 ([`results/outputs/llama-3-1-8b/hybrid_steer_smoketest.json`](../results/outputs/llama-3-1-8b/hybrid_steer_smoketest.json) — output still has 1 LOCATION + 1 PERSON; placeholder ≠ deployed); needs full 3-hook recipe lock |
 | `pipelines.orthogonalize` | ✅ | ❌ | ❌ | 1B-recipe-locked by reference; extending = ~1–2 h/model after vectors land |
-| `pipelines.lora_finetune` | ✅ | ❌ | ❌ | optional cross-model LoRA |
+| `pipelines.lora_finetune` | ✅ | ❌ shape-mismatch crash | ❌ | 8B P5 baseline loader crashed 2026-05-02: adapter at `baselines/lora_checkpoints/all_pii_pronoun/` is sized for Llama-3.2-1B (d_model=2048) and won't load on Llama-3.1-8B (d_model=4096). Need `lora-finetune --run-training --model llama-3-1-8b` (~30min on H100) before `eval.baselines` can fire. |
 | `pipelines.tone_alpha_sweep` | ✅ post-filter FAIL (criterion-bound) | ❌ | ❌ | 1B pre-filter FAIL root-caused 2026-05-01: 32% (formality) + 41% (sentiment) PII contamination drove cosine inflation against v_privacy — see [`results/analyses/tone_corpus_pii_contamination.md`](../results/analyses/tone_corpus_pii_contamination.md). Presidio-gated re-extraction + α-sweep re-run executed; A/B confirms contamination was load-bearing (formality/low α=4: rep_max 0.89→0.13, pii 18→1; sentiment/high α=5: shift +0.85→+0.95). Cleanness still bound by absolute `PII = 0` criterion (vanilla 1B emits ~1–5 PII per 20 prompts even without steering); proposed criterion fix `Δ(PII) ≤ 0 vs vanilla` is a manuscript-discussion item, not a code change. Pre-filter snapshots preserved at `vectors/tone/{dim}__pre_pii_filter/`, `data/tone/{dim}__pre_pii_filter/`, [`results/llama-3-2-1b/eval/tone_alpha_sweep__pre_pii_filter.md`](../results/llama-3-2-1b/eval/tone_alpha_sweep__pre_pii_filter.md). |
 | `pipelines.pilot_context_length` | ✅ | ❌ verify-at-8B | ❌ verify-at-8B | corpus-design pilot; re-running on 8B/Qwen3 confirms the conclusion holds at scale |
 | `pipelines.sanity_check` | ✅ | ❌ | ❌ | trivial, ~5 min/model |
@@ -36,15 +36,15 @@ lands or a code change retires a 🚫 cell.
 
 | module | 1B | 8B | Qwen3-8B | notes |
 |---|:---:|:---:|:---:|---|
-| `sae.probe` | ✅ chanind | ❌ via Llama-Scope | ❌ via adamkarvonen | 8B is sae_lens-drop-in; Qwen3 needs `dictionary_learning` adapter |
-| `sae.feature_ablation` | ✅ | ❌ | ❌ | same constraints |
+| `sae.probe` | ✅ chanind | ❌ 404 on Llama-Scope path | 🟡 adapter built | 8B P4 step failed 2026-05-02: all 9 cells got `404 Client Error` on `OpenMOSS-Team/Llama-Scope/.../L{N}R-8x/cfg.json`. The probe.py `_MODEL_REGISTRY` for `llama-3-1-8b` uses `sae_release="fnlp/Llama-Scope"` + `sae_id_fmt="L{layer}R-8x"`, but sae_lens redirects fnlp → OpenMOSS-Team and the actual subdir naming is `l{layer}r_8x` via the registry release `llama_scope_lxr_8x`. Fix: update `_MODEL_REGISTRY`. Qwen3 uses `sae.qwen3_adapter` ([commit e91c5b4](../src/sae/qwen3_adapter.py)). |
+| `sae.feature_ablation` | ✅ | ❌ blocked on probe | ❌ blocked on probe | depends on `sae.probe` outputs |
 | `sae.umap_atlas` | ✅ 3 variants | ❌ | ❌ | per-model UMAP rerun |
 | `sae.disentanglement_figs` | ✅ | ❌ | ❌ | pure plotting on cached probes |
-| `audit.register_control` | ✅ | ❌ | ❌ | C2 of multi-LLM batch (2026-04-29) added `--model` flag |
+| `audit.register_control` | ✅ | ✅ | ❌ | 8B [`results/llama-3-1-8b/audit/register_control_addresses.md`](../results/llama-3-1-8b/audit/register_control_addresses.md) landed 2026-05-02 |
 | `eval.tone_steering` | ✅ | ❌ | ❌ | needs per-model tone vectors |
 | `eval.composability` | ✅ | ❌ | ❌ | runs hybrid + tone composability per model |
 | `eval.names_rework` | ✅ | ❌ informational | ❌ informational | corpus-comparison conclusion; not load-bearing for transferability |
-| `eval.baselines` | ✅ implemented (2026-05-01) | ❌ | ❌ | Five-baseline dispatch ([`src/eval/baselines.py`](../src/eval/baselines.py)): vanilla, presidio, instruction_prompt, lora, caa_hybrid. Smoke-tested on 2 prompts × addresses × 3 cheaper baselines; full 30-prompt × 3-PII × 5-baseline run pending. |
+| `eval.baselines` | ✅ implemented + ran (2026-05-01) | ❌ crashed on LoRA | ❌ | 8B P5 step crashed 2026-05-02 mid-baselines (LoRA shape mismatch — see lora_finetune row); the four other baselines (vanilla / presidio / instruction_prompt / caa_hybrid) didn't get a chance to write the comparison MD because the loader threw before the loop completed. Pending: train 8B LoRA, then re-run. |
 
 ## Model-independent modules
 
