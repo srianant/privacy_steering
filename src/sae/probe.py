@@ -48,8 +48,17 @@ _MODEL_REGISTRY = {
     },
     "llama-3-1-8b": {
         "hf_id": "meta-llama/Llama-3.1-8B",
-        "sae_release": "fnlp/Llama-Scope",
-        "sae_id_fmt": "L{layer}R-8x",
+        # sae_release uses sae_lens registry name (`llama_scope_lxr_8x`) NOT the
+        # raw HF id `fnlp/Llama-Scope` — the latter is the org-level page,
+        # while sae_lens routes through `fnlp/Llama3_1-8B-Base-LXR-8x` via a
+        # custom conversion_func. Original probe.py used `fnlp/Llama-Scope` +
+        # `L{layer}R-8x` and got 404 for every layer (2026-05-02 8B run);
+        # corrected here per sae_lens 6.39.0 registry. LXR = residual stream;
+        # 8x = expansion factor (d_sae=32768 = 8× residual 4096). The 32x
+        # variant exists too (`llama_scope_lxr_32x`, d_sae=131072) but isn't
+        # the project default — switch via `sae_release` if needed.
+        "sae_release": "llama_scope_lxr_8x",
+        "sae_id_fmt": "l{layer}r_8x",
         "hook_fmt": "blocks.{layer}.hook_resid_post",
         "backend": "hooked_sae_transformer",
     },
@@ -286,10 +295,14 @@ def main() -> int:
     print("\nProbing max-activating tokens per feature (on sensitive set)...")
     activations = top_activating_tokens(backend, sae, sens, top_ids_list, top_k=3)
 
+    # `cfg.k` is exposed on chanind 1B + karvonen Qwen3 SAEs but NOT on
+    # Llama-Scope (the cfg shape differs across releases). Defensive read
+    # so the probe report doesn't AttributeError on 8B.
+    sae_k = getattr(sae.cfg, "k", "n/a")
     report_lines = [
         "# SAE Probe — RQ4 candidate privacy features",
         f"Model: {spec['hf_id']}  |  SAE: {spec['sae_release']} @ {sae_id_repr}",
-        f"SAE type: TopK (k={sae.cfg.k}), d_sae={sae.cfg.d_sae}, d_in={sae.cfg.d_in}",
+        f"SAE type: TopK (k={sae_k}), d_sae={sae.cfg.d_sae}, d_in={sae.cfg.d_in}",
         f"PII type: {args.pii_type}  |  anonymization: {args.method}  |  corpus variant: {args.variant}  |  n_pairs: {len(sens)}",
         "",
         "## Top candidate 'privacy' features (delta = mean(sensitive) - mean(anonymous))",
