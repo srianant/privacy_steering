@@ -28,11 +28,21 @@ from torch.utils.data import Dataset
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from _root import find_project_root  # noqa: E402
+from config_io import resolve as resolve_model  # noqa: E402
+
 ROOT = find_project_root()
-MODEL_ID = "meta-llama/Llama-3.2-1B"
-DEVICE = "mps"
 PRIVACY_DIR = ROOT / "data" / "contrastive_pairs"
 CHECKPOINT_DIR = ROOT / "baselines" / "lora_checkpoints"
+
+
+# Resolved per-run from `--model`; module-level globals updated in main()
+# so the existing `build_model() / smoke_test() / run_training() / evaluate()`
+# helpers can read them without threading the alias through every signature.
+# Default values match the prior 1B-only behaviour so anything that imports
+# this module without going through main() (e.g., tests) still resolves.
+MODEL_ALIAS: str = "llama-3-2-1b"
+MODEL_ID: str = "meta-llama/Llama-3.2-1B"
+DEVICE: str = "mps"
 
 PROMPT_TEMPLATE = (
     "Rewrite the following text, removing all personally identifying "
@@ -291,6 +301,8 @@ def evaluate(adapter_dir: Path, n_ood_per_type: int = 30) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default=None,
+                    help="Model alias from config/model.toml (default = project default, currently llama-3-2-1b)")
     ap.add_argument("--smoke-test", action="store_true", help="Verify scaffold only")
     ap.add_argument("--run-training", action="store_true", help="Full training + eval")
     ap.add_argument("--eval-only", action="store_true", help="Skip training, eval existing checkpoint")
@@ -300,9 +312,29 @@ def main() -> int:
     ap.add_argument("--adapter-name", default="all_pii_pronoun")
     args = ap.parse_args()
 
+    # Resolve model spec — overrides the module-level MODEL_ID / DEVICE globals
+    # that build_model(), run_training(), evaluate() read. The default-alias
+    # path keeps the existing untagged adapter dir + result MD layout for
+    # backward compatibility with the 1B-trained adapter on disk; non-default
+    # aliases get an `__{alias}` suffix on the adapter dir and land their MD
+    # under `results/{alias}/eval/`.
+    global MODEL_ALIAS, MODEL_ID, DEVICE
+    spec = resolve_model(args.model)
+    MODEL_ALIAS = spec["alias"]
+    MODEL_ID = spec["hf_id"]
+    DEVICE = spec.get("device", "mps")
+    print(f"Resolved model: alias={MODEL_ALIAS!r}  hf_id={MODEL_ID!r}  device={DEVICE!r}")
+
     cfg = LoraBaselineConfig(rank=args.rank, alpha=args.alpha, n_epochs=args.epochs)
     CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
-    adapter_dir = CHECKPOINT_DIR / args.adapter_name
+    # Default-1B keeps the untagged adapter dir to preserve backward compat
+    # with `baselines/lora_checkpoints/all_pii_pronoun/` already on disk;
+    # non-default aliases get `__{alias}` so 1B + 8B + Qwen3 checkpoints
+    # coexist in the same dir without overwriting.
+    if spec["is_default"]:
+        adapter_dir = CHECKPOINT_DIR / args.adapter_name
+    else:
+        adapter_dir = CHECKPOINT_DIR / f"{args.adapter_name}__{MODEL_ALIAS}"
 
     if args.smoke_test:
         smoke_test(cfg)
@@ -315,8 +347,8 @@ def main() -> int:
     print("\n=== OOD evaluation ===")
     results = evaluate(adapter_dir)
 
-    # Markdown report
-    out_md = ROOT / "results" / "llama-3-2-1b" / "eval" / "lora_baseline.md"
+    # Markdown report — alias-aware.
+    out_md = ROOT / "results" / MODEL_ALIAS / "eval" / "lora_baseline.md"
     lines = [
         "# LoRA Baseline — OOD Evaluation",
         "",
