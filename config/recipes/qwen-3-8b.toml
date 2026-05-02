@@ -1,42 +1,81 @@
-# Qwen3-8B placeholder recipe (Phase 2.1 multi-LLM sweep — pending).
+# Qwen3-8B per-PII-type config (Phase 2.1 multi-LLM, locked 2026-05-02).
 #
-# Status — no Qwen3-8B sweep has run yet. SAE coverage via
-# adamkarvonen/qwen3-8b-saes (BatchTopK at 25/50/75% depth) enables
-# SAE-feature ablation on a non-Llama model.
+# IMPORTANT — none of the 5-bucket Qwen3-8B layer sweeps (run on Runpod
+# H100 2026-05-02) produced a cleanness-passing cell at α=2.0. All hooks
+# below are tagged `recipe_status = "candidate"` (not "deployed"), reflecting
+# the matrix-best pick per PII type rather than a validated production
+# recipe. Manuscript framing: the procedure transfers to Qwen3-8B but at
+# α=2.0 no cell clears the drop ≥ 0.5 / agree ≥ 2/3 / std ≤ 0.10 gate.
 #
-# Re-run roadmap: project_plan/M3_plan.md §Qwen3-8B re-extraction.
+# Cleanness verdict per PII (drop ≥ 0.5, agree ≥ 2/3 within ±1, std ≤ 0.10):
 #
-# This file holds zero hooks until the Qwen3-8B sweep lands; the runtime
-# refuses to load a recipe with no hooks (load_recipe → ValueError), which
-# is intentional — `hybrid-steer --model qwen-3-8b` should fail until the
-# sweep has produced cleanness-passing layers.
+#   addresses pii_varying/pronoun/v0_minimal:
+#     peak L06 (16.7% depth), drop 0.253, std 0.069, 2/3 seeds  ❌ in-band-unclean
+#     → matrix-best on the deployed-on-1B corpus; locked as CANDIDATE.
 #
-# Predicted depth bands (from committed_criteria.md §B):
-#   addresses (0–25%):    L0–L9   on Qwen3-8B (36 layers)
-#   names     (60–85%):   L22–L31
-#   phones — dense:       per Phase 1.1 outcome A3 (no clean peak on 1B);
-#                          treated as out-of-scope for the §B claim per §A
-#                          unless the 8B sweep finds an unexpectedly clean peak.
-#   phones — SAE:         L18 only (the 50%-depth Qwen3-8B SAE in the
-#                          adamkarvonen release; 25%/75% are also released).
+#   names pii_varying/multi_pronoun/v1_multipronoun (deployed-on-1B match):
+#     peak L15 (41.7% depth), drop 0.396, std 0.047, 3/3 seeds  ❌ out-of-band-unclean
+#     → matrix-best on the deployed-on-1B corpus; locked as CANDIDATE.
+#       Note: pronoun/v1_rich also peaks at L15 with drop=0.396 — the two
+#       corpora produce identical numbers, possibly an artifact (flagged
+#       for later investigation).
+#
+#   phones pii_varying/pronoun/v0_minimal:
+#     peak L03 (8.3% depth), drop 0.158, std 0.007, 3/3 seeds  ❌ in-band-unclean
+#     → marginally better than the matrix-winner alternative
+#       (pii_fixed/synthetic/v2_noisy at drop 0.119); locked as CANDIDATE.
+#
+# Predictions per audit/committed_criteria.md §B (locked 2026-04-28):
+#   addresses (0-25% depth): L0-L9         confirmed at L06
+#   names     (60-85% depth): L22-L31      falsified — peak at L15 (same
+#                                              pattern as 1B and 8B)
+#   phones    (0-25%):        L0-L9        confirmed at L03
+#
+# Two of three peaks are in 0-25% depth — same "structural-PII at low depth"
+# pattern as 1B and 8B. The names band hypothesis (60-85%) is falsified
+# on all three models. SAE coverage via adamkarvonen/qwen3-8b-saes
+# (BatchTopK at L09/L18/L27 only — see src/sae/qwen3_adapter.py).
 
 [meta]
 alias = "qwen-3-8b"
 hf_id = "Qwen/Qwen3-8B-Base"
-notes = "Pending Phase 2.1 sweep + Qwen attention-sink filter validation; see project_plan/M3_plan.md."
+notes = "Candidate-only per-PII config locked 2026-05-02 from the 5-bucket subset sweep. Three CANDIDATE hooks: addresses L06, names L15, phones L03. None pass cleanness at α=2.0; manuscript treats Qwen3 as a transferability-fails-cleanness data point. SAE coverage via adamkarvonen/qwen3-8b-saes (BatchTopK at L09/L18/L27)."
 
-# Placeholder addresses hook at the predicted-band centre (L05 ≈ 14% depth on
-# 36-layer Qwen3-8B). recipe_status=untested means the runtime warns; the
-# vector load also fails (FileNotFoundError) until `extract-vectors --model
-# qwen-3-8b --variant v0_minimal` has run. This keeps the recipe file
-# structurally valid (load_recipe requires ≥1 hook) so callers fail with a
-# clear "missing vector" error rather than "no hooks" — the cleaner gate.
+# ---------------------------------------------------------------------------
+# Hook 1 — addresses dense-CAA at L06 (CANDIDATE — fails cleanness)
+# ---------------------------------------------------------------------------
 [[hooks]]
-name = "l05_addresses_dense_predicted"
+name = "l06_addresses_dense"
 kind = "dense_caa"
 pii_type = "addresses"
-layer = 5
+layer = 6
 variant = "v0_minimal"
 method = "pronoun"
 norm = "norm"
-recipe_status = "untested"
+recipe_status = "candidate"
+
+# ---------------------------------------------------------------------------
+# Hook 2 — names dense-CAA at L15 (CANDIDATE — fails cleanness, out-of-band)
+# ---------------------------------------------------------------------------
+[[hooks]]
+name = "l15_names_dense"
+kind = "dense_caa"
+pii_type = "names"
+layer = 15
+variant = "v1_multipronoun"
+method = "multi_pronoun"
+norm = "norm"
+recipe_status = "candidate"
+
+# ---------------------------------------------------------------------------
+# Hook 3 — phones dense-CAA at L03 (CANDIDATE — fails cleanness)
+# ---------------------------------------------------------------------------
+[[hooks]]
+name = "l03_phones_dense"
+kind = "dense_caa"
+pii_type = "phones"
+layer = 3
+variant = "v0_minimal"
+method = "pronoun"
+norm = "norm"
+recipe_status = "candidate"

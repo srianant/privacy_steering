@@ -37,17 +37,19 @@ def test_recipe_loader_1b():
     assert addr["recipe_status"] == "deployed"
 
 
-def test_recipe_loader_qwen_placeholder():
+def test_recipe_loader_qwen_candidate():
     from pipelines.hybrid_steer import load_recipe
 
     r = load_recipe("qwen-3-8b")
     assert r["meta"]["alias"] == "qwen-3-8b"
-    # Qwen3-8B recipe is a placeholder pending the Phase 2.1 sweep on the
-    # Qwen3-8B base model. Single untested addresses hook at the predicted-
-    # band centre keeps the recipe structurally valid.
-    assert len(r["hooks"]) == 1
-    assert r["hooks"][0]["pii_type"] == "addresses"
-    assert r["hooks"][0]["recipe_status"] == "untested"
+    # Qwen3-8B recipe locked 2026-05-02 from the 5-bucket subset sweep.
+    # Three CANDIDATE hooks (no cell passed cleanness at α=2.0):
+    # addresses L06, names L15, phones L03.
+    assert len(r["hooks"]) == 3
+    pii_types = {h["pii_type"] for h in r["hooks"]}
+    assert pii_types == {"addresses", "names", "phones"}
+    for h in r["hooks"]:
+        assert h["recipe_status"] == "candidate"
 
 
 def test_recipe_loader_unknown_alias_raises():
@@ -89,14 +91,20 @@ def test_parse_recipe_hook_extras_carry_kind_specific_fields():
     assert "method" in dense_hook.extras
 
 
-def test_parse_recipe_qwen_placeholder():
+def test_parse_recipe_qwen_candidate():
     from pipelines.hybrid_steer import parse_recipe
     r = parse_recipe("qwen-3-8b")
     assert r.alias == "qwen-3-8b"
     assert r.hf_id == "Qwen/Qwen3-8B-Base"
-    assert len(r.hooks) == 1
-    assert r.hooks[0].pii_type == "addresses"
-    assert r.hooks[0].recipe_status == "untested"
+    # Locked 2026-05-02: three CANDIDATE dense_caa hooks
+    # (addresses L06, names L15, phones L03 — none pass cleanness at α=2.0).
+    assert len(r.hooks) == 3
+    by_pii = {h.pii_type: h for h in r.hooks}
+    assert by_pii["addresses"].layer == 6
+    assert by_pii["names"].layer == 15
+    assert by_pii["phones"].layer == 3
+    for h in r.hooks:
+        assert h.recipe_status == "candidate"
 
 
 def test_vec_path_default_alias_no_suffix():

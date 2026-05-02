@@ -143,15 +143,18 @@ def test_load_per_pii_config_default_matches_locked_constants():
 
 def test_load_per_pii_config_non_default_reads_recipe_toml():
     """Non-default aliases load their dense_caa hooks from
-    config/recipes/{alias}.toml. Qwen3-8B has a placeholder addresses hook
-    at L05."""
+    config/recipes/{alias}.toml. Qwen3-8B candidate recipe (locked
+    2026-05-02 from the 5-bucket sweep) has all three PII types present:
+    addresses L06, names L15, phones L03."""
     from pipelines.vector_quality_check import load_per_pii_config
 
     out = load_per_pii_config("qwen-3-8b")
-    assert "addresses" in out
-    assert out["addresses"]["layer"] == 5
+    assert {"addresses", "names", "phones"} <= set(out.keys())
+    assert out["addresses"]["layer"] == 6
     assert out["addresses"]["variant"] == "v0_minimal"
     assert out["addresses"]["method"] == "pronoun"
+    assert out["names"]["layer"] == 15
+    assert out["phones"]["layer"] == 3
 
 
 def test_load_per_pii_config_llama_3_1_8b_placeholder():

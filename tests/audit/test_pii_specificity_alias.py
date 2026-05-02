@@ -30,10 +30,11 @@ def test_resolve_deployed_layer_default_alias():
 
 def test_resolve_deployed_layer_reads_recipe_toml():
     """Non-default aliases pick up the addresses dense_caa hook layer
-    from `config/recipes/{alias}.toml`. The Qwen3-8B placeholder recipe
-    has its addresses hook at L05."""
+    from `config/recipes/{alias}.toml`. The Qwen3-8B candidate recipe
+    (locked 2026-05-02 from the 5-bucket sweep) has its addresses hook
+    at L06."""
     from audit.pii_specificity import _resolve_deployed_layer
-    assert _resolve_deployed_layer("qwen-3-8b") == 5
+    assert _resolve_deployed_layer("qwen-3-8b") == 6
 
 
 def test_resolve_deployed_layer_unknown_alias_raises():
