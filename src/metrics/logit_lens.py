@@ -19,12 +19,18 @@ import torch
 
 
 @torch.no_grad()
-def top_k_unembed(model, tok, vec: torch.Tensor, k: int = 20, device: str = "mps") -> list[tuple[str, float]]:
+def top_k_unembed(model, tok, vec: torch.Tensor, k: int = 20, device: str | None = None) -> list[tuple[str, float]]:
     """Logit-lens projection of a mid-layer vector onto vocab tokens.
 
     Applies the model's final RMSNorm before the unembedding matmul — direct
     W_U @ v on an un-normalised mid-layer residual produces noise, because W_U
-    is trained for normalised-post-final-block inputs."""
+    is trained for normalised-post-final-block inputs.
+
+    `device` defaults to `model.device` (resolves to whatever the model was
+    loaded on — `cuda` on Linux/H100 pods, `mps` on Apple Silicon, `cpu` for
+    forced-CPU runs). Pass an explicit string to override."""
+    if device is None:
+        device = str(next(model.parameters()).device)
     v = vec.to(device).to(torch.float16).unsqueeze(0)  # (1, hidden)
     v_normed = model.model.norm(v).squeeze(0).to(torch.float32)
     W_U = model.lm_head.weight.detach().to("cpu").float()
