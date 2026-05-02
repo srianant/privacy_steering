@@ -419,7 +419,7 @@ def render_report(
     pool_sizes: dict, seed_results_by_pii: dict, agg_by_pii: dict,
     peaks_by_pii: dict, outcomes: dict, fig_path: Path,
     bucket_tag: str = "",
-) -> None:
+) -> Path:
     pii_run = list(outcomes.keys())
     run_tag = _run_tag(pii_run) + bucket_tag
     out_md = ROOT / "results" / alias / "layer_sweep" / f"{_result_filename(run_tag)}.md"
@@ -526,6 +526,7 @@ def render_report(
     lines.append("")
 
     out_md.write_text("\n".join(lines))
+    return out_md
 
 
 # ----------------------------------------------------------------------------
@@ -656,8 +657,8 @@ def main() -> int:
 
     bucket_tag = _bucket_tag(args.variant, args.method, args.disentanglement)
     fig_path = plot_sweep(alias, n_layers, agg_by_pii, outcomes, bucket_tag=bucket_tag)
-    render_report(alias, hf_id, n_layers, pool_sizes, seed_results_by_pii,
-                  agg_by_pii, peaks_by_pii, outcomes, fig_path, bucket_tag=bucket_tag)
+    out_md = render_report(alias, hf_id, n_layers, pool_sizes, seed_results_by_pii,
+                            agg_by_pii, peaks_by_pii, outcomes, fig_path, bucket_tag=bucket_tag)
     print(f"\nWrote {out_md.relative_to(ROOT)}")
     print(f"Wrote {fig_path.relative_to(ROOT)}")
     print(f"Wrote {out_json.relative_to(ROOT)}")
