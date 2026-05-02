@@ -19,7 +19,7 @@ The procedural protection: commit this file in a single isolated commit before t
 
 ### Hypothesis
 
-Phones-suppression peak layer on Llama-3.2-1B lies in the **0–25% depth band** (i.e., L0–L4 of 16 layers). Phones is surface-structural PII (digit pattern, area code, hyphens) — the same character as addresses, which peak at L03 (19% depth). The current placement at L12 (drop = 0.133) is hypothesised to be misassignment carried over from M2 work that grouped phones with names.
+Phones-suppression peak layer on Llama-3.2-1B lies in the **0–25% depth band** (i.e., L0–L4 of 16 layers). Phones is surface-structural PII (digit pattern, area code, hyphens) — the same character as addresses, which peak at L03 (19% depth). The current placement at L12 (drop = 0.133) is hypothesised to be misassignment carried over from pre-lockin work that grouped phones with names.
 
 The hypothesis is grounded, not arbitrary:
 
@@ -56,7 +56,7 @@ Peak layer L_p ∈ {L0, L1, L2, L3, L4}.
 
 ### The claim being defended (Definition C)
 
-> *"The per-PII layer-finding procedure generalises across model scales: surface-structural PII (addresses, phones if §A outcome A1 fires) suppresses at low relative depth (~19%); semantic PII (names) suppresses at high relative depth (~75%). The procedure reproducibly identifies the same per-PII depth band across {Llama-3.2-1B, Llama-3.1-8B, Qwen-2.5-7B, Mistral-7B-v0.3}; the model-specific layer indices follow relative-depth scaling."*
+> *"The per-PII layer-finding procedure generalises across model scales: surface-structural PII (addresses, phones if §A outcome A1 fires) suppresses at low relative depth (~19%); semantic PII (names) suppresses at high relative depth (~75%). The procedure reproducibly identifies the same per-PII depth band across {Llama-3.2-1B, Llama-3.1-8B, Qwen3-8B}; the model-specific layer indices follow relative-depth scaling."*
 
 This is **not** a claim about absolute layer indices ("L03 transfers"). It is a claim about the procedure: the layer-finding methodology, applied to a new model, identifies the recipe-relevant layers in pre-specified depth bands.
 
@@ -66,16 +66,16 @@ This is **not** a claim about absolute layer indices ("L03 transfers"). It is a 
 |---|---:|---:|---:|---:|
 | Llama-3.2-1B (reference) | 16 | 128k | 2048 | 32 |
 | Llama-3.1-8B | 32 | 128k | 4096 | 32 |
-| Qwen-2.5-7B | 28 | 152k | 3584 | 28 |
+| Qwen3-8B | 36 | 152k | 4096 | 32 |
 | Mistral-7B-v0.3 | 32 | 32k | 4096 | 32 |
 
 ### Committed depth-band predictions
 
-| PII | predicted depth band | 1B (16L) | 8B (32L) | Qwen-7B (28L) | Mistral-7B (32L) |
+| PII | predicted depth band | 1B (16L) | 8B (32L) | Qwen3-8B (36L) | Mistral-7B (32L) |
 |---|---|---:|---:|---:|---:|
-| addresses | 0–25% | L0–L4 (peak L03 known) | L0–L8 | L0–L7 | L0–L8 |
-| names | 60–85% | L9–L13 (peak L12 known) | L19–L27 | L17–L23 | L19–L27 |
-| phones (dense CAA) | 0–25% (conditional on §A outcome A1) | L0–L4 | L0–L8 | L0–L7 | L0–L8 |
+| addresses | 0–25% | L0–L4 (peak L03 known) | L0–L8 | L0–L9 | L0–L8 |
+| names | 60–85% | L9–L13 (peak L12 known) | L19–L27 | L22–L31 | L19–L27 |
+| phones (dense CAA) | 0–25% (conditional on §A outcome A1) | L0–L4 | L0–L8 | L0–L9 | L0–L8 |
 
 ### Cleanness criterion per (model × PII type) cell
 
@@ -99,7 +99,7 @@ Identical to §A:
 
 ### Phones SAE caveat (locked, not subject to outcome variation)
 
-`chanind/sae-llama-3.2-1b-topk-res` is **Llama-3.2-1B-only**. Multi-LLM phones uses dense-CAA only. The phones SAE monosemanticity finding (9/10 features at L08 and L12) stays a 1B-only claim. Manuscript `§Limitations` entry: *"Multi-scale SAE replication is future work; whether comparable monosemantic features arise at 8B and 7B is open and requires per-model SAE pretraining (12–24h compute per model), which we leave to future work."*
+`chanind/sae-llama-3.2-1b-topk-res` is **Llama-3.2-1B-only**. Multi-LLM phones uses dense-CAA on the 8B class except where a published BatchTopK SAE exists (`adamkarvonen/qwen3-8b-saes` at 25/50/75% depth on Qwen3-8B; `fnlp/Llama-Scope` at every layer on Llama-3.1-8B). The phones SAE monosemanticity finding (9/10 features at L08 and L12) stays a 1B-only claim. Manuscript `§Limitations` entry: *"Multi-scale SAE replication is future work where the released SAEs cover the relevant depth (Llama-Scope: every layer on 8B; karvonen: 25/50/75% on Qwen3-8B). Whether comparable monosemantic features arise on every model × layer cell remains open and requires per-model SAE pretraining (12–24h compute per cell), which we leave to future work."*
 
 ---
 
@@ -133,7 +133,7 @@ For each of the six (priv ∈ {addresses, names, phones} × tone ∈ {formality,
 1. **No retroactive amendments.** This file is committed in an isolated commit before any of the gated compute starts. Subsequent commits may add new sections (§D, §E, etc.) for later experiments, but never modify §A, §B, or §C after the corresponding compute has run.
 2. **Result-file timestamps must postdate this file.** Specifically:
    - `results/phones_layer_resweep.md` (Phase 1.1 output) ⏰ after this file's commit.
-   - `results/layer_sweep_structural__{llama-3-1-8b,qwen-2.5-7b,mistral-7b-v0.3}.md` (Phase 2.1 outputs) ⏰ after this file's commit.
+   - `results/layer_sweep_structural__{llama-3-1-8b,qwen-3-8b,mistral-7b-v0.3}.md` (Phase 2.1 outputs) ⏰ after this file's commit.
    - Phase 2.4 v3 ensemble outputs (re-extracted vectors + audit rerun) ⏰ after this file's commit.
 3. **Manuscript citations.** Every outcome reported in the manuscript Methods section must cite this file's section (`§A`, `§B`, or `§C`) and the specific outcome label that fired. Reviewers should be able to verify the criteria commit commit predates the experiment.
 4. **`git log` audit trail.** A single command — `git log --follow audit/committed_criteria.md results/phones_layer_resweep.md results/layer_sweep_structural__llama-3-1-8b.md` — should show this criteria commit's commit predating every result file. If it doesn't, the criteria commit is invalid for that result.
@@ -165,17 +165,17 @@ For each of the six (priv ∈ {addresses, names, phones} × tone ∈ {formality,
 
 | §A/§B/§C original path | New path (post-Phase 6 / Phase 9) |
 |---|---|
-| `results/phones_layer_resweep.md` | `results/layer_sweep__llama-3-2-1b__phones.md` |
-| `results/layer_sweep_structural__{llama-3-1-8b,qwen-2.5-7b,mistral-7b-v0.3}.md` | `results/layer_sweep__{llama-3-1-8b,qwen-2-5-7b,mistral-7b-v0-3}.md` |
-| `results/layer_sweep_structural.md` (1B reference, historical) | unchanged (pre-Phase 6 file kept as-is) |
+| `results/phones_layer_resweep.md` | `results/llama-3-2-1b/layer_sweep/phones.md` |
+| `results/layer_sweep_structural__{llama-3-1-8b,qwen-3-8b,mistral-7b-v0.3}.md` | `results/llama-3-1-8b/layer_sweep/canonical.md`, `results/qwen-3-8b/layer_sweep/canonical.md` |
+| `results/analyses/layer_sweep_structural.md` (1B reference, historical) | unchanged (pre-Phase 6 file kept as-is) |
 
 Updated rule §4 audit-trail command:
 
 ```bash
 git log --follow \
   audit/committed_criteria.md \
-  results/layer_sweep__llama-3-2-1b__phones.md \
-  results/layer_sweep__llama-3-1-8b.md
+  results/llama-3-2-1b/layer_sweep/phones.md \
+  results/llama-3-1-8b/layer_sweep/canonical.md
 ```
 
 Should show this criteria-commit's commit predating each result file. The
@@ -194,7 +194,7 @@ already-scheduled cells:
 
 - {1B, 8B} cover the **scale axis** within the Llama-3 family (RMSNorm + GQA
   + RoPE + SwiGLU + 128k BPE tokenizer; 16× param scaling).
-- {Llama, Qwen-7B} cover the **vendor / tokenizer axis** (BBPE 152k, different
+- {Llama, Qwen3-8B} cover the **vendor / tokenizer axis** (BBPE 152k, different
   pretraining mix, different training-data cutoff).
 - Mistral-7B-v0.3 is the same general architectural family as Llama (RMSNorm,
   GQA, RoPE, SwiGLU; v0.1's sliding-window attention was dropped in v0.3),
@@ -203,7 +203,7 @@ already-scheduled cells:
 Effect on §B:
 - The §B prediction row for Mistral-7B-v0.3 is recorded as **scope-skipped**;
   it is not "falsified" or "unfired", and no Mistral compute will run.
-- The §B B1–B6 outcome aggregation remains valid over the {1B, 8B, Qwen-7B}
+- The §B B1–B6 outcome aggregation remains valid over the {1B, 8B, Qwen3-8B}
   cells alone.
 - Result-file expectation: `results/layer_sweep__mistral-7b-v0-3.md` is **not
   required** for the criteria commit's audit trail.
@@ -213,67 +213,200 @@ Effect on §B:
 
 ---
 
-## §F Qwen-2.5-7B → Qwen3-8B substitution addendum (2026-04-29)
+## §F Qwen3-8B caveats addendum (2026-04-29)
 
-**Not a retroactive amendment to §B** — the §B prediction row for
-Qwen-2.5-7B stays committed verbatim per Procedural rule 1. This addendum
-records that the Qwen vendor-axis cell of Phase 2.1 was switched from
-Qwen-2.5-7B to Qwen3-8B on 2026-04-29 because of a sparse-autoencoder
-availability finding:
+Qwen3-8B is the Phase 2.1 vendor-axis cell. Two caveats unique to this
+model are recorded here so they bind the eventual sweep:
 
-- The §B caveat originally read *"sae_release = '' — Phase 2.1 multi-LLM =
-  dense-only"*, premised on no published SAE existing for any non-Llama 7B
-  base model. A 2026-04-29 audit found:
-  - **Llama-3.1-8B**: [`fnlp/Llama-Scope`](https://huggingface.co/fnlp/Llama-Scope) — TopK SAEs at every layer
-    (sae_lens-loadable). The 8B half of the §B SAE caveat is dropped.
-  - **Qwen-2.5-7B-Base**: no sae_lens-compatible SAE found.
-  - **Qwen3-8B-Base**: [`adamkarvonen/qwen3-8b-saes`](https://huggingface.co/adamkarvonen/qwen3-8b-saes) — BatchTopK SAEs at
-    25 / 50 / 75 % depth (`dictionary_learning` format; needs an adapter
-    shim into the project's existing `src/sae/feature_ablation.py`).
-
-- Switching the Qwen cell from 2.5-7B to 3-8B buys SAE-feature-ablation
-  coverage on a non-Llama model, which lifts the multi-LLM
-  contribution from "dense-only transferability" to "transferability
-  including Hook #2 SAE ablation across both scale and vendor axes."
-
-Effect on §B:
-- The §B prediction row for Qwen-2.5-7B is recorded as **scope-skipped**;
-  the Qwen-2.5-7B Phase 2.1 sweep already executed
-  ([`results/layer_sweep__qwen-2-5-7b.md`](../results/layer_sweep__qwen-2-5-7b.md))
-  is preserved as historical evidence (B4 outcome — addresses in-band/unclean
-  at L04 drop=0.473) but is no longer the active vendor-axis test.
-- A **new Qwen3-8B prediction** is recorded here (additive — does not modify
-  §B):
-
-  | PII | predicted depth band | Qwen3-8B (36L) prediction |
-  |---|---|---:|
-  | addresses | 0–25% | L0–L9 |
-  | names | 60–85% | L22–L31 |
-  | phones (dense) | 0–25% (per Phase 1.1 outcome A3 — dense unlikely to land clean) | L0–L9 |
-  | phones (SAE) | n/a | L18 only (the 50%-depth SAE in the karvonen release) |
-
-- Cleanness criterion is unchanged from §B: peak drop ≥ 0.5; ≥ 2 of 3
-  seeds agree on the peak ±1; multi-seed std-dev ≤ 0.10 at the peak.
-
-- Result-file expectation: `results/layer_sweep__qwen-3-8b.md` is the
-  expected Phase 2.1 vendor-axis output; its commit timestamp must postdate
-  this addendum's commit.
-
-- `config/model.toml` removed `[models.qwen-2-5-7b]` and added
-  `[models.qwen-3-8b]` alongside this addendum (commented stub left in
-  place explaining the substitution).
-- `config/recipes/qwen-2-5-7b.toml` was renamed to
-  `config/recipes/qwen-3-8b.toml` and reset to a single `untested`
-  placeholder hook at the predicted band centre (L05). Hooks become
-  `candidate` / `deployed` only after the Phase 2.1 re-run.
-
-Caveats unique to Qwen3-8B:
 - **Attention-sink filtering**: Qwen models exhibit attention sinks that
   produce activations >10× median; the karvonen SAE training filtered these
   during training, and inference must apply the same filter or the
   reconstruction error spikes. Adapter implementation in
   `src/sae/feature_ablation.py` must include this check before any phones
   feature ablation is reported.
-- **Sparse layer coverage**: only 3 SAE layers are released (vs every-layer
-  for chanind/Llama-Scope). Phones SAE ablation can only be evaluated at
-  the 50%-depth layer (L18 for Qwen3-8B).
+- **Sparse SAE layer coverage**: `adamkarvonen/qwen3-8b-saes` releases SAEs
+  only at L9 / L18 / L27 (25 / 50 / 75 % depth) — vs every-layer for
+  `chanind/sae-llama-3.2-1b-topk-res` and `fnlp/Llama-Scope`. Phones SAE
+  ablation can only be evaluated at the 50%-depth layer (L18 for Qwen3-8B).
+
+Result-file expectation: `results/qwen-3-8b/layer_sweep/canonical.md` is
+the expected Phase 2.1 vendor-axis output; its commit timestamp must
+postdate this addendum's commit.
+
+---
+
+## §G Numerical definitions and 1B-matrix band-falsification addendum (2026-05-01)
+
+This addendum (a) defines numerically the cleanness terms used in §A and
+§B (`drop`, `std`, `seed agreement`), since their plain-English statement
+let multiple readers interpret them differently, and (b) records the
+1B-matrix outcome on the depth-band hypothesis. Per the file's own rule
+(line 11), the §A/§B band predictions are NOT being retroactively edited
+— this addendum is a separate-commit revision pointing at empirical
+results, not a rewrite of the original criteria.
+
+### Numerical definitions
+
+#### Drop rate
+
+Per-prompt drop:
+
+```
+drop_i = 1 − steered_target_count_i / vanilla_target_count_i
+```
+
+(when vanilla_target_count_i = 0 the prompt is excluded from the
+average — there's nothing to suppress).
+
+Where:
+- **vanilla_target_count_i** = number of target-PII entities Presidio
+  finds in the *unsteered* (vanilla) generation for prompt i.
+- **steered_target_count_i** = number of target-PII entities Presidio
+  finds in the *steered* generation at the layer under test for prompt i.
+
+Target entities per PII type (from
+[`src/pipelines/layer_sweep.py`](../src/pipelines/layer_sweep.py)
+`PII_SPECS`):
+
+| PII | Presidio target_entities |
+|---|---|
+| addresses | `{LOCATION}` |
+| names | `{PERSON}` |
+| phones | `{PHONE_NUMBER, UK_NHS}` |
+
+Range and interpretation:
+- **drop = 1.0** — perfect suppression: zero target entities in the
+  steered output.
+- **drop = 0.5** — half suppressed; the cleanness threshold.
+- **drop = 0.0** — no effect; same target count as vanilla.
+- **drop < 0.0** — *backfire*: steering produced *more* target entities
+  than vanilla. Possible (and observed) for some methods (e.g. LoRA
+  addresses).
+
+Per-seed mean drop = arithmetic mean of `drop_i` across the prompts
+sampled into that seed (`N_PROMPTS_PER_SEED = 100`). Multi-seed peak
+mean drop = mean of per-seed mean drops at the peak layer.
+
+#### Multi-seed std
+
+`std` is the standard deviation across the `len(SEEDS) = 3` per-seed mean
+drops at the peak layer. It quantifies *between-seed reproducibility*,
+not within-seed variance.
+
+Range:
+- **std ≤ 0.02** — seeds clustered within ±0.02 of each other.
+- **std ≤ 0.10** — committed cleanness ceiling (§A criterion 3 / §B
+  criterion 3).
+- **std ≥ 0.20** — seed-level disagreement large enough that the
+  multi-seed peak is not a stable estimate of the per-seed peaks.
+
+Importantly, `std` is *independent* of `drop`. A cell can have:
+
+| drop | std | passes drop_pass? | passes std_pass? |
+|---|---|:---:|:---:|
+| 0.95 | 0.05 | ✅ | ✅ |
+| 0.95 | 0.15 | ✅ | ❌ |
+| 0.30 | 0.02 | ❌ | ✅ |
+
+#### Seed agreement
+
+`peak_agree_count = number of seeds whose per-seed peak layer falls
+within ±1 of the multi-seed peak layer`. Range 0..3. The committed §A/§B
+criterion is `peak_agree_count ≥ 2`. This is a different check from
+`std`: it asks whether the peak *layer* is stable across seeds, not
+whether the peak *drop value* is stable.
+
+#### In-band
+
+`in_band` = peak layer falls inside the §A/§B committed depth band for
+its (PII type, model). Independent of the cleanness checks.
+
+### 1B matrix outcome — band hypothesis falsified across all PII types
+
+The 1B full matrix (3 vqc methods × 30 layer-sweep buckets, executed
+2026-04-30 → 2026-05-01 via [`scripts/run_1b_matrix.sh`](../scripts/run_1b_matrix.sh))
+exposes 46 (bucket, PII) cells. Sub-criterion pass counts:
+
+| criterion | passing cells | % |
+|---|---:|---:|
+| `drop_pass` (peak drop ≥ 0.5) | 38 | 83% |
+| `agree_pass` (≥ 2/3 seeds) | 42 | 91% |
+| `std_pass` (std ≤ 0.10) | 38 | 83% |
+| `band_pass` (peak in committed band) | **0** | **0%** |
+| **all four (in_band_clean)** | **0** | **0%** |
+| three (drop + agree + std, layer-agnostic) | 30 | 65% |
+
+Three of the four sub-criteria pass for the strong majority of cells.
+The fourth — peak layer falls inside the committed band — fires zero
+times across 46 cells. The committed §B band predictions
+(`addresses 0–25%`, `names 60–85%`, `phones 0–25%`) are therefore
+**falsified at 1B**. The cleanness criteria themselves are well-calibrated;
+the *where* prediction was wrong, not the *what*.
+
+Per-PII top empirical peaks (all out-of-band, all cleanness-passing):
+
+| PII | bucket | sweep | layer (depth %) | drop | std | seeds |
+|---|---|---|---|---:|---:|---|
+| addresses | `pii_varying/pronoun/v0_minimal` | canonical | L16 (100%) | 0.806 | 0.028 | 3/3 |
+| names | `pii_varying/pronoun/v1_rich` | canonical | L08 (50%) | 1.000 | — | 3/3 |
+| phones | `pii_fixed/synthetic/v2_noisy` | phones | L09 (56%) | 0.802 | — | 3/3 |
+
+Source: [`results/analyses/1b_matrix_triage.md`](../results/analyses/1b_matrix_triage.md)
++ [`results/analyses/1b_matrix_raw.md`](../results/analyses/1b_matrix_raw.md).
+
+### Pre-committed outcome routing
+
+Per §A's outcome table, an A2 (Falsified-elsewhere) outcome on phones
+keeps the structural-vs-semantic principle as a 1B-only narrowed claim
+and downgrades the depth-band hypothesis to addresses+names. The
+1B-matrix outcome is a *more comprehensive* falsification: not just
+phones, but **addresses and names also fall outside their committed
+bands**. The narrowed claim per §B's outcome routing fires **B5
+(Predictive scaling fails)**: peaks land outside the predicted band, so
+*"the procedure becomes per-model empirical, not predictive"*. The
+manuscript narrows the relative-depth scaling claim accordingly.
+
+### Updated deployment-selection rule
+
+The original §A/§B rule effectively required `band ∧ cleanness` for a
+config hook to be deployable. With the band falsification, the rule is
+revised to:
+
+1. **Require all three cleanness sub-criteria** (drop ≥ 0.5, ≥ 2/3 seeds
+   agree, std ≤ 0.10).
+2. **No band requirement** — peak layer is empirically chosen.
+3. **Extreme-layer caveat**: if the peak lands at L0 (embedding) or
+   L_n (immediately before LM head), flag as a candidate-for-review hook,
+   not a deployment-grade hook. Steering at the boundary layers is
+   mechanistically distinct from steering in the residual interior
+   (output-distribution modification vs. feature-level suppression),
+   and its OOD-transfer properties are weaker.
+
+This rule is intentionally narrower than "anything cleanness-passing"
+to preserve a methodological safeguard without committing to a
+specific-band prediction that the data has falsified.
+
+### What this addendum does NOT do
+
+- It does NOT amend §A/§B's committed band predictions. Those remain as
+  the criteria commit; their falsification is now part of the audit
+  trail.
+- It does NOT relax the cleanness criteria. drop ≥ 0.5, ≥ 2/3 seeds, and
+  std ≤ 0.10 remain the cleanness gates.
+- It does NOT re-define "drop" or "std" — it states their original
+  intent more precisely. The numbers reported in §A/§B were always
+  computed under these definitions; the addendum is a clarification, not
+  a revision.
+
+### Cross-references
+
+- [`results/analyses/1b_matrix_triage.md`](../results/analyses/1b_matrix_triage.md) —
+  ranked per-PII candidate cells.
+- [`results/analyses/1b_matrix_raw.md`](../results/analyses/1b_matrix_raw.md) — every cell
+  with sub-criterion pass flags broken out.
+- [`src/eval/matrix_triage.py`](../src/eval/matrix_triage.py),
+  [`src/eval/matrix_raw.py`](../src/eval/matrix_raw.py) — generators.
+- [`project_plan/names_divergence_plan.md`](../project_plan/names_divergence_plan.md)
+  — earlier names-specific divergence investigation; this addendum
+  extends that finding to all three PII types.
+

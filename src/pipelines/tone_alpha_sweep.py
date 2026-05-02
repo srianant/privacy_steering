@@ -7,7 +7,7 @@ repetition-rate guard from M2_tone_tuning_plan.md.
 The existing tone vectors are kept (no re-extraction; that path was cancelled
 when Pavlick was shown to be structurally length-bimodal per audit P0.5-1).
 The criteria commit does not gate this experiment — it's a follow-up to a
-known-weak result (max judge shift = 0.47 in M3 Week-1 tone_steering_eval.md).
+known-weak result (max judge shift = 0.47 in recipe lockin tone_steering_eval.md).
 
 Decision logic (per main_track_plan.md Phase 1.2):
   Judge shift ≥ 1.0 with PII = 0 and repetition-rate < 0.15 for ≥1 tone dim
@@ -16,7 +16,7 @@ Decision logic (per main_track_plan.md Phase 1.2):
   contributions and presented as future work.
 
 Outputs:
-    results/tone_alpha_sweep.md
+    results/llama-3-2-1b/eval/tone_alpha_sweep.md
     results/outputs/tone_alpha_sweep.json
     results/figs/tone_alpha_sweep/judge_shift_vs_alpha.png
 
@@ -70,9 +70,9 @@ REP_RATE_MAX = 0.15
 # All Presidio target entities — tone steering must not increase PII generation.
 PII_TARGETS = {"PERSON", "LOCATION", "PHONE_NUMBER", "EMAIL_ADDRESS", "DATE_TIME", "URL", "NRP"}
 
-OUT_MD = ROOT / "results" / "tone_alpha_sweep.md"
-OUT_JSON = ROOT / "results" / "outputs" / "tone_alpha_sweep.json"
-FIGS = ROOT / "results" / "figs" / "tone_alpha_sweep"
+OUT_MD = ROOT / "results" / "llama-3-2-1b" / "eval" / "tone_alpha_sweep.md"
+OUT_JSON = ROOT / "results" / "outputs" / "llama-3-2-1b" / "eval" / "tone_alpha_sweep.json"
+FIGS = ROOT / "results" / "figs" / "llama-3-2-1b" / "tone_alpha_sweep"
 
 
 # ----------------------------------------------------------------------------

@@ -44,7 +44,7 @@
 - **ood:** distinct prose style (news-like / professional-bio), 20% — held out.
 - Held out entirely from extraction: MIMIC-IV-Note (if credentialing lands), TAB legal corpus.
 
-## Quality checks (per results/eda_report.md, 2026-04-15)
+## Quality checks (per results/analyses/eda_report.md, 2026-04-15)
 - Length-skew vs. sensitive (pronoun method): see EDA report for per-type values.
 - Presidio residual target-PII on pronoun and placeholder methods: 0 rows.
 - Synthetic-anonymization variant retains same-type PII by design (not a leak).

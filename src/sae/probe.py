@@ -20,7 +20,7 @@ from sae_lens import SAE, HookedSAETransformer
 from _root import find_project_root  # noqa: E402
 ROOT = find_project_root()
 PRIVACY_DIR = ROOT / "data" / "contrastive_pairs"
-OUT_DIR = ROOT / "results" / "sae_probe"
+OUT_DIR = ROOT / "results" / "llama-3-2-1b" / "sae" / "probe"
 
 MODEL_ID = "meta-llama/Llama-3.2-1B"
 SAE_RELEASE = "chanind/sae-llama-3.2-1b-topk-res"
@@ -40,9 +40,9 @@ def load_pairs(pii_type: str, n: int, method: str = "pronoun",
                variant: str = "v1_rich") -> tuple[list[str], list[str]]:
     """Return up to n (sensitive, anonymous) text pairs from in_domain/pii_varying.
 
-    `variant` selects the source corpus — default v1_rich is the M2 baseline; pass
-    v0_minimal for addresses/phones M3 primary, or v1_multipronoun (names only)
-    for the M3 names primary recipe.
+    `variant` selects the source corpus — default v1_rich is the uniform baseline; pass
+    v0_minimal for addresses/phones per-PII-type config, or v1_multipronoun (names only)
+    for the M3 names per-PII-type config.
     """
     suffix = VARIANT_SUFFIXES[variant]
     path = PRIVACY_DIR / pii_type / "in_domain" / f"pii_varying_{suffix}.jsonl"
@@ -99,7 +99,7 @@ def top_activating_tokens(
 
 def main() -> int:
     """Run an SAE probe for one (pii_type, method, layer) cell and write a
-    Markdown report plus a .pt of top feature IDs to results/sae_probe/."""
+    Markdown report plus a .pt of top feature IDs to results/llama-3-2-1b/sae/probe/."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--n-pairs", type=int, default=80)
     ap.add_argument("--pii-type", default="names", choices=["names", "addresses", "phones"])
@@ -107,7 +107,7 @@ def main() -> int:
                     choices=["pronoun", "placeholder", "synthetic", "multi_pronoun"])
     ap.add_argument("--variant", default="v1_rich",
                     choices=list(VARIANT_SUFFIXES.keys()),
-                    help="Source corpus variant (default v1_rich — the M2 baseline)")
+                    help="Source corpus variant (default v1_rich — the uniform baseline)")
     ap.add_argument("--layer", type=int, default=8, help="Decoder layer (0..14) for SAE hook")
     ap.add_argument("--top-k-features", type=int, default=20)
     args = ap.parse_args()

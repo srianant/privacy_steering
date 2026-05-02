@@ -1,0 +1,50 @@
+# Results — privacy steering on Llama-class models
+
+Per-model and cross-cutting result artefacts. Mirrors the
+[Module × Model Tracker](../docs/MODULE_MODEL_TRACKER.md) structure: each
+per-model folder corresponds to one column of the tracker; each pipeline
+subfolder corresponds to one row.
+
+## Layout
+
+```
+results/
+├── llama-3-2-1b/         ← reference model (Meta Llama-3.2-1B)
+│   ├── layer_sweep/      ← per-(disentanglement, method, variant) layer sweeps
+│   ├── vector_quality_check/  ← geometric audits per anonymisation method
+│   ├── sae/              ← SAE probes + disentanglement
+│   ├── audit/            ← register-control + Pavlick survival
+│   └── eval/             ← downstream evaluations (tone, lora, composability, …)
+├── llama-3-1-8b/         ← scale-axis follow-up (Meta Llama-3.1-8B)
+│   └── layer_sweep/
+├── qwen-3-8b/            ← vendor-axis follow-up (placeholder)
+├── analyses/             ← cross-cutting analyses, methodology summaries
+├── figs/                 ← figures, mirrored per-model
+└── outputs/              ← raw JSON/PT artefacts, mirrored per-model
+```
+
+## Quick navigation
+
+| if you're looking for… | go to |
+|---|---|
+| per-PII results on the reference model | [`llama-3-2-1b/`](llama-3-2-1b/README.md) |
+| 8B scale-axis transfer | [`llama-3-1-8b/`](llama-3-1-8b/README.md) |
+| Qwen3-8B vendor-axis transfer | [`qwen-3-8b/README.md`](qwen-3-8b/README.md) |
+| 1B full-matrix triage and methodology analyses | [`analyses/`](analyses/README.md) |
+| committed criteria and audit trail | [`../audit/committed_criteria.md`](../audit/committed_criteria.md) |
+| status of every pipeline × model combination | [`../docs/MODULE_MODEL_TRACKER.md`](../docs/MODULE_MODEL_TRACKER.md) |
+
+## Conventions
+
+- File names within a per-model folder do **not** repeat the alias (the
+  folder already carries it). Examples:
+  - `llama-3-2-1b/layer_sweep/canonical.md` (not
+    `llama-3-2-1b/layer_sweep/layer_sweep__llama-3-2-1b.md`)
+  - `llama-3-2-1b/vector_quality_check/full__pronoun.md`
+  - `llama-3-1-8b/layer_sweep/phones.md`
+- Cross-cutting analyses (e.g. multi-model ranking, corpus-level audits)
+  live under [`analyses/`](analyses/README.md).
+- Figures live under [`figs/{alias}/{pipeline}/`](figs/) so each MD's
+  image references resolve via `../../figs/{alias}/{pipeline}/{name}.png`.
+- Raw JSONs live under [`outputs/{alias}/{pipeline}/`](outputs/) at the
+  same path depth.

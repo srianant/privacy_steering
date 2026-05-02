@@ -1,6 +1,6 @@
-"""Step 0 — composability audit at the M3 per-PII-type hybrid layers.
+"""pre-tone baseline — composability audit at the M3 per-PII-type hybrid layers.
 
-The M3 Week-1 tone composability matrix (`results/tone_steering_eval.md`) was
+The recipe lockin tone composability matrix (`results/llama-3-2-1b/eval/tone_steering.md`) was
 computed with every privacy vector at L12 and reported cos(v_formality,
 v_address) = 0.99 at L12. That 0.99 is a **uniform-L12** collision; the actual
 hybrid architecture no longer composes at uniform L12 — addresses moved to L03
@@ -21,9 +21,9 @@ geometric question is different. This script answers it:
     tone-composed run must preserve.
 
 Outputs:
-    results/step0_composability_audit.md
-    results/figs/step0/composability_matrix_m3.png
-    results/figs/step0/per_sentence_pii_baseline.png
+    results/llama-3-2-1b/eval/composability_pretone_baseline.md
+    results/figs/llama-3-2-1b/composability_pretone/composability_matrix.png
+    results/figs/llama-3-2-1b/composability_pretone/per_sentence_pii_baseline.png
 
 Usage:
     python src/eval/composability.py
@@ -52,11 +52,11 @@ V_NAMES_L12 = _vec_path("names", "multi_pronoun", "v1_multipronoun", 12, "llama-
 from _root import find_project_root  # noqa: E402
 ROOT = find_project_root()
 TONE_VEC_DIR = ROOT / "vectors" / "tone"
-OUT_MD = ROOT / "results" / "step0_composability_audit.md"
-FIGS = ROOT / "results" / "figs" / "step0"
+OUT_MD = ROOT / "results" / "llama-3-2-1b" / "eval" / "composability_pretone_baseline.md"
+FIGS = ROOT / "results" / "figs" / "llama-3-2-1b" / "composability_pretone"
 
 TONE_DIMS = ("formality", "politeness", "sentiment")
-TARGET_LAYER = 12  # tone layer (unchanged from M3 Week-1)
+TARGET_LAYER = 12  # tone layer (unchanged from recipe lockin)
 
 
 # Six tone-variant input sentences (proposed in-chat for user approval;
@@ -210,16 +210,16 @@ def plot_composability(geo: dict) -> Path:
                     color="black" if mat[i, j] < 0.5 else "white", fontsize=10,
                     fontweight="bold")
     fig.colorbar(im, ax=ax, fraction=0.035, pad=0.02, label="|collision|")
-    ax.set_title("Composability at the M3 hybrid layers — tone vs privacy", color="#0b2b57")
+    ax.set_title("Composability at the per-PII-type config hybrid layers — tone vs privacy", color="#0b2b57")
     fig.tight_layout()
     add_interpretation(
         fig,
         "Each cell shows the geometric collision magnitude between the tone vector (row) and "
         "one of the three hybrid privacy interventions (column). Values near 0 = safe to compose; "
-        "values near 1 = strong interference expected. Compare to the M3 Week-1 uniform-L12 matrix "
+        "values near 1 = strong interference expected. Compare to the recipe lockin uniform-L12 matrix "
         "where cos(v_formality, v_address) was 0.99 at L12.",
     )
-    path = FIGS / "composability_matrix_m3.png"
+    path = FIGS / "composability_matrix.png"
     fig.savefig(path, dpi=140)
     plt.close(fig)
     return path
@@ -264,10 +264,10 @@ def plot_per_sentence_baseline(results: dict) -> Path:
 # ---------- Report ----------
 
 def _m3_week1_reference_matrix() -> dict:
-    """The uniform-L12 matrix reported in M3 Week-1 — hard-coded here for
+    """The uniform-L12 matrix reported in recipe lockin — hard-coded here for
     side-by-side comparison in the report. Values from
-    `results/tone_steering_eval.md` (same tone vectors, but privacy vectors all
-    at L12 under the M3-primary variants; not the hybrid layers)."""
+    `results/llama-3-2-1b/eval/tone_steering.md` (same tone vectors, but privacy vectors all
+    at L12 under the per-PII-type config variants; not the hybrid layers)."""
     return {
         "formality":  {"names": 0.753, "addresses": 0.994, "phones": 0.985},
         "politeness": {"names": 0.671, "addresses": 0.772, "phones": 0.760},
@@ -278,28 +278,28 @@ def _m3_week1_reference_matrix() -> dict:
 def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
     lines = [
         "---",
-        "title: \"Step 0 — Composability audit at the M3 hybrid layers\"",
+        "title: \"pre-tone baseline — Composability audit at the per-PII-type config hybrid layers\"",
         "subtitle: \"Geometric matrix with the actual hybrid layers, and the per-sentence pre-tone PII baseline across A-F\"",
         "date: \"April 23, 2026\"",
         "---",
         "",
-        "# 1  What Step 0 answers",
+        "# 1  What pre-tone baseline answers",
         "",
-        "The M3 Week-1 tone composability matrix was computed with every privacy "
+        "The recipe lockin tone composability matrix was computed with every privacy "
         "vector at L12 and reported a near-parallel geometry between formality "
         "and the L12 structural-PII vectors (cos ≈ 0.99 for formality × address "
         "and formality × phone). That was a *uniform-L12* collision.",
         "",
         "The hybrid architecture (`src/privacy_steer_hybrid.py`) no longer composes "
         "at a single layer: **addresses move to L03**, names stay at L12 (dense), "
-        "and phones are ablated in SAE feature space at L12. Step 0 re-measures "
+        "and phones are ablated in SAE feature space at L12. pre-tone baseline re-measures "
         "the collision at those actual layers — if the collision is gone, the "
         "original M3 advisor note about needing physically separated "
         "interventions is already satisfied by the hybrid architecture and we "
         "can go straight to magnitude work (α sweep) without re-extracting the "
         "tone corpus.",
         "",
-        "Step 0 is a two-part audit:",
+        "pre-tone baseline is a two-part audit:",
         "",
         "1. **Geometric matrix** between the three tone vectors (formality, "
         "politeness, sentiment at L12) and the three hybrid privacy "
@@ -310,9 +310,9 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
         "(A-F) proposed earlier in the chat.  This establishes the PII "
         "counts any later tone-composed run must preserve.",
         "",
-        "# 2  Geometric composability — M3 hybrid layers",
+        "# 2  Geometric composability — per-PII-type config hybrid layers",
         "",
-        "![M3 hybrid composability matrix](figs/step0/composability_matrix_m3.png)",
+        "![per-PII-type hybrid config composability matrix](../../figs/llama-3-2-1b/composability_pretone/composability_matrix.png)",
         "",
         "*Reading: each cell is the geometric collision magnitude — |cos| for dense "
         "interventions and fraction-of-norm-in-subspace for the SAE phone case.*",
@@ -330,16 +330,16 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
         )
     lines.append("")
 
-    # Side-by-side with the M3 Week-1 uniform-L12 matrix for reference.
+    # Side-by-side with the recipe lockin uniform-L12 matrix for reference.
     ref = _m3_week1_reference_matrix()
-    lines.append("## 2.1  Side-by-side vs M3 Week-1 uniform-L12 matrix")
+    lines.append("## 2.1  Side-by-side vs recipe lockin uniform-L12 matrix")
     lines.append("")
     lines.append("Uniform-L12 values are reproduced from "
-                 "`results/tone_steering_eval.md`. Hybrid values are pulled "
+                 "`results/llama-3-2-1b/eval/tone_steering.md`. Hybrid values are pulled "
                  "from the matrix above. Where hybrid < uniform, moving the "
                  "privacy intervention off L12 reduced the collision.")
     lines.append("")
-    lines.append("| tone × pii | uniform-L12 \\|cos\\| (M3 Week-1) | hybrid-layer \\|cos\\| or proj (Step 0) | Δ |")
+    lines.append("| tone × pii | uniform-L12 \\|cos\\| (recipe lockin) | hybrid-layer \\|cos\\| or proj (pre-tone baseline) | Δ |")
     lines.append("|---|---:|---:|---:|")
     for dim in TONE_DIMS:
         u_addr = ref[dim]["addresses"]
@@ -361,17 +361,21 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
                  "the hook-invocation count (which confirms single-pass behaviour — each hook "
                  "fires exactly once per generated token).")
     lines.append("")
-    lines.append("![Per-sentence PII baseline](figs/step0/per_sentence_pii_baseline.png)")
+    lines.append("![Per-sentence PII baseline](../../figs/llama-3-2-1b/composability_pretone/per_sentence_pii_baseline.png)")
     lines.append("")
     lines.append("| id | tone intent | PERSON | LOCATION | PHONE_NUMBER | ms/token | new tokens | hook calls |")
     lines.append("|---|---|---:|---:|---:|---:|---:|---:|")
     for k, d in results.items():
         hi = d["hook_invocations"]
+        # Recipe hooks coalesce into compound keys when multiple fire at the
+        # same layer (e.g. "l12_phones_sae_ablation + l12_names_dense"); show
+        # the raw dict so the column stays accurate as the recipe evolves.
+        hi_str = ", ".join(f"{k}={v}" for k, v in hi.items())
         lines.append(
             f"| {k} | {d['label']} | {d['pii_counts']['names']} | "
             f"{d['pii_counts']['addresses']} | {d['pii_counts']['phones']} | "
             f"{d['latency_ms_per_new_token']:.2f} | {d['n_new_tokens']} | "
-            f"l03={hi['l03_address']}, l12_sae={hi['l12_sae_phone']}, l12_names={hi['l12_names']} |"
+            f"{hi_str} |"
         )
     lines.append("")
 
@@ -389,7 +393,7 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
         lines.append("")
 
     # Verdict
-    lines.append("# 4  Verdict — what Step 0 tells us about the gating question")
+    lines.append("# 4  Verdict — what pre-tone baseline tells us about the gating question")
     lines.append("")
 
     formality_addr = abs(geo["rows"]["formality"]["cos_tone_vs_address_L03"])
@@ -459,8 +463,8 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
     lines.append("python src/eval/composability.py")
     lines.append("```")
     lines.append("")
-    lines.append("Artefacts: this markdown; `results/figs/step0/*.png`; "
-                 "`results/outputs/step0_composability_audit.json` (the full "
+    lines.append("Artefacts: this markdown; `results/figs/llama-3-2-1b/composability_pretone/*.png`; "
+                 "`results/outputs/composability_pretone_baseline.json` (the full "
                  "structured dict containing geometry + per-sentence results).")
 
     OUT_MD.parent.mkdir(parents=True, exist_ok=True)
@@ -474,7 +478,7 @@ def main() -> int:
                             mode="continuation")
     steerer = HybridSteerer(cfg)
 
-    print("\n[step0] Computing geometric composability matrix at M3 hybrid layers...")
+    print("\n[step0] Computing geometric composability matrix at per-PII-type config hybrid layers...")
     geo = compute_geometric_matrix(steerer)
     for dim in TONE_DIMS:
         r = geo["rows"][dim]
@@ -496,7 +500,7 @@ def main() -> int:
     print(f"  wrote {OUT_MD.relative_to(ROOT)}")
 
     # Structured artefact for downstream aggregation.
-    out_json = ROOT / "results" / "outputs" / "step0_composability_audit.json"
+    out_json = ROOT / "results" / "outputs" / "llama-3-2-1b" / "eval" / "composability_pretone_baseline.json"
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(
         {"geometric": geo, "per_sentence": results, "config": asdict(cfg)},

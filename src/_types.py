@@ -30,7 +30,7 @@ class PIISpec:
     """Sweep configuration for one PII type.
 
     Used by `pipelines.layer_sweep` (one PIISpec per PII type) and
-    `pipelines.vector_quality_check` (referenced via M3_PRIMARY / M2_HEADLINE).
+    `pipelines.vector_quality_check` (referenced via PER_PII_CONFIG / UNIFORM_CONFIG).
     `target_entities` is a frozenset so the dataclass stays hashable.
     `depth_band_pct` is a tuple of (lo, hi) fractional depths in [0, 1].
     """

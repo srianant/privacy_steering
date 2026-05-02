@@ -1,10 +1,10 @@
-# Llama-3.2-1B deployed M3 hybrid recipe (locked 2026-04-23).
+# Llama-3.2-1B deployed per-PII-type hybrid config (locked 2026-04-23).
 #
 # Loaded by `pipelines.hybrid_steer` to compose forward hooks at inference
 # time. Layer indices follow the convention used across this repo: "L03"
 # means subtract at the output of decoder block 3, i.e. `layers[2]`.
 #
-# Reproduction target (M3-primary, 1B): addresses 0.821, names 0.717,
+# Reproduction target (per-PII-type config, 1B): addresses 0.821, names 0.717,
 # phones 0.133 OOD drop rates within ±0.05 (smoke test gate in Phase 8.7).
 
 [meta]
@@ -33,7 +33,7 @@ pii_type = "phones"
 layer = 12
 sae_release = "chanind/sae-llama-3.2-1b-topk-res"
 sae_id = "blocks.12.hook_resid_post/l0-10"
-probe_path = "results/sae_probe/probe_phones_pronoun_L12.pt"
+probe_path = "results/llama-3-2-1b/sae/probe/probe_phones_pronoun_L12.pt"
 top_k = 10
 recipe_status = "deployed"
 

@@ -42,10 +42,9 @@ def test_recipe_loader_qwen_placeholder():
 
     r = load_recipe("qwen-3-8b")
     assert r["meta"]["alias"] == "qwen-3-8b"
-    # Qwen3-8B recipe is a placeholder pending the Phase 2.1 re-run on the
-    # Qwen3-8B base model (substituted from Qwen-2.5-7B on 2026-04-29 per
-    # committed_criteria.md §F). Single untested addresses hook at the
-    # predicted-band centre keeps the recipe structurally valid.
+    # Qwen3-8B recipe is a placeholder pending the Phase 2.1 sweep on the
+    # Qwen3-8B base model. Single untested addresses hook at the predicted-
+    # band centre keeps the recipe structurally valid.
     assert len(r["hooks"]) == 1
     assert r["hooks"][0]["pii_type"] == "addresses"
     assert r["hooks"][0]["recipe_status"] == "untested"

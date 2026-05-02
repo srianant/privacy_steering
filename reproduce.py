@@ -1,7 +1,7 @@
 """End-to-end reproduction harness for the 1B headline numbers.
 
 Phase 10.8 of the src/ structure refactor. Re-runs the deployed Llama-3.2-1B
-pipeline against checked-in vectors and SAE probes; verifies the M3-primary
+pipeline against checked-in vectors and SAE probes; verifies the per-PII-type config
 diagnostic and the hybrid steering demo land within tolerance of the values
 in `results/diagnostics_m3_primary.md` and `results/hybrid_steer_experiment_report.md`.
 

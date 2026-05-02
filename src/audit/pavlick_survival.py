@@ -21,7 +21,7 @@ Decision thresholds:
 - n < 200: Path C off the table; Path B.
 
 Output:
-    results/pavlick_survival.md  — the three numbers + verdict.
+    results/llama-3-2-1b/audit/pavlick_survival.md  — the three numbers + verdict.
 
 Usage:
     python src/audit/pavlick_survival.py
@@ -39,7 +39,7 @@ from data.tone_dataset_prep import clean_ok
 
 from _root import find_project_root  # noqa: E402
 ROOT = find_project_root()
-OUT_MD = ROOT / "results" / "pavlick_survival.md"
+OUT_MD = ROOT / "results" / "llama-3-2-1b" / "audit" / "pavlick_survival.md"
 
 PRESIDIO_ENTITIES = (
     "PERSON", "LOCATION", "PHONE_NUMBER", "EMAIL_ADDRESS", "DATE_TIME",

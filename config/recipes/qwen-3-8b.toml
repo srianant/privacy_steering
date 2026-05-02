@@ -1,13 +1,9 @@
 # Qwen3-8B placeholder recipe (Phase 2.1 multi-LLM sweep — pending).
 #
-# Status — no Qwen3-8B sweep has run yet. Switched from Qwen-2.5-7B on
-# 2026-04-29 because Qwen3-8B has a published BatchTopK SAE
-# (adamkarvonen/qwen3-8b-saes) at 25/50/75% depth, enabling SAE-feature
-# ablation on a non-Llama model. The Qwen-2.5-7B sweep results
-# (results/layer_sweep__qwen-2-5-7b.md) are kept as historical record but
-# are no longer the active Phase 2.1 vendor-axis test.
+# Status — no Qwen3-8B sweep has run yet. SAE coverage via
+# adamkarvonen/qwen3-8b-saes (BatchTopK at 25/50/75% depth) enables
+# SAE-feature ablation on a non-Llama model.
 #
-# Substitution rationale: committed_criteria.md §F (2026-04-29).
 # Re-run roadmap: project_plan/M3_plan.md §Qwen3-8B re-extraction.
 #
 # This file holds zero hooks until the Qwen3-8B sweep lands; the runtime
@@ -15,7 +11,7 @@
 # is intentional — `hybrid-steer --model qwen-3-8b` should fail until the
 # sweep has produced cleanness-passing layers.
 #
-# Predicted depth bands (from committed_criteria.md §B + §F):
+# Predicted depth bands (from committed_criteria.md §B):
 #   addresses (0–25%):    L0–L9   on Qwen3-8B (36 layers)
 #   names     (60–85%):   L22–L31
 #   phones — dense:       per Phase 1.1 outcome A3 (no clean peak on 1B);

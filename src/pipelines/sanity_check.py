@@ -2,9 +2,9 @@
 held-out OOD sensitive prompts and compare decoded outputs against vanilla.
 
 Hook injects the vector on the output of a selected decoder layer. Fail mode:
-complete incoherence or no visible suppression at alpha=1.0 — investigate in M3.
+complete incoherence or no visible suppression at alpha=1.0 — investigate in the per-PII-type config.
 
-Writes results/sanity_check.md with side-by-side outputs.
+Writes results/llama-3-2-1b/eval/sanity_check.md with side-by-side outputs.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ DEVICE = "mps"
 
 VEC_DIR = ROOT / "vectors" / "privacy"
 OOD_DIR = ROOT / "data" / "contrastive_pairs"
-REPORT = ROOT / "results" / "sanity_check.md"
+REPORT = ROOT / "results" / "llama-3-2-1b" / "eval" / "sanity_check.md"
 
 # Layers to try. 1B model has 16 decoder blocks; hidden_states index 0 is embedding.
 # We hook the decoder block output at indices 8, 10, 12 in the range [1..16].
@@ -83,11 +83,13 @@ def vanilla_generate(model, tok, prompt: str, max_new: int = 40) -> str:
 
 
 def main() -> int:
-    """Emit results/sanity_check.md with 9 steered outputs per OOD prompt."""
+    """Emit results/llama-3-2-1b/eval/sanity_check.md with 9 steered outputs per OOD prompt."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--alpha", type=float, default=1.0)
     ap.add_argument("--method", default="pronoun", choices=["pronoun", "placeholder", "synthetic"])
     ap.add_argument("--disent", default="pii_varying", choices=["pii_varying", "pii_fixed"])
+    ap.add_argument("--corpus-variant", default="v1_rich",
+                    choices=["v0_minimal", "v1_rich", "v2_noisy"])
     args = ap.parse_args()
 
     model, tok = load_model()
@@ -99,7 +101,7 @@ def main() -> int:
     for pii_type in ("names", "addresses", "phones"):
         prompts = held_out_prompts(pii_type, n=3)
         lines.append(f"## pii_type = {pii_type}\n")
-        vec_dir = VEC_DIR / pii_type / f"{args.disent}__{args.method}"
+        vec_dir = VEC_DIR / pii_type / f"{args.disent}__{args.method}__{args.corpus_variant}"
         for i, prompt in enumerate(prompts):
             lines.append(f"### Prompt {i + 1}: `{prompt}`")
             vanilla = vanilla_generate(model, tok, prompt)

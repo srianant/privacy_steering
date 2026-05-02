@@ -8,13 +8,13 @@ Companion documents:
 
 - [`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md) — analytical writeup with full implications discussion.
 - [`project_plan/M2_manuscript_outline.md`](../project_plan/M2_manuscript_outline.md) — Path B manuscript outline that uses these audit results.
-- [`results/data_audit.md`](../results/data_audit.md), [`results/pavlick_survival.md`](../results/pavlick_survival.md), [`results/register_control_addresses.md`](../results/register_control_addresses.md) — raw audit outputs.
+- [`results/analyses/data_audit.md`](../results/analyses/data_audit.md), [`results/llama-3-2-1b/audit/pavlick_survival.md`](../results/llama-3-2-1b/audit/pavlick_survival.md), [`results/llama-3-2-1b/audit/register_control_addresses.md`](../results/llama-3-2-1b/audit/register_control_addresses.md) — raw audit outputs.
 
 ---
 
 ## 1. The finding that triggered the audit
 
-The orthogonalisation experiment ([`results/privacy_orthogonalization.md`](../results/privacy_orthogonalization.md)) produced what looked like a strong interpretability result. We had a privacy steering vector for addresses (extracted at layer 3 from contrastive pairs) and a tone steering vector for formality (extracted at layer 12 from the Pavlick formality dataset). The cosine similarity between them was **0.994** — they pointed in almost exactly the same direction in the model's 2048-dimensional residual stream.
+The orthogonalisation experiment ([`results/llama-3-2-1b/eval/privacy_orthogonalization.md`](../results/llama-3-2-1b/eval/privacy_orthogonalization.md)) produced what looked like a strong interpretability result. We had a privacy steering vector for addresses (extracted at layer 3 from contrastive pairs) and a tone steering vector for formality (extracted at layer 12 from the Pavlick formality dataset). The cosine similarity between them was **0.994** — they pointed in almost exactly the same direction in the model's 2048-dimensional residual stream.
 
 When we projected the address vector onto the null space of the formality vector — i.e., subtracted out everything the two had in common — the address-suppression accuracy on out-of-distribution prompts jumped from 0.167 to 0.667–1.000 across three tone dimensions:
 
@@ -25,7 +25,7 @@ When we projected the address vector onto the null space of the formality vector
 | v_addr ⊥ v_politeness | 0.792 |
 | v_addr ⊥ v_sentiment | 1.000 |
 
-For names, a separate finding fell out of **joint-subspace orthogonalisation** — project both privacy vectors onto the null space of the full 3-tone subspace at once (labelled *Mode B* in [`results/privacy_orthogonalization.md`](../results/privacy_orthogonalization.md); the corresponding per-cell, single-tone-direction variant is labelled *Mode A* there). Names suppression dropped from 1.000 to 0.000 — full collapse.
+For names, a separate finding fell out of **joint-subspace orthogonalisation** — project both privacy vectors onto the null space of the full 3-tone subspace at once (labelled *Mode B* in [`results/llama-3-2-1b/eval/privacy_orthogonalization.md`](../results/llama-3-2-1b/eval/privacy_orthogonalization.md); the corresponding per-cell, single-tone-direction variant is labelled *Mode A* there). Names suppression dropped from 1.000 to 0.000 — full collapse.
 
 Our first interpretation was concept superposition at 1B parameters: the model is small enough that "address" and "formality" share residual-stream geometry; orthogonalisation reveals and partially separates the entanglement.
 
@@ -187,7 +187,7 @@ This is itself a noteworthy finding about a published, widely-used formality-sco
 
 **P0.5-1 verdict: INFEASIBLE.** The "clean and re-extract" path (Path C in the original decision tree) is off the table. Default to Path B: re-frame the orthogonalisation result, do not re-extract.
 
-Reproduction: [`src/audit/pavlick_survival.py`](../src/audit/pavlick_survival.py) → [`results/pavlick_survival.md`](../results/pavlick_survival.md).
+Reproduction: [`src/audit/pavlick_survival.py`](../src/audit/pavlick_survival.py) → [`results/llama-3-2-1b/audit/pavlick_survival.md`](../results/llama-3-2-1b/audit/pavlick_survival.md).
 
 ### 6.2 P0.5-2 — does the audit cover the deployed pipeline completely?
 
@@ -203,11 +203,11 @@ The pronoun anonymisation `"Call me at 415-555-0172"` → `"Call them at their n
 
 This combines with R1's separate observation about the SAE-based phone hook: the deployed phone-suppression hook ablates pretrained SAE features (`chanind/sae-llama-3.2-1b-topk-res`) that exist independently of any contrastive corpus we constructed. Even if v_phones were corpus-confounded, the SAE features wouldn't be. With both findings together, **phones is the cleanest of the three PII types** for both engineering and interpretability claims.
 
-**P0.5-2 verdict: phones is corpus-clean.** The phones SAE monosemanticity finding from `results/sae_disentanglement.md` survives the audit untouched.
+**P0.5-2 verdict: phones is corpus-clean.** The phones SAE monosemanticity finding from `results/llama-3-2-1b/sae/disentanglement.md` survives the audit untouched.
 
 ### 6.3 P0.5-3 — does the L03 layer finding survive the register confound?
 
-The deployed pipeline puts the addresses hook at L03 because of an empirical layer sweep ([`results/layer_sweep_structural.md`](../results/layer_sweep_structural.md)) that showed addresses are best suppressed at L03. But that sweep used the same v0_minimal "formal-register" address corpus that we now know is register-prompted.
+The deployed pipeline puts the addresses hook at L03 because of an empirical layer sweep ([`results/analyses/layer_sweep_structural.md`](../results/analyses/layer_sweep_structural.md)) that showed addresses are best suppressed at L03. But that sweep used the same v0_minimal "formal-register" address corpus that we now know is register-prompted.
 
 If the L03 finding is partly an artifact of the formal-register corpus, the deployed pipeline architecture inherits the same confound. To test this, we extracted v_addr from v1_rich (the *casual-register* corpus, generated under the "Everyday conversational prose ... avoid news-style or formal document tone" prompt) and re-ran the layer sweep on the same OOD prompt set. Both v0_minimal and v1_rich vectors were already extracted to disk at every layer 0–16, so this was pure inference comparison.
 
@@ -234,7 +234,7 @@ L03 hits drop = 1.000 for both register variants. The mid-layer behaviour (L09�
 
 **P0.5-3 verdict: REGISTER-ROBUST.** The deployed L03 layer choice is not an artifact of the formal-register prompt. v_addr extracted from a casual-register corpus achieves the same L03 suppression as v_addr from the formal-register corpus. The deployed pipeline architecture's per-PII layer recipe is salvageable as an engineering claim.
 
-Reproduction: [`src/audit/register_control.py`](../src/audit/register_control.py) → [`results/register_control_addresses.md`](../results/register_control_addresses.md), figure at `results/figs/register_control/drop_rate_by_layer_register_compare.png`.
+Reproduction: [`src/audit/register_control.py`](../src/audit/register_control.py) → [`results/llama-3-2-1b/audit/register_control_addresses.md`](../results/llama-3-2-1b/audit/register_control_addresses.md), figure at `results/figs/register_control/drop_rate_by_layer_register_compare.png`.
 
 ## 7. What this all means
 
@@ -262,12 +262,12 @@ The decisions below are concrete: which artefacts on disk stay deployed, which a
 |---|---|---|---|
 | v_addr deployed | `vectors/privacy/addresses/pii_varying__pronoun__v0_minimal/layer_03_norm.pt` | **keep deployed** | L03 finding is register-robust per P0.5-3 |
 | v_names deployed | `vectors/privacy/names/pii_varying__multi_pronoun__v1_multipronoun/layer_12_norm.pt` | **keep deployed** | Names corpus is the cleanest priv corpus on the audited axes |
-| v_phones (M3 primary, dense) | `vectors/privacy/phones/pii_varying__pronoun__v0_minimal/layer_14_norm.pt` | **keep** | Phones corpus is corpus-clean on length / POS per P0.5-2 |
-| Phones SAE features | `results/sae_probe/probe_phones_pronoun_L12.pt` | **keep deployed** | SAE is pretrained on Llama-3.2-1B, corpus-independent |
+| v_phones (per-PII-type config, dense) | `vectors/privacy/phones/pii_varying__pronoun__v0_minimal/layer_14_norm.pt` | **keep** | Phones corpus is corpus-clean on length / POS per P0.5-2 |
+| Phones SAE features | `results/llama-3-2-1b/sae/probe/probe_phones_pronoun_L12.pt` | **keep deployed** | SAE is pretrained on Llama-3.2-1B, corpus-independent |
 | Tone vectors | `vectors/tone/{formality,politeness,sentiment}/layer_NN_*.pt` | **keep** | Re-extraction infeasible (P0.5-1 Pavlick survival) |
 | Per-cell orth vectors (6 files; *Mode A* in `privacy_orthogonalization.md`; per-tone-direction filename suffix) | `vectors/privacy/{addresses,names}/.../orth/layer_NN_norm__orth_{tone}.pt` | **keep on disk; do NOT deploy in production hybrid** | Mechanism is corpus hygiene; deployment is a separate engineering call |
 | Joint-subspace orth vectors (2 files; *Mode B* in `privacy_orthogonalization.md`; `__orth_all_tone` suffix) | `vectors/privacy/{addresses,names}/.../orth/layer_NN_norm__orth_all_tone.pt` | **keep on disk; do NOT deploy** | Joint-subspace orthogonalisation collapses names suppression — never deployable as written |
-| All M3 primary diagnostic vectors | `vectors/privacy/.../*` referenced by `src/pipelines/vector_quality_check.py` (mode `m3-recipe`; consolidates the historical `src/diagnostics_m3.py`) | **keep** | 6-metric suite numbers unchanged by the audit |
+| All per-PII-type config diagnostic vectors | `vectors/privacy/.../*` referenced by `src/pipelines/vector_quality_check.py` (mode `m3-recipe`; consolidates the historical `src/diagnostics_m3.py`) | **keep** | 6-metric suite numbers unchanged by the audit |
 
 ### Experiments
 
@@ -311,7 +311,7 @@ We considered this alternative and determined it is unnecessary for the manuscri
 - **The names joint-subspace orthogonalisation collapse.** The interpretability finding rests on the *asymmetry between PII types under the same projection*, not on any single LLM's defaults. Ensemble generation does not strengthen or weaken it.
 - **The L03 register-robustness (P0.5-3).** Already established by comparing two within-Claude register variants (formal v0_minimal vs casual v1_rich). If different prompts within Claude produce the same L03 peak, ensemble generation within either prompt would too.
 
-**Recommendation: not pursued.** The audit-driven reframe does not depend on the LLM-vendor question being closed; it depends on the *corpus-side mechanisms* (PII, length, PROPN) being closed, which they are. Running an ensemble cycle would require regenerating ~1350 contrastive pairs (3 PII types × 3 providers × ~150 pairs each), re-extracting all privacy vectors at every layer, re-running Step 0 composability and the orthogonalisation experiment, and re-running the audit on the new ensemble corpora — about 1–2 days of compute and orchestration for a smaller-magnitude shift in cosines that arrives at the same qualitative verdict.
+**Recommendation: not pursued.** The audit-driven reframe does not depend on the LLM-vendor question being closed; it depends on the *corpus-side mechanisms* (PII, length, PROPN) being closed, which they are. Running an ensemble cycle would require regenerating ~1350 contrastive pairs (3 PII types × 3 providers × ~150 pairs each), re-extracting all privacy vectors at every layer, re-running pre-tone baseline composability and the orthogonalisation experiment, and re-running the audit on the new ensemble corpora — about 1–2 days of compute and orchestration for a smaller-magnitude shift in cosines that arrives at the same qualitative verdict.
 
 The ensemble alternative is documented in the manuscript in two places:
 
@@ -341,10 +341,10 @@ One finding becomes a manuscript Limitation:
 
 - Analytical writeup: [`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md).
 - Manuscript outline (Path B): [`project_plan/M2_manuscript_outline.md`](../project_plan/M2_manuscript_outline.md).
-- Raw audit reports: [`results/data_audit.md`](../results/data_audit.md), [`results/pavlick_survival.md`](../results/pavlick_survival.md), [`results/register_control_addresses.md`](../results/register_control_addresses.md).
+- Raw audit reports: [`results/analyses/data_audit.md`](../results/analyses/data_audit.md), [`results/llama-3-2-1b/audit/pavlick_survival.md`](../results/llama-3-2-1b/audit/pavlick_survival.md), [`results/llama-3-2-1b/audit/register_control_addresses.md`](../results/llama-3-2-1b/audit/register_control_addresses.md).
 - Audit figures: [`results/figs/audit/`](../results/figs/audit/), [`results/figs/register_control/`](../results/figs/register_control/).
 - Audit scripts: [`src/audit/corpus_audit.py`](../src/audit/corpus_audit.py), [`src/audit/pavlick_survival.py`](../src/audit/pavlick_survival.py), [`src/audit/register_control.py`](../src/audit/register_control.py).
 - Active runner notebook: [`notebooks/runners.ipynb`](../notebooks/runners.ipynb). Archived per-script paired notebooks: [`notebooks/_archived/audit_corpora.ipynb`](../notebooks/_archived/audit_corpora.ipynb), [`notebooks/_archived/check_pavlick_survival.ipynb`](../notebooks/_archived/check_pavlick_survival.ipynb), [`notebooks/_archived/register_control_layer_sweep.ipynb`](../notebooks/_archived/register_control_layer_sweep.ipynb).
-- Orthogonalisation experiment under audit: [`results/privacy_orthogonalization.md`](../results/privacy_orthogonalization.md), [`src/pipelines/orthogonalize.py`](../src/pipelines/orthogonalize.py).
+- Orthogonalisation experiment under audit: [`results/llama-3-2-1b/eval/privacy_orthogonalization.md`](../results/llama-3-2-1b/eval/privacy_orthogonalization.md), [`src/pipelines/orthogonalize.py`](../src/pipelines/orthogonalize.py).
 - Privacy generator (audited): [`src/data/pii_generator.py`](../src/data/pii_generator.py).
 - Tone preparer (audited): [`src/data/tone_dataset_prep.py`](../src/data/tone_dataset_prep.py).

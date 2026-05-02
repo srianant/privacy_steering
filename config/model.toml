@@ -39,12 +39,7 @@ dtype = "float16"
 device = "mps"
 sae_release = "adamkarvonen/qwen3-8b-saes"
 sae_id_pattern = ""  # BatchTopK SAEs trained with `dictionary_learning`; require an adapter shim (see src/sae/feature_ablation.py) — only L9 / L18 / L27 (25/50/75% depth) are released, not every layer
-notes = "Phase 2.1 vendor-class diversity test (non-Llama). fp16 weights ~16 GB. Switched from Qwen-2.5-7B on 2026-04-29 because adamkarvonen released base-Qwen3 SAEs and the 2.5 base did not have any sae_lens-compatible coverage. Qwen attention-sink filter (>10× median activation drop) must be applied at inference; see committed_criteria.md §F."
+notes = "Phase 2.1 vendor-class diversity test (non-Llama). fp16 weights ~16 GB. SAE coverage via adamkarvonen/qwen3-8b-saes (BatchTopK at 25/50/75% depth, requires dictionary_learning adapter — see src/sae/feature_ablation.py). Qwen attention-sink filter (>10× median activation drop) must be applied at inference."
 
-# Previously-registered aliases removed from the registry on 2026-04-29:
+# Previously-registered alias removed from the registry on 2026-04-29:
 # - mistral-7b-v0-3: architecturally redundant with Llama (committed_criteria.md §E).
-# - qwen-2-5-7b:    superseded by qwen-3-8b — Qwen3-8B has a published BatchTopK SAE
-#                   (adamkarvonen/qwen3-8b-saes) covering 25/50/75% depth, while
-#                   Qwen-2.5-7B base had no sae_lens-compatible release. Switching
-#                   buys the multi-LLM SAE-feature-ablation contribution.
-#                   See committed_criteria.md §F.

@@ -60,7 +60,7 @@ def test_layer_sweep_plot_two_pii(tmp_path, monkeypatch):
     }
     out = layer_sweep.plot_sweep("llama-3-2-1b", n_layers, agg_by_pii, outcomes)
     assert out.is_file()
-    assert out.name == "drop_by_layer__llama-3-2-1b.png"
+    assert out.name == "drop_by_layer__canonical.png"
 
 
 def test_layer_sweep_plot_phones_only(tmp_path, monkeypatch):
@@ -73,7 +73,7 @@ def test_layer_sweep_plot_phones_only(tmp_path, monkeypatch):
     agg_by_pii = {"phones": _per_layer_agg(n_layers, 14, 0.80)}
     out = layer_sweep.plot_sweep("llama-3-2-1b", n_layers, agg_by_pii, outcomes)
     assert out.is_file()
-    assert out.name == "drop_by_layer__llama-3-2-1b__phones.png"
+    assert out.name == "drop_by_layer__phones.png"
 
 
 def _vqc_results(variants):
@@ -139,10 +139,10 @@ def test_vqc_plot_full_single_variant(tmp_path, monkeypatch):
     )
     # M2 cosine heatmap should NOT be present.
     names = {p.name for p in written}
-    assert "m2_cos_pairwise.png" not in names
+    assert "cos_pairwise.png" not in names
 
 
-def test_vqc_plot_m3_recipe(tmp_path, monkeypatch):
+def test_vqc_plot_per_pii_config(tmp_path, monkeypatch):
     from pipelines import vector_quality_check
 
     monkeypatch.setattr(vector_quality_check, "FIGS_DIR", tmp_path / "figs")
@@ -154,10 +154,10 @@ def test_vqc_plot_m3_recipe(tmp_path, monkeypatch):
     m2_ood = {pt: {"drop_rate": 0.1, "vanilla_total": 50, "steered_total": 45} for pt in pii_types}
     m3_ood = {pt: {"drop_rate": 0.85, "vanilla_total": 50, "steered_total": 7} for pt in pii_types}
 
-    written = vector_quality_check.plot_m3_recipe(m2, m3, m2_ood, m3_ood, pii_types)
+    written = vector_quality_check.plot_per_pii_config(m2, m3, m2_ood, m3_ood, pii_types)
     assert len(written) == 2
-    assert any(p.name == "summary_vs_m2.png" for p in written)
-    assert any(p.name == "ood_drop_m2_vs_m3.png" for p in written)
+    assert any(p.name == "headline_vs_uniform.png" for p in written)
+    assert any(p.name == "ood_drop_vs_uniform.png" for p in written)
 
 
 def test_fig_utils_stamp_all_known_empty_dir(tmp_path):

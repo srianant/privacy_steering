@@ -8,11 +8,11 @@ training corpus?*
 
 ## Status (2026-04-23)
 
-**M2 complete · M3 Week-1 complete.**
+**M2 complete · recipe-lockin work complete.**
 
 Per-PII-type recipe locked (see [docs/ARCHITECTURE.md §2.10](docs/ARCHITECTURE.md)):
 
-| PII type | corpus | anonymisation | layer | OOD drop | Δ vs M2 L12 |
+| PII type | corpus | anonymisation | layer | OOD drop | Δ vs uniform L12 |
 |---|---|---|---:|---:|---:|
 | names | v1_multipronoun | multi_pronoun | L12 | 0.717 | +0.03 |
 | addresses | v0_minimal | pronoun | **L03** | **0.821** | **+0.51** ← project headline |
@@ -99,7 +99,7 @@ run `python reproduce.py --scope hybrid`.
 ## Documentation index
 
 - [docs/RESULTS.md](docs/RESULTS.md) — **results summary** (start here for findings; embeds headline figures and links to every detailed report)
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — architecture, corpus variants, 6-metric audit, M3 Week-1 updates, decision log
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — architecture, corpus variants, 6-metric audit, recipe-lockin work updates, decision log
 - [docs/manuscript/methods.md](docs/manuscript/methods.md) · [docs/manuscript/datasets.md](docs/manuscript/datasets.md) — manuscript drafts
 - [docs/data_cards/](docs/data_cards/) — per-corpus data cards
 

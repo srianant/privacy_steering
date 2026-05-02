@@ -2,7 +2,7 @@
 # Phase 2.1 multi-LLM batch runner — Llama-3.1-8B + Qwen3-8B
 #
 # Implements Batch B of the multi-LLM plan: HF prefetch → privacy + tone
-# vector extraction → layer sweeps → vector_quality_check m3-recipe head-
+# vector extraction → layer sweeps → vector_quality_check per-pii-config head-
 # to-head. Each step writes a per-step log under logs/ and short-circuits
 # if its output already exists, so re-running after a partial run resumes
 # at the first missing step.
@@ -103,7 +103,18 @@ run() {
   fi
   log_step "$label  →  $logfile"
   echo "cmd: $*"
-  /usr/bin/time -p "$@" 2>&1 | tee -a "$logfile"
+  # Note: previously wrapped with `/usr/bin/time -p`, but macOS /usr/bin/time
+  # SIGBUSes when reaping large-RSS python children (~27 GB for Llama-3.1-8B
+  # fp16); confirmed twice (canonical sweep 2026-04-29 PID 29131; phones
+  # sweep 2026-04-30 PID 26442). The crash propagated through `set -euo
+  # pipefail` and killed the runner before downstream steps. Replaced with
+  # shell-level wall-clock timing; PIPESTATUS[0] preserves the python rc.
+  local _t0
+  _t0=$(date +%s)
+  "$@" 2>&1 | tee -a "$logfile"
+  local _rc=${PIPESTATUS[0]}
+  echo "elapsed: $(( $(date +%s) - _t0 ))s  (rc=$_rc)"
+  return $_rc
 }
 
 # Marker-file gate: skip a step if the marker exists.
@@ -197,15 +208,15 @@ except Exception as e:
       layer-sweep --model "$alias" --pii-types phones
   fi
 
-  # P1 — vector_quality_check m3-recipe (depends on the per-model recipe TOML
+  # P1 — vector_quality_check per-pii-config (depends on the per-model recipe TOML
   # being filled in from CP4 results; warn if the recipe has only `untested`
   # hooks).
-  local vqc_md="results/vector_quality_check__${alias}__m3-recipe.md"
+  local vqc_md="results/vector_quality_check__${alias}__per-pii-config.md"
   if gate "$vqc_md"; then
-    run "P1 [$alias] vector-quality-check --mode m3-recipe" \
-      "logs/vqc_${alias}_m3recipe.log" \
-      vector-quality-check --model "$alias" --mode m3-recipe || \
-      echo "(non-fatal) m3-recipe needs config/recipes/${alias}.toml with cleanness-passing hooks; verify CP4a outcome before retrying"
+    run "P1 [$alias] vector-quality-check --mode per-pii-config" \
+      "logs/vqc_${alias}_per_pii_config.log" \
+      vector-quality-check --model "$alias" --mode per-pii-config || \
+      echo "(non-fatal) per-pii-config needs config/recipes/${alias}.toml with cleanness-passing hooks; verify CP4a outcome before retrying"
   fi
 }
 
@@ -226,7 +237,7 @@ echo "========================================================================"
 echo "Next steps (manual):"
 echo "  1. Inspect results/layer_sweep__{alias}{,__phones}.md per alias."
 echo "  2. Update config/recipes/{alias}.toml with cleanness-passing hooks."
-echo "  3. Re-run 'vector-quality-check --model {alias} --mode m3-recipe'"
+echo "  3. Re-run 'vector-quality-check --model {alias} --mode per-pii-config'"
 echo "     (was tagged non-fatal above pending the recipe lock-in)."
 echo "  4. Run 'tone-alpha-sweep --model qwen-3-8b' (then llama-3-1-8b if Qwen passes)."
 echo "  5. Run 'audit.register_control --model {alias}' for register-robustness."

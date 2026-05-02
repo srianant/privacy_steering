@@ -36,8 +36,8 @@ DEVICE = "mps"
 VEC_DIR = ROOT / "vectors" / "privacy" / "names"
 ACT_CACHE = ROOT / "vectors" / "_activation_cache"
 PRIVACY_DIR = ROOT / "data" / "contrastive_pairs"
-OUT_MD = ROOT / "results" / "names_rework_eval.md"
-FIGS = ROOT / "results" / "figs" / "names_rework"
+OUT_MD = ROOT / "results" / "llama-3-2-1b" / "eval" / "names_rework.md"
+FIGS = ROOT / "results" / "figs" / "llama-3-2-1b" / "names_rework"
 
 LAYERS = [0, 2, 4, 6, 8, 10, 12, 14, 16]
 TARGET_LAYER = 12
@@ -67,7 +67,7 @@ def load_vector(variant: str, method: str, layer: int, norm: str = "norm") -> to
     return torch.load(VEC_DIR / bucket / f"layer_{layer:02d}_{norm}.pt", weights_only=True)
 
 
-def m5_spearman(texts: list[str], acts_layer: torch.Tensor, max_pairs: int = 2000, seed: int = 0) -> float:
+def compute_spearman(texts: list[str], acts_layer: torch.Tensor, max_pairs: int = 2000, seed: int = 0) -> float:
     """Spearman ρ(BM25, cosine) over sentence pairs — the surface-form coupling metric."""
     tokenised = [t.lower().split() for t in texts]
     bm25 = BM25Okapi(tokenised)
@@ -175,7 +175,7 @@ def plot_results(cos_by_layer: dict, m5: dict, ood: dict) -> list[Path]:
     ax.set_title("M5 — surface-form coupling on the names sensitive side")
     ax.grid(True, axis="y", alpha=0.3)
     fig.tight_layout()
-    p = FIGS / "m5_spearman.png"
+    p = FIGS / "sp_spearman.png"
     add_interpretation(fig, caption_for(p.name))
     fig.savefig(p, dpi=120)
     plt.close(fig)
@@ -224,8 +224,8 @@ def main() -> int:
     texts_v1 = [r["text_sensitive"] for r in load_pairs("v1_rich", "pronoun")]
     texts_mp = [r["text_sensitive"] for r in load_pairs("v1_multipronoun", "multi_pronoun")]
     m5 = {
-        "pronoun (v1_rich)": m5_spearman(texts_v1, sens_acts_v1[:, TARGET_LAYER, :]),
-        "multi_pronoun (v1_multipronoun)": m5_spearman(texts_mp, sens_acts_mp[:, TARGET_LAYER, :]),
+        "pronoun (v1_rich)": compute_spearman(texts_v1, sens_acts_v1[:, TARGET_LAYER, :]),
+        "multi_pronoun (v1_multipronoun)": compute_spearman(texts_mp, sens_acts_mp[:, TARGET_LAYER, :]),
     }
     for k, v in m5.items():
         print(f"  {k}: ρ = {v:+.3f}")
@@ -261,14 +261,14 @@ def main() -> int:
         "Evaluates the advisor-proposed fix to the M2 names artifact: sample the replacement "
         "pronoun uniformly from {they, she, he} per row so the steering vector can't collapse to "
         "a gender→singular-they contrast. See [M3 surface-form plan]"
-        "(../project_plan/M3_surface_form_v3.md) and [diagnostics_v0_vs_v1_vs_v2.md]"
-        "(diagnostics_v0_vs_v1_vs_v2.md).",
+        "(../project_plan/M3_surface_form_v3.md) and [vector_quality_check__llama-3-2-1b__full.md]"
+        "(vector_quality_check__llama-3-2-1b__full.md).",
         "",
         "## Figures",
         "",
         "![Direction stability vs layer](figs/names_rework/cos_pronoun_vs_multipronoun.png)",
         "",
-        "![M5 surface-form coupling](figs/names_rework/m5_spearman.png)",
+        "![M5 surface-form coupling](figs/names_rework/sp_spearman.png)",
         "",
         "![OOD drop rate](figs/names_rework/ood_drop_rate.png)",
         "",
@@ -320,7 +320,7 @@ def main() -> int:
             "gendered tokens displaced). OOD drop rate is preserved or improved "
             f"({d_multi:.3f} vs {d_pronoun:.3f}). The vectors still encode the same broad direction "
             f"(cos L12 = {cos_l12:.2f}) but the multi_pronoun scheme removes the gender→pronoun "
-            "artifact reported in M2 — use multi_pronoun as the M3 primary method for names."
+            "artifact reported in M2 — use multi_pronoun as the per-PII-type config method for names."
         )
     elif gendered_dropped < 3 and cos_l12 >= 0.7:
         verdict = (
@@ -339,7 +339,7 @@ def main() -> int:
         verdict = (
             f"Mixed: cos L12 = {cos_l12:.2f}, gendered tokens displaced = {gendered_dropped}, "
             f"OOD drop {d_pronoun:.3f} → {d_multi:.3f}. Manual inspection of the M6 tables "
-            "needed to pick the M3 primary."
+            "needed to pick the per-PII-type config."
         )
 
     lines.append("## Verdict")

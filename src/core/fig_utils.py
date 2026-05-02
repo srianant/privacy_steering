@@ -33,29 +33,29 @@ CAPTIONS: dict[str, str] = {
         "Lower is better for Alignment, MMD², and Spearman ρ; more-negative is better "
         "for Uniformity; near-zero is better for SSL-Mem."
     ),
-    "m2_cos_pairwise.png": (
+    "cos_pairwise.png": (
         "Cosine similarity: 1.0 = identical direction, 0 = orthogonal, −1 = opposite. "
         "Each cell is cos(v_a[layer], v_b[layer]) for the labelled corpus pair."
     ),
-    "m5_spearman.png": (
+    "sp_spearman.png": (
         "Spearman ρ between BM25 (lexical) and cosine (representation) similarity over "
         "sentence pairs at L12. High ρ = representation driven by surface tokens, not "
         "semantic content."
     ),
-    "m1_alignment_per_layer.png": (
+    "au_alignment_per_layer.png": (
         "Mean squared L2 distance between L2-normalised (sensitive, anonymous) "
         "activation pairs at each layer. Lower = the two sides of a pair sit closer on "
         "the unit sphere (Wang & Isola 2020)."
     ),
-    "m1_uniformity_per_layer.png": (
+    "au_uniformity_per_layer.png": (
         "log E[exp(−t·‖f(x)−f(y)‖²)] per layer. More-negative = activations spread more "
         "uniformly on the sphere (Wang & Isola 2020)."
     ),
-    "m3_mmd_per_layer.png": (
+    "mmd_per_layer.png": (
         "MMD² (RBF kernel) between our sensitive-side activations and an AI4Privacy gold "
         "sample per layer. Lower = closer to real-world PII-bearing text."
     ),
-    "m4_sslmem_per_layer.png": (
+    "ssl_per_layer.png": (
         "Alignment(train 80%) − Alignment(holdout 20%) per layer. Positive = vector fits "
         "training pairs tighter than holdout — memorisation signal."
     ),
@@ -88,12 +88,7 @@ CAPTIONS: dict[str, str] = {
     "drop_by_layer__qwen-3-8b.png": (
         "Phase 2.1 multi-LLM layer sweep on Qwen3-8B (36 transformer blocks). Committed "
         "bands map to L0–L9 (addresses) and L22–L31 (names). Cleanness criterion ≥0.5 dotted. "
-        "Substituted from Qwen-2.5-7B on 2026-04-29 (committed_criteria.md §F) so SAE-feature "
-        "ablation extends to a non-Llama model via adamkarvonen/qwen3-8b-saes."
-    ),
-    "drop_by_layer__qwen-2-5-7b.png": (
-        "[SUPERSEDED] Phase 2.1 sweep on Qwen-2.5-7B (28 transformer blocks). The Qwen vendor-"
-        "axis test moved to Qwen3-8B on 2026-04-29 (committed_criteria.md §F). Kept as historical."
+        "SAE-feature ablation extends to a non-Llama model via adamkarvonen/qwen3-8b-saes."
     ),
     "drop_by_layer__llama-3-2-1b__phones.png": (
         "Phase 1.1 phones-only re-sweep on Llama-3.2-1B with multi-seed protocol "
@@ -113,15 +108,17 @@ CAPTIONS: dict[str, str] = {
         "judge-shift cleanness threshold ±1.0. Red ✗ markers = cells failing the "
         "repetition-rate guard (>0.15) or PII guard (>0)."
     ),
-    # vector_quality_check/ — m3-recipe mode (was: m3_primary/)
-    "summary_vs_m2.png": (
-        "Five headline diagnostic metrics at each PII type's own M3 steering layer (navy) "
-        "vs M2 uniform-L12 (grey). Interpretation matches the L12 summary figure."
+    # vector_quality_check/ — per-pii-config mode
+    "headline_vs_uniform.png": (
+        "Five headline diagnostic metrics at each PII type's per-PII-type-config "
+        "steering layer (navy) vs uniform-L12 (grey). Interpretation matches the "
+        "L12 summary figure."
     ),
-    "ood_drop_m2_vs_m3.png": (
+    "ood_drop_vs_uniform.png": (
         "Mean per-prompt fraction of target-type PII entities suppressed vs vanilla. "
         "1.0 = all eliminated, negative = steering increased leakage. Height delta "
-        "between M2 (grey) and M3 (navy) = effect of M3 layer choice."
+        "between uniform-L12 (grey) and per-PII-type config (navy) = effect of "
+        "the per-PII-type-config layer choice."
     ),
     # names_rework — OOD drop rate (generic, reused in other dirs)
     "ood_drop_rate.png": (
@@ -184,17 +181,17 @@ CAPTIONS: dict[str, str] = {
     ),
     "hybrid_umap_L03.png": (
         "UMAP (cosine, n_neighbors=15) of all 16,384 chanind-SAE decoder rows at L03 — "
-        "the M3 hybrid recipe's Hook #1 (dense-CAA). Projection is corpus-independent. "
-        "Coloured overlay is the top-20 addresses features recomputed on the M3 primary "
+        "the per-PII-type hybrid config's Hook #1 (dense-CAA). Projection is corpus-independent. "
+        "Coloured overlay is the top-20 addresses features recomputed on the per-PII-type config "
         "corpus for addresses (v0_minimal / pronoun) — i.e., same activations that feed "
         "the deployed steering vector, not the v1_rich baseline used in sae_umap_L03.png."
     ),
     "hybrid_umap_L12.png": (
         "UMAP (cosine, n_neighbors=15) of all 16,384 chanind-SAE decoder rows at L12 — "
-        "the M3 hybrid recipe's Hook #2 (dense + SAE). Projection is corpus-independent. "
+        "the per-PII-type hybrid config's Hook #2 (dense + SAE). Projection is corpus-independent. "
         "Coloured overlay: top-20 names features from v1_multipronoun / multi_pronoun "
         "(blue●) and top-20 phones features from v0_minimal / pronoun (red▲) — each PII "
-        "type projected from its own M3 primary corpus, matching the deployed steering "
+        "type projected from its own per-PII-type config corpus, matching the deployed steering "
         "path. Compare against sae_umap_L12.png (same layer, uniform v1_rich overlay)."
     ),
     # register_control/

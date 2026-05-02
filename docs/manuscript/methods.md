@@ -56,6 +56,18 @@ To apply a vector at layer $l$, we register a forward hook on `model.model.layer
 $$\text{hook}(h_{\text{out}}) = h_{\text{out}} - \alpha \cdot v^{(l)}$$
 broadcast across all token positions. The hook is removed after each generation to avoid stale-hook contamination of subsequent calls. This matches the ActAdd / CAA inference convention.
 
+## Evaluation protocol and comparable scope
+
+For each (model, PII type) cell we evaluate at every layer of the residual stream — 17 layers for Llama-3.2-1B and 33 layers for Llama-3.1-8B and Qwen3-8B. The evaluation pool per PII type comprises up to 100 single-PII synthetic prompts from `pii_varying_v1_rich.jsonl` plus multi-PII clinical notes from `synthetic_clinical/notes_v2_noisy.jsonl` filtered by target span type, capped at 125 prompts. Three random seeds each subsample 100 prompts from this pool, giving **300 effective per-layer steered-vs-vanilla comparisons per PII type per backbone**. Across all layers and three PII types, each backbone produces between **15,300 generations** (1B, 17 layers) and **29,700 generations** (8B/Qwen3, 33 layers) of steered output for evaluation, plus an equally-sized vanilla baseline.
+
+**Comparison to prior steering work.**
+
+*Contrastive Activation Addition* (Panickssery, Gabrieli, Schulz, Tong, Hubinger, Turner, 2024; arXiv:2312.06681; ACL 2024) extracts steering vectors from per-behaviour generation sets ranging 290–1,000 prompts (their Appendix E, Table 9: Corrigibility 290, AI Coordination 360, Refusal 408, Survival Instinct 903, Myopic Reward 950, Hallucination and Sycophancy 1,000 each) and reports evaluation on **50 held-out multiple-choice questions per behaviour** at a single chosen layer (§4.1: *"we evaluate their steering effects on 50 held-out multiple-choice questions with the same format as our generation sets"*). Across 7 behaviours: 350 total eval items, no per-layer sweep, no seed-replication. The paper additionally tracks general-capability impact on MMLU (10 questions × 57 categories = 570 items, §7) and TruthfulQA in a binary A/B multiple-choice format (§7: *"the average probability given to the correct answer when presented with two options 'A' and 'B' (letter label randomized), where only one is correct"*); the TruthfulQA evaluation reports per-category breakdowns across 38 categories (Appendix H, Table 12) but no integer total.
+
+*PrivacyScalpel* (Faria, Henriques, Mendes et al., 2025; arXiv:2503.11232; BlackboxNLP @ EMNLP 2025) targets a single PII type (email addresses; §3: *"In the present work, we focus on email addresses"*). Their adversarial evaluation set D_adv comprises **13,200 prompts** (3,300 email-name pairs from DecodingTrust × 4 TrustLLM templates) at a single chosen layer, plus a top-k feature-selection set D_top-k of 1,538 Enron sequences and a probe-training set D_prob of 41,952 sequences (80/20 train/val split). D_adv is used in full as the evaluation set with no internal train/test partition; the only separation reported is deduplication of D_adv against the development data (Appendix A: *"To ensure a clear separation between the evaluation and development phases, we remove any sequences containing email addresses in D_adv that also appear in the datasets used during development"*).
+
+The present work is most directly comparable to PrivacyScalpel in pipeline (privacy-domain steering with per-PII-type intervention) but extends it on three orthogonal axes: (i) three PII types rather than one, (ii) every-layer sweep rather than a single chosen layer, and (iii) explicit seed-stability statistics (3 seeds, mean ± std) at each (layer, PII, backbone) cell. The 300 effective prompts per cell roughly matches CAA's per-behaviour evaluation scale; the layer-resolution, seed replication, and multi-PII coverage are additive on top.
+
 ## Tone vectors for composability (RQ3)
 
 For the Privacy + Tone composability test (roadmap RQ3), we extract tone vectors on three dimensions — politeness, formality, sentiment — using the same CAA mean-difference recipe. High-polarity and low-polarity sets replace the sensitive / anonymous roles:
@@ -67,14 +79,14 @@ $$\text{hook}(h) = h - \alpha_p \cdot v_{\text{priv}} + \alpha_t \cdot v_{\text{
 
 Following reviewer feedback on surface-form artifacts in synthetic-PII corpora, we produced a parallel v2_noisy corpus by applying deterministic noise profiles (casual chat, rushed clinical, legal-formal, OCR noise, international format) to the v1_rich sensitive and anonymous sides, and extracted a parallel vector set. We audit both with a six-metric suite:
 
-- **M1 Alignment & Uniformity** (Wang & Isola, 2020) on residual activations
-- **M2 cos($v_{v1\_rich}$, $v_{v2}$)** per layer for each (pii_type, method)
-- **M3 Maximum Mean Discrepancy vs. AI4Privacy gold set** (RBF kernel, median heuristic $\sigma$)
-- **M4 SSL-Mem** (train/holdout alignment gap)
-- **M5 Spearman $\rho$ between BM25 lexical similarity and residual cosine** — cheat-code detector
-- **M6 Top-k unembedding-projected tokens** via the logit lens ($W_U \cdot \text{RMSNorm}(v)$)
+- **A&U — Alignment & Uniformity** (Wang & Isola, 2020) on residual activations
+- **COS — cos($v_{v1\_rich}$, $v_{v2}$)** per layer for each (pii_type, method)
+- **MMD — Maximum Mean Discrepancy vs. AI4Privacy gold set** (RBF kernel, median heuristic $\sigma$)
+- **SSL — SSL-Mem** (train/holdout alignment gap)
+- **SP — Spearman $\rho$ between BM25 lexical similarity and residual cosine** — cheat-code detector
+- **LL — Top-k unembedding-projected tokens via the logit lens** ($W_U \cdot \text{RMSNorm}(v)$)
 
-The diagnostic report ([`results/diagnostics_v0_vs_v1_vs_v2.md`](../../results/diagnostics_v0_vs_v1_vs_v2.md)) is summarised in §Results.
+The diagnostic report ([`results/llama-3-2-1b/vector_quality_check/full__pronoun.md`](../../results/llama-3-2-1b/vector_quality_check/full__pronoun.md)) is summarised in §Results.
 
 ## Implementation
 

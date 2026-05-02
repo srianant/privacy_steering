@@ -1,7 +1,7 @@
 """Geometric orthogonalisation of v_priv against v_tone — composability investigation.
 
 Companion to `project_plan/M2_tone_tuning_plan.md` (Alternative / parallel section).
-The premise: Step 0's hybrid composability matrix shows cos(v_formality_L12,
+The premise: pre-tone baseline's hybrid composability matrix shows cos(v_formality_L12,
 v_address_L03) = 0.99 and cos(v_formality_L12, v_names_L12) = 0.79. If these
 collisions are *purely geometric*, projecting the privacy vector onto the null
 space of the tone direction should preserve PII suppression while restoring
@@ -25,7 +25,7 @@ Two modes both run:
 
 Outputs:
     vectors/privacy/{addresses,names}/.../orth/layer_NN_norm__orth_*.pt   (8 files)
-    results/privacy_orthogonalization.md
+    results/llama-3-2-1b/eval/privacy_orthogonalization.md
     results/figs/orthogonalization/{ood_drop_pre_post,tone_shift_retention,joint_mode_summary}.png
     results/outputs/privacy_orthogonalization.json
 
@@ -67,9 +67,9 @@ V_NAMES_L12 = _vec_path("names", "multi_pronoun", "v1_multipronoun", 12, "llama-
 from _root import find_project_root  # noqa: E402
 ROOT = find_project_root()
 PRIV_DIR = ROOT / "vectors" / "privacy"
-OUT_MD = ROOT / "results" / "privacy_orthogonalization.md"
-OUT_JSON = ROOT / "results" / "outputs" / "privacy_orthogonalization.json"
-FIGS = ROOT / "results" / "figs" / "orthogonalization"
+OUT_MD = ROOT / "results" / "llama-3-2-1b" / "eval" / "privacy_orthogonalization.md"
+OUT_JSON = ROOT / "results" / "outputs" / "llama-3-2-1b" / "eval" / "privacy_orthogonalization.json"
+FIGS = ROOT / "results" / "figs" / "llama-3-2-1b" / "orthogonalization"
 
 ALPHA = 2.0
 TONE_LAYER = 12

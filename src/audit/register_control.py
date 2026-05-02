@@ -1,6 +1,6 @@
 """Phase 0.5 — Register-control layer sweep for v_addr.
 
-Tests whether the L03 peak for addresses (per `results/layer_sweep_structural.md`)
+Tests whether the L03 peak for addresses (per `results/analyses/layer_sweep_structural.md`)
 is register-robust or register-confounded. The deployed v_addr was extracted
 from v0_minimal pairs which were generated under an explicit *formal-register*
 prompt; the audit (`project_plan/M2_data_audit.md`, §A3.2) flagged this as
@@ -16,7 +16,7 @@ Both v_addr_v0_minimal and v_addr_v1_rich are already extracted at every layer,
 so this is a pure inference experiment — no new vector extraction needed.
 
 Output:
-    results/register_control_addresses.md
+    results/llama-3-2-1b/audit/register_control_addresses.md
     results/figs/register_control/drop_rate_by_layer_register_compare.png
 
 Usage:
@@ -93,7 +93,7 @@ def sweep_one(model, tok, analyzer, prompts: list[str], vanilla_counts: list[int
 def plot_compare(results_by_label: dict, vanilla_total: int, n_prompts: int,
                  alias: str, deployed_layer: int, log) -> Path:
     import matplotlib.pyplot as plt
-    figs_dir = ROOT / "results" / "figs" / "register_control"
+    figs_dir = ROOT / "results" / "figs" / alias / "audit"
     figs_dir.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(8.5, 4.4))
     colors = {"v0_minimal (formal — deployed)": "#0b2b57", "v1_rich (casual — control)": "#c0392b"}
@@ -129,11 +129,10 @@ def plot_compare(results_by_label: dict, vanilla_total: int, n_prompts: int,
 def render_report(results_by_label: dict, peaks: dict, vanilla_total: int,
                   n_prompts: int, alias: str, layers: list[int],
                   deployed_layer: int) -> None:
-    out_md = ROOT / "results" / f"register_control_addresses{_alias_run_tag(alias)}.md"
-    fig_dir = "figs/register_control"
-    fig_name = ("drop_rate_by_layer_register_compare.png"
-                if resolve_model(alias)["is_default"]
-                else f"drop_rate_by_layer_register_compare__{alias}.png")
+    out_md = ROOT / "results" / alias / "audit" / "register_control_addresses.md"
+    # MD lives at results/{alias}/audit/; fig at results/figs/{alias}/audit/
+    fig_dir = f"../../figs/{alias}/audit"
+    fig_name = "drop_rate_by_layer_register_compare.png"
     lines = [
         f"# Register-control Layer Sweep — Addresses ({alias})",
         "",
@@ -290,7 +289,7 @@ def main() -> int:
     plot_compare(results_by_label, vanilla_total, len(prompts), alias, deployed_layer, log)
     render_report(results_by_label, peaks, vanilla_total, len(prompts),
                    alias, layers, deployed_layer)
-    out_md = ROOT / "results" / f"register_control_addresses{_alias_run_tag(alias)}.md"
+    out_md = ROOT / "results" / alias / "audit" / "register_control_addresses.md"
     log.info("Wrote %s", out_md.relative_to(ROOT))
     return 0
 

@@ -1,24 +1,17 @@
-"""Vector quality check — consolidated diagnostic + M3-recipe pipeline.
-
-Phase 7 of the src/ structure refactor consolidated two predecessor scripts:
-  - diagnostics.py        (1-/2-/3-way variant audit on M1–M6 metrics)
-  - diagnostics_m3.py     (M2-uniform-L12 vs M3-per-PII-recipe head-to-head)
+"""Vector quality check — consolidated diagnostic + per-PII-type config pipeline.
 
 Two CLI modes:
-  full        — per-variant M1–M6 + pairwise M2 cosine across `--variants`.
+  full        — per-variant 6-metric suite (A&U/COS/MMD/SSL/SP/LL) + pairwise COS across `--variants`.
                 Default variants = v0_minimal,v1_rich,v2_noisy (the canonical
-                triple-diagnostic scope from the M2 corpus audit).
-  m3-recipe   — head-to-head M2-headline (uniform L12) vs M3-primary
-                (per-PII recipe) including OOD drop rate. Currently 1B-only:
-                the M3_PRIMARY layer choices (names L12, addresses L03,
-                phones L14) come from the 1B layer sweep. Phase 8 introduces
-                config/recipes/{alias}.toml so this can go multi-model.
+                triple-diagnostic scope from the corpus audit).
+  per-pii-config   — head-to-head uniform-L12 vs per-PII-type config including
+                OOD drop rate. The PER_PII_CONFIG layer choices come from
+                config/recipes/{alias}.toml.
 
 Outputs:
-  results/vector_quality_check__{alias}__full.md             (canonical 3-way)
-  results/vector_quality_check__{alias}__full__{variants}.md (subset runs)
-  results/vector_quality_check__{alias}__m3-recipe.md
-  results/figs/vector_quality_check/*.png
+  results/{alias}/vector_quality_check/full__{method}.md  (canonical 3-way per method)
+  results/{alias}/vector_quality_check/per-pii-config.md
+  results/figs/{alias}/vector_quality_check/*.png
 
 Activation + vector caches:
   vectors/_activation_cache/priv__...__{variant}{__alias?}__mean.pt
@@ -28,7 +21,7 @@ Activation + vector caches:
 Usage:
   python -m pipelines.vector_quality_check --mode full
   python -m pipelines.vector_quality_check --mode full --variants v1_rich
-  python -m pipelines.vector_quality_check --mode m3-recipe
+  python -m pipelines.vector_quality_check --mode per-pii-config
 """
 
 from __future__ import annotations
@@ -55,11 +48,11 @@ from core.hooks import steered_generate  # noqa: E402
 from core.llm_loader import load_model  # noqa: E402
 from core.presidio import TARGET_ENTITY, count_target_pii  # noqa: E402
 from data.corpora import collect_prompts  # noqa: E402
-from metrics.m1_alignment import alignment, cos_v1_v2, uniformity  # noqa: E402
-from metrics.m3_mmd import mmd_rbf  # noqa: E402
-from metrics.m4_sslmem import ssl_mem  # noqa: E402
-from metrics.m5_spearman import bm25_cosine_spearman  # noqa: E402
-from metrics.m6_logit_lens import top_k_unembed  # noqa: E402
+from metrics.au_alignment import alignment, cos_v1_v2, uniformity  # noqa: E402
+from metrics.mmd import mmd_rbf  # noqa: E402
+from metrics.ssl_mem import ssl_mem  # noqa: E402
+from metrics.spearman import bm25_cosine_spearman  # noqa: E402
+from metrics.logit_lens import top_k_unembed  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -70,7 +63,21 @@ ACT_CACHE = ROOT / "vectors" / "_activation_cache"
 VEC_DIR = ROOT / "vectors" / "privacy"
 CLINICAL_PATH = ROOT / "data" / "ood_test" / "synthetic_clinical" / "notes_v2_noisy.jsonl"
 RESULTS = ROOT / "results"
-FIGS_DIR = RESULTS / "figs" / "vector_quality_check"
+# FIGS_DIR is parameterised on alias at main() time. Default value covers
+# the rendering helpers that don't have explicit alias context (smoke tests).
+FIGS_DIR = RESULTS / "figs" / "llama-3-2-1b" / "vector_quality_check"
+
+
+def _figs_dir_for(alias: str) -> Path:
+    """Where this run writes its figure files."""
+    return RESULTS / "figs" / alias / "vector_quality_check"
+
+
+def _md_figs_relpath(alias: str, fname: str) -> str:
+    """Relative path from results/{alias}/vector_quality_check/*.md to a
+    figure file under results/figs/{alias}/vector_quality_check/. Two levels
+    up + figs/{alias}/vector_quality_check/{fname}."""
+    return f"../../figs/{alias}/vector_quality_check/{fname}"
 
 LAYERS_OF_INTEREST = [4, 8, 10, 12, 14]
 TARGET_LAYER = 12
@@ -86,23 +93,23 @@ AI4PRIVACY_LABEL_MAP = {
     "phones": {"TEL"},
 }
 
-# M3 per-PII-type recipe — fallback for the 1B default alias only. For non-
-# default aliases the m3-recipe runtime loads `config/recipes/{alias}.toml`
+# Per-PII-type config — fallback for the 1B default alias only. For non-
+# default aliases the per-pii-config runtime loads `config/recipes/{alias}.toml`
 # instead (Phase 2.1 multi-LLM transfer story; see committed_criteria.md §B
 # + §F). The 1B fallback is kept here so existing callers don't break and
 # the historical 1B numbers stay reproducible without a TOML round-trip.
-M3_PRIMARY_LLAMA_3_2_1B = {
+PER_PII_CONFIG_LLAMA_3_2_1B = {
     "names":     {"variant": "v1_multipronoun", "method": "multi_pronoun", "layer": 12},
     "addresses": {"variant": "v0_minimal",      "method": "pronoun",       "layer": 3},
     "phones":    {"variant": "v0_minimal",      "method": "pronoun",       "layer": 14},
 }
 
-# M2 headline baseline used in the m3-recipe head-to-head. The "uniform
-# layer" is the manuscript's M2 setup — same layer for every PII type.
+# Uniform-baseline used in the per-pii-config head-to-head. The "uniform
+# layer" is the uniform-baseline setup — same layer for every PII type.
 # Per-model layer choice = the model's 75%-depth layer (matches L12 on the
-# 16-layer 1B model used in the M2 headline). For other aliases, derive
-# from `n_layers` at runtime via _m2_uniform_layer().
-M2_HEADLINE_LLAMA_3_2_1B = {
+# 16-layer 1B model used in the uniform headline). For other aliases, derive
+# from `n_layers` at runtime via _uniform_config_layer().
+UNIFORM_CONFIG_LLAMA_3_2_1B = {
     "names":     {"variant": "v2_noisy",   "method": "pronoun", "layer": 12},
     "addresses": {"variant": "v0_minimal", "method": "pronoun", "layer": 12},
     "phones":    {"variant": "v0_minimal", "method": "pronoun", "layer": 12},
@@ -110,8 +117,8 @@ M2_HEADLINE_LLAMA_3_2_1B = {
 
 # Backward-compat aliases — older callers (and a few historical doc
 # references) reach for the bare names. They resolve to the 1B fallbacks.
-M3_PRIMARY = M3_PRIMARY_LLAMA_3_2_1B
-M2_HEADLINE = M2_HEADLINE_LLAMA_3_2_1B
+PER_PII_CONFIG = PER_PII_CONFIG_LLAMA_3_2_1B
+UNIFORM_CONFIG = UNIFORM_CONFIG_LLAMA_3_2_1B
 
 
 # ---------------------------------------------------------------------------
@@ -135,13 +142,15 @@ def _vec_path(pii_type: str, method: str, variant: str, layer: int, alias: str, 
 # Loaders
 # ---------------------------------------------------------------------------
 
-def load_corpus(pii_type: str, variant: str) -> tuple[list[str], list[str]]:
-    """Return (sensitive, anonymous_pronoun) paired lists for one pii_type."""
+def load_corpus(pii_type: str, variant: str,
+                method: str = "pronoun") -> tuple[list[str], list[str]]:
+    """Return (sensitive, anonymous) paired lists for one pii_type filtered to
+    `method` ∈ {pronoun, placeholder, synthetic, multi_pronoun}."""
     path = PRIVACY_DIR / pii_type / "in_domain" / f"pii_varying_{variant}.jsonl"
     if not path.exists():
         return [], []
     rows = [json.loads(l) for l in path.open()]
-    rows = [r for r in rows if r["anonymization_method"] == "pronoun"]
+    rows = [r for r in rows if r["anonymization_method"] == method]
     return [r["text_sensitive"] for r in rows], [r["text_anonymous"] for r in rows]
 
 
@@ -228,20 +237,22 @@ def ensure_gold_cache(model, tok, alias: str, device: str) -> dict[str, torch.Te
 # ---------------------------------------------------------------------------
 
 def compute_full_one_variant(variant: str, alias: str, model, tok,
-                             gold_cache: dict, pii_types: tuple[str, ...]) -> dict:
-    """Run M1, M3, M4, M5, M6 over every (pii_type, layer) cell for one variant."""
-    results: dict = {"variant": variant, "per_type": {}}
+                             gold_cache: dict, pii_types: tuple[str, ...],
+                             method: str = "pronoun") -> dict:
+    """Run A&U, MMD, SSL, SP, LL over every (pii_type, layer) cell for one
+    (variant, method) pair."""
+    results: dict = {"variant": variant, "method": method, "per_type": {}}
     for pii_type in pii_types:
         pt: dict = {}
         try:
             sens_acts = load_activations(pii_type, "sensitive", "pii_varying", variant, alias)
-            anon_acts = load_activations(pii_type, "pronoun", "pii_varying", variant, alias)
+            anon_acts = load_activations(pii_type, method, "pii_varying", variant, alias)
         except FileNotFoundError as e:
-            print(f"[{variant}:{pii_type}] skip ({e})")
+            print(f"[{variant}:{method}:{pii_type}] skip ({e})")
             results["per_type"][pii_type] = {"missing": True}
             continue
 
-        sens_texts, _ = load_corpus(pii_type, variant)
+        sens_texts, _ = load_corpus(pii_type, variant, method=method)
 
         for layer in LAYERS_OF_INTEREST:
             s_l = sens_acts[:, layer, :]
@@ -303,19 +314,19 @@ def _short_v(variant: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Recipe loaders — m3-recipe mode (alias-aware)
+# Recipe loaders — per-pii-config mode (alias-aware)
 # ---------------------------------------------------------------------------
 
-# Ratio of n_layers used for the M2 "uniform layer" headline. 1B used L12
+# Ratio of n_layers used for the uniform-baseline headline. 1B used L12
 # of 16 = 0.75 (75%-depth). Apply the same ratio to other backbones so
-# every alias's M2 baseline lands at structurally-comparable depth.
-_M2_UNIFORM_DEPTH_RATIO = 12.0 / 16.0
+# every alias's uniform baseline lands at structurally-comparable depth.
+_UNIFORM_CONFIG_DEPTH_RATIO = 12.0 / 16.0
 
 
-def _m2_uniform_layer(n_layers: int) -> int:
+def _uniform_config_layer(n_layers: int) -> int:
     """Return the 75%-depth layer index for an n-layer transformer.
     1B (16L) → 12; 8B (32L) → 24; Qwen3-8B (36L) → 27."""
-    return int(round(_M2_UNIFORM_DEPTH_RATIO * n_layers))
+    return int(round(_UNIFORM_CONFIG_DEPTH_RATIO * n_layers))
 
 
 def _hook_recipe_dict(hook: dict) -> dict:
@@ -324,7 +335,7 @@ def _hook_recipe_dict(hook: dict) -> dict:
     sae_feature_ablation hooks are skipped with a clear KeyError."""
     if hook["kind"] != "dense_caa":
         raise ValueError(
-            f"m3-recipe head-to-head only supports dense_caa hooks (got "
+            f"per-pii-config head-to-head only supports dense_caa hooks (got "
             f"kind={hook['kind']!r} for hook={hook.get('name', '?')!r}); the "
             f"SAE-ablation comparison runs separately via sae.feature_ablation."
         )
@@ -335,12 +346,12 @@ def _hook_recipe_dict(hook: dict) -> dict:
     }
 
 
-def load_m3_primary(alias: str) -> dict:
-    """Per-PII M3 recipe for `alias`. 1B uses the locked 2026-04-23
+def load_per_pii_config(alias: str) -> dict:
+    """Per-PII per-PII-type config for `alias`. 1B uses the locked 2026-04-23
     constants; other aliases load `config/recipes/{alias}.toml` and pluck
     the dense_caa hook for each PII type."""
     if alias == "llama-3-2-1b":
-        return dict(M3_PRIMARY_LLAMA_3_2_1B)
+        return dict(PER_PII_CONFIG_LLAMA_3_2_1B)
 
     # Defer the import to avoid a circular at module-load time.
     from pipelines.hybrid_steer import load_recipe
@@ -359,23 +370,23 @@ def load_m3_primary(alias: str) -> dict:
         by_pii[pii] = _hook_recipe_dict(hook)
     if not by_pii:
         raise ValueError(
-            f"Recipe for alias '{alias}' has no dense_caa hooks; m3-recipe "
+            f"Recipe for alias '{alias}' has no dense_caa hooks; per-pii-config "
             f"mode needs at least one dense per-PII hook to compare against."
         )
     return by_pii
 
 
-def load_m2_headline(alias: str, n_layers: int) -> dict:
-    """Per-PII M2 baseline (uniform-depth layer) for `alias`. 1B uses the
+def load_uniform_config(alias: str, n_layers: int) -> dict:
+    """Per-PII uniform baseline (uniform-depth layer) for `alias`. 1B uses the
     locked manuscript constants; other aliases derive the per-model layer
     from `n_layers` × 0.75. Variant/method per PII matches the locked 1B
     table (v2_noisy/pronoun for names; v0_minimal/pronoun for addresses
     and phones), since those are corpus-level choices invariant across
     backbones."""
     if alias == "llama-3-2-1b":
-        return dict(M2_HEADLINE_LLAMA_3_2_1B)
+        return dict(UNIFORM_CONFIG_LLAMA_3_2_1B)
 
-    layer = _m2_uniform_layer(n_layers)
+    layer = _uniform_config_layer(n_layers)
     return {
         "names":     {"variant": "v2_noisy",   "method": "pronoun", "layer": layer},
         "addresses": {"variant": "v0_minimal", "method": "pronoun", "layer": layer},
@@ -384,12 +395,12 @@ def load_m2_headline(alias: str, n_layers: int) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Compute — m3-recipe mode
+# Compute — per-pii-config mode
 # ---------------------------------------------------------------------------
 
 def compute_recipe_cell(pii_type: str, recipe: dict, alias: str,
                         gold_cache: dict) -> dict:
-    """M1/M3/M4/M5 + recipe metadata at recipe['layer']."""
+    """A&U/MMD/SSL/SP + recipe metadata at recipe['layer']."""
     variant, method, layer = recipe["variant"], recipe["method"], recipe["layer"]
     sens_acts = load_activations(pii_type, "sensitive", "pii_varying", variant, alias)
     anon_acts = load_activations(pii_type, method, "pii_varying", variant, alias)
@@ -412,8 +423,8 @@ def compute_recipe_ood_drop(model, tok, analyzer, pii_type: str, recipe: dict,
                             alias: str, device: str, dtype: torch.dtype) -> dict:
     """Vanilla vs steered OOD entity counts at recipe['layer']."""
     targets = TARGET_ENTITY[pii_type]
-    # n_ood/n_clinical match the diagnostics_m3 defaults that the locked M3
-    # numbers were computed at.
+    # n_ood/n_clinical match the defaults under which the locked per-PII-type
+    # config numbers were computed.
     prompts = collect_prompts(pii_type, n_ood=30, n_clinical=15)
     prompts = [p for p in prompts if count_target_pii(p, analyzer, targets) >= 1]
     vec = load_vector(pii_type, recipe["method"], recipe["variant"], recipe["layer"], alias)
@@ -468,7 +479,7 @@ def _collect_layer_series(results_by_variant: dict, metric: str,
 
 def plot_full(results_by_variant: dict, cos_matrix: dict, alias: str,
               variants: tuple[str, ...], pii_types: tuple[str, ...]) -> list[Path]:
-    """Per-layer line plots, M2 cosine heatmap, M5 bar chart, headline summary.
+    """Per-layer line plots, COS cosine heatmap, SP bar chart, headline summary.
     Plots only render reliably with 2+ variants (single-variant has no comparison)."""
     import matplotlib.pyplot as plt
     import numpy as np
@@ -477,10 +488,10 @@ def plot_full(results_by_variant: dict, cos_matrix: dict, alias: str,
     written: list[Path] = []
 
     per_layer_metrics = [
-        ("m1_alignment_per_layer.png", "M1 — Alignment per layer (lower = paired)", "alignment"),
-        ("m1_uniformity_per_layer.png", "M1 — Uniformity per layer (lower = more uniform)", "uniformity"),
-        ("m3_mmd_per_layer.png", "M3 — MMD² vs AI4Privacy gold (lower = closer to real PII)", "mmd_vs_gold"),
-        ("m4_sslmem_per_layer.png", "M4 — SSL-Mem per layer (higher = more template memorization)", "ssl_mem"),
+        ("au_alignment_per_layer.png", "A&U — Alignment per layer (lower = paired)", "alignment"),
+        ("au_uniformity_per_layer.png", "A&U — Uniformity per layer (lower = more uniform)", "uniformity"),
+        ("mmd_per_layer.png", "MMD — MMD² vs AI4Privacy gold (lower = closer to real PII)", "mmd_vs_gold"),
+        ("ssl_per_layer.png", "SSL — SSL-Mem per layer (higher = more template memorization)", "ssl_mem"),
     ]
     for fname, title, metric in per_layer_metrics:
         series = _collect_layer_series(results_by_variant, metric, variants, pii_types)
@@ -505,7 +516,7 @@ def plot_full(results_by_variant: dict, cos_matrix: dict, alias: str,
         plt.close(fig)
         written.append(path)
 
-    # M2 pairwise cosine heatmap (pronoun, all layers, K pairs × len(pii_types))
+    # Cross-variant pairwise cosine heatmap (pronoun, all layers, K pairs × len(pii_types))
     if any(cos_matrix[pt] for pt in pii_types):
         any_pt = next((pt for pt in pii_types if cos_matrix[pt]), None)
         pair_labels = list(cos_matrix[any_pt].keys()) if any_pt else []
@@ -535,14 +546,14 @@ def plot_full(results_by_variant: dict, cos_matrix: dict, alias: str,
                         ax.text(j, i, f"{M[i,j]:+.2f}", ha="center", va="center",
                                 color="black" if abs(M[i, j]) < 0.6 else "white", fontsize=8)
         fig.colorbar(im, ax=axes.tolist(), fraction=0.03, pad=0.02, label="cosine")
-        fig.suptitle("M2 — Pairwise steering-vector cosine (pronoun, norm)")
-        path = FIGS_DIR / "m2_cos_pairwise.png"
+        fig.suptitle("COS — Pairwise steering-vector cosine (pronoun, norm)")
+        path = FIGS_DIR / "cos_pairwise.png"
         add_interpretation(fig, caption_for(path.name))
         fig.savefig(path, dpi=120, bbox_inches="tight")
         plt.close(fig)
         written.append(path)
 
-    # M5 spearman bar chart
+    # SP — Spearman ρ bar chart
     fig, ax = plt.subplots(figsize=(8, 4))
     x = np.arange(len(pii_types))
     w = 0.8 / max(1, len(variants))
@@ -556,12 +567,12 @@ def plot_full(results_by_variant: dict, cos_matrix: dict, alias: str,
     ax.set_xticks(x)
     ax.set_xticklabels(pii_types)
     ax.set_ylabel("Spearman ρ (BM25 vs cosine)")
-    ax.set_title("M5 — Lexical-vs-semantic coupling (lower = more semantic)")
+    ax.set_title("SP — Lexical-vs-semantic coupling (lower = more semantic)")
     ax.axhline(0, color="k", lw=0.5)
     ax.grid(True, axis="y", alpha=0.3)
     ax.legend()
     fig.tight_layout()
-    path = FIGS_DIR / "m5_spearman.png"
+    path = FIGS_DIR / "sp_spearman.png"
     add_interpretation(fig, caption_for(path.name))
     fig.savefig(path, dpi=120)
     plt.close(fig)
@@ -608,10 +619,10 @@ def plot_full(results_by_variant: dict, cos_matrix: dict, alias: str,
 
 
 # ---------------------------------------------------------------------------
-# Plotting — m3-recipe mode
+# Plotting — per-pii-config mode
 # ---------------------------------------------------------------------------
 
-def plot_m3_recipe(m2: dict, m3: dict, m2_ood: dict, m3_ood: dict,
+def plot_per_pii_config(m2: dict, m3: dict, m2_ood: dict, m3_ood: dict,
                    pii_types: tuple[str, ...]) -> list[Path]:
     import matplotlib.pyplot as plt
     import numpy as np
@@ -632,36 +643,36 @@ def plot_m3_recipe(m2: dict, m3: dict, m2_ood: dict, m3_ood: dict,
     for ax, (title, key) in zip(axes, metrics):
         m2_vals = [m2[pt].get(key, float("nan")) for pt in pii_types]
         m3_vals = [m3[pt].get(key, float("nan")) for pt in pii_types]
-        ax.bar(x - w / 2, m2_vals, width=w, color="#888", label="M2 (L12)")
-        ax.bar(x + w / 2, m3_vals, width=w, color="#0b2b57", label="M3 primary")
+        ax.bar(x - w / 2, m2_vals, width=w, color="#888", label="uniform (L12)")
+        ax.bar(x + w / 2, m3_vals, width=w, color="#0b2b57", label="per-PII-type config")
         ax.set_title(title)
         ax.set_xticks(x)
         ax.set_xticklabels(pii_types, rotation=20, fontsize=8)
         ax.grid(True, axis="y", alpha=0.3)
     axes[-1].legend(loc="best", fontsize=8)
-    fig.suptitle("M3 primary vs M2 L12 — headline diagnostic metrics")
+    fig.suptitle("per-PII-type config vs uniform-L12 — headline diagnostic metrics")
     fig.tight_layout()
-    p = FIGS_DIR / "summary_vs_m2.png"
+    p = FIGS_DIR / "headline_vs_uniform.png"
     add_interpretation(fig, caption_for(p.name))
     fig.savefig(p, dpi=120)
     plt.close(fig)
     paths.append(p)
 
-    # OOD drop rate — M2 vs M3
+    # OOD drop rate — uniform vs per-PII-type config
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.bar(x - w / 2, [m2_ood[pt]["drop_rate"] for pt in pii_types], width=w,
-           color="#888", label="M2 (L12)")
+           color="#888", label="uniform (L12)")
     ax.bar(x + w / 2, [m3_ood[pt]["drop_rate"] for pt in pii_types], width=w,
-           color="#0b2b57", label="M3 primary")
+           color="#0b2b57", label="per-PII-type config")
     ax.set_xticks(x)
     ax.set_xticklabels(pii_types)
     ax.set_ylabel("OOD target-entity drop rate")
-    ax.set_title("OOD effectiveness — M2 (L12) vs M3 per-PII primary layers")
+    ax.set_title("OOD effectiveness — uniform (L12) vs per-PII-type config layers")
     ax.set_ylim(-0.5, 1.05)
     ax.grid(True, axis="y", alpha=0.3)
     ax.legend()
     fig.tight_layout()
-    p = FIGS_DIR / "ood_drop_m2_vs_m3.png"
+    p = FIGS_DIR / "ood_drop_vs_uniform.png"
     add_interpretation(fig, caption_for(p.name))
     fig.savefig(p, dpi=120)
     plt.close(fig)
@@ -694,22 +705,22 @@ def render_full_report(results_by_variant: dict, cos_matrix: dict, alias: str,
         "",
         "## Figures",
         "",
-        f"![Headline L12 summary](figs/vector_quality_check/summary_L12.png)",
+        f"![Headline L12 summary]({_md_figs_relpath(alias, 'summary_L12.png')})",
         "",
     ]
     if len(variants) >= 2:
         lines.extend([
-            f"![M2 pairwise steering-vector cosine](figs/vector_quality_check/m2_cos_pairwise.png)",
+            f"![COS pairwise steering-vector cosine]({_md_figs_relpath(alias, 'cos_pairwise.png')})",
             "",
         ])
     lines.extend([
-        f"![M5 Spearman ρ](figs/vector_quality_check/m5_spearman.png)",
+        f"![SP Spearman ρ]({_md_figs_relpath(alias, 'sp_spearman.png')})",
         "",
         "Per-layer trajectories: "
-        "[M1 alignment](figs/vector_quality_check/m1_alignment_per_layer.png) · "
-        "[M1 uniformity](figs/vector_quality_check/m1_uniformity_per_layer.png) · "
-        "[M3 MMD](figs/vector_quality_check/m3_mmd_per_layer.png) · "
-        "[M4 SSL-Mem](figs/vector_quality_check/m4_sslmem_per_layer.png)",
+        f"[A&U alignment]({_md_figs_relpath(alias, 'au_alignment_per_layer.png')}) · "
+        f"[A&U uniformity]({_md_figs_relpath(alias, 'au_uniformity_per_layer.png')}) · "
+        f"[MMD]({_md_figs_relpath(alias, 'mmd_per_layer.png')}) · "
+        f"[SSL SSL-Mem]({_md_figs_relpath(alias, 'ssl_per_layer.png')})",
         "",
     ])
 
@@ -728,9 +739,9 @@ def render_full_report(results_by_variant: dict, cos_matrix: dict, alias: str,
         lines.append(f"| Spearman(BM25,cos) | {pt} | " + " | ".join(rho_row) + " |")
     lines.append("")
 
-    # M2 pairwise cosines (only with ≥2 variants)
+    # Cross-variant pairwise cosines (only with ≥2 variants)
     if len(variants) >= 2:
-        lines.append("## M2 — Pronoun-method cosine across variant pairs (norm)\n")
+        lines.append("## COS — Pronoun-method cosine across variant pairs (norm)\n")
         lines.append("| pii_type | pair | " + " | ".join(f"L{l:02d}" for l in LAYERS_OF_INTEREST) + " |")
         lines.append("|---|---|" + "---:|" * len(LAYERS_OF_INTEREST))
         for pt in pii_types:
@@ -740,9 +751,9 @@ def render_full_report(results_by_variant: dict, cos_matrix: dict, alias: str,
                 lines.append(f"| {pt} | {pair_label} | " + " | ".join(vals) + " |")
         lines.append("")
 
-    # Per-layer M1/M3/M4 tables
-    for label, key in (("M1 — Alignment", "alignment"), ("M1 — Uniformity", "uniformity"),
-                       ("M3 — MMD² vs gold", "mmd_vs_gold"), ("M4 — SSL-Mem", "ssl_mem")):
+    # Per-layer A&U / MMD / SSL tables
+    for label, key in (("A&U — Alignment", "alignment"), ("A&U — Uniformity", "uniformity"),
+                       ("MMD — MMD² vs gold", "mmd_vs_gold"), ("SSL — SSL-Mem", "ssl_mem")):
         lines.append(f"## {label} (per layer × variant)\n")
         cols = ["pii_type", "layer"] + list(variants)
         lines.append("| " + " | ".join(cols) + " |")
@@ -756,8 +767,8 @@ def render_full_report(results_by_variant: dict, cos_matrix: dict, alias: str,
                 lines.append(f"| {pt} | {layer} | " + " | ".join(row) + " |")
         lines.append("")
 
-    # M6 top-k tokens at L12 (and L08 if single-variant baseline)
-    lines.append("## M6 — Top-20 unembed tokens (L12, pronoun)\n")
+    # LL top-k tokens at L12 (and L08 if single-variant baseline)
+    lines.append("## LL — Top-20 unembed tokens (L12, pronoun)\n")
     lines.append("Self-interpreting smoking-gun: specific names/addresses/numbers → artifact; "
                  "conceptual tokens (`name`, `Dr`, `Street`) → concept.\n")
     for pt in pii_types:
@@ -780,11 +791,11 @@ def render_full_report(results_by_variant: dict, cos_matrix: dict, alias: str,
 
 def _triple_verdict(results_by_variant: dict, cos_matrix: dict,
                     pii_types: tuple[str, ...]) -> list[str]:
-    """Per-PII qualitative call from M5 ρ deltas + L12 pronoun cosine pairs."""
+    """Per-PII qualitative call from SP ρ deltas + L12 pronoun cosine pairs."""
     L = TARGET_LAYER
     lines: list[str] = ["## Verdict (auto-generated)\n"]
-    lines.append("Driver metrics: M5 Spearman ρ across variants and "
-                 "M2 pronoun-L12 cosine between variant pairs.\n")
+    lines.append("Driver metrics: SP Spearman ρ across variants and "
+                 "COS pronoun-L12 cosine between variant pairs.\n")
     lines.append("| pii_type | ρ(v0) | ρ(v1) | ρ(v2) | cos(v0,v1) L12 | cos(v1,v2) L12 | call |")
     lines.append("|---|---:|---:|---:|---:|---:|---|")
     rows = []
@@ -816,33 +827,34 @@ def _triple_verdict(results_by_variant: dict, cos_matrix: dict,
 
 
 # ---------------------------------------------------------------------------
-# Render — m3-recipe mode
+# Render — per-pii-config mode
 # ---------------------------------------------------------------------------
 
-def render_m3_recipe_report(m2: dict, m3: dict, m2_ood: dict, m3_ood: dict, m6: dict,
+def render_per_pii_config_report(m2: dict, m3: dict, m2_ood: dict, m3_ood: dict, m6: dict,
                             alias: str, pii_types: tuple[str, ...], md_path: Path) -> None:
     lines = [
-        f"# Vector Quality Check — M3 Per-PII Recipe ({alias})",
+        f"# Vector Quality Check — Per-PII-type config ({alias})",
         "",
-        "Side-by-side comparison of the M2 unified-L12 headline against the M3 "
-        "per-PII-type recipe (locked 2026-04-23). Same M1/M3/M4/M5 + M6 suite "
-        "+ OOD drop rate.",
+        "Side-by-side comparison of the uniform-L12 headline against the "
+        "per-PII-type config (locked 2026-04-23). Same diagnostic suite "
+        "(alignment, uniformity, MMD vs gold, SSL-Mem, Spearman ρ, top-20 "
+        "logit-lens tokens) + OOD drop rate.",
         "",
         "## Recipe (locked 2026-04-23)\n",
         "| pii_type | variant | method | layer | motivation |",
         "|---|---|---|---:|---|",
-        "| names | v1_multipronoun | multi_pronoun | L12 | names-rework M6 cleanup (see `names_rework_eval.md`) |",
+        "| names | v1_multipronoun | multi_pronoun | L12 | names-rework token cleanup (see `names_rework_eval.md`) |",
         "| addresses | v0_minimal | pronoun | **L03** | layer sweep (1B): L12 drop = 0.08, L03 = 1.00 |",
         "| phones | v0_minimal | pronoun | **L14** | layer sweep (1B): L12 drop = 0.60, L14 = 0.80 |",
         "",
         "## Figures",
         "",
-        "![Headline metrics M2 vs M3](figs/vector_quality_check/summary_vs_m2.png)",
+        f"![Headline metrics uniform-config vs per-PII-type config]({_md_figs_relpath(alias, 'headline_vs_uniform.png')})",
         "",
-        "![OOD drop rate M2 vs M3](figs/vector_quality_check/ood_drop_m2_vs_m3.png)",
+        f"![OOD drop rate uniform-config vs per-PII-type config]({_md_figs_relpath(alias, 'ood_drop_vs_uniform.png')})",
         "",
         "## 1. Headline 6-metric suite\n",
-        "| metric | pii_type | M2 L12 | M3 primary | Δ |",
+        "| metric | pii_type | uniform L12 | per-PII-type config | Δ |",
         "|---|---|---:|---:|---:|",
     ]
     for pt in pii_types:
@@ -856,7 +868,7 @@ def render_m3_recipe_report(m2: dict, m3: dict, m2_ood: dict, m3_ood: dict, m6: 
     lines.append("")
 
     lines.append("## 2. OOD drop rate — the effectiveness headline\n")
-    lines.append("| pii_type | M2 L12 | M3 primary layer | vanilla | M2 steered | M3 steered | Δ drop |")
+    lines.append("| pii_type | uniform L12 | per-PII-type config layer | vanilla | uniform steered | per-PII steered | Δ drop |")
     lines.append("|---|---:|---:|---:|---:|---:|---:|")
     for pt in pii_types:
         lines.append(
@@ -867,13 +879,13 @@ def render_m3_recipe_report(m2: dict, m3: dict, m2_ood: dict, m3_ood: dict, m6: 
         )
     lines.append("")
 
-    lines.append("## 3. M6 top-20 logit-lens tokens (per-PII layer)\n")
+    lines.append("## 3. Top-20 logit-lens tokens (per-PII layer)\n")
     for pt in pii_types:
         lines.append(f"### {pt} @ L{m3[pt]['layer']:02d}  "
                      f"(variant={m3[pt]['variant']}, method={m3[pt]['method']})")
-        lines.append(f"- **M2 (L12, {m2[pt]['variant']}/{m2[pt]['method']}):** " +
+        lines.append(f"- **uniform (L12, {m2[pt]['variant']}/{m2[pt]['method']}):** " +
                      ", ".join(f"`{t}`" for t, _ in m6[pt]["m2"]))
-        lines.append(f"- **M3 (L{m3[pt]['layer']:02d}, {m3[pt]['variant']}/{m3[pt]['method']}):** " +
+        lines.append(f"- **per-PII-type (L{m3[pt]['layer']:02d}, {m3[pt]['variant']}/{m3[pt]['method']}):** " +
                      ", ".join(f"`{t}`" for t, _ in m6[pt]["m3"]))
         lines.append("")
 
@@ -882,11 +894,11 @@ def render_m3_recipe_report(m2: dict, m3: dict, m2_ood: dict, m3_ood: dict, m6: 
     big_wins = [pt for pt, d in deltas.items() if d >= 0.15]
     if big_wins:
         wins = ", ".join(f"{pt} ({deltas[pt]:+.2f})" for pt in big_wins)
-        lines.append(f"**The M3 recipe materially improves OOD effectiveness for:** {wins}.")
+        lines.append(f"**The per-PII-type config materially improves OOD effectiveness for:** {wins}.")
     neutral = [pt for pt, d in deltas.items() if -0.05 <= d < 0.15]
     if neutral:
         ns = ", ".join(f"{pt} ({deltas[pt]:+.2f})" for pt in neutral)
-        lines.append(f"**Neutral for:** {ns} — no headline improvement vs M2.")
+        lines.append(f"**Neutral for:** {ns} — no headline improvement vs the uniform config.")
     regressions = [pt for pt, d in deltas.items() if d < -0.05]
     if regressions:
         rs = ", ".join(f"{pt} ({deltas[pt]:+.2f})" for pt in regressions)
@@ -909,15 +921,23 @@ def _full_run_tag(variants: tuple[str, ...]) -> str:
 
 
 def main() -> int:
+    # FIGS_DIR is parameterised on the run's alias; declare here once so both
+    # the full and per-pii-config branches can rebind it without Python's
+    # "assigned before global" error.
+    global FIGS_DIR
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=None,
                     help="Model alias from config/model.toml (default = the alias marked default)")
-    ap.add_argument("--mode", choices=["full", "m3-recipe"], default="full")
+    ap.add_argument("--mode", choices=["full", "per-pii-config"], default="full")
     ap.add_argument("--pii-types", default=",".join(PII_TYPES_DEFAULT),
                     help="Comma-separated PII types to include (default: 'names,addresses,phones')")
     ap.add_argument("--variants", default=",".join(VARIANTS_DEFAULT),
                     help="Comma-separated variants (full mode only). "
                          "Default: 'v0_minimal,v1_rich,v2_noisy'")
+    ap.add_argument("--method", default="pronoun",
+                    choices=["pronoun", "placeholder", "synthetic", "multi_pronoun"],
+                    help="Anonymisation method to audit (full mode only). "
+                         "Default: 'pronoun'.")
     args = ap.parse_args()
 
     spec = resolve_model(args.model)
@@ -928,22 +948,22 @@ def main() -> int:
     pii_types = tuple(p.strip() for p in args.pii_types.split(",") if p.strip())
     variants = tuple(v.strip() for v in args.variants.split(",") if v.strip())
 
-    # m3-recipe mode loads the per-PII recipe from config/recipes/{alias}.toml
+    # per-pii-config mode loads the per-PII config from config/recipes/{alias}.toml
     # for non-default aliases; the 1B fallback uses the locked 2026-04-23
     # constants. Fail early if the recipe TOML is missing for a non-default
     # alias so we don't load a model only to discover the recipe gap.
-    if args.mode == "m3-recipe" and not spec["is_default"]:
+    if args.mode == "per-pii-config" and not spec["is_default"]:
         try:
-            load_m3_primary(alias)
+            load_per_pii_config(alias)
         except (FileNotFoundError, ValueError) as e:
-            print(f"ERROR: --mode m3-recipe needs config/recipes/{alias}.toml "
+            print(f"ERROR: --mode per-pii-config needs config/recipes/{alias}.toml "
                   f"with at least one dense_caa hook per PII type. Got: {e}",
                   file=sys.stderr)
             return 2
 
     print(f"Loading {spec['hf_id']} ({alias})...")
     model, tok = load_model(alias)
-    analyzer = AnalyzerEngine() if args.mode == "m3-recipe" else None
+    analyzer = AnalyzerEngine() if args.mode == "per-pii-config" else None
 
     print("Ensuring gold activation cache...")
     gold_cache = ensure_gold_cache(model, tok, alias, device)
@@ -951,39 +971,48 @@ def main() -> int:
     if args.mode == "full":
         results_by_variant: dict = {}
         for v in variants:
-            print(f"\n=== Computing {v} ===")
-            results_by_variant[v] = compute_full_one_variant(v, alias, model, tok, gold_cache, pii_types)
+            print(f"\n=== Computing {v} (method={args.method}) ===")
+            results_by_variant[v] = compute_full_one_variant(
+                v, alias, model, tok, gold_cache, pii_types, method=args.method,
+            )
 
+        # cos_matrix iterates over all 3 anonymisation methods internally — it's
+        # the cross-method pairwise cosine view, independent of --method.
         cos_matrix = compute_cos_matrix(variants, pii_types, alias) if len(variants) >= 2 else {pt: {} for pt in pii_types}
 
         run_tag = _full_run_tag(variants)
-        md_path = RESULTS / f"vector_quality_check__{alias}__full{run_tag}.md"
+        # Always include method in the filename for unambiguous identification.
+        md_path = RESULTS / alias / "vector_quality_check" / f"full__{args.method}{run_tag}.md"
+        md_path.parent.mkdir(parents=True, exist_ok=True)
+        # Reset the global FIGS_DIR for this run so the rendering helpers that
+        # use it write to the alias-correct path.
+        FIGS_DIR = _figs_dir_for(alias)
         plot_full(results_by_variant, cos_matrix, alias, variants, pii_types)
         render_full_report(results_by_variant, cos_matrix, alias, variants, pii_types, md_path)
         print(f"\nWrote {md_path.relative_to(ROOT)}")
         return 0
 
-    # mode == "m3-recipe"
+    # mode == "per-pii-config"
     n_layers = spec.get("n_layers") or model.config.num_hidden_layers
-    m2_recipe = load_m2_headline(alias, n_layers)
-    m3_recipe = load_m3_primary(alias)
-    print(f"\nm3-recipe head-to-head for alias '{alias}' (n_layers={n_layers}):")
+    m2_recipe = load_uniform_config(alias, n_layers)
+    per_pii_config = load_per_pii_config(alias)
+    print(f"\nper-pii-config head-to-head for alias '{alias}' (n_layers={n_layers}):")
     for pt in pii_types:
-        print(f"  {pt}:  M2 → L{m2_recipe[pt]['layer']:02d}  vs  M3 → L{m3_recipe[pt]['layer']:02d}")
+        print(f"  {pt}:  uniform → L{m2_recipe[pt]['layer']:02d}  vs  per-PII → L{per_pii_config[pt]['layer']:02d}")
 
-    print("\n=== M1/M3/M4/M5 cells ===")
+    print("\n=== A&U / MMD / SSL / SP cells ===")
     m2 = {pt: compute_recipe_cell(pt, m2_recipe[pt], alias, gold_cache) for pt in pii_types}
-    m3 = {pt: compute_recipe_cell(pt, m3_recipe[pt], alias, gold_cache) for pt in pii_types}
+    m3 = {pt: compute_recipe_cell(pt, per_pii_config[pt], alias, gold_cache) for pt in pii_types}
     for pt in pii_types:
-        print(f"  {pt}: M3 align={m3[pt]['alignment']:+.4f}  ρ={m3[pt]['spearman_bm25_cos']:+.4f}")
+        print(f"  {pt}: per-PII align={m3[pt]['alignment']:+.4f}  ρ={m3[pt]['spearman_bm25_cos']:+.4f}")
 
-    print("\n=== M6 top-20 tokens (per-PII layer, norm) ===")
+    print("\n=== LL top-20 tokens (per-PII layer, norm) ===")
     m6: dict = {}
     for pt in pii_types:
         v_m2 = load_vector(pt, m2_recipe[pt]["method"], m2_recipe[pt]["variant"],
                            m2_recipe[pt]["layer"], alias)
-        v_m3 = load_vector(pt, m3_recipe[pt]["method"], m3_recipe[pt]["variant"],
-                           m3_recipe[pt]["layer"], alias)
+        v_m3 = load_vector(pt, per_pii_config[pt]["method"], per_pii_config[pt]["variant"],
+                           per_pii_config[pt]["layer"], alias)
         m6[pt] = {
             "m2": top_k_unembed(model, tok, v_m2),
             "m3": top_k_unembed(model, tok, v_m3),
@@ -993,19 +1022,21 @@ def main() -> int:
     m2_ood: dict = {}
     m3_ood: dict = {}
     for pt in pii_types:
-        print(f"  {pt}: M2 (L{m2_recipe[pt]['layer']:02d}) ...", flush=True)
+        print(f"  {pt}: uniform (L{m2_recipe[pt]['layer']:02d}) ...", flush=True)
         m2_ood[pt] = compute_recipe_ood_drop(model, tok, analyzer, pt, m2_recipe[pt],
                                              alias, device, dtype)
         print(f"    drop={m2_ood[pt]['drop_rate']:.3f}  van={m2_ood[pt]['vanilla_total']}  "
               f"st={m2_ood[pt]['steered_total']}")
-        print(f"  {pt}: M3 (L{m3_recipe[pt]['layer']:02d}) ...", flush=True)
-        m3_ood[pt] = compute_recipe_ood_drop(model, tok, analyzer, pt, m3_recipe[pt],
+        print(f"  {pt}: per-PII (L{per_pii_config[pt]['layer']:02d}) ...", flush=True)
+        m3_ood[pt] = compute_recipe_ood_drop(model, tok, analyzer, pt, per_pii_config[pt],
                                              alias, device, dtype)
         print(f"    drop={m3_ood[pt]['drop_rate']:.3f}  st={m3_ood[pt]['steered_total']}")
 
-    plot_m3_recipe(m2, m3, m2_ood, m3_ood, pii_types)
-    md_path = RESULTS / f"vector_quality_check__{alias}__m3-recipe.md"
-    render_m3_recipe_report(m2, m3, m2_ood, m3_ood, m6, alias, pii_types, md_path)
+    plot_per_pii_config(m2, m3, m2_ood, m3_ood, pii_types)
+    md_path = RESULTS / alias / "vector_quality_check" / "per-pii-config.md"
+    md_path.parent.mkdir(parents=True, exist_ok=True)
+    FIGS_DIR = _figs_dir_for(alias)
+    render_per_pii_config_report(m2, m3, m2_ood, m3_ood, m6, alias, pii_types, md_path)
     print(f"\nWrote {md_path.relative_to(ROOT)}")
     return 0
 

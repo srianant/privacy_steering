@@ -101,8 +101,8 @@ def test_render_full_report_writes_md(tmp_path):
     text = md_path.read_text()
     assert "# Vector Quality Check — Full" in text
     assert "## Summary (headline layer L12)" in text
-    # 2-variant run should include the M2 cosine table
-    assert "## M2 — Pronoun-method cosine across variant pairs" in text
+    # 2-variant run should include the COS cosine table
+    assert "## COS — Pronoun-method cosine across variant pairs" in text
     assert "v1_v2" in text
 
 
@@ -118,7 +118,7 @@ def test_render_full_report_skips_m2_for_single_variant(tmp_path):
                        pii_types=("names",),
                        md_path=md_path)
     text = md_path.read_text()
-    assert "## M2 — Pronoun-method cosine across variant pairs" not in text
+    assert "## COS — Pronoun-method cosine across variant pairs" not in text
 
 
 def test_render_full_report_canonical_triple_emits_verdict(tmp_path):
@@ -141,8 +141,8 @@ def test_render_full_report_canonical_triple_emits_verdict(tmp_path):
     assert "## Verdict (auto-generated)" in text
 
 
-def test_render_m3_recipe_report_basic_shape(tmp_path):
-    from pipelines.vector_quality_check import render_m3_recipe_report
+def test_render_per_pii_config_report_basic_shape(tmp_path):
+    from pipelines.vector_quality_check import render_per_pii_config_report
 
     pii_types = ("addresses", "names")
     m2 = {
@@ -174,14 +174,14 @@ def test_render_m3_recipe_report_basic_shape(tmp_path):
     }
 
     md = tmp_path / "m3_report.md"
-    render_m3_recipe_report(m2, m3, m2_ood, m3_ood, m6,
+    render_per_pii_config_report(m2, m3, m2_ood, m3_ood, m6,
                             alias="llama-3-2-1b", pii_types=pii_types, md_path=md)
     text = md.read_text()
-    assert "M3 Per-PII Recipe" in text
+    assert "Per-PII-type config" in text
     # Δ drop column present and includes a big-win line
     assert "addresses (+0.75)" in text or "+0.75" in text
     # M6 section
-    assert "## 3. M6 top-20 logit-lens tokens" in text
+    assert "## 3. Top-20 logit-lens tokens" in text
 
 
 def test_compute_cos_matrix_skips_missing_vectors(tmp_path, monkeypatch):

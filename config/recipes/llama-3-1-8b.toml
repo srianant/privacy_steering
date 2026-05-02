@@ -1,51 +1,42 @@
-# Llama-3.1-8B placeholder recipe (Phase 2.1 multi-LLM sweep — pending).
+# Llama-3.1-8B recipe (Phase 2.1 multi-LLM sweep — partial).
 #
-# Status: no Llama-3.1-8B sweep has run yet. Predictions per
-# audit/committed_criteria.md §B (locked 2026-04-28):
+# Sweep verdict (2026-04-29, results/layer_sweep__llama-3-1-8b.md):
+#   addresses: peak L05 (15.6% depth), drop=0.655, std=0.025, 3/3 seeds
+#              agree, ✅ clean ✅ in-band  → recipe_status = "candidate"
+#   names:     peak L07 (21.9% depth), drop=0.855, std=0.057, 2/3 seeds
+#              agree, ✅ clean ❌ out-of-band (predicted 60–85%)
+#              → not added here; the band-prediction falsification is
+#              part of the B2-partial finding, not a recipe entry.
+#   phones:    Phase 2.1 phones-only sweep in progress as of 2026-04-30.
 #
-#   addresses (0–25% depth): L0–L8     (predicted)
-#   names     (60–85% depth): L19–L27  (predicted)
-#   phones (dense, 0–25%):    L0–L8    (predicted; Phase 1.1 outcome A3
-#                                       on 1B suggests dense unlikely to
-#                                       land clean — empirical check is
-#                                       what 8B sweep settles)
+# Predictions per audit/committed_criteria.md §B (locked 2026-04-28)
+# remain the head-to-head hypothesis:
+#
+#   addresses (0–25% depth): L0–L8     (predicted)  ✅ confirmed
+#   names     (60–85% depth): L19–L27  (predicted)  ❌ falsified (L07)
+#   phones (dense, 0–25%):    L0–L8    (predicted)  pending
 #   phones (SAE):             L24      (75%-depth) via fnlp/Llama-Scope
 #                                       — TopK SAEs are sae_lens-loadable
-#                                       at every layer × hookpoint; pick
-#                                       the one matching the deployed-1B
-#                                       Hook #2.
+#                                       at every layer × hookpoint.
 #
-# Re-run roadmap: project_plan/M3_plan.md §M.3 (Llama-3.1-8B vector
-# extraction + Phase 2.1 sweep). Recipe TOML lock-in (promote hooks from
-# `untested` → `candidate` / `deployed` based on cleanness criterion)
-# happens in M.4 once the sweep produces verdicts.
-#
-# This file holds an `untested` placeholder addresses hook so:
-#   1. `pipelines.hybrid_steer.parse_recipe("llama-3-1-8b")` succeeds
-#      (`load_recipe` requires ≥ 1 hook).
-#   2. `pipelines.vector_quality_check --mode m3-recipe --model
-#      llama-3-1-8b` validates at startup (the C1 alias-aware path
-#      checks dense_caa hooks exist via `load_m3_primary`).
-#   3. Runtime fails with a clear "missing vector" error at the actual
-#      hook-load step until `extract-vectors --model llama-3-1-8b
-#      --variant v0_minimal` has run.
+# Re-run roadmap: project_plan/M3_plan.md §M.3 / §M.4. Promotion to
+# `deployed` requires vector_quality_check m3-recipe head-to-head + a
+# downstream hybrid_steer sanity run.
 
 [meta]
 alias = "llama-3-1-8b"
 hf_id = "meta-llama/Llama-3.1-8B"
-notes = "Pending Phase 2.1 sweep; SAE coverage available via fnlp/Llama-Scope."
+notes = "Phase 2.1 canonical sweep landed addresses ✅ in-band-clean at L05; names out-of-band-clean at L07 (B2 partial). SAE coverage via fnlp/Llama-Scope."
 
-# Placeholder addresses hook at L05 (~16% depth = matches the 19% peak
-# observed on 1B at L03/16). recipe_status=untested means the runtime
-# warns; real hooks (with `recipe_status = candidate` or `deployed`) get
-# added in M.4 of M3_plan.md after the layer sweep lands a peak that
-# meets the cleanness criterion.
+# Addresses dense-CAA hook at L05 (15.6% depth). Empirical 3/3-seed clean
+# peak in-band (predicted 0–25%). Promoted from `untested` to `candidate`
+# 2026-04-30 once the canonical sweep verdict landed.
 [[hooks]]
-name = "l05_addresses_dense_predicted"
+name = "l05_addresses_dense_candidate"
 kind = "dense_caa"
 pii_type = "addresses"
 layer = 5
 variant = "v0_minimal"
 method = "pronoun"
 norm = "norm"
-recipe_status = "untested"
+recipe_status = "candidate"

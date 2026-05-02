@@ -18,7 +18,7 @@ from core.fig_utils import add_interpretation
 
 from _root import find_project_root  # noqa: E402
 ROOT = find_project_root()
-OUT = ROOT / "results" / "figs" / "hybrid_architecture.png"
+OUT = ROOT / "results" / "figs" / "analyses" / "hybrid_architecture.png"
 
 
 def main() -> None:

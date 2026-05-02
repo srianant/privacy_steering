@@ -1,6 +1,6 @@
-"""Render the three SAE-disentanglement figures for results/sae_disentanglement.md.
+"""Render the three SAE-disentanglement figures for results/llama-3-2-1b/sae/disentanglement.md.
 
-Consumes only results/sae_probe/*.pt — no re-encoding, no model load.
+Consumes only results/llama-3-2-1b/sae/probe/*.pt — no re-encoding, no model load.
 Labels and monosemanticity verdicts are baked in from manual inspection of the
 paired probe_*.md max-activating contexts. Kept as a standalone helper because
 it is a one-shot renderer for the RQ4 write-up; the recurring SAE probe pipeline
@@ -19,8 +19,8 @@ from core.fig_utils import add_interpretation, caption_for
 
 from _root import find_project_root  # noqa: E402
 ROOT = find_project_root()
-PT_DIR = ROOT / "results" / "sae_probe"
-FIG_DIR = ROOT / "results" / "figs" / "sae"
+PT_DIR = ROOT / "results" / "llama-3-2-1b" / "sae" / "probe"
+FIG_DIR = ROOT / "results" / "figs" / "llama-3-2-1b" / "sae"
 
 # (pii_type, layer) ordering matches the report tables.
 CELLS = [
@@ -34,10 +34,10 @@ CELLS = [
 
 # Monosemanticity verdicts for the top-10 SAE features in each cell, keyed by
 # feature_id. Derived by hand from the top-3 max-activating contexts in
-# results/sae_probe/probe_*.md: 'mono' = all three contexts are the same
+# results/llama-3-2-1b/sae/probe/probe_*.md: 'mono' = all three contexts are the same
 # concept family (e.g. street-name tokens, area-code digits, capitalised person
 # names); 'poly' = mixed concept families; 'noise' = unrelated / generic
-# connectives / punctuation. See results/sae_disentanglement.md §4 for
+# connectives / punctuation. See results/llama-3-2-1b/sae/disentanglement.md §4 for
 # per-feature reasoning.
 VERDICTS: dict[tuple[str, int], dict[int, str]] = {
     ("names", 8): {

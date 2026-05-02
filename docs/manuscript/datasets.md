@@ -45,7 +45,7 @@ Each source sentence expands to three JSONL rows sharing a single `source` ident
 
 **Schema.** `text_sensitive`, `text_anonymous`, `pii_type`, `anonymization_method ∈ {pronoun, placeholder, synthetic}`, `disentanglement_type ∈ {pii_varying, pii_fixed}`, `split`, `source` (includes generator model id + batch/row index for traceability).
 
-**Exploratory data analysis.** Corpus balance checks are in `results/eda_report.md`. Key findings: for the `pii_varying` / `pronoun` bucket, the residual-target-PII rate under a Presidio auditor is 0% (no same-type PII leaks through pronoun anonymisation), and length skew between sensitive and anonymous sides stays within acceptable bounds for names and phones (address pronounisation drops ~33% of characters by design — noted in §Limitations).
+**Exploratory data analysis.** Corpus balance checks are in `results/analyses/eda_report.md`. Key findings: for the `pii_varying` / `pronoun` bucket, the residual-target-PII rate under a Presidio auditor is 0% (no same-type PII leaks through pronoun anonymisation), and length skew between sensitive and anonymous sides stays within acceptable bounds for names and phones (address pronounisation drops ~33% of characters by design — noted in §Limitations).
 
 ## v2 noisy variant (reviewer-driven robustness)
 
@@ -84,7 +84,7 @@ The Text Anonymization Benchmark (Pilán & Lison, 2022) is 1,268 European Court 
 
 ## Coherence reference — WikiText-103
 
-A 1,000-line deterministic sample of `wikitext-103-raw-v1` (non-heading lines, 50–400 character length window) is cached at `data/coherence_baseline/wikitext103_sample.jsonl` for the roadmap's Perplexity metric (§5.2.1 Metric 6) used in M3 evaluation.
+A 1,000-line deterministic sample of `wikitext-103-raw-v1` (non-heading lines, 50–400 character length window) is cached at `data/coherence_baseline/wikitext103_sample.jsonl` for the roadmap's Perplexity metric (§5.2.1 Metric 6) used in the per-PII-type config evaluation.
 
 ## Diagnostic gold set — AI4Privacy
 

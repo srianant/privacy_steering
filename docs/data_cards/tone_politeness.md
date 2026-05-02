@@ -37,12 +37,12 @@
 - in_domain 80% / ood 20% — random split with fixed seed (see src/data/tone_dataset_prep.py).
 
 ## Quality checks
-- Length-balance between polarities varies by dim (formality: high=135c / low=43c — intrinsic asymmetry; sentiment: balanced). See results/eda_report.md.
+- Length-balance between polarities varies by dim (formality: high=135c / low=43c — intrinsic asymmetry; sentiment: balanced). See results/analyses/eda_report.md.
 - No explicit de-duplication applied beyond source dataset's own.
 
 ## Known biases & limitations
 - Source-corpus biases inherited (Yelp: restaurants/commerce skew; Intel polite-guard: synthetic examples).
-- Length asymmetry for formality may bias steering-vector direction toward length rather than formality itself — mitigation in M3 via mean-centered normalization.
+- Length asymmetry for formality may bias steering-vector direction toward length rather than formality itself — mitigation in the per-PII-type config via mean-centered normalization.
 - English only.
 
 ## Ethics

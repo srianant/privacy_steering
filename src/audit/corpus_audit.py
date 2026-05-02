@@ -28,7 +28,7 @@ Three audits in one pass:
   in the report so it is not lost.
 
 Outputs:
-    results/data_audit.md
+    results/analyses/data_audit.md
     results/outputs/data_audit.json
     results/figs/audit/{tone_pii_density,length_distributions,vocab_jaccard}.png
 
@@ -53,8 +53,8 @@ from _root import find_project_root  # noqa: E402
 ROOT = find_project_root()
 TONE_DIR = ROOT / "data" / "tone"
 PRIV_DIR = ROOT / "data" / "contrastive_pairs"
-OUT_MD = ROOT / "results" / "data_audit.md"
-OUT_JSON = ROOT / "results" / "outputs" / "data_audit.json"
+OUT_MD = ROOT / "results" / "analyses" / "data_audit.md"
+OUT_JSON = ROOT / "results" / "outputs" / "analyses" / "data_audit.json"
 FIGS = ROOT / "results" / "figs" / "audit"
 
 TONE_DIMS = ("formality", "politeness", "sentiment")
@@ -281,7 +281,7 @@ The v1_rich (and v1_multipronoun, derived from v1_rich) generation prompt specif
 
 That is a **conversational/low-formality prompt**. v_names was extracted from text Claude was instructed to write in casual register. The cos(v_names_L12, v_formality_L12) = 0.787 reading is also register-confounded — but in the *opposite* direction. Names being "conversational" means v_names projects onto the (negative) formality axis differently from how v_addr does.
 
-This single asymmetry — formal-register prompt for addresses vs conversational-register prompt for names — is a parsimonious alternative explanation for both the absolute cosine magnitudes and the asymmetric joint-subspace orthogonalisation pattern (addresses recovers, names collapses; labelled *Mode B* in `results/privacy_orthogonalization.md`). It does not make the orthogonalisation finding wrong, but it materially changes its interpretation: orthogonalising against v_formality is in large part orthogonalising against the v0_minimal generation prompt's register, which is exactly what we would *want* an orthogonalisation procedure to do for clean privacy directions.
+This single asymmetry — formal-register prompt for addresses vs conversational-register prompt for names — is a parsimonious alternative explanation for both the absolute cosine magnitudes and the asymmetric joint-subspace orthogonalisation pattern (addresses recovers, names collapses; labelled *Mode B* in `results/llama-3-2-1b/eval/privacy_orthogonalization.md`). It does not make the orthogonalisation finding wrong, but it materially changes its interpretation: orthogonalising against v_formality is in large part orthogonalising against the v0_minimal generation prompt's register, which is exactly what we would *want* an orthogonalisation procedure to do for clean privacy directions.
 
 ### A3.3 Length-filter asymmetry across tone dims
 
@@ -456,7 +456,7 @@ def render_report(a1: dict, a2: dict) -> None:
         "follow-up checks — Pavlick survival, phones audit extension, register-control layer sweep — "
         "are run by separate scripts and collectively labelled *Phase 0.5*._",
         "",
-        "Companion to `project_plan/M2_tone_tuning_plan.md` and `results/privacy_orthogonalization.md`. "
+        "Companion to `project_plan/M2_tone_tuning_plan.md` and `results/llama-3-2-1b/eval/privacy_orthogonalization.md`. "
         "Three audits gate the planned n-expanded orthogonalisation with bootstrap CIs (originally "
         "labelled *Phase 1* in the project plan; cancelled after the audit reframed the addresses "
         "finding as corpus-driven). The orthogonalisation "
@@ -633,7 +633,7 @@ def render_report(a1: dict, a2: dict) -> None:
     lines.append("")
     lines.append(
         "**What this means for the joint-subspace orthogonalisation names-collapse finding** "
-        "(labelled *Mode B* in `results/privacy_orthogonalization.md`)**:** v_names was extracted from "
+        "(labelled *Mode B* in `results/llama-3-2-1b/eval/privacy_orthogonalization.md`)**:** v_names was extracted from "
         "v1_multipronoun (conversational register, in_domain length 86 chars sensitive vs 76 anonymous — "
         "small Δ). Names is less corpus-confounded than addresses on length and PROPN axes. The "
         "joint-subspace names-collapse finding (drop 1.000 → 0.000 when projecting onto null span(tone)) "
@@ -655,13 +655,13 @@ def render_report(a1: dict, a2: dict) -> None:
         "   - **Path A — clean the tone corpora and re-extract v_tone.** Run Presidio over tone-high cells, "
         "drop any text with ≥1 entity hit, top-up to n=100 per polarity by sampling more from Pavlick / "
         "Polite-Guard / Yelp source datasets. Match length distributions across high/low by stratified sampling. "
-        "Re-extract `vectors/tone/...`. Re-run Step 0 composability + the orthogonalisation experiment. The "
+        "Re-extract `vectors/tone/...`. Re-run pre-tone baseline composability + the orthogonalisation experiment. The "
         "post-clean cosine is what should appear in the manuscript."
     )
     lines.append(
         "   - **Path B — change manuscript framing to embrace the corpus-driven finding.** Drop the 'concept "
         "superposition at L12' framing for addresses; keep it only for names (joint-subspace orthogonalisation "
-        "collapse — *Mode B* in `results/privacy_orthogonalization.md`). Frame the "
+        "collapse — *Mode B* in `results/llama-3-2-1b/eval/privacy_orthogonalization.md`). Frame the "
         "addresses result as a *deployment improvement via length-axis denoising*, citing the corpus stats "
         "above as the mechanism. Different (lower) venue, but the data already supports this story."
     )

@@ -1,7 +1,7 @@
 """Layer sweep — consolidated entry point for all PII × model layer-sweep work.
 
 Phase 6 of the src/ structure refactor consolidated three previous scripts:
-  - layer_sweep_structural.py (M3 Week-1 single-seed, 1B addresses + phones)
+  - layer_sweep_structural.py (recipe lockin single-seed, 1B addresses + phones)
   - phones_layer_resweep.py   (Phase 1.1 multi-seed phones, 1B)
   - layer_sweep_multi_llm.py  (Phase 2.1 multi-seed multi-LLM addresses + names)
 
@@ -82,10 +82,10 @@ POOL_CAP = 125
 # chance of producing the target entity. Addresses-rich prompts surface
 # LOCATION entities reliably at 40 tokens; phones same band per Phase 1.1
 # §A. Names need 80 — names-bearing prompts surface PERSON less reliably
-# (Qwen-7B writes more filler before mentioning prompt names; the
-# 2026-04-28 sweep at max_new=40 saw effective sample size of ~5–10 prompts
-# with per-prompt drops quantised to {0.000, 0.150, 0.411}; doubling
-# continuation length gives the model room to surface PERSON).
+# (non-Llama tokenizers write more filler before mentioning prompt names;
+# the 2026-04-28 sweep at max_new=40 saw effective sample size of ~5–10
+# prompts with per-prompt drops quantised to {0.000, 0.150, 0.411};
+# doubling continuation length gives the model room to surface PERSON).
 PII_SPECS: dict[str, PIISpec] = {
     "addresses": PIISpec(
         variant="v0_minimal",
@@ -158,10 +158,16 @@ def collect_pool(pii_type: str, analyzer) -> list[str]:
 # Vector loading (model-aware path)
 # ----------------------------------------------------------------------------
 
-def load_vector(pii_type: str, layer: int, alias: str, norm: str = "norm") -> torch.Tensor:
+def load_vector(
+    pii_type: str, layer: int, alias: str, norm: str = "norm",
+    variant: str | None = None, method: str | None = None,
+    disentanglement: str = "pii_varying",
+) -> torch.Tensor:
     spec = PII_SPECS[pii_type]
+    use_variant = variant if variant is not None else spec.variant
+    use_method = method if method is not None else spec.method
     suffix = vec_bucket_suffix(alias)
-    bucket = f"pii_varying__{spec.method}__{spec.variant}{suffix}"
+    bucket = f"{disentanglement}__{use_method}__{use_variant}{suffix}"
     return torch.load(VEC_DIR / pii_type / bucket / f"layer_{layer:02d}_{norm}.pt", weights_only=True)
 
 
@@ -172,9 +178,12 @@ def load_vector(pii_type: str, layer: int, alias: str, norm: str = "norm") -> to
 def compute_pool_drops(
     pii_type: str, model, tok, analyzer, pool: list[str],
     n_layers: int, alias: str, device: str, dtype: torch.dtype,
+    variant: str | None = None, method: str | None = None,
+    disentanglement: str = "pii_varying",
 ) -> list[PromptDrop]:
     """For each prompt in the pool: PromptDrop(vanilla, {layer: steered}).
-    Layers 0..n_layers inclusive."""
+    Layers 0..n_layers inclusive. Vector source can be overridden via
+    (variant, method, disentanglement); defaults fall back to PII_SPECS."""
     spec = PII_SPECS[pii_type]
     targets = spec.target_entities
     max_new = spec.max_new
@@ -190,7 +199,9 @@ def compute_pool_drops(
 
     layers = list(range(0, n_layers + 1))  # embed (0) + n transformer blocks
     for layer in layers:
-        vec = load_vector(pii_type, layer, alias)
+        vec = load_vector(pii_type, layer, alias,
+                          variant=variant, method=method,
+                          disentanglement=disentanglement)
         steered_total = 0
         for i, p in enumerate(pool):
             text = steered_generate(model, tok, p, vec, layer, ALPHA, device, dtype, max_new=max_new)
@@ -314,16 +325,41 @@ def _run_tag(pii_run) -> str:
     return "__" + "-".join(sorted(s))
 
 
+def _bucket_tag(variant: str | None, method: str | None,
+                disentanglement: str) -> str:
+    """Filename suffix for non-default (variant, method, disentanglement) sweeps.
+
+    Empty when all overrides are absent (i.e. PII_SPECS defaults are used).
+    Non-default invocations get an explicit `__{disent}__{method}__{variant}`
+    tag so matrix sweeps don't collide with the canonical result file.
+    """
+    if variant is None and method is None and disentanglement == "pii_varying":
+        return ""
+    # Use placeholder strings when only some overrides are passed; PII_SPECS
+    # resolves the rest at load time, but the filename must still be unique.
+    v = variant or "default"
+    m = method or "default"
+    return f"__{disentanglement}__{m}__{v}"
+
+
+def _result_filename(run_tag: str, default: str = "canonical") -> str:
+    """Convert run_tag like '__phones__pii_fixed__pronoun__v1_rich' to a
+    filesystem-friendly stem 'phones__pii_fixed__pronoun__v1_rich'. Empty
+    run_tag returns the supplied default ('canonical' for canonical sweeps)."""
+    return run_tag.lstrip("_") or default
+
+
 # ----------------------------------------------------------------------------
 # Plot
 # ----------------------------------------------------------------------------
 
 def plot_sweep(model_alias: str, n_layers: int,
                agg_by_pii: dict[str, dict[int, PerLayerAggregate]],
-               outcomes: dict[str, Outcome]) -> Path:
+               outcomes: dict[str, Outcome],
+               bucket_tag: str = "") -> Path:
     import matplotlib.pyplot as plt
 
-    figs_dir = ROOT / "results" / "figs" / "layer_sweep"
+    figs_dir = ROOT / "results" / "figs" / model_alias / "layer_sweep"
     figs_dir.mkdir(parents=True, exist_ok=True)
 
     pii_run = list(outcomes.keys())
@@ -365,8 +401,8 @@ def plot_sweep(model_alias: str, n_layers: int,
     axes[0].set_ylabel("OOD drop rate (target-type entities suppressed)")
     fig.suptitle(f"Layer sweep — {model_alias}  (α={ALPHA}, n={N_PROMPTS_PER_SEED}/seed × 3 seeds)")
     fig.tight_layout()
-    run_tag = _run_tag(pii_run)
-    p = figs_dir / f"drop_by_layer__{model_alias}{run_tag}.png"
+    run_tag = _run_tag(pii_run) + bucket_tag
+    p = figs_dir / f"drop_by_layer__{_result_filename(run_tag)}.png"
     add_interpretation(fig, caption_for(p.name) or "")
     fig.savefig(p, dpi=120)
     import matplotlib.pyplot as _plt
@@ -382,10 +418,12 @@ def render_report(
     alias: str, hf_id: str, n_layers: int,
     pool_sizes: dict, seed_results_by_pii: dict, agg_by_pii: dict,
     peaks_by_pii: dict, outcomes: dict, fig_path: Path,
+    bucket_tag: str = "",
 ) -> None:
     pii_run = list(outcomes.keys())
-    run_tag = _run_tag(pii_run)
-    out_md = ROOT / "results" / f"layer_sweep__{alias}{run_tag}.md"
+    run_tag = _run_tag(pii_run) + bucket_tag
+    out_md = ROOT / "results" / alias / "layer_sweep" / f"{_result_filename(run_tag)}.md"
+    out_md.parent.mkdir(parents=True, exist_ok=True)
 
     if frozenset(pii_run) == _CANONICAL_PII_SET:
         title_tag = "Phase 2.1"
@@ -503,6 +541,21 @@ def main() -> int:
              "Use 'names' alone to skip the addresses sweep when only the names "
              "depth-band hypothesis is being tested.",
     )
+    ap.add_argument(
+        "--variant", default=None,
+        help="Override the corpus variant from PII_SPECS (e.g. v0_minimal, "
+             "v1_rich, v2_noisy, v1_multipronoun). Default: per-PII spec.",
+    )
+    ap.add_argument(
+        "--method", default=None,
+        help="Override the anonymisation method from PII_SPECS (pronoun, "
+             "placeholder, synthetic, multi_pronoun). Default: per-PII spec.",
+    )
+    ap.add_argument(
+        "--disentanglement", default="pii_varying",
+        choices=["pii_varying", "pii_fixed"],
+        help="Disentanglement mode of the vector bucket (default: pii_varying).",
+    )
     args = ap.parse_args()
     pii_types_to_run = tuple(p.strip() for p in args.pii_types.split(",") if p.strip())
     for pt in pii_types_to_run:
@@ -551,7 +604,11 @@ def main() -> int:
             )
             return 2
         pool_sizes[pii_type] = len(pool)
-        drops = compute_pool_drops(pii_type, model, tok, analyzer, pool, n_layers, alias, device, dtype)
+        drops = compute_pool_drops(
+            pii_type, model, tok, analyzer, pool, n_layers, alias, device, dtype,
+            variant=args.variant, method=args.method,
+            disentanglement=args.disentanglement,
+        )
         drops_by_pii[pii_type] = drops
 
         seed_results: dict = {}
@@ -578,8 +635,8 @@ def main() -> int:
     # JSON keys stay backward-compatible with results/outputs/*.json.
     from dataclasses import asdict
 
-    run_tag = _run_tag(pii_types_to_run)
-    out_json = ROOT / "results" / "outputs" / f"layer_sweep__{alias}{run_tag}.json"
+    run_tag = _run_tag(pii_types_to_run) + _bucket_tag(args.variant, args.method, args.disentanglement)
+    out_json = ROOT / "results" / "outputs" / alias / "layer_sweep" / f"{_result_filename(run_tag)}.json"
     out_json.parent.mkdir(parents=True, exist_ok=True)
     serialisable = {
         "alias": alias, "hf_id": hf_id, "n_layers": n_layers, "alpha": ALPHA,
@@ -597,9 +654,11 @@ def main() -> int:
     with out_json.open("w") as f:
         json.dump(serialisable, f, indent=2, default=str)
 
-    fig_path = plot_sweep(alias, n_layers, agg_by_pii, outcomes)
-    render_report(alias, hf_id, n_layers, pool_sizes, seed_results_by_pii, agg_by_pii, peaks_by_pii, outcomes, fig_path)
-    print(f"\nWrote results/layer_sweep__{alias}{run_tag}.md")
+    bucket_tag = _bucket_tag(args.variant, args.method, args.disentanglement)
+    fig_path = plot_sweep(alias, n_layers, agg_by_pii, outcomes, bucket_tag=bucket_tag)
+    render_report(alias, hf_id, n_layers, pool_sizes, seed_results_by_pii,
+                  agg_by_pii, peaks_by_pii, outcomes, fig_path, bucket_tag=bucket_tag)
+    print(f"\nWrote {out_md.relative_to(ROOT)}")
     print(f"Wrote {fig_path.relative_to(ROOT)}")
     print(f"Wrote {out_json.relative_to(ROOT)}")
     return 0

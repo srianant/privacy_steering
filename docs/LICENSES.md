@@ -21,7 +21,6 @@ new release; HF metadata can change between minor revisions.
 | `Qwen/Qwen3-8B-Base` | `qwen-3-8b` | **Apache 2.0** | ❌ | Permissive; commercial + research + redistribution + modification all permitted with license-notice retention. Confirmed against the on-disk README frontmatter (`license: apache-2.0`). |
 
 **Retired aliases** (no longer downloaded by the runner):
-- `Qwen/Qwen2.5-7B` — Apache 2.0 (also permissive). Cached locally at 14 GB; can be removed any time.
 - `mistralai/Mistral-7B-v0.3` — Apache 2.0.
 - `meta-llama/Llama-3-8B`, `meta-llama/Meta-Llama-Guard-2-8B`, `deepseek-ai/DeepSeek-R1-Distill-Qwen-32B` — pre-cached from prior sessions; not used by current Phase 2.1 plan.
 

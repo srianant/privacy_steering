@@ -31,7 +31,7 @@ from core.fig_utils import add_interpretation, caption_for
 from _root import find_project_root  # noqa: E402
 ROOT = find_project_root()
 VEC_DIR = ROOT / "vectors" / "privacy"
-OUT_DIR = ROOT / "results" / "figs"
+OUT_DIR = ROOT / "results" / "figs" / "llama-3-2-1b"
 
 PII_TYPES = ("names", "addresses", "phones")
 METHODS = ("pronoun", "placeholder", "synthetic")

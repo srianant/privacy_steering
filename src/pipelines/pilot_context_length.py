@@ -35,7 +35,7 @@ VEC_DIR = ROOT / "vectors" / "privacy"
 ACT_CACHE = ROOT / "vectors" / "_activation_cache"
 PRIVACY_DIR = ROOT / "data" / "contrastive_pairs"
 CLINICAL_PATH = ROOT / "data" / "ood_test" / "synthetic_clinical" / "notes_v2_noisy.jsonl"
-OUT_REPORT = ROOT / "results" / "pilot_context_length_ablation.md"
+OUT_REPORT = ROOT / "results" / "llama-3-2-1b" / "eval" / "pilot_context_length.md"
 
 TARGET_LAYER = 12
 ALL_LAYERS = [4, 8, 10, 12, 14]
@@ -72,7 +72,7 @@ def load_vector(pii_type: str, method: str, layer: int, variant: str, norm: str 
 
 # ---------- Measurement 1: M5 Spearman ρ ----------
 
-def m5_spearman(texts: list[str], acts_layer: torch.Tensor, max_pairs: int = 2000, seed: int = 0) -> float:
+def compute_spearman(texts: list[str], acts_layer: torch.Tensor, max_pairs: int = 2000, seed: int = 0) -> float:
     tokenised = [t.lower().split() for t in texts]
     bm25 = BM25Okapi(tokenised)
     rng = random.Random(seed)
@@ -244,12 +244,12 @@ def main() -> int:
         v1_pairs = load_pairs(pt, "v1_rich")
         v1_texts = [r["text_sensitive"] for r in v1_pairs]
         v1_sens_acts = load_activations(pt, "sensitive", "v1_rich")
-        v1_rho = m5_spearman(v1_texts, v1_sens_acts[:, TARGET_LAYER, :])
+        v1_rho = compute_spearman(v1_texts, v1_sens_acts[:, TARGET_LAYER, :])
         # v0_minimal
         vm_pairs = load_pairs(pt, "v0_minimal")
         vm_texts = [r["text_sensitive"] for r in vm_pairs]
         vm_sens_acts = load_activations(pt, "sensitive", "v0_minimal")
-        vm_rho = m5_spearman(vm_texts, vm_sens_acts[:, TARGET_LAYER, :])
+        vm_rho = compute_spearman(vm_texts, vm_sens_acts[:, TARGET_LAYER, :])
         m5[pt] = {"v1_rich": v1_rho, "v0_minimal": vm_rho}
         print(f"  {pt}: v1_rich={v1_rho:+.3f}, minimal={vm_rho:+.3f}, Δ={v1_rho - vm_rho:+.3f}")
 

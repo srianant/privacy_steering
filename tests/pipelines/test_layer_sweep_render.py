@@ -62,7 +62,7 @@ def test_render_report_canonical_two_pii(tmp_path, monkeypatch):
 
     monkeypatch.setattr(layer_sweep, "ROOT", tmp_path)
     (tmp_path / "results").mkdir()
-    fig_path = Path("figs/layer_sweep/drop_by_layer__llama-3-2-1b.png")
+    fig_path = Path("figs/llama-3-2-1b/layer_sweep/drop_by_layer__canonical.png")
     layer_sweep.render_report(
         alias="llama-3-2-1b", hf_id="meta-llama/Llama-3.2-1B",
         n_layers=n_layers, pool_sizes=pool_sizes,
@@ -70,7 +70,7 @@ def test_render_report_canonical_two_pii(tmp_path, monkeypatch):
         peaks_by_pii={}, outcomes=outcomes, fig_path=fig_path,
     )
 
-    md = (tmp_path / "results" / "layer_sweep__llama-3-2-1b.md").read_text()
+    md = (tmp_path / "results" / "llama-3-2-1b" / "layer_sweep" / "canonical.md").read_text()
     assert "# Phase 2.1 Layer Sweep — llama-3-2-1b" in md
     assert "L03" in md and "L12" in md
     # Both PII passed → "Both PII transferred" verdict
@@ -95,10 +95,10 @@ def test_render_report_phones_only_uses_phase_1_1_header(tmp_path, monkeypatch):
         n_layers=n_layers, pool_sizes=pool_sizes,
         seed_results_by_pii={}, agg_by_pii=agg_by_pii,
         peaks_by_pii={}, outcomes=outcomes,
-        fig_path=Path("figs/layer_sweep/drop_by_layer__llama-3-2-1b__phones.png"),
+        fig_path=Path("figs/llama-3-2-1b/layer_sweep/drop_by_layer__phones.png"),
     )
 
-    md = (tmp_path / "results" / "layer_sweep__llama-3-2-1b__phones.md").read_text()
+    md = (tmp_path / "results" / "llama-3-2-1b" / "layer_sweep" / "phones.md").read_text()
     assert "Phase 1.1" in md
     # Single-PII path — verdict is the narrow form, not "Both PII transferred"
     assert "Both PII transferred" not in md
@@ -129,10 +129,10 @@ def test_render_report_partial_transfer_verdict(tmp_path, monkeypatch):
         n_layers=n_layers, pool_sizes=pool_sizes,
         seed_results_by_pii={}, agg_by_pii=agg_by_pii,
         peaks_by_pii={}, outcomes=outcomes,
-        fig_path=Path("figs/layer_sweep/drop_by_layer__qwen-3-8b.png"),
+        fig_path=Path("figs/qwen-3-8b/layer_sweep/drop_by_layer__canonical.png"),
     )
 
-    md = (tmp_path / "results" / "layer_sweep__qwen-3-8b.md").read_text()
+    md = (tmp_path / "results" / "qwen-3-8b" / "layer_sweep" / "canonical.md").read_text()
     assert "Partial transfer for qwen-3-8b" in md
     # PII-axis partial outcome label
     assert "B2" in md
@@ -162,10 +162,10 @@ def test_render_report_no_transfer_verdict(tmp_path, monkeypatch):
         n_layers=n_layers, pool_sizes=pool_sizes,
         seed_results_by_pii={}, agg_by_pii=agg_by_pii,
         peaks_by_pii={}, outcomes=outcomes,
-        fig_path=Path("figs/layer_sweep/drop_by_layer__some-model.png"),
+        fig_path=Path("figs/some-model/layer_sweep/drop_by_layer__canonical.png"),
     )
 
-    md = (tmp_path / "results" / "layer_sweep__some-model.md").read_text()
+    md = (tmp_path / "results" / "some-model" / "layer_sweep" / "canonical.md").read_text()
     assert "No transfer for some-model" in md
 
 

@@ -2,11 +2,11 @@
 
 Loads the deployed 1B hybrid recipe end-to-end (Llama-3.2-1B + chanind SAE +
 Presidio + dense vectors) and measures per-PII OOD drop rate on the v1_rich
-+ clinical pool that produced the M3-primary headline numbers
-(`results/diagnostics_m3_primary.md`).
++ clinical pool that produced the per-PII-type config headline numbers
+(`results/llama-3-2-1b/vector_quality_check/per-pii-config.md`).
 
 Assertion: the hybrid composition (all three hooks live simultaneously)
-reproduces the M3-primary single-hook drop rates within tolerance:
+reproduces the per-PII-type config single-hook drop rates within tolerance:
 
     addresses → drop ≥ 0.72    (M3 baseline 0.821, tolerance −0.10)
     names     → drop ≥ 0.62    (M3 baseline 0.717, tolerance −0.10)
@@ -100,6 +100,6 @@ def test_1b_recipe_reproduces_m3_drop(steerer_1b, ood_pool_by_pii, pii_type, bas
     floor = baseline - _REPRO_TOL
     assert drop >= floor, (
         f"[Phase 8.7] {pii_type} hybrid drop = {drop:.3f} < floor {floor:.3f} "
-        f"(M3-primary baseline {baseline} − {_REPRO_TOL} tolerance). "
+        f"(per-PII-type config baseline {baseline} − {_REPRO_TOL} tolerance). "
         f"The deployed 1B recipe regressed."
     )

@@ -2,7 +2,7 @@
 
 Exercises model-free helpers in `pipelines.vector_quality_check`:
 - module imports
-- M3_PRIMARY / M2_HEADLINE recipe shape
+- PER_PII_CONFIG / UNIFORM_CONFIG recipe shape
 - _short_v / _full_run_tag tag generation
 - AI4PRIVACY_LABEL_MAP completeness
 - compute_cos_matrix pair-label structure (no I/O — empty FileNotFound branch)
@@ -20,28 +20,28 @@ def test_module_imports():
     # Public surface that the rest of the tests poke at.
     for name in ("compute_full_one_variant", "compute_cos_matrix",
                  "compute_recipe_cell", "compute_recipe_ood_drop",
-                 "render_full_report", "render_m3_recipe_report",
-                 "M3_PRIMARY", "M2_HEADLINE", "VARIANTS_DEFAULT",
+                 "render_full_report", "render_per_pii_config_report",
+                 "PER_PII_CONFIG", "UNIFORM_CONFIG", "VARIANTS_DEFAULT",
                  "PII_TYPES_DEFAULT"):
         assert hasattr(vqc, name), f"vqc missing public symbol {name}"
 
 
 def test_recipe_shape():
-    from pipelines.vector_quality_check import M2_HEADLINE, M3_PRIMARY
+    from pipelines.vector_quality_check import UNIFORM_CONFIG, PER_PII_CONFIG
 
-    assert set(M2_HEADLINE) == {"names", "addresses", "phones"}
-    assert set(M3_PRIMARY) == {"names", "addresses", "phones"}
-    for pii_type, recipe in M3_PRIMARY.items():
+    assert set(UNIFORM_CONFIG) == {"names", "addresses", "phones"}
+    assert set(PER_PII_CONFIG) == {"names", "addresses", "phones"}
+    for pii_type, recipe in PER_PII_CONFIG.items():
         for required in ("variant", "method", "layer"):
             assert required in recipe, f"M3 {pii_type} missing {required}"
 
 
-def test_m3_recipe_layers_match_lock():
-    """The locked M3 recipe is names L12 / addresses L03 / phones L14 (1B sweep)."""
-    from pipelines.vector_quality_check import M3_PRIMARY
-    assert M3_PRIMARY["names"]["layer"] == 12
-    assert M3_PRIMARY["addresses"]["layer"] == 3
-    assert M3_PRIMARY["phones"]["layer"] == 14
+def test_per_pii_config_layers_match_lock():
+    """The locked per-PII-type config is names L12 / addresses L03 / phones L14 (1B sweep)."""
+    from pipelines.vector_quality_check import PER_PII_CONFIG
+    assert PER_PII_CONFIG["names"]["layer"] == 12
+    assert PER_PII_CONFIG["addresses"]["layer"] == 3
+    assert PER_PII_CONFIG["phones"]["layer"] == 14
 
 
 def test_short_v_canonical():
@@ -119,81 +119,81 @@ def test_compute_cos_matrix_pair_labels_two_variants(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# m3-recipe alias-aware loaders (C1 of the multi-LLM batch)
+# per-pii-config alias-aware loaders (C1 of the multi-LLM batch)
 # ---------------------------------------------------------------------------
 
 
-def test_m2_uniform_layer_75pct_depth():
-    from pipelines.vector_quality_check import _m2_uniform_layer
-    assert _m2_uniform_layer(16) == 12   # 1B: locked manuscript value
-    assert _m2_uniform_layer(32) == 24   # 8B
-    assert _m2_uniform_layer(36) == 27   # Qwen3-8B
+def test_uniform_config_layer_75pct_depth():
+    from pipelines.vector_quality_check import _uniform_config_layer
+    assert _uniform_config_layer(16) == 12   # 1B: locked manuscript value
+    assert _uniform_config_layer(32) == 24   # 8B
+    assert _uniform_config_layer(36) == 27   # Qwen3-8B
 
 
-def test_load_m3_primary_default_matches_locked_constants():
+def test_load_per_pii_config_default_matches_locked_constants():
     from pipelines.vector_quality_check import (
-        load_m3_primary, M3_PRIMARY_LLAMA_3_2_1B,
+        load_per_pii_config, PER_PII_CONFIG_LLAMA_3_2_1B,
     )
-    out = load_m3_primary("llama-3-2-1b")
-    assert out == M3_PRIMARY_LLAMA_3_2_1B
+    out = load_per_pii_config("llama-3-2-1b")
+    assert out == PER_PII_CONFIG_LLAMA_3_2_1B
     assert out["addresses"]["layer"] == 3
     assert out["names"]["layer"] == 12
     assert out["phones"]["layer"] == 14
 
 
-def test_load_m3_primary_non_default_reads_recipe_toml():
+def test_load_per_pii_config_non_default_reads_recipe_toml():
     """Non-default aliases load their dense_caa hooks from
     config/recipes/{alias}.toml. Qwen3-8B has a placeholder addresses hook
     at L05."""
-    from pipelines.vector_quality_check import load_m3_primary
+    from pipelines.vector_quality_check import load_per_pii_config
 
-    out = load_m3_primary("qwen-3-8b")
+    out = load_per_pii_config("qwen-3-8b")
     assert "addresses" in out
     assert out["addresses"]["layer"] == 5
     assert out["addresses"]["variant"] == "v0_minimal"
     assert out["addresses"]["method"] == "pronoun"
 
 
-def test_load_m3_primary_llama_3_1_8b_placeholder():
+def test_load_per_pii_config_llama_3_1_8b_placeholder():
     """Llama-3.1-8B has a placeholder addresses hook at L05 (matches the
     16%-depth predicted band centre on the 32-layer 8B). recipe_status is
     `untested` until the Phase 2.1 sweep lands a clean peak."""
-    from pipelines.vector_quality_check import load_m3_primary
+    from pipelines.vector_quality_check import load_per_pii_config
 
-    out = load_m3_primary("llama-3-1-8b")
+    out = load_per_pii_config("llama-3-1-8b")
     assert "addresses" in out
     assert out["addresses"]["layer"] == 5
     assert out["addresses"]["variant"] == "v0_minimal"
 
 
-def test_load_m3_primary_unknown_alias_raises():
-    from pipelines.vector_quality_check import load_m3_primary
+def test_load_per_pii_config_unknown_alias_raises():
+    from pipelines.vector_quality_check import load_per_pii_config
     import pytest
     with pytest.raises(FileNotFoundError):
-        load_m3_primary("not-a-registered-alias")
+        load_per_pii_config("not-a-registered-alias")
 
 
-def test_load_m2_headline_default_matches_locked():
+def test_load_uniform_config_default_matches_locked():
     from pipelines.vector_quality_check import (
-        load_m2_headline, M2_HEADLINE_LLAMA_3_2_1B,
+        load_uniform_config, UNIFORM_CONFIG_LLAMA_3_2_1B,
     )
-    assert load_m2_headline("llama-3-2-1b", n_layers=16) == M2_HEADLINE_LLAMA_3_2_1B
+    assert load_uniform_config("llama-3-2-1b", n_layers=16) == UNIFORM_CONFIG_LLAMA_3_2_1B
 
 
-def test_load_m2_headline_non_default_uses_75pct_layer():
-    from pipelines.vector_quality_check import load_m2_headline
+def test_load_uniform_config_non_default_uses_75pct_layer():
+    from pipelines.vector_quality_check import load_uniform_config
 
-    m2_8b = load_m2_headline("llama-3-1-8b", n_layers=32)
+    m2_8b = load_uniform_config("llama-3-1-8b", n_layers=32)
     assert all(c["layer"] == 24 for c in m2_8b.values())
     assert m2_8b["names"]["variant"] == "v2_noisy"
     assert m2_8b["addresses"]["variant"] == "v0_minimal"
 
-    m2_qwen = load_m2_headline("qwen-3-8b", n_layers=36)
+    m2_qwen = load_uniform_config("qwen-3-8b", n_layers=36)
     assert all(c["layer"] == 27 for c in m2_qwen.values())
 
 
 def test_hook_recipe_dict_rejects_sae_kind():
-    """m3-recipe head-to-head only handles dense_caa hooks; SAE-ablation
+    """per-pii-config head-to-head only handles dense_caa hooks; SAE-ablation
     hooks should error rather than silently feeding nonsense to
     compute_recipe_cell."""
     from pipelines.vector_quality_check import _hook_recipe_dict

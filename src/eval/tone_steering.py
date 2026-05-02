@@ -38,7 +38,7 @@ MODEL_ID = "meta-llama/Llama-3.2-1B"
 DEVICE = "mps"
 TONE_VEC_DIR = ROOT / "vectors" / "tone"
 PRIV_VEC_DIR = ROOT / "vectors" / "privacy"
-OUT_MD = ROOT / "results" / "tone_steering_eval.md"
+OUT_MD = ROOT / "results" / "llama-3-2-1b" / "eval" / "tone_steering.md"
 FIGS = ROOT / "results" / "figs" / "tone"
 
 TONE_DIMS = ("formality", "politeness", "sentiment")
@@ -175,7 +175,7 @@ def run_tone_shift_eval(model, tok, client, layer: int, alpha: float, n_prompts:
 
 def compute_composability_matrix(layer: int) -> dict:
     """cos(v_tone, v_privacy) for every tone × privacy pair at the given layer, norm variant.
-    Privacy vectors: use the per-PII-type M3 primary (v2_noisy for names, v0_minimal for
+    Privacy vectors: use the per-PII-type per-PII-type config (v2_noisy for names, v0_minimal for
     addresses and phones). Pronoun method."""
     primary_variant = {"names": "v2_noisy", "addresses": "v0_minimal", "phones": "v0_minimal"}
     out: dict = {}
@@ -267,7 +267,7 @@ def render_report(results: dict, comp: dict, layer: int, alpha: float) -> None:
         lines.append(f"| {dim} | " + " | ".join(row) + " |")
     lines.append("")
     variant_notes = ", ".join(f"{pt}={comp[(TONE_DIMS[0], pt)]['variant']}" for pt in PII_TYPES)
-    lines.append(f"Privacy vectors use the M3 primary per PII type: {variant_notes}.")
+    lines.append(f"Privacy vectors use the per-PII-type config per PII type: {variant_notes}.")
     lines.append("")
 
     # Verdict

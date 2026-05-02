@@ -2,7 +2,7 @@
 
 Phase 9 of the src/ structure refactor consolidated three near-duplicate scripts:
   - sae_umap.py            (SAE decoder UMAP + per-PII pronoun probe overlay)
-  - hybrid_umap.py         (SAE decoder UMAP + M3-recipe overlay)
+  - hybrid_umap.py         (SAE decoder UMAP + per-PII-type config overlay)
   - embed_tokens_umap.py   (token-embedding UMAP + max-activating-context tokens)
 
 The three differ in what the *background* dots are (SAE decoder rows vs the
@@ -49,8 +49,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from core.fig_utils import add_interpretation, caption_for  # noqa: E402
 
-PROBE_DIR = ROOT / "results" / "sae_probe"
-OUT_DIR = ROOT / "results" / "figs" / "sae"
+PROBE_DIR = ROOT / "results" / "llama-3-2-1b" / "sae" / "probe"
+OUT_DIR = ROOT / "results" / "figs" / "llama-3-2-1b" / "sae"
 
 MODEL_ID = "meta-llama/Llama-3.2-1B"
 SAE_RELEASE = "chanind/sae-llama-3.2-1b-topk-res"
@@ -222,7 +222,7 @@ def plot_hybrid_variant(layer: int, n_neighbors: int, min_dist: float) -> Path:
     out_path = OUT_DIR / f"hybrid_umap_L{layer:02d}.png"
     _save(fig, ax, out_path, d_sae,
           f"SAE feature atlas (chanind topk-res, L{layer:02d}) — "
-          f"{hook_label}; M3 hybrid overlay ({d_sae:,} decoder rows)")
+          f"{hook_label}; per-PII-type hybrid config overlay ({d_sae:,} decoder rows)")
     return out_path
 
 

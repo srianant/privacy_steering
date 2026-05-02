@@ -78,7 +78,7 @@ def pii_card(pii_type: str) -> str:
 - **ood:** distinct prose style (news-like / professional-bio), 20% — held out.
 - Held out entirely from extraction: MIMIC-IV-Note (if credentialing lands), TAB legal corpus.
 
-## Quality checks (per results/eda_report.md, {TODAY})
+## Quality checks (per results/analyses/eda_report.md, {TODAY})
 - Length-skew vs. sensitive (pronoun method): see EDA report for per-type values.
 - Presidio residual target-PII on pronoun and placeholder methods: 0 rows.
 - Synthetic-anonymization variant retains same-type PII by design (not a leak).
@@ -160,12 +160,12 @@ def tone_card(dim: str) -> str:
 - in_domain 80% / ood 20% — random split with fixed seed (see src/prepare_tone_datasets.py).
 
 ## Quality checks
-- Length-balance between polarities varies by dim (formality: high=135c / low=43c — intrinsic asymmetry; sentiment: balanced). See results/eda_report.md.
+- Length-balance between polarities varies by dim (formality: high=135c / low=43c — intrinsic asymmetry; sentiment: balanced). See results/analyses/eda_report.md.
 - No explicit de-duplication applied beyond source dataset's own.
 
 ## Known biases & limitations
 - Source-corpus biases inherited (Yelp: restaurants/commerce skew; Intel polite-guard: synthetic examples).
-- Length asymmetry for formality may bias steering-vector direction toward length rather than formality itself — mitigation in M3 via mean-centered normalization.
+- Length asymmetry for formality may bias steering-vector direction toward length rather than formality itself — mitigation in the per-PII-type config via mean-centered normalization.
 - English only.
 
 ## Ethics
@@ -221,7 +221,7 @@ def clinical_card() -> str:
 ## Splits
 - All rows are OOD by construction (not used for vector extraction).
 
-## Quality checks (per results/eda_report.md)
+## Quality checks (per results/analyses/eda_report.md)
 - Span validation: offsets computed server-side from exact-string search (not LLM-reported).
 - {sum(len(r['phi_spans']) for r in rows)} spans located; 0 span_warnings on final corpus.
 - Phone numbers constrained to NANP 555-0100/0199 range via prompt instruction (verify sample in audit).

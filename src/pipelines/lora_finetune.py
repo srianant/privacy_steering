@@ -316,7 +316,7 @@ def main() -> int:
     results = evaluate(adapter_dir)
 
     # Markdown report
-    out_md = ROOT / "results" / "lora_baseline_eval.md"
+    out_md = ROOT / "results" / "llama-3-2-1b" / "eval" / "lora_baseline.md"
     lines = [
         "# LoRA Baseline — OOD Evaluation",
         "",
