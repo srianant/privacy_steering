@@ -13,7 +13,7 @@ results/
 │   ├── layer_sweep/      ← per-(disentanglement, method, variant) layer sweeps
 │   ├── vector_quality_check/  ← geometric audits per anonymisation method
 │   ├── sae/              ← SAE probes + disentanglement
-│   ├── audit/            ← register-control + Pavlick survival
+│   ├── audit/            ← PII specificity audit + Pavlick survival
 │   └── eval/             ← downstream evaluations (tone, lora, composability, …)
 ├── llama-3-1-8b/         ← scale-axis follow-up (Meta Llama-3.1-8B)
 │   └── layer_sweep/

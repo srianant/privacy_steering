@@ -194,12 +194,13 @@ CAPTIONS: dict[str, str] = {
         "type projected from its own per-PII-type config corpus, matching the deployed steering "
         "path. Compare against sae_umap_L12.png (same layer, uniform v1_rich overlay)."
     ),
-    # register_control/
-    "drop_rate_by_layer_register_compare.png": (
-        "Phase 0.5 register-control test for addresses. Navy = v_addr extracted from "
-        "v0_minimal (formal-register prompt, deployed). Red = v_addr extracted from v1_rich "
-        "(casual-register prompt, control). Same OOD prompt set. Coincident peaks ⇒ "
-        "register-robust; divergent peaks ⇒ L03 finding is partly register artifact."
+    # audit/pii_specificity
+    "drop_rate_by_corpus_style.png": (
+        "PII specificity audit for addresses. Navy = v_addr extracted from "
+        "v0_minimal (formal-style prompt, deployed). Red = v_addr extracted from v1_rich "
+        "(casual-style prompt, control). Same OOD prompt set. Coincident peaks ⇒ "
+        "PII-specific (style-robust); divergent peaks ⇒ deployed-layer finding is "
+        "partly a writing-style artifact."
     ),
     # audit/
     "tone_pii_density.png": (
@@ -236,7 +237,7 @@ CAPTIONS: dict[str, str] = {
     "tone_shift.png": (
         "Mean shift in LLM-judge score (1–5 Likert, steered − vanilla) per (tone_dim, "
         "direction). 'High' should be positive, 'low' negative. Magnitude ≥ 0.5 ≈ "
-        "perceptibly different register."
+        "perceptibly different writing style."
     ),
     "composability_matrix.png": (
         "Cosine between each tone vector and each privacy vector at L12. Near-0 = "

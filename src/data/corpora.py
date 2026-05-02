@@ -72,7 +72,7 @@ def privacy_buckets(variant: str = "v1_rich") -> dict:
 def collect_prompts(pii_type: str, n_ood: int = 20, n_clinical: int = 12) -> list[str]:
     """OOD prompts for a PII type — pronoun-method v1_rich + clinical-with-PHI.
 
-    Used by the legacy single-seed layer-sweep path (register_control_layer_sweep,
+    Used by the legacy single-seed layer-sweep path (audit.pii_specificity,
     historical layer_sweep_structural). Newer multi-seed sweeps in
     pipelines/layer_sweep.py use a richer collector (collect_pool) that
     target-filters via Presidio and supports `--pool-cap`.

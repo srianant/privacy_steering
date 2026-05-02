@@ -53,7 +53,7 @@
 - Synthetic names skew Western/English surnames (generator bias).
 - Addresses are US-only NANP format.
 - Phone numbers restricted to 555-0100/0199 NANP fiction range.
-- Conversational generation domain → narrow register; may not transfer to clinical/legal without domain steering.
+- Conversational generation domain → narrow writing style; may not transfer to clinical/legal without domain steering.
 - Single generator family (Claude sonnet-4-5) → stylistic homogeneity.
 
 ## Ethics

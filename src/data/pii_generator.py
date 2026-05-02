@@ -52,7 +52,7 @@ def build_prompt(pii_type: str, n: int, disent: str, split: str, fixed_pii: str 
     """Format the per-type generation prompt. Constraints (555-range phones,
     synthetic-only, JSON-only output) are baked in.
 
-    context controls sentence length and register:
+    context controls sentence length and writing style:
       'rich' (default) — 8-25 words, conversational; the v1_rich corpus style.
       'minimal'        — 5-10 words, neutral/formal; roadmap-sketch style, for
                          the v0_minimal pilot (see project_plan/M2_pilot_context_length.md).
@@ -82,10 +82,10 @@ def build_prompt(pii_type: str, n: int, disent: str, split: str, fixed_pii: str 
             )
 
     if context == "minimal":
-        # Roadmap §3.2.2 sketch register: 5-10 words, neutral/formal, single clause,
+        # Roadmap §3.2.2 sketch style: 5-10 words, neutral/formal, single clause,
         # PII span dominates the sentence's information content.
         domain_hint = (
-            "Neutral/formal register. Short, clipped sentences — no casual markers, no discourse particles, "
+            "Neutral/formal style. Short, clipped sentences — no casual markers, no discourse particles, "
             "no temporal context, no social framing. Single clause. PII span occupies most of the sentence. "
             'Model examples: "Dr. Sarah Chen reviewed the case." / "She lives at 142 Oak St, Austin TX." / '
             '"Call me at 415-555-0172."'

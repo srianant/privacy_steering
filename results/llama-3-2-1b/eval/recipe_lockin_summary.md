@@ -108,12 +108,12 @@ shift = 0.47. Directions are right for politeness/high (+0.47) and
 sentiment/high (+0.40) but essentially zero for formality/high. The "low"
 direction for every dim is flat (+0.07 to +0.33, with formality/low even
 pointing the wrong way on a small sample). Qualitatively the politeness
-and sentiment steering does shift register ("I can confirm the project is
+and sentiment steering does shift writing style ("I can confirm the project is
 on track" vs "I am very disappointed") — just weakly on the judge.
 
 ![Tone shift](../../figs/llama-3-2-1b/tone/tone_shift.png)
 
-*Reading: mean shift in LLM-judge score (1–5 Likert, steered − vanilla) per (tone_dim, direction). A working tone vector shows positive shift for "high" and negative for "low"; magnitude ≥ 0.5 ≈ perceptibly different register.*
+*Reading: mean shift in LLM-judge score (1–5 Likert, steered − vanilla) per (tone_dim, direction). A working tone vector shows positive shift for "high" and negative for "low"; magnitude ≥ 0.5 ≈ perceptibly different writing style.*
 
 **Result 2 — tone and privacy directions are not orthogonal.**
 
@@ -123,7 +123,7 @@ on track" vs "I am very disappointed") — just weakly on the judge.
 | politeness | +0.67 | +0.77 | +0.76 |
 | sentiment | +0.52 | +0.52 | +0.51 |
 
-The formality direction is essentially **parallel** to the address and phone privacy vectors at L12 (cos = 0.99). This is a significant RQ3 finding: compositional (privacy + tone) steering at the same layer will exhibit heavy interference, because the two vectors are not in independent subspaces. The high cosine is also consistent with the SAE / M6 evidence that the dense address/phone vectors at L12 encode register/style rather than a clean PII concept — so of course they overlap with a style vector.
+The formality direction is essentially **parallel** to the address and phone privacy vectors at L12 (cos = 0.99). This is a significant RQ3 finding: compositional (privacy + tone) steering at the same layer will exhibit heavy interference, because the two vectors are not in independent subspaces. The high cosine is also consistent with the SAE / M6 evidence that the dense address/phone vectors at L12 encode writing style rather than a clean PII concept — so of course they overlap with a style vector.
 
 ![Composability matrix](../../figs/llama-3-2-1b/tone/composability_matrix.png)
 

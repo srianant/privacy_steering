@@ -52,7 +52,7 @@ src/                         package directory; subpackages and shared helpers
   data/                        corpus loaders + generators
   metrics/                     M1–M6 + repetition / leakage helpers
   pipelines/                   layer_sweep, vector_quality_check, hybrid_steer, ...
-  audit/                       corpus_audit, pavlick_survival, register_control
+  audit/                       corpus_audit, pavlick_survival, pii_specificity
   eval/                        baselines, names_rework, tone_steering, composability
   sae/                         probe, feature_ablation, umap_atlas, disentanglement_figs
   viz/                         pure plotting (vector_viz, architecture_diagram)
@@ -62,7 +62,7 @@ notebooks/                   runners.ipynb (active); _archived/ holds per-script
                              notebooks frozen for reproducibility audit
 config/                      model.toml + llm.toml + recipes/<alias>.toml
 results/                     reports + figures (figs/{vector_quality_check,layer_sweep,
-                             sae,tone_alpha_sweep,register_control,orthogonalization,...})
+                             sae,tone_alpha_sweep,audit,orthogonalization,...})
 docs/                        architecture, manuscript drafts, data cards
 data/                        generated contrastive pairs + OOD clinical notes
 vectors/                     steering vectors (LFS-tracked); activation cache gitignored

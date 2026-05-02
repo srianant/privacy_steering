@@ -5,7 +5,7 @@ Phase 6 of the src/ structure refactor consolidated three previous scripts:
   - phones_layer_resweep.py   (Phase 1.1 multi-seed phones, 1B)
   - layer_sweep_multi_llm.py  (Phase 2.1 multi-seed multi-LLM addresses + names)
 
-Pre-registered protocol locked in `audit/committed_criteria.md`:
+Committed protocol locked in `audit/committed_criteria.md`:
   §A — phones-only sweep on 1B (Phase 1.1 outcome A3 fired)
   §B — addresses + names recipe transferability across LLMs
 

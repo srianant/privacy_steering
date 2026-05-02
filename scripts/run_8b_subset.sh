@@ -49,7 +49,7 @@
 #   2. 5-bucket layer sweeps above
 #   3. vqc per-pii-config (~5 min) — recipe-lockin protocol per model
 #   4. hybrid_steer smoke (~5 min) — deployed-recipe end-to-end
-#   5. audit.register_control (~30 min) — register-confound robustness
+#   5. audit.pii_specificity (~30 min) — corpus-style robustness of the addresses recipe
 #   6. sae.probe (deployed-layer cells per PII) — interpretability
 #   7. eval.baselines (5-baseline × 3 PII × n=30) — per-model §4 table
 #
@@ -244,13 +244,13 @@ run_alias() {
   fi
 
   # ----------------------------------------------------------------
-  # P3 — audit.register_control (~30 min)
+  # P3 — audit.pii_specificity (~30 min)
   # ----------------------------------------------------------------
-  md="results/${alias}/audit/register_control_addresses.md"
+  md="results/${alias}/audit/pii_specificity_addresses.md"
   if gate "$md"; then
-    run "P3 [$alias] audit.register_control" \
-      "logs/register_control_${alias}.log" \
-      python -m audit.register_control --model "$alias"
+    run "P3 [$alias] audit.pii_specificity" \
+      "logs/pii_specificity_${alias}.log" \
+      python -m audit.pii_specificity --model "$alias"
   fi
 
   # ----------------------------------------------------------------

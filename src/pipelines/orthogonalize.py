@@ -6,7 +6,7 @@ v_address_L03) = 0.99 and cos(v_formality_L12, v_names_L12) = 0.79. If these
 collisions are *purely geometric*, projecting the privacy vector onto the null
 space of the tone direction should preserve PII suppression while restoring
 clean tone steering. If suppression collapses, the L12 privacy "concept" is
-itself partly a register direction at 1B parameters — a concept-superposition
+itself partly a style direction at 1B parameters — a concept-superposition
 finding that supplants Steps 1-4 of the tone-tuning plan.
 
 Two modes both run:

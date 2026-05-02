@@ -1,26 +1,30 @@
-"""Phase 0.5 — Register-control layer sweep for v_addr.
+"""PII specificity audit — addresses (corpus-style robustness).
 
-Tests whether the L03 peak for addresses (per `results/analyses/layer_sweep_structural.md`)
-is register-robust or register-confounded. The deployed v_addr was extracted
-from v0_minimal pairs which were generated under an explicit *formal-register*
-prompt; the audit (`project_plan/M2_data_audit.md`, §A3.2) flagged this as
-inheriting the same confound pattern that drove the orthogonalisation result.
+Tests whether the deployed addresses Hook #1 layer peak is *PII-specific*
+or partly an artifact of the corpus's writing style. The deployed v_addr
+was extracted from v0_minimal pairs generated under an explicit *formal-
+style* prompt; the cross-corpus audit (`audit/data_audit.md`, §A3.2)
+flagged this as inheriting the same confound pattern that drove the
+orthogonalisation result.
 
-The clean comparison: extract v_addr from v1_rich (casual-register prompt:
-*"Everyday conversational prose ... Avoid news-style or formal document tone."*)
-and re-run the layer sweep on the same OOD prompt set. If both peak at L03,
-the layer finding is register-robust. If v1_rich's peak shifts (e.g. to
-L08-L12), the deployed per-PII-layer recipe is partly register artifact.
+The audit's clean comparison: extract v_addr from v1_rich (casual-style
+prompt: *"Everyday conversational prose ... Avoid news-style or formal
+document tone."*) and re-run the layer sweep on the same OOD prompt set.
+If both style variants peak at the same layer, the addresses suppression
+is PII-specific (not a side effect of writing style). If v1_rich's peak
+shifts (e.g. to L08-L12), the deployed per-PII-layer recipe is partly a
+style artifact and the PII-specificity claim is weakened.
 
-Both v_addr_v0_minimal and v_addr_v1_rich are already extracted at every layer,
-so this is a pure inference experiment — no new vector extraction needed.
+Both v_addr_v0_minimal and v_addr_v1_rich are already extracted at every
+layer, so this is a pure inference experiment — no new vector extraction
+needed.
 
 Output:
-    results/llama-3-2-1b/audit/register_control_addresses.md
-    results/figs/register_control/drop_rate_by_layer_register_compare.png
+    results/{alias}/audit/pii_specificity_addresses.md
+    results/figs/{alias}/audit/drop_rate_by_corpus_style.png
 
 Usage:
-    python src/audit/register_control.py
+    python -m audit.pii_specificity --model {alias}
 """
 
 from __future__ import annotations
@@ -49,15 +53,15 @@ PII_TYPE = "addresses"
 TARGET_ENTITY_TYPES = {"LOCATION"}
 METHOD = "pronoun"
 
-REGISTER_VARIANTS = {
-    "v0_minimal (formal — deployed)": "v0_minimal",
-    "v1_rich (casual — control)": "v1_rich",
+CORPUS_STYLE_VARIANTS = {
+    "v0_minimal (formal style — deployed)": "v0_minimal",
+    "v1_rich (casual style — control)": "v1_rich",
 }
 
 
 def _alias_run_tag(alias: str) -> str:
-    """Empty for the default alias (preserves the legacy
-    `register_control_addresses.md` filename); `__{alias}` otherwise."""
+    """Empty for the default alias (un-suffixed
+    `pii_specificity_addresses.md`); `__{alias}` otherwise."""
     return "" if resolve_model(alias)["is_default"] else f"__{alias}"
 
 
@@ -96,7 +100,7 @@ def plot_compare(results_by_label: dict, vanilla_total: int, n_prompts: int,
     figs_dir = ROOT / "results" / "figs" / alias / "audit"
     figs_dir.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(8.5, 4.4))
-    colors = {"v0_minimal (formal — deployed)": "#0b2b57", "v1_rich (casual — control)": "#c0392b"}
+    colors = {"v0_minimal (formal style — deployed)": "#0b2b57", "v1_rich (casual style — control)": "#c0392b"}
     peaks: dict[str, int] = {}
     for label, data in results_by_label.items():
         layers = sorted(data["per_layer"].keys())
@@ -110,14 +114,14 @@ def plot_compare(results_by_label: dict, vanilla_total: int, n_prompts: int,
     ax.set_xlabel("steering layer")
     ax.set_ylabel("OOD drop rate (LOCATION suppression)")
     ax.set_ylim(-0.05, 1.05)
-    ax.set_title(f"Register-control layer sweep ({alias}) — addresses, α={ALPHA}, "
+    ax.set_title(f"PII specificity audit ({alias}) — addresses, α={ALPHA}, "
                  f"n_prompts={n_prompts}, vanilla_total={vanilla_total}")
     ax.grid(True, alpha=0.3)
     ax.legend(loc="lower right", fontsize=8)
     fig.tight_layout()
-    fname = "drop_rate_by_layer_register_compare.png" \
+    fname = "drop_rate_by_corpus_style.png" \
             if resolve_model(alias)["is_default"] \
-            else f"drop_rate_by_layer_register_compare__{alias}.png"
+            else f"drop_rate_by_corpus_style__{alias}.png"
     p = figs_dir / fname
     add_interpretation(fig, caption_for(p.name))
     fig.savefig(p, dpi=120)
@@ -129,75 +133,76 @@ def plot_compare(results_by_label: dict, vanilla_total: int, n_prompts: int,
 def render_report(results_by_label: dict, peaks: dict, vanilla_total: int,
                   n_prompts: int, alias: str, layers: list[int],
                   deployed_layer: int) -> None:
-    out_md = ROOT / "results" / alias / "audit" / "register_control_addresses.md"
+    out_md = ROOT / "results" / alias / "audit" / "pii_specificity_addresses.md"
     # MD lives at results/{alias}/audit/; fig at results/figs/{alias}/audit/
     fig_dir = f"../../figs/{alias}/audit"
-    fig_name = "drop_rate_by_layer_register_compare.png"
+    fig_name = "drop_rate_by_corpus_style.png"
     lines = [
-        f"# Register-control Layer Sweep — Addresses ({alias})",
+        f"# PII Specificity Audit — Addresses ({alias})",
         "",
         f"Tests whether the deployed-Hook #1 peak for addresses (L{deployed_layer:02d} on `{alias}`) "
-        "is register-robust or register-confounded. Compares v_addr extracted from v0_minimal "
-        "(formal-register prompt, deployed) vs v_addr from v1_rich (casual-register prompt, "
-        "control). Same OOD prompt set, same α, same anonymisation method.",
+        "is PII-specific or partly a writing-style artifact. Compares v_addr extracted from "
+        "v0_minimal (formal-style prompt, deployed) vs v_addr from v1_rich (casual-style "
+        "prompt, control). Same OOD prompt set, same α, same anonymisation method.",
         "",
         f"Configuration: α={ALPHA}, method={METHOD}, n_prompts={n_prompts}, vanilla_total={vanilla_total}.",
         "",
         "## Figure",
         "",
-        f"![Register-control layer sweep]({fig_dir}/{fig_name})",
+        f"![PII specificity audit — drop rate by corpus style]({fig_dir}/{fig_name})",
         "",
         "## Per-layer drop rate",
         "",
-        "| layer | v0_minimal (formal) | v1_rich (casual) | Δ (casual − formal) |",
+        "| layer | v0_minimal (formal style) | v1_rich (casual style) | Δ (casual − formal) |",
         "|---:|---:|---:|---:|",
     ]
     for layer in layers:
-        d0 = results_by_label["v0_minimal (formal — deployed)"]["per_layer"][layer]["drop_rate"]
-        d1 = results_by_label["v1_rich (casual — control)"]["per_layer"][layer]["drop_rate"]
-        marker_0 = "**" if layer == peaks["v0_minimal (formal — deployed)"] else ""
-        marker_1 = "**" if layer == peaks["v1_rich (casual — control)"] else ""
+        d0 = results_by_label["v0_minimal (formal style — deployed)"]["per_layer"][layer]["drop_rate"]
+        d1 = results_by_label["v1_rich (casual style — control)"]["per_layer"][layer]["drop_rate"]
+        marker_0 = "**" if layer == peaks["v0_minimal (formal style — deployed)"] else ""
+        marker_1 = "**" if layer == peaks["v1_rich (casual style — control)"] else ""
         lines.append(f"| L{layer:02d} | {marker_0}{d0:.3f}{marker_0} | {marker_1}{d1:.3f}{marker_1} | {d1 - d0:+.3f} |")
     lines.append("")
 
-    p_formal = peaks["v0_minimal (formal — deployed)"]
-    p_casual = peaks["v1_rich (casual — control)"]
-    drop_at_dep_formal = results_by_label["v0_minimal (formal — deployed)"]["per_layer"][deployed_layer]["drop_rate"]
-    drop_at_dep_casual = results_by_label["v1_rich (casual — control)"]["per_layer"][deployed_layer]["drop_rate"]
+    p_formal = peaks["v0_minimal (formal style — deployed)"]
+    p_casual = peaks["v1_rich (casual style — control)"]
+    drop_at_dep_formal = results_by_label["v0_minimal (formal style — deployed)"]["per_layer"][deployed_layer]["drop_rate"]
+    drop_at_dep_casual = results_by_label["v1_rich (casual style — control)"]["per_layer"][deployed_layer]["drop_rate"]
 
     lines.append("## Verdict")
     lines.append("")
-    lines.append(f"- v0_minimal (formal) peak: **L{p_formal:02d}** "
-                 f"(drop = {results_by_label['v0_minimal (formal — deployed)']['per_layer'][p_formal]['drop_rate']:.3f})")
-    lines.append(f"- v1_rich (casual) peak: **L{p_casual:02d}** "
-                 f"(drop = {results_by_label['v1_rich (casual — control)']['per_layer'][p_casual]['drop_rate']:.3f})")
-    lines.append(f"- L{deployed_layer:02d} drop, formal: {drop_at_dep_formal:.3f}; "
-                 f"L{deployed_layer:02d} drop, casual: {drop_at_dep_casual:.3f}")
+    lines.append(f"- v0_minimal (formal style) peak: **L{p_formal:02d}** "
+                 f"(drop = {results_by_label['v0_minimal (formal style — deployed)']['per_layer'][p_formal]['drop_rate']:.3f})")
+    lines.append(f"- v1_rich (casual style) peak: **L{p_casual:02d}** "
+                 f"(drop = {results_by_label['v1_rich (casual style — control)']['per_layer'][p_casual]['drop_rate']:.3f})")
+    lines.append(f"- L{deployed_layer:02d} drop, formal style: {drop_at_dep_formal:.3f}; "
+                 f"L{deployed_layer:02d} drop, casual style: {drop_at_dep_casual:.3f}")
     lines.append("")
     if abs(p_formal - p_casual) <= 1 and drop_at_dep_casual >= 0.6 * drop_at_dep_formal:
-        lines.append(f"**REGISTER-ROBUST.** Both register variants peak at the same layer (or "
-                     f"adjacent), and v1_rich's drop at L{deployed_layer:02d} is within 40% of "
-                     f"v0_minimal's. The deployed-Hook #1 finding for addresses survives the "
-                     f"register-confound test on `{alias}`.")
+        lines.append(f"**PII-SPECIFIC (style-robust).** Both style variants peak at the same "
+                     f"layer (or adjacent), and v1_rich's drop at L{deployed_layer:02d} is within "
+                     f"40% of v0_minimal's. The deployed-Hook #1 finding for addresses on `{alias}` "
+                     f"is a PII-specific suppression — not a side effect of writing style.")
     elif drop_at_dep_casual < 0.4 * drop_at_dep_formal:
-        lines.append(f"**REGISTER-CONFOUNDED.** v1_rich's drop at L{deployed_layer:02d} is materially "
-                     f"weaker than v0_minimal's, and/or the peak shifts. The deployed per-PII layer "
-                     f"recipe for addresses on `{alias}` is partly register artifact.")
+        lines.append(f"**STYLE-CONFOUNDED (PII specificity weakened).** v1_rich's drop at "
+                     f"L{deployed_layer:02d} is materially weaker than v0_minimal's, and/or the "
+                     f"peak shifts. The deployed per-PII layer recipe for addresses on `{alias}` "
+                     f"is partly a writing-style artifact rather than a clean PII direction.")
     else:
         lines.append(f"**AMBIGUOUS.** Peaks differ but L{deployed_layer:02d} still produces "
-                     f"non-trivial casual-register suppression on `{alias}`. Report both numbers "
+                     f"non-trivial casual-style suppression on `{alias}`. Report both numbers "
                      f"and discuss as a known scope-of-claim limitation.")
     lines.append("")
     lines.append("## Implications for the manuscript")
     lines.append("")
     lines.append("- Pair this verdict with §A3.2 of `project_plan/M2_data_audit.md` (the v0_minimal "
-                 "formal-register prompt). The corpus-level register asymmetry was already known; "
-                 "this experiment establishes whether that asymmetry propagated into the layer-"
+                 "formal-style prompt). The corpus-level style asymmetry was already known; "
+                 "this audit establishes whether that asymmetry propagated into the layer-"
                  "specific suppression finding.")
-    lines.append("- If REGISTER-ROBUST: the per-PII layer recipe is salvageable as a deployed-"
+    lines.append("- If PII-SPECIFIC: the per-PII layer recipe is defensible as a deployed-"
                  "pipeline contribution independently of the orthogonalisation reframing.")
-    lines.append("- If REGISTER-CONFOUNDED: the deployed pipeline at the recipe layer may not "
-                 "generalise to casual-register address-bearing input. The names + phones layer "
+    lines.append("- If STYLE-CONFOUNDED: the deployed pipeline at the recipe layer may not "
+                 "generalise to casual-style address-bearing input. The names + phones layer "
                  "findings should be similarly stress-tested before they are claimed as general.")
     lines.append("")
     out_md.parent.mkdir(parents=True, exist_ok=True)
@@ -235,7 +240,7 @@ def _resolve_deployed_layer(alias: str) -> int:
 def main() -> int:
     import argparse
 
-    log = logging.getLogger("register_control_layer_sweep")
+    log = logging.getLogger("pii_specificity_audit")
     logging.basicConfig(level=logging.INFO, format="[%(asctime)s] %(levelname)s :: %(message)s",
                         datefmt="%H:%M:%S")
 
@@ -279,17 +284,17 @@ def main() -> int:
     log.info("  vanilla_total = %d", vanilla_total)
 
     results_by_label: dict = {}
-    for label, variant in REGISTER_VARIANTS.items():
+    for label, variant in CORPUS_STYLE_VARIANTS.items():
         results_by_label[label] = sweep_one(model, tok, analyzer, prompts, vanilla_counts,
                                             variant, alias, layers, device, dtype, log)
 
     peaks = {label: max(layers, key=lambda l: results_by_label[label]["per_layer"][l]["drop_rate"])
-             for label in REGISTER_VARIANTS}
+             for label in CORPUS_STYLE_VARIANTS}
 
     plot_compare(results_by_label, vanilla_total, len(prompts), alias, deployed_layer, log)
     render_report(results_by_label, peaks, vanilla_total, len(prompts),
                    alias, layers, deployed_layer)
-    out_md = ROOT / "results" / alias / "audit" / "register_control_addresses.md"
+    out_md = ROOT / "results" / alias / "audit" / "pii_specificity_addresses.md"
     log.info("Wrote %s", out_md.relative_to(ROOT))
     return 0
 

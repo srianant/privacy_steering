@@ -3,7 +3,7 @@
 # from docs/MODULE_MODEL_TRACKER.md that were NOT covered by run_1b_matrix.sh.
 #
 # Two queues for parallel execution:
-#   --queue a   short / GPU-light:  sanity, register-control, tone-steering,
+#   --queue a   short / GPU-light:  sanity, pii-specificity, tone-steering,
 #                                   names-rework, composability, sae.umap_atlas,
 #                                   sae.disentanglement_figs
 #   --queue b   long / GPU-heavy:   tone-alpha-sweep, orthogonalize,
@@ -102,12 +102,12 @@ queue_a() {
       sanity-check
   fi
 
-  # 2. audit.register_control (~10-15 min)
-  md="results/llama-3-2-1b/audit/register_control_addresses.md"
+  # 2. audit.pii_specificity (~10-15 min)
+  md="results/llama-3-2-1b/audit/pii_specificity_addresses.md"
   force_rerun "$md"
   if gate "$md"; then
-    run "[A] audit.register_control" "logs/register_control_${ALIAS}.log" \
-      python -m audit.register_control
+    run "[A] audit.pii_specificity" "logs/pii_specificity_${ALIAS}.log" \
+      python -m audit.pii_specificity
   fi
 
   # 3. eval.tone_steering (~10-15 min)

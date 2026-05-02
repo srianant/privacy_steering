@@ -17,7 +17,7 @@ Procedure:
 
 Decision thresholds:
 - n ≥ 300: Path C feasible.
-- 200 ≤ n < 300: Path C marginal — lock decision after register-control test.
+- 200 ≤ n < 300: Path C marginal — lock decision after PII specificity audit.
 - n < 200: Path C off the table; Path B.
 
 Output:
@@ -131,8 +131,8 @@ def main() -> int:
     if n_matched >= THRESHOLD_FEASIBLE:
         verdict = "**FEASIBLE — Path C is on the table.**"
     elif n_matched >= THRESHOLD_MARGINAL:
-        verdict = ("**MARGINAL — Path C feasibility hinges on register-control "
-                   "test and willingness to report on a smaller-than-original n.**")
+        verdict = ("**MARGINAL — Path C feasibility hinges on PII specificity "
+                   "audit and willingness to report on a smaller-than-original n.**")
     else:
         verdict = "**INFEASIBLE — default to Path B (re-framing without re-extraction).**"
 

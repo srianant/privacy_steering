@@ -11,7 +11,7 @@ project's reference / smallest model. Subfolders mirror the
 | [`layer_sweep/`](layer_sweep/) | 31 layer-sweep result MDs spanning the (disentanglement × method × variant) matrix plus phones-only and multi_pronoun specials |
 | [`vector_quality_check/`](vector_quality_check/) | 6-metric geometric audit per anonymisation method (`full__pronoun.md`, `full__placeholder.md`, `full__synthetic.md`) plus the per-PII-type-vs-uniform-config head-to-head (`per-pii-config.md`) |
 | [`sae/`](sae/) | SAE probe outputs + the disentanglement-figs report |
-| [`audit/`](audit/) | register-control (corpus-style robustness) + Pavlick survival (formality structural property) |
+| [`audit/`](audit/) | PII specificity audit (corpus-style robustness) + Pavlick survival (formality structural property) |
 | [`eval/`](eval/) | downstream evaluations: tone steering, tone α-sweep, LoRA baseline, composability, names-rework, pilot context length, privacy orthogonalization, recipe-lockin summary, sanity check |
 
 ## Headline results (snapshot)

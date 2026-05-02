@@ -54,7 +54,7 @@ immediately below the embed.
 
 ## `tone/` — tone steering + composability (RQ3)
 
-**`tone_shift.png`** — Mean shift in LLM-judge score (1–5 Likert, steered − vanilla) per (tone_dim, direction); the "high" direction should be positive and "low" direction negative for a working tone vector. Shift magnitude ≥ 0.5 ≈ perceptibly different register.
+**`tone_shift.png`** — Mean shift in LLM-judge score (1–5 Likert, steered − vanilla) per (tone_dim, direction); the "high" direction should be positive and "low" direction negative for a working tone vector. Shift magnitude ≥ 0.5 ≈ perceptibly different writing style.
 
 **`composability_matrix.png`** — Cosine between each tone vector and each privacy vector at L12; near-0 = geometrically orthogonal (safe to compose), near-1 = near-parallel (compositional steering will cause interference between the two signals).
 

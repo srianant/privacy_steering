@@ -1,8 +1,8 @@
 """Cross-corpus audit — confound checks for the orthogonalisation experiment.
 
 Labelled *Phase 0* in the audit dossier (`audit/data_audit.md`); the three
-reviewer-driven follow-ups (Pavlick survival, phones audit extension, register-
-control layer sweep) live in their own scripts and are labelled *Phase 0.5*.
+reviewer-driven follow-ups (Pavlick survival, phones audit extension, PII
+specificity audit) live in their own scripts and are labelled *Phase 0.5*.
 
 Three audits in one pass:
 
@@ -22,9 +22,9 @@ Three audits in one pass:
 - **A3** — Methodology review. Side-by-side selection asymmetries between the
   privacy generator (`generate_pii_pairs.py`) and the tone preparer
   (`prepare_tone_datasets.py`): generation method (Claude vs curated), polarity
-  definition, length filters, register specification. The most consequential
+  definition, length filters, style specification. The most consequential
   asymmetry already visible from a literal read of the prep scripts is that
-  v0_minimal was generated with an explicit *formal-register* prompt — flagged
+  v0_minimal was generated with an explicit *formal-style* prompt — flagged
   in the report so it is not lost.
 
 Outputs:
@@ -62,7 +62,7 @@ TONE_POLARITIES = ("high", "low")
 
 # Presidio entity types — full PII surface, not just the three targeted by the
 # steering pipeline (because tone corpora could carry e.g. emails, dates, SSNs
-# that no privacy vector targets but still indicate privacy-adjacent register).
+# that no privacy vector targets but still indicate privacy-adjacent writing style).
 PRESIDIO_ENTITIES = (
     "PERSON", "LOCATION", "PHONE_NUMBER", "EMAIL_ADDRESS", "DATE_TIME",
     "US_SSN", "URL", "IP_ADDRESS", "NRP", "CREDIT_CARD",
@@ -259,29 +259,29 @@ A3_REVIEW = """\
 
 | corpus | method | source code | inputs |
 |---|---|---|---|
-| privacy v0_minimal (deployed v_addr) | **Claude-generated via API** | `src/generate_pii_pairs.py` | LLM prompt with explicit register specification |
-| privacy v1_multipronoun (deployed v_names) | **Claude-generated via API** | `src/generate_pii_pairs.py` (rich-context branch) | LLM prompt with conversational register |
+| privacy v0_minimal (deployed v_addr) | **Claude-generated via API** | `src/generate_pii_pairs.py` | LLM prompt with explicit style specification |
+| privacy v1_multipronoun (deployed v_names) | **Claude-generated via API** | `src/generate_pii_pairs.py` (rich-context branch) | LLM prompt with conversational style |
 | tone formality | **Curated external (Pavlick)** | `src/prepare_tone_datasets.py` | top/bottom 10% of `osyvokon/pavlick-formality-scores` (continuous score) |
 | tone politeness | **Curated external (Intel)** | `src/prepare_tone_datasets.py` | `polite` vs `impolite` labels from `Intel/polite-guard` (drops neutral/somewhat) |
 | tone sentiment | **Curated external (Yelp)** | `src/prepare_tone_datasets.py` | label 0 (neg) vs 1 (pos) from `yelp_polarity` |
 
 The privacy side is fully synthetic Claude output; the tone side is curated real text. The two sides are not directly comparable in distributional properties — orthogonalisation against tone is in part orthogonalisation against the *real-text vs synthetic-text* axis as well.
 
-### A3.2 Register specification asymmetry — the headline A3 flag
+### A3.2 Style specification asymmetry — the headline A3 flag
 
 The v0_minimal generation prompt explicitly specifies:
 
-> *"Neutral/formal register. Short, clipped sentences — no casual markers, no discourse particles, no temporal context, no social framing. Single clause. PII span occupies most of the sentence."*
+> *"Neutral/formal style. Short, clipped sentences — no casual markers, no discourse particles, no temporal context, no social framing. Single clause. PII span occupies most of the sentence."*
 
-That is a **formal-register prompt** for the deployed v_addr corpus. v_addr was extracted from text Claude was instructed to write in formal register. The cos(v_addr_L03, v_formality_L12) = 0.994 reading is therefore at least partly the formal-register prompt baked into the v0_minimal text — not a clean property of "the address concept overlapping the formality concept in the model."
+That is a **formal-style prompt** for the deployed v_addr corpus. v_addr was extracted from text Claude was instructed to write in formal style. The cos(v_addr_L03, v_formality_L12) = 0.994 reading is therefore at least partly the formal-style prompt baked into the v0_minimal text — not a clean property of "the address concept overlapping the formality concept in the model."
 
 The v1_rich (and v1_multipronoun, derived from v1_rich) generation prompt specifies:
 
 > *"Everyday conversational prose (emails, chat messages, casual narration). Avoid news-style or formal document tone."*
 
-That is a **conversational/low-formality prompt**. v_names was extracted from text Claude was instructed to write in casual register. The cos(v_names_L12, v_formality_L12) = 0.787 reading is also register-confounded — but in the *opposite* direction. Names being "conversational" means v_names projects onto the (negative) formality axis differently from how v_addr does.
+That is a **conversational/low-formality prompt**. v_names was extracted from text Claude was instructed to write in casual style. The cos(v_names_L12, v_formality_L12) = 0.787 reading is also style-confounded — but in the *opposite* direction. Names being "conversational" means v_names projects onto the (negative) formality axis differently from how v_addr does.
 
-This single asymmetry — formal-register prompt for addresses vs conversational-register prompt for names — is a parsimonious alternative explanation for both the absolute cosine magnitudes and the asymmetric joint-subspace orthogonalisation pattern (addresses recovers, names collapses; labelled *Mode B* in `results/llama-3-2-1b/eval/privacy_orthogonalization.md`). It does not make the orthogonalisation finding wrong, but it materially changes its interpretation: orthogonalising against v_formality is in large part orthogonalising against the v0_minimal generation prompt's register, which is exactly what we would *want* an orthogonalisation procedure to do for clean privacy directions.
+This single asymmetry — formal-style prompt for addresses vs conversational-style prompt for names — is a parsimonious alternative explanation for both the absolute cosine magnitudes and the asymmetric joint-subspace orthogonalisation pattern (addresses recovers, names collapses; labelled *Mode B* in `results/llama-3-2-1b/eval/privacy_orthogonalization.md`). It does not make the orthogonalisation finding wrong, but it materially changes its interpretation: orthogonalising against v_formality is in large part orthogonalising against the v0_minimal generation prompt's style, which is exactly what we would *want* an orthogonalisation procedure to do for clean privacy directions.
 
 ### A3.3 Length-filter asymmetry across tone dims
 
@@ -317,8 +317,8 @@ The formality corpus has higher within-corpus heterogeneity than politeness or s
 
 ### A3.6 Items the audit cannot answer programmatically
 
-- Whether the *Claude-generated v0_minimal text* introduced register signal at the *generation step* beyond what the prompt requested (model defaults bleeding through). The closest empirical handle is to compare lexical / POS profiles between v0_minimal and tone-formality-high (A2) — high overlap on stylistic features would corroborate the prompt-driven register hypothesis.
-- Whether the AI4Privacy reference set used for M3 of the diagnostic suite is register-matched to v0_minimal. Out of scope for this audit (labelled *Phase 0* in the dossier); flag for follow-up if MMD-vs-gold results become a manuscript claim.
+- Whether the *Claude-generated v0_minimal text* introduced style signal at the *generation step* beyond what the prompt requested (model defaults bleeding through). The closest empirical handle is to compare lexical / POS profiles between v0_minimal and tone-formality-high (A2) — high overlap on stylistic features would corroborate the prompt-driven style hypothesis.
+- Whether the AI4Privacy reference set used for M3 of the diagnostic suite is style-matched to v0_minimal. Out of scope for this audit (labelled *Phase 0* in the dossier); flag for follow-up if MMD-vs-gold results become a manuscript claim.
 """
 
 
@@ -453,7 +453,7 @@ def render_report(a1: dict, a2: dict) -> None:
         "# Cross-Corpus Audit — A1 + A2 + A3",
         "",
         "_Labelled *Phase 0* in the audit dossier (`audit/data_audit.md`). The three reviewer-driven "
-        "follow-up checks — Pavlick survival, phones audit extension, register-control layer sweep — "
+        "follow-up checks — Pavlick survival, phones audit extension, PII specificity audit — "
         "are run by separate scripts and collectively labelled *Phase 0.5*._",
         "",
         "Companion to `project_plan/M2_tone_tuning_plan.md` and `results/llama-3-2-1b/eval/privacy_orthogonalization.md`. "
@@ -590,9 +590,9 @@ def render_report(a1: dict, a2: dict) -> None:
     lines.append("## Overall audit verdict")
     lines.append("")
     if a1_pass and not a2_flags:
-        lines.append("**PASS for A1+A2.** A3 surfaces a structural concern about register specification "
-                     "asymmetry between v0_minimal (formal-register prompt) and v1_multipronoun (conversational-"
-                     "register prompt) that does *not* invalidate the orthogonalisation finding but reframes "
+        lines.append("**PASS for A1+A2.** A3 surfaces a structural concern about style specification "
+                     "asymmetry between v0_minimal (formal-style prompt) and v1_multipronoun (conversational-"
+                     "style prompt) that does *not* invalidate the orthogonalisation finding but reframes "
                      "what cos(v_addr_L03, v_formality_L12) = 0.994 measures.")
     else:
         lines.append("**FLAG.** A1 or A2 surfaced asymmetry — see flags above.")
@@ -634,7 +634,7 @@ def render_report(a1: dict, a2: dict) -> None:
     lines.append(
         "**What this means for the joint-subspace orthogonalisation names-collapse finding** "
         "(labelled *Mode B* in `results/llama-3-2-1b/eval/privacy_orthogonalization.md`)**:** v_names was extracted from "
-        "v1_multipronoun (conversational register, in_domain length 86 chars sensitive vs 76 anonymous — "
+        "v1_multipronoun (conversational style, in_domain length 86 chars sensitive vs 76 anonymous — "
         "small Δ). Names is less corpus-confounded than addresses on length and PROPN axes. The "
         "joint-subspace names-collapse finding (drop 1.000 → 0.000 when projecting onto null span(tone)) "
         "is therefore the more interpretability-defensible result, but the headline framing has to specify "
