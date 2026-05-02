@@ -349,6 +349,7 @@ def main() -> int:
 
     # Markdown report — alias-aware.
     out_md = ROOT / "results" / MODEL_ALIAS / "eval" / "lora_baseline.md"
+    out_md.parent.mkdir(parents=True, exist_ok=True)
     lines = [
         "# LoRA Baseline — OOD Evaluation",
         "",

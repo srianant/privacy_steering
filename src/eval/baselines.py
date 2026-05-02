@@ -339,8 +339,15 @@ def main() -> int:
             elif b == "instruction_prompt":
                 rows = run_instruction_prompt(model, tok, prompts, args.max_new, device)
             elif b == "lora":
+                # Mirror lora_finetune's alias-tagged adapter dir convention:
+                # 1B (default) keeps the legacy un-suffixed path; non-default
+                # aliases append `__{alias}`. Bare `--lora-adapter` overrides
+                # are passed through as-is.
+                adapter_name = args.lora_adapter
+                if adapter_name == "all_pii_pronoun" and not spec["is_default"]:
+                    adapter_name = f"all_pii_pronoun__{alias}"
                 rows = run_lora(prompts, args.max_new, model_id, device, dtype,
-                                 args.lora_adapter)
+                                 adapter_name)
             elif b == "caa_hybrid":
                 rows = run_caa_hybrid(prompts, args.max_new, args.alpha)
             else:
