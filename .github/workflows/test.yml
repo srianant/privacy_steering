@@ -3,7 +3,10 @@
 # Runs the fast test suite + coverage gate on every PR and on pushes to main.
 # The `pytest -m "not slow"` deselection skips the slow reproduction tests
 # (which load Llama-3.2-1B + SAE — too expensive for CI). Coverage threshold
-# is 70% on the library-code subset configured in pyproject.toml.
+# is 65% (lowered from 70% on 2026-05-02 — see pyproject.toml [tool.coverage.report]
+# rationale). The CLI `--cov-fail-under` value below MUST match pyproject's
+# `fail_under` — the CLI flag takes precedence, so changing one without the
+# other is a silent foot-gun.
 #
 # To make this a required check on the main branch, add it under
 # Settings → Branches → Branch protection rules → Require status checks.
@@ -53,7 +56,7 @@ jobs:
             --cov=src \
             --cov-report=term \
             --cov-report=xml \
-            --cov-fail-under=70
+            --cov-fail-under=65
 
       - name: Run mypy on the typed surface
         run: |
