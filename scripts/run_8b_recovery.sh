@@ -18,6 +18,23 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.." && cd "$(pwd)"
 mkdir -p logs results/outputs/llama-3-1-8b
 export PYTHONUNBUFFERED=1
 
+# Activate venv (Runpod pod has venv at /root/.venv; Mac has it at .venv).
+# Required so the editable-install console scripts (lora-finetune, etc.)
+# and `python -m sae.probe` resolve correctly.
+for venv in /root/.venv .venv; do
+  if [[ -f "$venv/bin/activate" ]]; then
+    # shellcheck disable=SC1091
+    source "$venv/bin/activate"
+    echo "Activated venv: $venv"
+    break
+  fi
+done
+if ! command -v lora-finetune >/dev/null 2>&1; then
+  echo "ERROR: editable install's console scripts not on PATH (lora-finetune missing)."
+  echo "       Activate the venv that has 'pip install -e .' applied, then re-run."
+  exit 2
+fi
+
 ALIAS="llama-3-1-8b"
 
 run() {
