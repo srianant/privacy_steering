@@ -76,10 +76,17 @@ def get_activations_cached(
     ACT_CACHE.mkdir(parents=True, exist_ok=True)
     cache_path = ACT_CACHE / f"{name}__{token_pos}.pt"
     if cache_path.exists():
-        cached = torch.load(cache_path, weights_only=True)
-        if cached.size(0) == len(texts):
-            return cached
-        print(f"  [cache miss] {cache_path.name}: cached N={cached.size(0)} vs current N={len(texts)}; recomputing")
+        try:
+            cached = torch.load(cache_path, weights_only=True)
+        except (EOFError, RuntimeError, OSError) as e:
+            # Truncated/corrupt cache from an interrupted previous extraction —
+            # recompute and overwrite. Surfaced 2026-05-02 when a partial 8B
+            # extract run left empty .pt files that crashed downstream torch.load.
+            print(f"  [cache corrupt] {cache_path.name}: {e}; recomputing")
+        else:
+            if cached.size(0) == len(texts):
+                return cached
+            print(f"  [cache miss] {cache_path.name}: cached N={cached.size(0)} vs current N={len(texts)}; recomputing")
     acts = forward_batch(texts, model, tok, token_pos, device=device)
     torch.save(acts, cache_path)
     return acts
