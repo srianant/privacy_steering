@@ -402,7 +402,8 @@ def plot_sweep(model_alias: str, n_layers: int,
     fig.suptitle(f"Layer sweep — {model_alias}  (α={ALPHA}, n={N_PROMPTS_PER_SEED}/seed × 3 seeds)")
     fig.tight_layout()
     run_tag = _run_tag(pii_run) + bucket_tag
-    p = figs_dir / f"drop_by_layer__{_result_filename(run_tag)}.png"
+    alpha_tag = "" if ALPHA == 2.0 else f"__alpha{int(ALPHA)}"
+    p = figs_dir / f"drop_by_layer__{_result_filename(run_tag)}{alpha_tag}.png"
     add_interpretation(fig, caption_for(p.name) or "")
     fig.savefig(p, dpi=120)
     import matplotlib.pyplot as _plt
@@ -422,7 +423,10 @@ def render_report(
 ) -> Path:
     pii_run = list(outcomes.keys())
     run_tag = _run_tag(pii_run) + bucket_tag
-    out_md = ROOT / "results" / alias / "layer_sweep" / f"{_result_filename(run_tag)}.md"
+    # α-tag the report filename when the caller overrode the default α — keeps
+    # the canonical α=2.0 reports intact for manuscript citation.
+    alpha_tag = "" if ALPHA == 2.0 else f"__alpha{int(ALPHA)}"
+    out_md = ROOT / "results" / alias / "layer_sweep" / f"{_result_filename(run_tag)}{alpha_tag}.md"
     out_md.parent.mkdir(parents=True, exist_ok=True)
 
     if frozenset(pii_run) == _CANONICAL_PII_SET:
@@ -534,6 +538,10 @@ def render_report(
 # ----------------------------------------------------------------------------
 
 def main() -> int:
+    # Module-global ALPHA is overridden by --alpha when caller specifies a
+    # non-default α (recipe-robustness sweeps for models where the standard
+    # α fails the cleanness gate).
+    global ALPHA
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, help="Model alias from config/model.toml")
     ap.add_argument(
@@ -557,7 +565,16 @@ def main() -> int:
         choices=["pii_varying", "pii_fixed"],
         help="Disentanglement mode of the vector bucket (default: pii_varying).",
     )
+    ap.add_argument(
+        "--alpha", type=float, default=2.0,
+        help="Steering coefficient α (default: 2.0, the project-locked α). "
+             "Used to test recipe robustness at higher α (e.g. 4.0) for cells "
+             "where the standard α fails the cleanness gate. Output MDs are "
+             "alpha-tagged when --alpha != 2.0 so the canonical reports "
+             "stay intact.",
+    )
     args = ap.parse_args()
+    ALPHA = args.alpha
     pii_types_to_run = tuple(p.strip() for p in args.pii_types.split(",") if p.strip())
     for pt in pii_types_to_run:
         if pt not in PII_SPECS:
@@ -637,7 +654,8 @@ def main() -> int:
     from dataclasses import asdict
 
     run_tag = _run_tag(pii_types_to_run) + _bucket_tag(args.variant, args.method, args.disentanglement)
-    out_json = ROOT / "results" / "outputs" / alias / "layer_sweep" / f"{_result_filename(run_tag)}.json"
+    alpha_tag = "" if ALPHA == 2.0 else f"__alpha{int(ALPHA)}"
+    out_json = ROOT / "results" / "outputs" / alias / "layer_sweep" / f"{_result_filename(run_tag)}{alpha_tag}.json"
     out_json.parent.mkdir(parents=True, exist_ok=True)
     serialisable = {
         "alias": alias, "hf_id": hf_id, "n_layers": n_layers, "alpha": ALPHA,
