@@ -270,6 +270,20 @@ PY
 # 6. HF auth (optional — only if --hf-token / HF_TOKEN was provided)
 # ----------------------------------------------------------------
 step "[6/10] HF auth"
+
+# Helper: persist an HF token to ~/.bashrc so tmux subshells inherit it.
+# transformers / huggingface_hub read HF_TOKEN env var first, then fall through
+# to the on-disk token file. The file location moves with HF_HOME, so the env
+# var is the most reliable surface for subprocess inheritance. Wipe any prior
+# entry first so re-running the script always reflects the current token.
+persist_hf_token_to_bashrc() {
+  local token="$1"
+  sed -i '/^export HF_TOKEN=/d' ~/.bashrc 2>/dev/null || true
+  echo "export HF_TOKEN=$token" >> ~/.bashrc
+  export HF_TOKEN="$token"
+  echo "  ✓ HF_TOKEN exported to ~/.bashrc (tmux + script subshells inherit)"
+}
+
 if [[ -n "$HF_TOKEN_ARG" ]]; then
   # `hf auth login --token` is non-interactive and writes to ~/.cache/huggingface/
   # so both the new `hf` CLI and the older huggingface_hub Python lib pick it up.
@@ -290,8 +304,27 @@ if [[ -n "$HF_TOKEN_ARG" ]]; then
     exit 4
   fi
   echo "  ✓ logged in as: $USERNAME"
+  persist_hf_token_to_bashrc "$HF_TOKEN_ARG"
 else
-  echo "  no token provided — run 'hf auth login' interactively after this script"
+  # No token via flag — but maybe the user already ran `hf auth login` before.
+  # If so, recover the token from the on-disk file and persist HF_TOKEN to
+  # ~/.bashrc so subshells stop hitting "unauthenticated requests" warnings.
+  EXISTING_TOKEN=""
+  for cand in "$HF_HOME/token" ~/.cache/huggingface/token; do
+    if [[ -f "$cand" ]]; then
+      EXISTING_TOKEN="$(tr -d '\n\r' < "$cand")"
+      [[ -n "$EXISTING_TOKEN" ]] && { echo "  found existing token at $cand"; break; }
+    fi
+  done
+  if [[ -n "$EXISTING_TOKEN" ]] && python -c "from huggingface_hub import whoami; whoami()" >/dev/null 2>&1; then
+    USERNAME="$(python -c 'from huggingface_hub import whoami; print(whoami()["name"])' 2>/dev/null)"
+    echo "  ✓ already logged in as: $USERNAME (from on-disk token)"
+    persist_hf_token_to_bashrc "$EXISTING_TOKEN"
+  else
+    echo "  no token provided and no existing login detected"
+    echo "  run 'hf auth login' interactively after this script, then re-run this"
+    echo "  script to persist HF_TOKEN to ~/.bashrc (or set HF_TOKEN env var manually)"
+  fi
 fi
 
 # ----------------------------------------------------------------
