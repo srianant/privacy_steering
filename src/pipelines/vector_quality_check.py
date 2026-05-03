@@ -923,8 +923,9 @@ def _full_run_tag(variants: tuple[str, ...]) -> str:
 def main() -> int:
     # FIGS_DIR is parameterised on the run's alias; declare here once so both
     # the full and per-pii-config branches can rebind it without Python's
-    # "assigned before global" error.
-    global FIGS_DIR
+    # "assigned before global" error. ALPHA is overridden by --alpha flag
+    # below for higher-α recipe-robustness sweeps.
+    global FIGS_DIR, ALPHA
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=None,
                     help="Model alias from config/model.toml (default = the alias marked default)")
@@ -938,7 +939,15 @@ def main() -> int:
                     choices=["pronoun", "placeholder", "synthetic", "multi_pronoun"],
                     help="Anonymisation method to audit (full mode only). "
                          "Default: 'pronoun'.")
+    ap.add_argument("--alpha", type=float, default=2.0,
+                    help="Steering coefficient α for the OOD drop-rate cells. "
+                         "Default: 2.0 (the project-locked α). Used to test "
+                         "recipe robustness at higher α (e.g. 4.0 / 8.0) for "
+                         "models where the standard α fails the cleanness gate.")
     args = ap.parse_args()
+    # compute_recipe_cell + recipe-cell renderers read ALPHA from the module
+    # global, so override it here when the caller specifies a non-default α.
+    ALPHA = args.alpha
 
     spec = resolve_model(args.model)
     alias = spec["alias"]
@@ -1033,7 +1042,11 @@ def main() -> int:
         print(f"    drop={m3_ood[pt]['drop_rate']:.3f}  st={m3_ood[pt]['steered_total']}")
 
     plot_per_pii_config(m2, m3, m2_ood, m3_ood, pii_types)
-    md_path = RESULTS / alias / "vector_quality_check" / "per-pii-config.md"
+    # α-tag the output filename when the caller overrode the default α — keeps
+    # the standard-α report intact for manuscript citation while letting α-sweep
+    # runs (α=4, α=8) emit alternate reports for §Discussion.
+    alpha_tag = "" if args.alpha == 2.0 else f"__alpha{int(args.alpha)}"
+    md_path = RESULTS / alias / "vector_quality_check" / f"per-pii-config{alpha_tag}.md"
     md_path.parent.mkdir(parents=True, exist_ok=True)
     FIGS_DIR = _figs_dir_for(alias)
     render_per_pii_config_report(m2, m3, m2_ood, m3_ood, m6, alias, pii_types, md_path)
