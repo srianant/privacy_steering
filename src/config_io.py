@@ -78,6 +78,22 @@ def resolve(alias: str | None = None) -> dict:
     spec.setdefault("dtype", "float16")
     spec.setdefault("device", "mps")
     spec.setdefault("sae_release", "")
+    # Auto-promote 'mps' → 'cuda' when running on a CUDA host (e.g. Runpod
+    # H100 pod) so the same model.toml works on Mac (MPS) and Linux+GPU
+    # without per-environment edits. The TOML value is treated as a hint;
+    # if it's MPS but MPS isn't available and CUDA is, we fall through to
+    # CUDA. CPU is only chosen as a last resort.
+    if spec["device"] == "mps":
+        try:
+            import torch  # noqa: WPS433  (deferred import: torch is heavy)
+            mps_ok = getattr(torch.backends, "mps", None) and torch.backends.mps.is_available()
+            if not mps_ok and torch.cuda.is_available():
+                spec["device"] = "cuda"
+            elif not mps_ok and not torch.cuda.is_available():
+                spec["device"] = "cpu"
+        except ImportError:
+            # torch not installed (smoke-test contexts); leave the TOML value as-is.
+            pass
     return spec
 
 

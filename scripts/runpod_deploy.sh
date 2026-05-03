@@ -25,6 +25,18 @@
 #
 # Total time on a fresh /root: ~3-5 min (mostly the pip install + spaCy model).
 #
+# DISK REQUIREMENTS (HF cache is the dominant footprint):
+#   • Single model at a time:      30 GB free on /root or /workspace
+#   • Multi-model (1B + 8B + Qwen3): 60 GB free on /root or /workspace
+#   • The script auto-picks whichever volume has more free space for HF_HOME
+#     and warns if neither clears the 30 GB minimum.
+#   • Tradeoff: /root is faster (overlay) but wiped on redeploy. /workspace
+#     persists across redeploys but is a network volume (slightly slower I/O).
+#
+# RECOMMENDED Runpod pod spec:
+#   • Container disk: 60 GB     (plenty for venv + HF cache + scratch)
+#   • Network volume: 20 GB     (repo + LFS objects + activation caches)
+#
 # SECURITY NOTE: passing --hf-token on the command line leaves the token in
 # shell history + `ps aux` for the duration of the script. For a shared pod
 # or multi-user host, prefer the HF_TOKEN env-var form, or skip the flag and
@@ -50,7 +62,25 @@ done
 
 REPO_ROOT="${REPO_ROOT:-/workspace/privacy_steering}"
 VENV_DIR="${VENV_DIR:-/root/.venv}"
-HF_CACHE="${HF_CACHE:-/workspace/hf_cache}"
+# HF cache: defaults to auto (decided in step 5 based on which volume has more
+# free space). Override via $HF_CACHE env var if you want a specific path.
+HF_CACHE="${HF_CACHE:-auto}"
+
+# ---- Minimum disk requirements (informational + warn) ---------------------
+# Per-model HF cache footprint:
+#   Llama-3.2-1B  ~3 GB
+#   Llama-3.1-8B ~16 GB  (gated, fp16 weights)
+#   Qwen3-8B-Base ~16 GB  (fp16 weights)
+#   Llama-Scope SAEs ~4 GB
+#   karvonen Qwen3 SAEs ~1 GB
+# Working set when running multi-LLM: ~35 GB across models + SAEs.
+# Repo + LFS + activation caches eats another ~10-20 GB on /workspace.
+#
+# Conservative recommendation: 60 GB on the volume that holds HF cache
+# (whichever one we end up choosing). 20 GB at minimum if running one
+# model at a time.
+MIN_HF_VOLUME_GB="${MIN_HF_VOLUME_GB:-30}"
+RECOMMENDED_HF_VOLUME_GB=60
 
 # ---- error visibility ------------------------------------------------------
 # - `set -e` exits on any unhandled error; `|| true` is used selectively below
@@ -102,10 +132,13 @@ echo "============================================================"
 echo "Runpod pod bootstrap"
 echo "  repo:        $REPO_ROOT"
 echo "  venv:        $VENV_DIR"
-echo "  HF cache:    $HF_CACHE"
+echo "  HF cache:    $HF_CACHE  (auto = picked by free-disk in step 5)"
 echo "  hf token:    $([ -n "$HF_TOKEN_ARG" ] && echo "(provided, ${#HF_TOKEN_ARG} chars)" || echo "(not provided — interactive login required after)")"
 echo "  log:         $DEPLOY_LOG"
 echo "  started:     $(date)"
+echo
+echo "  Min disk:    ${MIN_HF_VOLUME_GB}G free on HF cache volume (single model)"
+echo "  Recommended: ${RECOMMENDED_HF_VOLUME_GB}G free (multi-model: 1B + 8B + Qwen3)"
 echo "============================================================"
 
 cd "$REPO_ROOT" || { echo "ERROR: $REPO_ROOT not found. Mount the network volume first."; exit 2; }
@@ -177,18 +210,55 @@ fi
 # ----------------------------------------------------------------
 # 5. HF env: cache on /workspace, disable Xet (segfault workaround)
 # ----------------------------------------------------------------
-step "[5/10] HF env (HF_HOME → $HF_CACHE, HF_HUB_DISABLE_XET=1)"
+step "[5/10] HF env (auto-pick HF_HOME by free disk, HF_HUB_DISABLE_XET=1)"
+
+# Auto-pick HF_HOME based on which volume has more free space.
+# Candidate paths in priority order (most-free wins among those existing).
+ROOT_AVAIL_GB=$(df -BG /root      2>/dev/null | awk 'NR==2 {gsub(/G/,"",$4); print $4}' || echo 0)
+WS_AVAIL_GB=$(df -BG /workspace   2>/dev/null | awk 'NR==2 {gsub(/G/,"",$4); print $4}' || echo 0)
+echo "  free space: /root=${ROOT_AVAIL_GB}G  /workspace=${WS_AVAIL_GB}G"
+
+if [[ "$HF_CACHE" == "auto" ]]; then
+  if (( ROOT_AVAIL_GB >= WS_AVAIL_GB )); then
+    HF_CACHE="/root/.cache/huggingface"
+    PICK_REASON="/root has more free space (${ROOT_AVAIL_GB}G ≥ /workspace ${WS_AVAIL_GB}G)"
+  else
+    HF_CACHE="/workspace/hf_cache"
+    PICK_REASON="/workspace has more free space (${WS_AVAIL_GB}G > /root ${ROOT_AVAIL_GB}G)"
+  fi
+  echo "  HF_CACHE auto-picked: $HF_CACHE"
+  echo "    reason: $PICK_REASON"
+  echo "    trade-off: /root is faster but wiped on redeploy; /workspace persists."
+else
+  echo "  HF_CACHE forced via env: $HF_CACHE"
+fi
+
+# Disk-headroom warning: HF cache + working models eats ~30 GB minimum.
+HF_DRIVE="$(df -BG "$(dirname "$HF_CACHE" 2>/dev/null || echo /)" 2>/dev/null | awk 'NR==2 {print $1}' || echo unknown)"
+HF_DRIVE_AVAIL_GB=$(df -BG "$(dirname "$HF_CACHE")" 2>/dev/null | awk 'NR==2 {gsub(/G/,"",$4); print $4}' || echo 0)
+if (( HF_DRIVE_AVAIL_GB < MIN_HF_VOLUME_GB )); then
+  echo
+  echo "  ⚠ WARNING: HF_CACHE volume ($HF_DRIVE) has only ${HF_DRIVE_AVAIL_GB}G free."
+  echo "    Minimum required: ${MIN_HF_VOLUME_GB}G (one model at a time)"
+  echo "    Recommended:      ${RECOMMENDED_HF_VOLUME_GB}G (multi-model work)"
+  echo "    Free space first or redeploy with bigger disk to avoid mid-run quota errors."
+  echo "    (Common: rm logs/*.log, git lfs prune, rm vectors/_activation_cache/*__last.pt)"
+elif (( HF_DRIVE_AVAIL_GB < RECOMMENDED_HF_VOLUME_GB )); then
+  echo
+  echo "  ℹ note: HF_CACHE volume has ${HF_DRIVE_AVAIL_GB}G free (recommended ${RECOMMENDED_HF_VOLUME_GB}G+ for multi-model)."
+fi
+
 mkdir -p "$HF_CACHE"
 # Persist for future shells (tmux subshells inherit from this).
-if ! grep -q "^export HF_HOME=$HF_CACHE" ~/.bashrc 2>/dev/null; then
-  {
-    echo "export HF_HOME=$HF_CACHE"
-    echo "export HF_HUB_DISABLE_XET=1"
-  } >> ~/.bashrc
-  echo "  added to ~/.bashrc (new shells / tmux subshells inherit)"
-else
-  echo "  ~/.bashrc already has HF_HOME entry, skipping"
-fi
+# Wipe any stale HF_HOME line first so re-running the script always uses the
+# current decision (in case ~/.bashrc still points at a prior pod's choice).
+sed -i '/^export HF_HOME=/d; /^export HF_HUB_DISABLE_XET=/d' ~/.bashrc 2>/dev/null || true
+{
+  echo "export HF_HOME=$HF_CACHE"
+  echo "export HF_HUB_DISABLE_XET=1"
+} >> ~/.bashrc
+echo "  added to ~/.bashrc (overwrites any prior entries; tmux subshells inherit)"
+
 export HF_HOME="$HF_CACHE"
 export HF_HUB_DISABLE_XET=1
 python - <<'PY'
