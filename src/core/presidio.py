@@ -14,6 +14,16 @@ so callers cache it at module scope.
 
 from __future__ import annotations
 
+import logging
+
+# Suppress the per-call "Fetching all recognizers for language en" INFO line
+# emitted by presidio-analyzer's RecognizerRegistry on every analyze() call.
+# It's noisy in long sweeps (one line per prompt × per PII type — 30+ lines
+# per pii_specificity run, hundreds in layer sweeps) and carries no useful
+# signal once the registry is loaded the first time. Setting WARNING here
+# keeps actual warnings/errors visible while suppressing the chatter.
+logging.getLogger("presidio-analyzer").setLevel(logging.WARNING)
+
 
 # Per-PII-type Presidio entity-type filters used by the steering pipeline.
 # Different sites may add to these (e.g., audit_corpora.py also tracks
