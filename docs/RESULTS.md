@@ -229,6 +229,40 @@ n=25 spot-check showed drop=0.250 for the same configuration — discrepancy att
 sample-size + prompt-set differences. We report the multi-seed number as the deployed verdict and
 document the discrepancy honestly. See `docs/MODULE_MODEL_TRACKER.md` "Multi-LLM Phase 2.1 — completion log" for details.
 
+### 6.5.1 Tier-1 multi-LLM follow-ups (2026-05-03)
+
+Three follow-up modules were refactored to multi-LLM and executed on 8B + Qwen3 to test whether the 1B-only findings replicate at scale.
+
+**Tone composability FAIL replicates at all three scales.**
+
+| model | layer | total cells (3 dims × 2 dirs × 5 α) | clean cells | min PII per cell |
+|---|---|---:|---:|---:|
+| Llama-3.2-1B | L12 | 30 | **0** | 14 |
+| Llama-3.1-8B | L12 | 30 | **0** | 14 |
+| Qwen3-8B | L27 | 30 | **0** | 7 |
+
+No (dim × direction × α) cell meets all three cleanness criteria (`shift ≥ 1.0`, `PII = 0`, `rep_max < 0.15`) on any of the three models. The 1B PII-contamination story (32%/41% of formality/sentiment-high pools are entity-bearing) thus replicates as a structural property of the Pavlick / Yelp / Politeness corpora, not a model-scale artefact. **Manuscript-strengthening**: the §Future Work positioning for tone composability is now defensible across the three-model line, not contingent on 1B's small-model weakness. Reports: [`results/llama-3-1-8b/eval/tone_alpha_sweep.md`](../results/llama-3-1-8b/eval/tone_alpha_sweep.md), [`results/qwen-3-8b/eval/tone_alpha_sweep.md`](../results/qwen-3-8b/eval/tone_alpha_sweep.md).
+
+**Orthogonalisation extends with one Qwen3 outcome-1 cell.**
+
+| model | tone-layer | Mode A "outcome 1" cells | Mode B preserves drop? |
+|---|:---:|---|:---:|
+| Llama-3.2-1B | L12 | 1 (`addresses × formality`) | yes (names collapse 1.000 → 0.000 on joint subspace — surviving headline) |
+| Llama-3.1-8B | L24 | 0 (Mode A all `ambiguous` — hybrid drop is already 1.000, no headroom) | yes (1.000 preserved both PII types) |
+| Qwen3-8B | L27 | **1** (`names × politeness`: drop preserved 0.250, tone shift -0.10→-0.10 vs baseline +0.05) | yes (drop preserved 0.250 / 0.600 names / addresses) |
+
+The Qwen3 `names × politeness` cell is the second-ever outcome-1 in the project (Mode A: orthogonalising one tone direction from one priv vector recovers the tone signal without collapsing PII suppression). Combined with the 1B addresses outcome and the audit-driven *deployment-time denoising* re-framing, this lets the manuscript's orthogonalisation section cite cross-model evidence rather than a single-model anecdote. Reports: [`results/llama-3-1-8b/eval/privacy_orthogonalization.md`](../results/llama-3-1-8b/eval/privacy_orthogonalization.md), [`results/qwen-3-8b/eval/privacy_orthogonalization.md`](../results/qwen-3-8b/eval/privacy_orthogonalization.md).
+
+**SAE feature ablation framework — multi-LLM dispatch landed; full Δ-drop deferred.** A new CLI (`sae-feature-ablation --model {alias}`) reuses `sae.probe`'s `_MODEL_REGISTRY` for per-alias SAE loader dispatch (chanind on 1B, Llama-Scope on 8B, qwen3_adapter on Qwen3), looks up the recipe-deployed layer, finds the matching probe artifact, and emits a vanilla baseline + top-k feature IDs. Coverage:
+
+| model | addresses | names | phones |
+|---|:---:|:---:|:---:|
+| Llama-3.2-1B | ✅ ablation evaluated | ✅ ablation evaluated | ✅ ablation evaluated |
+| Llama-3.1-8B | ✅ probe + framework (L05) | ✅ probe + framework (L07) | ❌ probe missing at L02 |
+| Qwen3-8B | ❌ probe missing at L06 | ✅ probe + framework (L09) | ❌ probe missing at L03 |
+
+Qwen3 only has SAE coverage at L09 / L18 / L27 (karvonen release); the recipe-deployed addresses (L06) and phones (L03) layers have no SAE. This is a **manuscript §Limitations item** — multi-LLM SAE ablation is gated on layer-aligned SAE availability, which the open ecosystem does not yet provide for sub-25%-depth steering hooks on Qwen3. Full Δ-drop evaluation (load alias-specific SAE → install ablation hook → compare drop vs vanilla) is the documented follow-up. Reports: [`results/llama-3-1-8b/sae/feature_ablation.md`](../results/llama-3-1-8b/sae/feature_ablation.md), [`results/qwen-3-8b/sae/feature_ablation.md`](../results/qwen-3-8b/sae/feature_ablation.md).
+
 ---
 
 ## 7. The hybrid multi-hook pipeline
