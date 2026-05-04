@@ -344,12 +344,11 @@ def plot_embed_tokens_variant(layer: int, n_neighbors: int, min_dist: float) -> 
 # ---------------------------------------------------------------------------
 
 # Per-alias default layer lists for `--variant sae`. The 1B set (0/3/8/12) is
-# the historical default, taken at 0%/19%/50%/75% of the 16-layer stack. The
-# 8B set is the same proportional depths in a 32-layer stack (0/6/16/24). Qwen3
-# can only resolve to the released SAE layers {9, 18, 27}; they map to the
-# mid + late depth bands (25%/50%/75%) — the early-band L00 has no Qwen3 SAE
-# release, so the early-depth probe is unreachable on Qwen3 and that variant
-# of the atlas degrades to a 3-layer figure.
+# the historical default, taken at 0%/19%/50%/75% of the 16-layer stack. 8B
+# uses the recipe-deployed layers (L05 addresses / L07 names / L12 phones) —
+# matches what `sae.probe` actually ran on 8B per the tracker. Qwen3 resolves
+# to the released SAE layers {9, 18, 27} (25%/50%/75% depth) — early-band L00
+# has no Qwen3 SAE release, so that probe is unreachable on Qwen3.
 _DEFAULT_LAYERS_PER_ALIAS = {
     "llama-3-2-1b": {
         "sae":           [0, 3, 8, 12],
@@ -357,9 +356,9 @@ _DEFAULT_LAYERS_PER_ALIAS = {
         "embed_tokens":  [12],
     },
     "llama-3-1-8b": {
-        "sae":           [0, 6, 16, 24],
-        "hybrid":        [6, 24],
-        "embed_tokens":  [24],
+        "sae":           [5, 7, 12],
+        "hybrid":        [5, 12],
+        "embed_tokens":  [12],
     },
     "qwen-3-8b": {
         "sae":           [9, 18, 27],
