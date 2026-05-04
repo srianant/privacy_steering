@@ -117,12 +117,21 @@ class RecipeHook:
     """One hook entry in a `config/recipes/{alias}.toml`. Fields beyond the
     common four are kept on `extras` so loader code can still surface
     sae_release / probe_path / top_k for SAE hooks without baking SAE-specific
-    fields into the universal schema."""
+    fields into the universal schema.
+
+    `alpha` is optional per-hook; when None, callers fall back to the global
+    α (CLI flag or hardcoded default 2.0). Per-hook α was added 2026-05-03
+    to support models where the cleanness gate requires a non-default α
+    (Qwen3-8B needs α=4 for clean addresses + names recipe; standard α=2.0
+    works for 1B and 8B). Backward-compatible: 1B + 8B recipes with no
+    alpha field continue to use the global α=2.0.
+    """
     name: str
     kind: str           # "dense_caa" | "sae_feature_ablation"
     pii_type: str
     layer: int
     recipe_status: str  # "deployed" | "candidate" | "untested"
+    alpha: float | None = None
     extras: Mapping[str, object] = field(default_factory=dict)
 
 

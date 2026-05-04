@@ -88,6 +88,9 @@ def load_recipe(alias: str) -> dict:
 # probe_path, variant, method, norm, top_k, ...) is preserved on
 # RecipeHook.extras so kind-specific fields don't bake into the schema.
 _HOOK_REQUIRED_FIELDS = {"name", "kind", "pii_type", "layer", "recipe_status"}
+# Fields the schema understands as first-class but doesn't require — present
+# in some recipes (e.g. per-hook `alpha` for Qwen3 α=4) but not others.
+_HOOK_OPTIONAL_FIELDS = {"alpha"}
 
 
 def parse_recipe(alias: str) -> Recipe:
@@ -105,13 +108,20 @@ def parse_recipe(alias: str) -> Recipe:
                     f"Recipe '{alias}' hook '{hk.get('name', '?')}' missing "
                     f"required field '{field_name}'."
                 )
-        extras = {k: v for k, v in hk.items() if k not in _HOOK_REQUIRED_FIELDS}
+        extras = {
+            k: v for k, v in hk.items()
+            if k not in _HOOK_REQUIRED_FIELDS and k not in _HOOK_OPTIONAL_FIELDS
+        }
+        hook_alpha = hk.get("alpha")
+        if hook_alpha is not None:
+            hook_alpha = float(hook_alpha)
         hooks.append(RecipeHook(
             name=hk["name"],
             kind=hk["kind"],
             pii_type=hk["pii_type"],
             layer=int(hk["layer"]),
             recipe_status=hk["recipe_status"],
+            alpha=hook_alpha,
             extras=extras,
         ))
     return Recipe(
@@ -265,7 +275,13 @@ class HybridSteerer:
 
             if kind == "dense_caa":
                 vec = _load_dense_vec(hk, self.alias, self.device, self.dtype)
-                entry["dense_terms"].append((float(self.cfg.alpha), vec, hk["pii_type"]))
+                # Per-hook α takes precedence over the global cfg.alpha when
+                # the recipe TOML specifies it. Lets a recipe lock e.g.
+                # Qwen3 names at α=4 while the rest of the pipeline runs at
+                # α=2 by default.
+                hook_alpha = hk.get("alpha")
+                effective_alpha = float(hook_alpha) if hook_alpha is not None else float(self.cfg.alpha)
+                entry["dense_terms"].append((effective_alpha, vec, hk["pii_type"]))
             elif kind == "sae_feature_ablation":
                 if entry["sae"] is not None:
                     raise ValueError(

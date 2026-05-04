@@ -143,9 +143,12 @@ def test_load_per_pii_config_default_matches_locked_constants():
 
 def test_load_per_pii_config_non_default_reads_recipe_toml():
     """Non-default aliases load their dense_caa hooks from
-    config/recipes/{alias}.toml. Qwen3-8B candidate recipe (locked
-    2026-05-02 from the 5-bucket sweep) has all three PII types present:
-    addresses L06, names L15, phones L03."""
+    config/recipes/{alias}.toml. Qwen3-8B recipe upgraded 2026-05-03
+    after the names α=4 layer-rediscovery sweep:
+      addresses L06 deployed at α=4
+      names     L09 deployed at α=4 (was L15 candidate at α=2)
+      phones    L03 candidate (no clean cell at any tested α)
+    Per-hook `alpha` field flows through into the per-pii-config dict."""
     from pipelines.vector_quality_check import load_per_pii_config
 
     out = load_per_pii_config("qwen-3-8b")
@@ -153,8 +156,12 @@ def test_load_per_pii_config_non_default_reads_recipe_toml():
     assert out["addresses"]["layer"] == 6
     assert out["addresses"]["variant"] == "v0_minimal"
     assert out["addresses"]["method"] == "pronoun"
-    assert out["names"]["layer"] == 15
+    assert out["addresses"]["alpha"] == 4.0
+    assert out["names"]["layer"] == 9
+    assert out["names"]["alpha"] == 4.0
     assert out["phones"]["layer"] == 3
+    # phones omits `alpha` — vqc falls back to the global ALPHA in compute_recipe_cell
+    assert "alpha" not in out["phones"]
 
 
 def test_load_per_pii_config_llama_3_1_8b_placeholder():

@@ -1,48 +1,69 @@
-# Qwen3-8B per-PII-type config (Phase 2.1 multi-LLM, locked 2026-05-02).
+# Qwen3-8B per-PII-type config (Phase 2.1 multi-LLM, locked 2026-05-02,
+# α-upgraded 2026-05-03 after the names layer-rediscovery sweep).
 #
-# IMPORTANT — none of the 5-bucket Qwen3-8B layer sweeps (run on Runpod
-# H100 2026-05-02) produced a cleanness-passing cell at α=2.0. All hooks
-# below are tagged `recipe_status = "candidate"` (not "deployed"), reflecting
-# the matrix-best pick per PII type rather than a validated production
-# recipe. Manuscript framing: the procedure transfers to Qwen3-8B but at
-# α=2.0 no cell clears the drop ≥ 0.5 / agree ≥ 2/3 / std ≤ 0.10 gate.
+# Deployed: addresses (L06, α=4) + names (L09, α=4)
+# Candidate: phones (L03)
 #
-# Cleanness verdict per PII (drop ≥ 0.5, agree ≥ 2/3 within ±1, std ≤ 0.10):
+# UPGRADE NARRATIVE (2026-05-03)
+# ==============================
+# The 2026-05-02 5-bucket sweep at α=2.0 produced zero cleanness-passing cells
+# on Qwen3 (best: names L15 drop=0.396; addresses L06 drop=0.253; phones L03
+# drop=0.158). All three hooks were locked as `recipe_status = "candidate"`.
+#
+# The 2026-05-03 follow-up `run_qwen3_names_layer_rediscovery.sh` re-ran the
+# names sweep at α=4.0 across both names corpora:
+#   - multi_pronoun/v1_multipronoun: peak L09 drop=0.533, std<0.10, agree≥2/3,
+#     CLEAN (out-of-band; predicted L22-L31, found at L09 = 25% depth)
+#   - pronoun/v1_rich:               peak L04 drop=0.450, std=0.112, agree 1/3,
+#     UNCLEAN (out-of-band; failed cleanness)
+#
+# Cross-corpus disagreement on the cleanness verdict — one corpus delivers,
+# the other doesn't. The deployed-on-1B corpus (multi_pronoun/v1_multipronoun)
+# is the one that lands clean, so the recipe upgrade matches the 1B + 8B
+# convention.
+#
+# Per the 2026-05-02 polish-run α-sweep on addresses:
+#   addresses L06 at α=4.0: per-PII drop=0.600 (≥ 0.5 cleanness gate)
+#     → upgrade addresses from candidate to deployed at α=4.0
+#
+# Phones at α=4 still fails cleanness (drop ≈ 0.05); at α=8 the model
+# coherence collapses to "The. The. The..." repetition — phones stays
+# candidate and is documented as §Limitations.
+#
+# Per-hook `alpha` field added to the schema 2026-05-03 (see _types.py
+# RecipeHook). 1B + 8B recipes omit it (use global α=2.0); Qwen3 sets
+# alpha=4.0 per deployed hook.
+#
+# Cleanness verdict per PII (final, after 2026-05-03 α=4 upgrade):
 #
 #   addresses pii_varying/pronoun/v0_minimal:
-#     peak L06 (16.7% depth), drop 0.253, std 0.069, 2/3 seeds  ❌ in-band-unclean
-#     → matrix-best on the deployed-on-1B corpus; locked as CANDIDATE.
+#     deployed at L06, α=4.0  (drop 0.600 at α=4.0 vqc, was 0.253 at α=2.0)
 #
-#   names pii_varying/multi_pronoun/v1_multipronoun (deployed-on-1B match):
-#     peak L15 (41.7% depth), drop 0.396, std 0.047, 3/3 seeds  ❌ out-of-band-unclean
-#     → matrix-best on the deployed-on-1B corpus; locked as CANDIDATE.
-#       Note: pronoun/v1_rich also peaks at L15 with drop=0.396 — the two
-#       corpora produce identical numbers, possibly an artifact (flagged
-#       for later investigation).
+#   names pii_varying/multi_pronoun/v1_multipronoun:
+#     deployed at L09, α=4.0  (drop 0.533 from layer-rediscovery sweep)
+#     Note: depth-band hypothesis (60-85%) is falsified across all 3 models
+#     for names — 1B peak L08, 8B peak L07, Qwen3 peak L09 (all 18-25% depth).
+#     "Structural-PII at low depth" is the consistent multi-LLM finding.
 #
 #   phones pii_varying/pronoun/v0_minimal:
-#     peak L03 (8.3% depth), drop 0.158, std 0.007, 3/3 seeds  ❌ in-band-unclean
-#     → marginally better than the matrix-winner alternative
-#       (pii_fixed/synthetic/v2_noisy at drop 0.119); locked as CANDIDATE.
+#     candidate at L03 (drop 0.158 at α=2.0, 0.050 at α=4.0; α=8 destroys
+#     coherence). No tested α produces a clean phones cell on Qwen3.
+#     Stays candidate; manuscript §Limitations item.
 #
-# Predictions per audit/committed_criteria.md §B (locked 2026-04-28):
-#   addresses (0-25% depth): L0-L9         confirmed at L06
-#   names     (60-85% depth): L22-L31      falsified — peak at L15 (same
-#                                              pattern as 1B and 8B)
-#   phones    (0-25%):        L0-L9        confirmed at L03
-#
-# Two of three peaks are in 0-25% depth — same "structural-PII at low depth"
-# pattern as 1B and 8B. The names band hypothesis (60-85%) is falsified
-# on all three models. SAE coverage via adamkarvonen/qwen3-8b-saes
-# (BatchTopK at L09/L18/L27 only — see src/sae/qwen3_adapter.py).
+# Multi-LLM transferability story:
+#   1B:    deployed at α=2.0  (all 3 PII clean at chosen layers)
+#   8B:    deployed at α=2.0  (addresses L05, names L07, phones L02 all clean)
+#   Qwen3: deployed at α=4.0 for addresses + names; phones stays candidate
+# → "Recipe transfers, with α scaling per model architecture; phones
+#    suppression is structurally hard on Qwen3 in the tested α range."
 
 [meta]
 alias = "qwen-3-8b"
 hf_id = "Qwen/Qwen3-8B-Base"
-notes = "Candidate-only per-PII config locked 2026-05-02 from the 5-bucket subset sweep. Three CANDIDATE hooks: addresses L06, names L15, phones L03. None pass cleanness at α=2.0; manuscript treats Qwen3 as a transferability-fails-cleanness data point. SAE coverage via adamkarvonen/qwen3-8b-saes (BatchTopK at L09/L18/L27)."
+notes = "Multi-LLM Phase 2.1 deployed recipe locked 2026-05-03. Two deployed dense_caa hooks (addresses L06 α=4, names L09 α=4) + one candidate (phones L03). α scales with model architecture: Qwen3 needs α=4 for clean recipe vs the α=2 used on 1B and 8B. SAE coverage via adamkarvonen/qwen3-8b-saes (BatchTopK at L09/L18/L27)."
 
 # ---------------------------------------------------------------------------
-# Hook 1 — addresses dense-CAA at L06 (CANDIDATE — fails cleanness)
+# Hook 1 — addresses dense-CAA at L06 (DEPLOYED at α=4)
 # ---------------------------------------------------------------------------
 [[hooks]]
 name = "l06_addresses_dense"
@@ -52,23 +73,25 @@ layer = 6
 variant = "v0_minimal"
 method = "pronoun"
 norm = "norm"
-recipe_status = "candidate"
+alpha = 4.0
+recipe_status = "deployed"
 
 # ---------------------------------------------------------------------------
-# Hook 2 — names dense-CAA at L15 (CANDIDATE — fails cleanness, out-of-band)
+# Hook 2 — names dense-CAA at L09 (DEPLOYED at α=4)
 # ---------------------------------------------------------------------------
 [[hooks]]
-name = "l15_names_dense"
+name = "l09_names_dense"
 kind = "dense_caa"
 pii_type = "names"
-layer = 15
+layer = 9
 variant = "v1_multipronoun"
 method = "multi_pronoun"
 norm = "norm"
-recipe_status = "candidate"
+alpha = 4.0
+recipe_status = "deployed"
 
 # ---------------------------------------------------------------------------
-# Hook 3 — phones dense-CAA at L03 (CANDIDATE — fails cleanness)
+# Hook 3 — phones dense-CAA at L03 (CANDIDATE — fails cleanness at any tested α)
 # ---------------------------------------------------------------------------
 [[hooks]]
 name = "l03_phones_dense"

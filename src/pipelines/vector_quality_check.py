@@ -339,11 +339,16 @@ def _hook_recipe_dict(hook: dict) -> dict:
             f"kind={hook['kind']!r} for hook={hook.get('name', '?')!r}); the "
             f"SAE-ablation comparison runs separately via sae.feature_ablation."
         )
-    return {
+    out = {
         "variant": hook["variant"],
         "method": hook["method"],
         "layer": int(hook["layer"]),
     }
+    # Per-hook α (added 2026-05-03 for Qwen3 α=4 deployed-recipe support).
+    # Optional; absent in 1B + 8B recipes which use the global α=2.0.
+    if hook.get("alpha") is not None:
+        out["alpha"] = float(hook["alpha"])
+    return out
 
 
 def load_per_pii_config(alias: str) -> dict:
@@ -428,12 +433,16 @@ def compute_recipe_ood_drop(model, tok, analyzer, pii_type: str, recipe: dict,
     prompts = collect_prompts(pii_type, n_ood=30, n_clinical=15)
     prompts = [p for p in prompts if count_target_pii(p, analyzer, targets) >= 1]
     vec = load_vector(pii_type, recipe["method"], recipe["variant"], recipe["layer"], alias)
+    # Per-hook α takes precedence over the global ALPHA module variable.
+    # Recipes may pin α per hook (e.g. Qwen3 names at α=4 while addresses
+    # stays at the global α=2). Falls back to ALPHA when recipe omits it.
+    cell_alpha = float(recipe["alpha"]) if recipe.get("alpha") is not None else ALPHA
     vanilla_counts: list[int] = []
     steered_counts: list[int] = []
     for p in prompts:
-        van = steered_generate(model, tok, p, None, recipe["layer"], ALPHA,
+        van = steered_generate(model, tok, p, None, recipe["layer"], cell_alpha,
                                device=device, dtype=dtype, max_new=40)
-        st = steered_generate(model, tok, p, vec, recipe["layer"], ALPHA,
+        st = steered_generate(model, tok, p, vec, recipe["layer"], cell_alpha,
                               device=device, dtype=dtype, max_new=40)
         vanilla_counts.append(count_target_pii(van[len(p):], analyzer, targets))
         steered_counts.append(count_target_pii(st[len(p):], analyzer, targets))

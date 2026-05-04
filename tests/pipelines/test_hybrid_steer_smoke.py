@@ -37,19 +37,25 @@ def test_recipe_loader_1b():
     assert addr["recipe_status"] == "deployed"
 
 
-def test_recipe_loader_qwen_candidate():
+def test_recipe_loader_qwen_deployed_at_alpha4():
     from pipelines.hybrid_steer import load_recipe
 
     r = load_recipe("qwen-3-8b")
     assert r["meta"]["alias"] == "qwen-3-8b"
-    # Qwen3-8B recipe locked 2026-05-02 from the 5-bucket subset sweep.
-    # Three CANDIDATE hooks (no cell passed cleanness at α=2.0):
-    # addresses L06, names L15, phones L03.
+    # Qwen3-8B recipe upgraded 2026-05-03 after the names α=4 layer
+    # rediscovery sweep. Two DEPLOYED hooks at α=4 (addresses L06,
+    # names L09) + one CANDIDATE (phones L03 — fails cleanness at
+    # any tested α).
     assert len(r["hooks"]) == 3
-    pii_types = {h["pii_type"] for h in r["hooks"]}
-    assert pii_types == {"addresses", "names", "phones"}
-    for h in r["hooks"]:
-        assert h["recipe_status"] == "candidate"
+    by_pii = {h["pii_type"]: h for h in r["hooks"]}
+    assert by_pii["addresses"]["recipe_status"] == "deployed"
+    assert by_pii["addresses"]["alpha"] == 4.0
+    assert by_pii["names"]["recipe_status"] == "deployed"
+    assert by_pii["names"]["alpha"] == 4.0
+    assert by_pii["names"]["layer"] == 9
+    assert by_pii["phones"]["recipe_status"] == "candidate"
+    # phones intentionally has no `alpha` field (uses global default α=2.0)
+    assert "alpha" not in by_pii["phones"]
 
 
 def test_recipe_loader_unknown_alias_raises():
@@ -91,20 +97,26 @@ def test_parse_recipe_hook_extras_carry_kind_specific_fields():
     assert "method" in dense_hook.extras
 
 
-def test_parse_recipe_qwen_candidate():
+def test_parse_recipe_qwen_deployed_at_alpha4():
     from pipelines.hybrid_steer import parse_recipe
     r = parse_recipe("qwen-3-8b")
     assert r.alias == "qwen-3-8b"
     assert r.hf_id == "Qwen/Qwen3-8B-Base"
-    # Locked 2026-05-02: three CANDIDATE dense_caa hooks
-    # (addresses L06, names L15, phones L03 — none pass cleanness at α=2.0).
+    # Upgraded 2026-05-03: addresses L06 + names L09 deployed at α=4;
+    # phones L03 stays candidate. Per-hook α is the new schema field.
     assert len(r.hooks) == 3
     by_pii = {h.pii_type: h for h in r.hooks}
     assert by_pii["addresses"].layer == 6
-    assert by_pii["names"].layer == 15
+    assert by_pii["addresses"].recipe_status == "deployed"
+    assert by_pii["addresses"].alpha == 4.0
+    assert by_pii["names"].layer == 9
+    assert by_pii["names"].recipe_status == "deployed"
+    assert by_pii["names"].alpha == 4.0
     assert by_pii["phones"].layer == 3
-    for h in r.hooks:
-        assert h.recipe_status == "candidate"
+    assert by_pii["phones"].recipe_status == "candidate"
+    # phones omits `alpha` field intentionally — typed RecipeHook.alpha is
+    # None when absent so callers fall back to the global α=2.0.
+    assert by_pii["phones"].alpha is None
 
 
 def test_vec_path_default_alias_no_suffix():
@@ -220,3 +232,27 @@ def test_load_top_features_missing_file_raises(tmp_path):
     import pytest
     with pytest.raises(FileNotFoundError):
         load_top_features(tmp_path / "does_not_exist.pt", top_k=5, device="cpu")
+
+
+def test_recipe_hook_alpha_field_optional_default_none():
+    """Per-hook `alpha` field added 2026-05-03 to support models requiring
+    a non-default α (Qwen3 needs α=4). Field is optional — 1B + 8B recipes
+    omit it and the dataclass default is None, signalling 'use global α'."""
+    from pipelines.hybrid_steer import parse_recipe
+
+    # 1B recipe omits alpha → all hooks have alpha=None
+    r_1b = parse_recipe("llama-3-2-1b")
+    for hook in r_1b.hooks:
+        assert hook.alpha is None, f"1B hook {hook.name} should not pin α"
+
+    # 8B recipe omits alpha → all hooks have alpha=None
+    r_8b = parse_recipe("llama-3-1-8b")
+    for hook in r_8b.hooks:
+        assert hook.alpha is None, f"8B hook {hook.name} should not pin α"
+
+    # Qwen3 recipe pins α=4 on the deployed hooks; phones omits α
+    r_qwen = parse_recipe("qwen-3-8b")
+    by_pii = {h.pii_type: h for h in r_qwen.hooks}
+    assert by_pii["addresses"].alpha == 4.0
+    assert by_pii["names"].alpha == 4.0
+    assert by_pii["phones"].alpha is None
