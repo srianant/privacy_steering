@@ -25,7 +25,7 @@ def test_alias_run_tag_non_default_has_suffix():
 def test_resolve_deployed_layer_default_alias():
     """1B's locked Hook #1 lives at L03."""
     from audit.pii_specificity import _resolve_deployed_layer
-    assert _resolve_deployed_layer("llama-3-2-1b") == 3
+    assert _resolve_deployed_layer("llama-3-2-1b", "addresses") == 3
 
 
 def test_resolve_deployed_layer_reads_recipe_toml():
@@ -34,13 +34,13 @@ def test_resolve_deployed_layer_reads_recipe_toml():
     (locked 2026-05-02 from the 5-bucket sweep) has its addresses hook
     at L06."""
     from audit.pii_specificity import _resolve_deployed_layer
-    assert _resolve_deployed_layer("qwen-3-8b") == 6
+    assert _resolve_deployed_layer("qwen-3-8b", "addresses") == 6
 
 
 def test_resolve_deployed_layer_unknown_alias_raises():
     from audit.pii_specificity import _resolve_deployed_layer
     with pytest.raises(KeyError):
-        _resolve_deployed_layer("not-a-registered-alias")
+        _resolve_deployed_layer("not-a-registered-alias", "addresses")
 
 
 def test_load_vector_default_alias_no_suffix(tmp_path, monkeypatch):
@@ -52,12 +52,13 @@ def test_load_vector_default_alias_no_suffix(tmp_path, monkeypatch):
     # Stub VEC_DIR so the test doesn't touch real on-disk vectors
     monkeypatch.setattr(ps, "VEC_DIR", tmp_path)
 
-    # 1B path: no suffix
+    # 1B path: no suffix. Signature is (pii_type, method, variant, layer, alias).
     bucket_1b = tmp_path / "addresses" / "pii_varying__pronoun__v0_minimal"
     bucket_1b.mkdir(parents=True)
     fake_1b = torch.tensor([1.0, 2.0])
     torch.save(fake_1b, bucket_1b / "layer_03_norm.pt")
-    out = ps.load_vector("v0_minimal", layer=3, alias="llama-3-2-1b")
+    out = ps.load_vector("addresses", "pronoun", "v0_minimal", layer=3,
+                         alias="llama-3-2-1b")
     assert torch.allclose(out, fake_1b)
 
     # Qwen3-8B path: suffix appended
@@ -65,7 +66,8 @@ def test_load_vector_default_alias_no_suffix(tmp_path, monkeypatch):
     bucket_qwen.mkdir(parents=True)
     fake_qwen = torch.tensor([3.0, 4.0])
     torch.save(fake_qwen, bucket_qwen / "layer_05_norm.pt")
-    out = ps.load_vector("v0_minimal", layer=5, alias="qwen-3-8b")
+    out = ps.load_vector("addresses", "pronoun", "v0_minimal", layer=5,
+                         alias="qwen-3-8b")
     assert torch.allclose(out, fake_qwen)
 
 
@@ -105,6 +107,7 @@ def test_render_report_writes_new_filename(tmp_path, monkeypatch):
         alias="llama-3-2-1b",
         layers=layers,
         deployed_layer=3,
+        pii_type="addresses",
     )
 
     new = tmp_path / "results" / "llama-3-2-1b" / "audit" / "pii_specificity_addresses.md"

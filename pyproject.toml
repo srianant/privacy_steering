@@ -101,6 +101,7 @@ omit = [
     "src/audit/*.py",                         # all audit scripts load the model
     "src/eval/*.py",                          # all eval scripts load the model
     "src/sae/probe.py",                       # loads SAE
+    "src/sae/feature_ablation.py",            # loads SAE + model (full Δ-drop CLI added 2026-05-04)
     "src/sae/disentanglement_figs.py",        # loads SAE + matplotlib
     "src/sae/umap_atlas.py",                  # loads SAE / token embeddings
     "src/viz/*.py",                           # matplotlib only — visual outputs
