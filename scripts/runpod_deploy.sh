@@ -195,6 +195,7 @@ pip install \
   datasets \
   tomli \
   sae-lens \
+  umap-learn \
   pytest pytest-cov mypy 2>&1 | tail -10
 
 # ----------------------------------------------------------------
