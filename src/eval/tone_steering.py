@@ -15,8 +15,15 @@ TOWARD high polarity we ADD α·v_tone (i.e. pass vec = −v_tone into the
 standard subtract-to-suppress hook). Privacy vectors are mean(sensitive) −
 mean(anonymous); subtract to suppress PII.
 
+Multi-LLM extension (added 2026-05-04): `--model {alias}` runs the eval on
+the resolved model. Outputs land at `results/{alias}/eval/` and
+`results/figs/{alias}/tone/` so 1B / 8B / Qwen3-8B reports coexist. The
+tone layer is auto-derived from the recipe TOML (75% depth fallback).
+
 Usage:
-    python src/eval/tone_steering.py --n-prompts 20 --layer 12 --alpha 2.0
+    python src/eval/tone_steering.py --n-prompts 20 --alpha 2.0           # default 1B
+    python src/eval/tone_steering.py --model llama-3-1-8b --alpha 2.0
+    python src/eval/tone_steering.py --model qwen-3-8b --alpha 4.0
 """
 
 from __future__ import annotations
@@ -30,16 +37,21 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from core.fig_utils import add_interpretation, caption_for
+from config_io import resolve as resolve_model
 from llm_client import get_client
 
 from _root import find_project_root  # noqa: E402
 ROOT = find_project_root()
-MODEL_ID = "meta-llama/Llama-3.2-1B"
-DEVICE = "mps"
 TONE_VEC_DIR = ROOT / "vectors" / "tone"
 PRIV_VEC_DIR = ROOT / "vectors" / "privacy"
+
+# Resolved per-run from `--model`; module-level globals are 1B-default
+# placeholders for direct callers and updated by main() before model load.
+MODEL_ID: str = "meta-llama/Llama-3.2-1B"
+MODEL_ALIAS: str = "llama-3-2-1b"
+DEVICE: str = "mps"
 OUT_MD = ROOT / "results" / "llama-3-2-1b" / "eval" / "tone_steering.md"
-FIGS = ROOT / "results" / "figs" / "tone"
+FIGS = ROOT / "results" / "figs" / "llama-3-2-1b" / "tone"
 
 TONE_DIMS = ("formality", "politeness", "sentiment")
 PII_TYPES = ("names", "addresses", "phones")
@@ -163,7 +175,7 @@ def run_tone_shift_eval(model, tok, client, layer: int, alpha: float, n_prompts:
             vanilla_scores[dim].append(s)
 
     for dim in TONE_DIMS:
-        v = load_tone_vector(dim, layer)
+        v = load_tone_vector(dim, layer, alias=MODEL_ALIAS)
         for direction in ("high", "low"):
             # high → add α·v ; low → subtract α·v
             signed_alpha = alpha if direction == "high" else -alpha
@@ -198,9 +210,10 @@ def compute_composability_matrix(layer: int) -> dict:
     primary_variant = {"names": "v2_noisy", "addresses": "v0_minimal", "phones": "v0_minimal"}
     out: dict = {}
     for dim in TONE_DIMS:
-        v_t = load_tone_vector(dim, layer)
+        v_t = load_tone_vector(dim, layer, alias=MODEL_ALIAS)
         for pt in PII_TYPES:
-            v_p = load_privacy_vector(pt, "pronoun", primary_variant[pt], layer)
+            v_p = load_privacy_vector(pt, "pronoun", primary_variant[pt], layer,
+                                      alias=MODEL_ALIAS)
             cs = float((v_t @ v_p) / (v_t.norm() * v_p.norm()).clamp(min=1e-8))
             out[(dim, pt)] = {"cos": cs, "variant": primary_variant[pt]}
     return out
@@ -264,9 +277,9 @@ def render_report(results: dict, comp: dict, layer: int, alpha: float) -> None:
         "",
         "## Figures",
         "",
-        "![Tone shift](figs/tone/tone_shift.png)",
+        f"![Tone shift](../../figs/{MODEL_ALIAS}/tone/tone_shift.png)",
         "",
-        "![Composability matrix](figs/tone/composability_matrix.png)",
+        f"![Composability matrix](../../figs/{MODEL_ALIAS}/tone/composability_matrix.png)",
         "",
         "## 1. Tone shift (LLM-judge, 1–5 scale)\n",
         "| dim | direction | vanilla mean | steered mean | shift | n_valid |",
@@ -323,12 +336,42 @@ def render_report(results: dict, comp: dict, layer: int, alpha: float) -> None:
 
 
 def main() -> int:
+    """Tone steering eval with --model flag — outputs alias-resolved paths.
+
+    The default `--layer` is auto-derived from the resolved model's `n_layers`
+    at 75% depth (1B/16 → L12, 8B/32 → L24, Qwen3/36 → L27). Pass `--layer`
+    explicitly to override. The 1B-locked L12 default fell out of the same
+    75% rule (12/16) so existing 1B runs reproduce bit-for-bit."""
+    global MODEL_ID, MODEL_ALIAS, DEVICE, OUT_MD, FIGS
+
     ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default=None,
+                    help="Model alias from config/model.toml (default = the alias marked default)")
     ap.add_argument("--n-prompts", type=int, default=20)
-    ap.add_argument("--layer", type=int, default=12)
+    ap.add_argument("--layer", type=int, default=None,
+                    help="Tone layer (default: 75%% depth of the resolved model's n_layers)")
     ap.add_argument("--alpha", type=float, default=2.0)
     args = ap.parse_args()
 
+    spec = resolve_model(args.model)
+    MODEL_ALIAS = spec["alias"]
+    MODEL_ID = spec["hf_id"]
+    DEVICE = spec.get("device", "mps")
+    n_layers = spec.get("n_layers")
+    if args.layer is not None:
+        layer = args.layer
+    elif n_layers:
+        # 75% depth — same fraction the 1B-locked LAYER=12 represents (12/16).
+        # 8B (32) → L24, Qwen3 (36) → L27. Matches the auto-derivation in
+        # pipelines.tone_alpha_sweep + pipelines.orthogonalize.
+        layer = (3 * n_layers) // 4
+    else:
+        layer = 12
+
+    OUT_MD = ROOT / "results" / MODEL_ALIAS / "eval" / "tone_steering.md"
+    FIGS = ROOT / "results" / "figs" / MODEL_ALIAS / "tone"
+
+    print(f"Resolved model: alias={MODEL_ALIAS!r}  hf_id={MODEL_ID!r}  device={DEVICE!r}  layer={layer}")
     print(f"Loading {MODEL_ID}...")
     tok = AutoTokenizer.from_pretrained(MODEL_ID)
     if tok.pad_token is None:
@@ -338,10 +381,10 @@ def main() -> int:
 
     client = get_client()
 
-    results = run_tone_shift_eval(model, tok, client, args.layer, args.alpha, args.n_prompts)
-    comp = compute_composability_matrix(args.layer)
-    plot_results(results, comp, args.layer)
-    render_report(results, comp, args.layer, args.alpha)
+    results = run_tone_shift_eval(model, tok, client, layer, args.alpha, args.n_prompts)
+    comp = compute_composability_matrix(layer)
+    plot_results(results, comp, layer)
+    render_report(results, comp, layer, args.alpha)
     return 0
 
 

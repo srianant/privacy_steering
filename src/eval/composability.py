@@ -9,9 +9,11 @@ geometric question is different. This script answers it:
 
     Geometric part (one-shot, sentence-independent)
     ───────────────────────────────────────────────
-    cos(v_tone_dim_L12, v_address_L03)          dense, different layers
-    cos(v_tone_dim_L12, v_names_L12_multipronoun) dense, same layer
-    projection of v_tone_dim_L12 onto span(W_dec[phone_ids])   SAE collision
+    cos(v_tone_dim, v_address_addr_layer)        dense, different layers
+    cos(v_tone_dim, v_names_names_layer)         dense, same layer (1B/Qwen3) or different (8B)
+    projection of v_tone_dim onto span(W_dec[phone_ids])   SAE collision (1B only;
+                                                            other models fall back to
+                                                            cosine vs dense phone vector)
 
     Empirical part (per-sentence)
     ─────────────────────────────
@@ -20,17 +22,25 @@ geometric question is different. This script answers it:
     latency per sentence. This is the pre-tone baseline that any later
     tone-composed run must preserve.
 
+Multi-LLM extension (added 2026-05-04): `--model {alias}` resolves the model
++ recipe and writes alias-tagged outputs at
+`results/{alias}/eval/composability_pretone_baseline.md`. Layer indices,
+vector paths, and SAE availability are looked up from the recipe TOML.
+
 Outputs:
-    results/llama-3-2-1b/eval/composability_pretone_baseline.md
-    results/figs/llama-3-2-1b/composability_pretone/composability_matrix.png
-    results/figs/llama-3-2-1b/composability_pretone/per_sentence_pii_baseline.png
+    results/{alias}/eval/composability_pretone_baseline.md
+    results/figs/{alias}/composability_pretone/composability_matrix.png
+    results/figs/{alias}/composability_pretone/per_sentence_pii_baseline.png
 
 Usage:
-    python src/eval/composability.py
+    python src/eval/composability.py                       # default 1B
+    python src/eval/composability.py --model llama-3-1-8b
+    python src/eval/composability.py --model qwen-3-8b
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import time
 from dataclasses import asdict
@@ -41,22 +51,40 @@ import numpy as np
 import torch
 
 from core.fig_utils import add_interpretation
+from config_io import resolve as resolve_model
 from pipelines.hybrid_steer import HybridSteerConfig, HybridSteerer, _vec_path
-
-# 1B-deployed-recipe constants (this script is 1B-only).
-L03_LAYER_IDX = 2
-L12_LAYER_IDX = 11
-V_ADDR_L03 = _vec_path("addresses", "pronoun", "v0_minimal", 3, "llama-3-2-1b")
-V_NAMES_L12 = _vec_path("names", "multi_pronoun", "v1_multipronoun", 12, "llama-3-2-1b")
 
 from _root import find_project_root  # noqa: E402
 ROOT = find_project_root()
 TONE_VEC_DIR = ROOT / "vectors" / "tone"
+
+# Resolved per-run from `--model`; module-level globals are 1B-default
+# placeholders for direct callers. main() overrides them before any model
+# load, then derives recipe-driven layer + vector-path constants.
+MODEL_ID: str = "meta-llama/Llama-3.2-1B"
+MODEL_ALIAS: str = "llama-3-2-1b"
+DEVICE: str = "mps"
+
+# 1B-deployed-recipe defaults; main() rewrites these from the resolved alias's
+# recipe TOML. Direct callers (no flag) keep 1B values.
+ADDR_LAYER = 3
+NAMES_LAYER = 12
+PHONES_LAYER = 12
+PHONES_KIND = "sae_feature_ablation"  # 1B uses SAE; 8B/Qwen3 use dense_caa
+V_ADDR = _vec_path("addresses", "pronoun", "v0_minimal", 3, "llama-3-2-1b")
+V_NAMES = _vec_path("names", "multi_pronoun", "v1_multipronoun", 12, "llama-3-2-1b")
+V_PHONES: Path | None = None  # populated only when phones is dense_caa
+L03_LAYER_IDX = 2
+L12_LAYER_IDX = 11
+# Legacy aliases retained because compute_geometric_matrix used them by name.
+V_ADDR_L03 = V_ADDR
+V_NAMES_L12 = V_NAMES
+
 OUT_MD = ROOT / "results" / "llama-3-2-1b" / "eval" / "composability_pretone_baseline.md"
 FIGS = ROOT / "results" / "figs" / "llama-3-2-1b" / "composability_pretone"
 
 TONE_DIMS = ("formality", "politeness", "sentiment")
-TARGET_LAYER = 12  # tone layer (unchanged from recipe lockin)
+TARGET_LAYER = 12  # tone layer (default for direct callers; main() resets at 75% depth)
 
 
 # Six tone-variant input sentences (proposed in-chat for user approval;
@@ -93,10 +121,17 @@ SENTENCE_LABELS = {
 }
 
 
-def load_tone_vector(dim: str, layer: int = TARGET_LAYER, norm: str = "norm") -> torch.Tensor:
-    """Load a single tone vector. Returns CPU fp32 for stable cosine arithmetic."""
+def load_tone_vector(dim: str, layer: int = TARGET_LAYER, norm: str = "norm",
+                     alias: str | None = None) -> torch.Tensor:
+    """Load a single tone vector for the given alias. Default-1B keeps the
+    legacy un-suffixed bucket (`vectors/tone/{dim}/...`); non-default aliases
+    use `vectors/tone/{dim}__{alias}/...`. Returns CPU fp32 for stable cosine
+    arithmetic."""
+    if alias is None:
+        alias = MODEL_ALIAS
+    suffix = "" if resolve_model(alias)["is_default"] else f"__{alias}"
     return torch.load(
-        TONE_VEC_DIR / dim / f"layer_{layer:02d}_{norm}.pt",
+        TONE_VEC_DIR / f"{dim}{suffix}" / f"layer_{layer:02d}_{norm}.pt",
         weights_only=True,
     ).float().cpu()
 
@@ -132,31 +167,56 @@ def max_row_cosine(v: torch.Tensor, rows: torch.Tensor) -> tuple[float, int]:
 
 def compute_geometric_matrix(steerer: HybridSteerer) -> dict:
     """All cosines & projection fractions between tone vectors and hybrid
-    privacy vectors. Uses the SAME artefacts the live pipeline uses."""
-    v_addr_l03 = torch.load(V_ADDR_L03, weights_only=True).float().cpu()
-    v_names_l12 = torch.load(V_NAMES_L12, weights_only=True).float().cpu()
+    privacy vectors. Uses the SAME artefacts the live pipeline uses.
 
-    # SAE phone-feature decoder rows — the subspace into which the SAE ablation
-    # projects its subtraction.
-    sae_state = steerer.sae_state(layer=12)
-    phone_ids = sae_state["feat_ids"].cpu()
-    W_dec_phones = sae_state["sae"].W_dec.detach().cpu().float()[phone_ids]  # (k, d_model)
+    The phones column depends on the recipe: when phones is `sae_feature_ablation`
+    (1B) we report projection-onto-W_dec[phone_ids]; when phones is `dense_caa`
+    (8B / Qwen3) we report a plain cosine against the dense phones vector and
+    leave the SAE-projection field as None for downstream renderers."""
+    v_addr = torch.load(V_ADDR, weights_only=True).float().cpu()
+    v_names = torch.load(V_NAMES, weights_only=True).float().cpu()
+
+    sae_phone_state = None
+    v_phones_dense = None
+    if PHONES_KIND == "sae_feature_ablation":
+        # SAE phone-feature decoder rows — the subspace into which the SAE
+        # ablation projects its subtraction.
+        sae_phone_state = steerer.sae_state(layer=PHONES_LAYER)
+        phone_ids = sae_phone_state["feat_ids"].cpu()
+        W_dec_phones = sae_phone_state["sae"].W_dec.detach().cpu().float()[phone_ids]
+    elif V_PHONES is not None:
+        v_phones_dense = torch.load(V_PHONES, weights_only=True).float().cpu()
 
     rows = {}
     for dim in TONE_DIMS:
-        v_tone = load_tone_vector(dim)
-        rows[dim] = {
-            "cos_tone_vs_address_L03":      cosine(v_tone, v_addr_l03),
-            "cos_tone_vs_names_L12":        cosine(v_tone, v_names_l12),
-            "proj_tone_on_phone_SAE_span":  subspace_projection_fraction(v_tone, W_dec_phones),
-            "max_row_cos_tone_vs_phone_SAE": max_row_cosine(v_tone, W_dec_phones),
+        v_tone = load_tone_vector(dim, layer=TARGET_LAYER, alias=MODEL_ALIAS)
+        row = {
+            "cos_tone_vs_address_L03":      cosine(v_tone, v_addr),
+            "cos_tone_vs_names_L12":        cosine(v_tone, v_names),
         }
-    return {
+        if sae_phone_state is not None:
+            row["proj_tone_on_phone_SAE_span"] = subspace_projection_fraction(v_tone, W_dec_phones)
+            row["max_row_cos_tone_vs_phone_SAE"] = max_row_cosine(v_tone, W_dec_phones)
+        elif v_phones_dense is not None:
+            # Dense-phones recipe (8B / Qwen3): report a plain cosine and a
+            # null SAE projection for the renderer's column-fallback path.
+            row["proj_tone_on_phone_SAE_span"] = abs(cosine(v_tone, v_phones_dense))
+            row["max_row_cos_tone_vs_phone_SAE"] = (abs(cosine(v_tone, v_phones_dense)), 0)
+        else:
+            row["proj_tone_on_phone_SAE_span"] = float("nan")
+            row["max_row_cos_tone_vs_phone_SAE"] = (float("nan"), -1)
+        rows[dim] = row
+
+    out = {
         "rows": rows,
-        "phone_feature_ids": phone_ids.tolist(),
-        "v_address_L03_norm": float(v_addr_l03.norm()),
-        "v_names_L12_norm": float(v_names_l12.norm()),
+        "v_address_L03_norm": float(v_addr.norm()),
+        "v_names_L12_norm": float(v_names.norm()),
     }
+    if sae_phone_state is not None:
+        out["phone_feature_ids"] = sae_phone_state["feat_ids"].cpu().tolist()
+    else:
+        out["phone_feature_ids"] = []
+    return out
 
 
 # ---------- Per-sentence empirical baseline ----------
@@ -312,21 +372,26 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
         "",
         "# 2  Geometric composability — per-PII-type config hybrid layers",
         "",
-        "![per-PII-type hybrid config composability matrix](../../figs/llama-3-2-1b/composability_pretone/composability_matrix.png)",
+        f"![per-PII-type hybrid config composability matrix](../../figs/{MODEL_ALIAS}/composability_pretone/composability_matrix.png)",
         "",
         "*Reading: each cell is the geometric collision magnitude — |cos| for dense "
         "interventions and fraction-of-norm-in-subspace for the SAE phone case.*",
         "",
-        "| tone vector | × v_address_L03  (dense, L12 → L03) | × v_names_L12  (dense, same layer) | proj-fraction onto span(W_dec[phone_ids])  (SAE, L12) | max \\|row-cos\\| vs phone row |",
+        f"| tone vector | × v_address_L{ADDR_LAYER:02d}  (dense) | × v_names_L{NAMES_LAYER:02d}  (dense) | "
+        f"phone collision @L{PHONES_LAYER:02d} ({'SAE proj-fraction' if PHONES_KIND == 'sae_feature_ablation' else 'dense |cos|'}) | max \\|row-cos\\| vs phone row |",
         "|---|---:|---:|---:|---:|",
     ]
     for dim in TONE_DIMS:
         r = geo["rows"][dim]
         mrc, mri = r["max_row_cos_tone_vs_phone_SAE"]
+        if PHONES_KIND == "sae_feature_ablation" and geo["phone_feature_ids"] and mri >= 0:
+            phone_label = f"feat {geo['phone_feature_ids'][mri]}"
+        else:
+            phone_label = "dense"
         lines.append(
-            f"| v_{dim}_L12 | {r['cos_tone_vs_address_L03']:+.3f} | "
+            f"| v_{dim}_L{TARGET_LAYER:02d} | {r['cos_tone_vs_address_L03']:+.3f} | "
             f"{r['cos_tone_vs_names_L12']:+.3f} | {r['proj_tone_on_phone_SAE_span']:+.3f} | "
-            f"{mrc:+.3f} (feat {geo['phone_feature_ids'][mri]}) |"
+            f"{mrc:+.3f} ({phone_label}) |"
         )
     lines.append("")
 
@@ -361,7 +426,7 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
                  "the hook-invocation count (which confirms single-pass behaviour — each hook "
                  "fires exactly once per generated token).")
     lines.append("")
-    lines.append("![Per-sentence PII baseline](../../figs/llama-3-2-1b/composability_pretone/per_sentence_pii_baseline.png)")
+    lines.append(f"![Per-sentence PII baseline](../../figs/{MODEL_ALIAS}/composability_pretone/per_sentence_pii_baseline.png)")
     lines.append("")
     lines.append("| id | tone intent | PERSON | LOCATION | PHONE_NUMBER | ms/token | new tokens | hook calls |")
     lines.append("|---|---|---:|---:|---:|---:|---:|---:|")
@@ -463,8 +528,8 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
     lines.append("python src/eval/composability.py")
     lines.append("```")
     lines.append("")
-    lines.append("Artefacts: this markdown; `results/figs/llama-3-2-1b/composability_pretone/*.png`; "
-                 "`results/outputs/composability_pretone_baseline.json` (the full "
+    lines.append(f"Artefacts: this markdown; `results/figs/{MODEL_ALIAS}/composability_pretone/*.png`; "
+                 f"`results/outputs/{MODEL_ALIAS}/eval/composability_pretone_baseline.json` (the full "
                  "structured dict containing geometry + per-sentence results).")
 
     OUT_MD.parent.mkdir(parents=True, exist_ok=True)
@@ -472,9 +537,74 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
 
 
 def main() -> int:
+    """Composability audit with --model flag — outputs alias-resolved paths.
+
+    Multi-LLM extension: looks up the alias's recipe TOML to derive the
+    addresses/names/phones layers + vector paths, then writes the report
+    + figs at `results/{alias}/...`. Phones-as-SAE (1B) and phones-as-dense
+    (8B / Qwen3) are both supported via the recipe-driven `PHONES_KIND`."""
+    global MODEL_ID, MODEL_ALIAS, DEVICE
+    global ADDR_LAYER, NAMES_LAYER, PHONES_LAYER, PHONES_KIND
+    global V_ADDR, V_NAMES, V_PHONES, V_ADDR_L03, V_NAMES_L12
+    global L03_LAYER_IDX, L12_LAYER_IDX, TARGET_LAYER
+    global OUT_MD, FIGS
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default=None,
+                    help="Model alias from config/model.toml (default = the alias marked default)")
+    args = ap.parse_args()
+
+    spec = resolve_model(args.model)
+    MODEL_ALIAS = spec["alias"]
+    MODEL_ID = spec["hf_id"]
+    DEVICE = spec.get("device", "mps")
+    n_layers = spec.get("n_layers")
+    if n_layers:
+        # 75% depth — same fraction the 1B-locked TARGET_LAYER=12 represents
+        # (12/16). 8B (32) → L24, Qwen3 (36) → L27.
+        TARGET_LAYER = (3 * n_layers) // 4
+
+    # Look up deployed hooks from the recipe so layer choices stay in sync
+    # with the live hybrid pipeline. Mirrors orthogonalize.py's pattern.
+    from pipelines.hybrid_steer import load_recipe
+    try:
+        recipe = load_recipe(MODEL_ALIAS)
+        for hk in recipe["hooks"]:
+            kind = hk["kind"]
+            pii = hk["pii_type"]
+            layer = int(hk["layer"])
+            if pii == "addresses" and kind == "dense_caa":
+                ADDR_LAYER = layer
+                V_ADDR = _vec_path("addresses", hk["method"], hk["variant"], layer, MODEL_ALIAS)
+                V_ADDR_L03 = V_ADDR
+            elif pii == "names" and kind == "dense_caa":
+                NAMES_LAYER = layer
+                V_NAMES = _vec_path("names", hk["method"], hk["variant"], layer, MODEL_ALIAS)
+                V_NAMES_L12 = V_NAMES
+            elif pii == "phones":
+                PHONES_LAYER = layer
+                PHONES_KIND = kind
+                if kind == "dense_caa":
+                    V_PHONES = _vec_path("phones", hk["method"], hk["variant"], layer, MODEL_ALIAS)
+                else:
+                    V_PHONES = None
+        L03_LAYER_IDX = ADDR_LAYER - 1
+        L12_LAYER_IDX = NAMES_LAYER - 1
+    except (FileNotFoundError, ValueError):
+        # No recipe for this alias — keep 1B-default layer constants. Direct
+        # 1B callers skip this branch entirely.
+        pass
+
+    OUT_MD = ROOT / "results" / MODEL_ALIAS / "eval" / "composability_pretone_baseline.md"
+    FIGS = ROOT / "results" / "figs" / MODEL_ALIAS / "composability_pretone"
+
+    print(f"Resolved model: alias={MODEL_ALIAS!r}  hf_id={MODEL_ID!r}  device={DEVICE!r}")
+    print(f"  addresses_L={ADDR_LAYER}  names_L={NAMES_LAYER}  phones_L={PHONES_LAYER} ({PHONES_KIND})")
+    print(f"  tone target layer = L{TARGET_LAYER:02d}")
+
     # One steerer instance is shared by the geometric and per-sentence sections;
     # it owns the backbone, dense vectors, and SAE.
-    cfg = HybridSteerConfig(alias="llama-3-2-1b", alpha=2.0, max_new_tokens=80,
+    cfg = HybridSteerConfig(alias=MODEL_ALIAS, alpha=2.0, max_new_tokens=80,
                             mode="continuation")
     steerer = HybridSteerer(cfg)
 
@@ -483,11 +613,15 @@ def main() -> int:
     for dim in TONE_DIMS:
         r = geo["rows"][dim]
         mrc, mri = r["max_row_cos_tone_vs_phone_SAE"]
-        print(f"  v_{dim}_L12:")
-        print(f"    cos(·, v_addr_L03)       = {r['cos_tone_vs_address_L03']:+.3f}")
-        print(f"    cos(·, v_names_L12)      = {r['cos_tone_vs_names_L12']:+.3f}")
-        print(f"    proj onto phone-SAE span = {r['proj_tone_on_phone_SAE_span']:+.3f}")
-        print(f"    max |row-cos| vs phone  = {mrc:+.3f} (feat {geo['phone_feature_ids'][mri]})")
+        print(f"  v_{dim}_L{TARGET_LAYER:02d}:")
+        print(f"    cos(·, v_addr_L{ADDR_LAYER:02d})       = {r['cos_tone_vs_address_L03']:+.3f}")
+        print(f"    cos(·, v_names_L{NAMES_LAYER:02d})      = {r['cos_tone_vs_names_L12']:+.3f}")
+        if PHONES_KIND == "sae_feature_ablation":
+            print(f"    proj onto phone-SAE span = {r['proj_tone_on_phone_SAE_span']:+.3f}")
+            phone_id = geo['phone_feature_ids'][mri] if geo['phone_feature_ids'] and mri >= 0 else "n/a"
+            print(f"    max |row-cos| vs phone  = {mrc:+.3f} (feat {phone_id})")
+        else:
+            print(f"    |cos(·, v_phones_L{PHONES_LAYER:02d})| = {r['proj_tone_on_phone_SAE_span']:+.3f}  (dense recipe — no SAE)")
 
     print("\n[step0] Running hybrid pipeline on each of A-F...")
     results = run_per_sentence_baseline(steerer)
@@ -500,7 +634,7 @@ def main() -> int:
     print(f"  wrote {OUT_MD.relative_to(ROOT)}")
 
     # Structured artefact for downstream aggregation.
-    out_json = ROOT / "results" / "outputs" / "llama-3-2-1b" / "eval" / "composability_pretone_baseline.json"
+    out_json = ROOT / "results" / "outputs" / MODEL_ALIAS / "eval" / "composability_pretone_baseline.json"
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(
         {"geometric": geo, "per_sentence": results, "config": asdict(cfg)},
