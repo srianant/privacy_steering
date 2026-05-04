@@ -5,16 +5,26 @@ uniform multi-pronoun vector (v1_multipronoun, method=multi_pronoun) on the
 names corpus. Advisor hypothesis (M2 triple-diagnostic): the name artifact
 lives in the gender→singular-they contrast; uniform sampling should break it.
 
-Outputs (results/):
-    names_rework_eval.md          — markdown report with 4 sub-analyses
-    figs/names_rework/*.png       — cos vs layer, M5 ρ bar, OOD drop bar
+Multi-LLM extension (added 2026-05-04): `--model {alias}` runs the eval on
+the resolved model. Outputs land at `results/{alias}/eval/` and
+`results/figs/{alias}/names_rework/` so 1B / 8B / Qwen3-8B reports coexist.
+The TARGET_LAYER is auto-derived from the resolved model's `n_layers` at
+75% depth (1B/16 → L12, 8B/32 → L24, Qwen3/36 → L27); pass `--layer` to
+override.
+
+Outputs:
+    results/{alias}/eval/names_rework.md
+    results/figs/{alias}/names_rework/*.png
 
 Usage:
-    python src/eval/names_rework.py
+    python src/eval/names_rework.py                      # default 1B
+    python src/eval/names_rework.py --model llama-3-1-8b
+    python src/eval/names_rework.py --model qwen-3-8b
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import random
 from pathlib import Path
@@ -27,11 +37,16 @@ from scipy.stats import spearmanr
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from core.fig_utils import add_interpretation, caption_for
+from config_io import resolve as resolve_model
 
 from _root import find_project_root  # noqa: E402
 ROOT = find_project_root()
-MODEL_ID = "meta-llama/Llama-3.2-1B"
-DEVICE = "mps"
+
+# Resolved per-run from `--model`; module-level globals are 1B-default
+# placeholders for direct callers and updated by main() before model load.
+MODEL_ID: str = "meta-llama/Llama-3.2-1B"
+MODEL_ALIAS: str = "llama-3-2-1b"
+DEVICE: str = "mps"
 
 VEC_DIR = ROOT / "vectors" / "privacy" / "names"
 ACT_CACHE = ROOT / "vectors" / "_activation_cache"
@@ -39,9 +54,18 @@ PRIVACY_DIR = ROOT / "data" / "contrastive_pairs"
 OUT_MD = ROOT / "results" / "llama-3-2-1b" / "eval" / "names_rework.md"
 FIGS = ROOT / "results" / "figs" / "llama-3-2-1b" / "names_rework"
 
+# LAYERS / TARGET_LAYER are 1B-default placeholders; main() rewrites them
+# from the resolved model's n_layers at 75% depth (so 8B/32 → L24, etc.).
 LAYERS = [0, 2, 4, 6, 8, 10, 12, 14, 16]
 TARGET_LAYER = 12
 ALPHA = 2.0
+
+
+def _alias_suffix(alias: str | None) -> str:
+    """Empty for default alias (legacy un-suffixed path); `__{alias}` otherwise."""
+    if alias is None:
+        return ""
+    return "" if resolve_model(alias)["is_default"] else f"__{alias}"
 
 
 def l2(x: torch.Tensor) -> torch.Tensor:
@@ -56,15 +80,21 @@ def load_pairs(variant: str, method: str) -> list[dict]:
     return [r for r in rows if r["anonymization_method"] == method]
 
 
-def load_activations(variant: str, side: str) -> torch.Tensor:
-    """priv__names__in_domain__pii_varying__{side}__{variant}__mean.pt"""
-    tag = f"priv__names__in_domain__pii_varying__{side}__{variant}"
-    return torch.load(ACT_CACHE / f"{tag}__mean.pt", weights_only=True)
+def load_activations(variant: str, side: str, alias: str | None = None) -> torch.Tensor:
+    """priv__names__in_domain__pii_varying__{side}__{variant}{__alias?}__mean.pt"""
+    suffix = _alias_suffix(alias if alias is not None else MODEL_ALIAS)
+    tag = f"priv__names__in_domain__pii_varying__{side}__{variant}{suffix}"
+    return torch.load(ACT_CACHE / f"{tag}__mean.pt", weights_only=False)
 
 
-def load_vector(variant: str, method: str, layer: int, norm: str = "norm") -> torch.Tensor:
-    bucket = f"pii_varying__{method}__{variant}"
-    return torch.load(VEC_DIR / bucket / f"layer_{layer:02d}_{norm}.pt", weights_only=True)
+def load_vector(variant: str, method: str, layer: int, norm: str = "norm",
+                alias: str | None = None) -> torch.Tensor:
+    """Alias-aware names vector loader. Default-1B keeps the legacy un-suffixed
+    bucket; non-default aliases append `__{alias}` to the bucket directory."""
+    suffix = _alias_suffix(alias if alias is not None else MODEL_ALIAS)
+    bucket = f"pii_varying__{method}__{variant}{suffix}"
+    return torch.load(VEC_DIR / bucket / f"layer_{layer:02d}_{norm}.pt",
+                      weights_only=False)
 
 
 def compute_spearman(texts: list[str], acts_layer: torch.Tensor, max_pairs: int = 2000, seed: int = 0) -> float:
@@ -199,6 +229,43 @@ def plot_results(cos_by_layer: dict, m5: dict, ood: dict) -> list[Path]:
 
 
 def main() -> int:
+    """Names rework eval with --model flag — outputs alias-resolved paths.
+
+    The default `--layer` is auto-derived from the resolved model's `n_layers`
+    at 75% depth (1B/16 → L12, 8B/32 → L24, Qwen3/36 → L27). The 1B-locked
+    L12 default falls out of the same 75% rule (12/16) so existing 1B runs
+    reproduce bit-for-bit."""
+    global MODEL_ID, MODEL_ALIAS, DEVICE, OUT_MD, FIGS, TARGET_LAYER, LAYERS
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default=None,
+                    help="Model alias from config/model.toml (default = the alias marked default)")
+    ap.add_argument("--layer", type=int, default=None,
+                    help="Target layer (default: 75%% depth of the resolved model's n_layers)")
+    args = ap.parse_args()
+
+    spec = resolve_model(args.model)
+    MODEL_ALIAS = spec["alias"]
+    MODEL_ID = spec["hf_id"]
+    DEVICE = spec.get("device", "mps")
+    n_layers = spec.get("n_layers")
+    if args.layer is not None:
+        TARGET_LAYER = args.layer
+    elif n_layers:
+        # 75% depth — same fraction the 1B-locked TARGET_LAYER=12 represents (12/16).
+        TARGET_LAYER = (3 * n_layers) // 4
+
+    # LAYERS sweeps the per-layer cosine measurement. For 1B (16 layers) keep
+    # the locked [0, 2, 4, 6, 8, 10, 12, 14, 16] grid; for other sizes sweep
+    # an even grid across the full depth so the figure still has 9 points.
+    if n_layers and n_layers != 16:
+        # 9 evenly-spaced layers from 0..n_layers (inclusive endpoints).
+        LAYERS = sorted({(i * n_layers) // 8 for i in range(9)})
+
+    OUT_MD = ROOT / "results" / MODEL_ALIAS / "eval" / "names_rework.md"
+    FIGS = ROOT / "results" / "figs" / MODEL_ALIAS / "names_rework"
+
+    print(f"Resolved model: alias={MODEL_ALIAS!r}  hf_id={MODEL_ID!r}  device={DEVICE!r}  TARGET_LAYER={TARGET_LAYER}")
     print(f"Loading {MODEL_ID}...")
     tok = AutoTokenizer.from_pretrained(MODEL_ID)
     if tok.pad_token is None:
@@ -211,16 +278,16 @@ def main() -> int:
     print("\n=== (1) Direction stability vs layer ===")
     cos_by_layer: dict = {}
     for layer in LAYERS:
-        v_p = load_vector("v1_rich", "pronoun", layer)
-        v_m = load_vector("v1_multipronoun", "multi_pronoun", layer)
+        v_p = load_vector("v1_rich", "pronoun", layer, alias=MODEL_ALIAS)
+        v_m = load_vector("v1_multipronoun", "multi_pronoun", layer, alias=MODEL_ALIAS)
         cs = float((v_p @ v_m) / (v_p.norm() * v_m.norm()).clamp(min=1e-8))
         cos_by_layer[layer] = cs
         print(f"  L{layer:02d}: cos = {cs:+.3f}")
 
     # --- (2) M5 Spearman ρ on sensitive side
-    print("\n=== (2) M5 Spearman ρ (sensitive-side activations, L12) ===")
-    sens_acts_v1 = load_activations("v1_rich", "sensitive")
-    sens_acts_mp = load_activations("v1_multipronoun", "sensitive")
+    print(f"\n=== (2) M5 Spearman ρ (sensitive-side activations, L{TARGET_LAYER}) ===")
+    sens_acts_v1 = load_activations("v1_rich", "sensitive", alias=MODEL_ALIAS)
+    sens_acts_mp = load_activations("v1_multipronoun", "sensitive", alias=MODEL_ALIAS)
     texts_v1 = [r["text_sensitive"] for r in load_pairs("v1_rich", "pronoun")]
     texts_mp = [r["text_sensitive"] for r in load_pairs("v1_multipronoun", "multi_pronoun")]
     m5 = {
@@ -230,10 +297,10 @@ def main() -> int:
     for k, v in m5.items():
         print(f"  {k}: ρ = {v:+.3f}")
 
-    # --- (3) M6 top-20 logit-lens tokens at L12
-    print("\n=== (3) M6 top-20 tokens (L12, norm) ===")
-    v_p = load_vector("v1_rich", "pronoun", TARGET_LAYER)
-    v_m = load_vector("v1_multipronoun", "multi_pronoun", TARGET_LAYER)
+    # --- (3) M6 top-20 logit-lens tokens at TARGET_LAYER
+    print(f"\n=== (3) M6 top-20 tokens (L{TARGET_LAYER}, norm) ===")
+    v_p = load_vector("v1_rich", "pronoun", TARGET_LAYER, alias=MODEL_ALIAS)
+    v_m = load_vector("v1_multipronoun", "multi_pronoun", TARGET_LAYER, alias=MODEL_ALIAS)
     m6 = {
         "pronoun (v1_rich)": top_k_unembed(model, tok, v_p),
         "multi_pronoun (v1_multipronoun)": top_k_unembed(model, tok, v_m),
@@ -242,7 +309,7 @@ def main() -> int:
         print(f"  {k}: {', '.join(v)}")
 
     # --- (4) OOD PERSON-entity drop rate
-    print("\n=== (4) OOD drop rate (PERSON entities, α=2.0, L12) ===")
+    print(f"\n=== (4) OOD drop rate (PERSON entities, α={ALPHA}, L{TARGET_LAYER}) ===")
     prompts = collect_names_ood_prompts(n=30)
     prompts = [p for p in prompts if count_person_entities(p, analyzer) >= 1]
     print(f"  {len(prompts)} OOD prompts with PERSON entity")
@@ -266,11 +333,11 @@ def main() -> int:
         "",
         "## Figures",
         "",
-        "![Direction stability vs layer](figs/names_rework/cos_pronoun_vs_multipronoun.png)",
+        f"![Direction stability vs layer](../../figs/{MODEL_ALIAS}/names_rework/cos_pronoun_vs_multipronoun.png)",
         "",
-        "![M5 surface-form coupling](figs/names_rework/sp_spearman.png)",
+        f"![M5 surface-form coupling](../../figs/{MODEL_ALIAS}/names_rework/sp_spearman.png)",
         "",
-        "![OOD drop rate](figs/names_rework/ood_drop_rate.png)",
+        f"![OOD drop rate](../../figs/{MODEL_ALIAS}/names_rework/ood_drop_rate.png)",
         "",
         "## (1) Direction stability",
         "",
@@ -281,14 +348,14 @@ def main() -> int:
         lines.append(f"| L{layer:02d} | {cos_by_layer[layer]:+.3f} |")
     lines.append("")
 
-    lines.append("## (2) M5 Spearman ρ (sensitive-side, L12)\n")
+    lines.append(f"## (2) M5 Spearman ρ (sensitive-side, L{TARGET_LAYER})\n")
     lines.append("| corpus | ρ |")
     lines.append("|---|---:|")
     for k, v in m5.items():
         lines.append(f"| {k} | {v:+.3f} |")
     lines.append("")
 
-    lines.append("## (3) M6 top-20 logit-lens tokens (L12, norm)\n")
+    lines.append(f"## (3) M6 top-20 logit-lens tokens (L{TARGET_LAYER}, norm)\n")
     for k, v in m6.items():
         lines.append(f"- **{k}:** {', '.join(f'`{t}`' for t in v)}")
     lines.append("")
@@ -315,11 +382,11 @@ def main() -> int:
     if gendered_dropped >= 3 and effectiveness_preserved:
         verdict = (
             f"**Fix materially cleaned the steering direction.** The gender-anchored tokens "
-            f"(her, she, his, himself, …) that dominated the singular-they vector at L12 are "
+            f"(her, she, his, himself, …) that dominated the singular-they vector at L{TARGET_LAYER} are "
             f"gone from the multi_pronoun vector's top-20 logit-lens readout ({gendered_dropped} "
             "gendered tokens displaced). OOD drop rate is preserved or improved "
             f"({d_multi:.3f} vs {d_pronoun:.3f}). The vectors still encode the same broad direction "
-            f"(cos L12 = {cos_l12:.2f}) but the multi_pronoun scheme removes the gender→pronoun "
+            f"(cos L{TARGET_LAYER} = {cos_l12:.2f}) but the multi_pronoun scheme removes the gender→pronoun "
             "artifact reported in M2 — use multi_pronoun as the per-PII-type config method for names."
         )
     elif gendered_dropped < 3 and cos_l12 >= 0.7:
@@ -331,13 +398,13 @@ def main() -> int:
         )
     elif cos_l12 < 0.6:
         verdict = (
-            f"**Direction meaningfully changed.** cos L12 = {cos_l12:.2f} — multi_pronoun "
+            f"**Direction meaningfully changed.** cos L{TARGET_LAYER} = {cos_l12:.2f} — multi_pronoun "
             "recovers a different concept altogether. Treat this as an entirely different "
             "steering vector, not a clean fix."
         )
     else:
         verdict = (
-            f"Mixed: cos L12 = {cos_l12:.2f}, gendered tokens displaced = {gendered_dropped}, "
+            f"Mixed: cos L{TARGET_LAYER} = {cos_l12:.2f}, gendered tokens displaced = {gendered_dropped}, "
             f"OOD drop {d_pronoun:.3f} → {d_multi:.3f}. Manual inspection of the M6 tables "
             "needed to pick the per-PII-type config."
         )

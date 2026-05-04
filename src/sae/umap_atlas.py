@@ -12,22 +12,32 @@ Selected via `--variant`:
   --variant sae          SAE decoder rows; overlay = top-20 SAE features per PII
                          on the v1_rich pronoun probes.
   --variant hybrid       SAE decoder rows; overlay = top-20 SAE features per PII
-                         on the M3 *primary* corpus + anonymisation per layer
-                         (v0_minimal/pronoun for addresses + phones,
+                         on the per-PII-type primary corpus + anonymisation per
+                         layer (v0_minimal/pronoun for addresses + phones,
                          v1_multipronoun/multi_pronoun for names).
-  --variant embed_tokens Llama-3.2-1B's token-embedding matrix; overlay = the
-                         set of tokens that appear in max-activating 5-token
+  --variant embed_tokens The model's token-embedding matrix; overlay = the set
+                         of tokens that appear in max-activating 5-token
                          contexts of the per-PII top-20 SAE features.
 
+Multi-LLM extension (added 2026-05-04): `--model {alias}` runs the atlas on the
+resolved model's SAE / embedding stack. Outputs land at
+`results/figs/{alias}/sae/...` so 1B / 8B / Qwen3-8B figures coexist. The SAE
+loader dispatch is shared with `sae.probe._load_sae` (chanind for 1B,
+Llama-Scope for 8B, qwen3_adapter for Qwen3); the hybrid recipe is only
+defined for the 1B project default — other aliases fall back to the v1_rich
+pronoun overlay (`--variant sae`).
+
 Outputs:
-  results/figs/sae/sae_umap_L{layer:02d}.png            (variant=sae)
-  results/figs/sae/hybrid_umap_L{layer:02d}.png         (variant=hybrid)
-  results/figs/sae/embed_tokens_umap_L{layer:02d}.png   (variant=embed_tokens)
+  results/figs/{alias}/sae/sae_umap_L{layer:02d}.png            (variant=sae)
+  results/figs/{alias}/sae/hybrid_umap_L{layer:02d}.png         (variant=hybrid)
+  results/figs/{alias}/sae/embed_tokens_umap_L{layer:02d}.png   (variant=embed_tokens)
 
 Usage:
   python -m sae.umap_atlas --variant sae          --layers 0 3 8 12
   python -m sae.umap_atlas --variant hybrid       --layers 3 12
   python -m sae.umap_atlas --variant embed_tokens --layer 12
+  python -m sae.umap_atlas --model llama-3-1-8b --variant sae --layers 0 6 16 24
+  python -m sae.umap_atlas --model qwen-3-8b   --variant sae --layers 9 18 27
 """
 
 from __future__ import annotations
@@ -48,19 +58,32 @@ ROOT = find_project_root()
 sys.path.insert(0, str(ROOT / "src"))
 
 from core.fig_utils import add_interpretation, caption_for  # noqa: E402
+from config_io import resolve as resolve_model  # noqa: E402
+from sae.probe import _MODEL_REGISTRY, _load_sae  # noqa: E402
 
-PROBE_DIR = ROOT / "results" / "llama-3-2-1b" / "sae" / "probe"
-OUT_DIR = ROOT / "results" / "figs" / "llama-3-2-1b" / "sae"
+# --- Module-level defaults (1B; overridden in main() for other aliases) ----
+# Code that imports the helpers directly without going through main() keeps
+# the historical 1B behaviour. main() rebinds these globals after resolving
+# `--model` so the per-variant plotters pick up the right paths and SAE id.
+MODEL_ALIAS: str = "llama-3-2-1b"
+MODEL_ID: str = "meta-llama/Llama-3.2-1B"
+DEVICE: str = "cpu"
+PROBE_DIR = ROOT / "results" / MODEL_ALIAS / "sae" / "probe"
+OUT_DIR = ROOT / "results" / "figs" / MODEL_ALIAS / "sae"
 
-MODEL_ID = "meta-llama/Llama-3.2-1B"
-SAE_RELEASE = "chanind/sae-llama-3.2-1b-topk-res"
-SAE_L0 = "l0-10"
+# Default trainer index for Qwen3 (karvonen ships 4 trainer variants per
+# released layer; 0 matches sae.probe's default).
+QWEN3_TRAINER: int = 0
 
 PII_TYPES = ("names", "addresses", "phones")
 COLOR_BY_PII = {"names": "#1f4e99", "addresses": "#2a7a2a", "phones": "#b5321f"}
 MARKER_BY_PII = {"names": "o", "addresses": "s", "phones": "^"}
 
 # (pii_type, method, variant) overlay per hybrid-recipe layer.
+# Defined for the 1B project default — the per-PII-type recipe layers were
+# locked at L03 (addresses) and L12 (names + phones). Other aliases need a
+# recipe re-run before hybrid overlay applies; the plotter falls back to an
+# empty overlay if the alias doesn't have one configured here.
 HYBRID_RECIPE: dict[int, list[tuple[str, str, str]]] = {
     3:  [("addresses", "pronoun",       "v0_minimal")],
     12: [("names",     "multi_pronoun", "v1_multipronoun"),
@@ -77,15 +100,21 @@ CONTEXT_ITEM = re.compile(r'[\d.]+:(?:"([^"]*)"|\'([^\']*)\')')
 # ---------------------------------------------------------------------------
 
 def load_sae_decoder(layer: int) -> np.ndarray:
-    """Return the chanind SAE's W_dec at `layer`, shape (d_sae, d_model)."""
-    from sae_lens import SAE
-    sae_id = f"blocks.{layer}.hook_resid_post/{SAE_L0}"
-    sae = SAE.from_pretrained(release=SAE_RELEASE, sae_id=sae_id, device="cpu")
+    """Return the SAE's W_dec at `layer`, shape (d_sae, d_model).
+
+    Dispatches via `sae.probe._load_sae` so the loader matches the alias
+    selected at `--model` time: chanind for 1B, Llama-Scope for 8B,
+    qwen3_adapter for Qwen3-8B (BatchTopK at L9/L18/L27 only).
+    """
+    sae = _load_sae(MODEL_ALIAS, layer, QWEN3_TRAINER, "cpu")
     return sae.W_dec.detach().float().cpu().numpy()
 
 
 def load_token_embeddings() -> tuple[np.ndarray, object]:
-    """Return (embed_tokens.weight as (V, d_model) np.ndarray, tokenizer)."""
+    """Return (embed_tokens.weight as (V, d_model) np.ndarray, tokenizer).
+
+    Uses the resolved-alias HF id (overridden in main()).
+    """
     from transformers import AutoModelForCausalLM, AutoTokenizer
     tok = AutoTokenizer.from_pretrained(MODEL_ID)
     model = AutoModelForCausalLM.from_pretrained(MODEL_ID, torch_dtype=torch.float32)
@@ -98,22 +127,48 @@ def load_token_embeddings() -> tuple[np.ndarray, object]:
 # ---------------------------------------------------------------------------
 
 def _load_probe_pt(path: Path) -> dict:
+    # weights_only=False: probe artifacts are torch.save'd dicts containing
+    # plain Python scalars + lists alongside tensors. Torch ≥2.6's stricter
+    # default UnpicklingErrors on non-tensor pickled members.
     return torch.load(path, map_location="cpu", weights_only=False)
+
+
+def _probe_path(stem: str) -> Path:
+    """Return the probe artifact for `stem` at the resolved-alias probe dir.
+
+    Qwen3 probes have a `_t{trainer}` suffix on disk (sae.probe convention),
+    which sae_umap doesn't track per-call. We glob for any matching trainer
+    when the un-suffixed file is missing so the caller doesn't need to know
+    the trainer index for an overlay.
+    """
+    direct = PROBE_DIR / f"{stem}.pt"
+    if direct.exists():
+        return direct
+    matches = sorted(PROBE_DIR.glob(f"{stem}_t*.pt"))
+    if matches:
+        return matches[0]
+    return direct  # let the caller raise FileNotFoundError with a clear path
 
 
 def load_probe_pronoun(pii_type: str, layer: int) -> dict:
     """v1_rich/pronoun probe (used by --variant sae)."""
-    return _load_probe_pt(PROBE_DIR / f"probe_{pii_type}_pronoun_L{layer:02d}.pt")
+    return _load_probe_pt(_probe_path(f"probe_{pii_type}_pronoun_L{layer:02d}"))
 
 
 def load_probe_recipe(pii_type: str, method: str, variant: str, layer: int) -> dict:
     """Variant-tagged probe (used by --variant hybrid)."""
-    return _load_probe_pt(PROBE_DIR / f"probe_{pii_type}_{method}_{variant}_L{layer:02d}.pt")
+    return _load_probe_pt(_probe_path(f"probe_{pii_type}_{method}_{variant}_L{layer:02d}"))
 
 
 def parse_probe_contexts(pii_type: str, layer: int) -> list[str]:
     """Flat list of max-activating 5-token contexts from a probe .md."""
-    path = PROBE_DIR / f"probe_{pii_type}_pronoun_L{layer:02d}.md"
+    md_stem = f"probe_{pii_type}_pronoun_L{layer:02d}"
+    path = PROBE_DIR / f"{md_stem}.md"
+    if not path.exists():
+        # Match the .pt fallback (Qwen3 _t{trainer} suffix).
+        candidates = sorted(PROBE_DIR.glob(f"{md_stem}_t*.md"))
+        if candidates:
+            path = candidates[0]
     text = path.read_text()
     contexts: list[str] = []
     for line in text.splitlines():
@@ -191,9 +246,10 @@ def plot_sae_variant(layer: int, n_neighbors: int, min_dist: float) -> Path:
         deltas = np.asarray(probe["deltas"], dtype=float)
         _scatter_overlay_pts(ax, xy, ids, deltas, pii_type, f"{pii_type} (top-20)")
 
+    sae_release = _MODEL_REGISTRY[MODEL_ALIAS]["sae_release"]
     out_path = OUT_DIR / f"sae_umap_L{layer:02d}.png"
     _save(fig, ax, out_path, d_sae,
-          f"SAE feature atlas (chanind topk-res, L{layer:02d}) — "
+          f"SAE feature atlas ({sae_release}, {MODEL_ALIAS} L{layer:02d}) — "
           f"{d_sae:,} decoder rows, privacy-feature overlay")
     return out_path
 
@@ -219,9 +275,10 @@ def plot_hybrid_variant(layer: int, n_neighbors: int, min_dist: float) -> Path:
 
     hook_label = {3: "Hook #1 (dense-CAA, addresses)",
                   12: "Hook #2 (dense + SAE, names + phones)"}.get(layer, "")
+    sae_release = _MODEL_REGISTRY[MODEL_ALIAS]["sae_release"]
     out_path = OUT_DIR / f"hybrid_umap_L{layer:02d}.png"
     _save(fig, ax, out_path, d_sae,
-          f"SAE feature atlas (chanind topk-res, L{layer:02d}) — "
+          f"SAE feature atlas ({sae_release}, {MODEL_ALIAS} L{layer:02d}) — "
           f"{hook_label}; per-PII-type hybrid config overlay ({d_sae:,} decoder rows)")
     return out_path
 
@@ -277,7 +334,7 @@ def plot_embed_tokens_variant(layer: int, n_neighbors: int, min_dist: float) -> 
 
     out_path = OUT_DIR / f"embed_tokens_umap_L{layer:02d}.png"
     _save(fig, ax, out_path, V,
-          f"Llama-3.2-1B token-embedding atlas (V={V:,}, d={d}) — "
+          f"{MODEL_ID} token-embedding atlas (V={V:,}, d={d}) — "
           f"max-activating tokens from SAE L{layer:02d} probes overlaid")
     return out_path
 
@@ -286,28 +343,82 @@ def plot_embed_tokens_variant(layer: int, n_neighbors: int, min_dist: float) -> 
 # CLI
 # ---------------------------------------------------------------------------
 
-def _default_layers(variant: str) -> list[int]:
-    return {
+# Per-alias default layer lists for `--variant sae`. The 1B set (0/3/8/12) is
+# the historical default, taken at 0%/19%/50%/75% of the 16-layer stack. The
+# 8B set is the same proportional depths in a 32-layer stack (0/6/16/24). Qwen3
+# can only resolve to the released SAE layers {9, 18, 27}; they map to the
+# mid + late depth bands (25%/50%/75%) — the early-band L00 has no Qwen3 SAE
+# release, so the early-depth probe is unreachable on Qwen3 and that variant
+# of the atlas degrades to a 3-layer figure.
+_DEFAULT_LAYERS_PER_ALIAS = {
+    "llama-3-2-1b": {
         "sae":           [0, 3, 8, 12],
         "hybrid":        [3, 12],
         "embed_tokens":  [12],
-    }[variant]
+    },
+    "llama-3-1-8b": {
+        "sae":           [0, 6, 16, 24],
+        "hybrid":        [6, 24],
+        "embed_tokens":  [24],
+    },
+    "qwen-3-8b": {
+        "sae":           [9, 18, 27],
+        "hybrid":        [27],
+        "embed_tokens":  [27],
+    },
+}
+
+
+def _default_layers(variant: str, alias: str | None = None) -> list[int]:
+    alias = alias or MODEL_ALIAS
+    if alias in _DEFAULT_LAYERS_PER_ALIAS:
+        return _DEFAULT_LAYERS_PER_ALIAS[alias][variant]
+    # Unknown alias: fall back to the 1B defaults (preserves prior behaviour
+    # for any future alias not yet enumerated above).
+    return _DEFAULT_LAYERS_PER_ALIAS["llama-3-2-1b"][variant]
 
 
 def main() -> int:
+    global MODEL_ALIAS, MODEL_ID, DEVICE, PROBE_DIR, OUT_DIR, QWEN3_TRAINER
+
     ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default=None,
+                    help="Model alias from config/model.toml (default = the alias marked default)")
     ap.add_argument("--variant", choices=["sae", "hybrid", "embed_tokens"], required=True)
     ap.add_argument("--layers", type=int, nargs="+", default=None,
-                    help="Layers to plot (default depends on --variant).")
+                    help="Layers to plot (default depends on --variant + --model).")
     ap.add_argument("--neighbors", type=int, default=15)
     ap.add_argument("--min-dist", type=float, default=0.1)
+    ap.add_argument("--trainer", type=int, default=0, choices=[0, 1, 2, 3],
+                    help="Karvonen Qwen3 trainer variant (0..3); ignored for Llama aliases")
     args = ap.parse_args()
 
+    # Resolve alias and rebind module globals so the (existing) helper
+    # functions pick up the right paths + HF id without threading the alias
+    # through every call signature.
+    spec = resolve_model(args.model)
+    MODEL_ALIAS = spec["alias"]
+    MODEL_ID = spec["hf_id"]
+    DEVICE = spec.get("device", "cpu")
+    QWEN3_TRAINER = args.trainer
+    PROBE_DIR = ROOT / "results" / MODEL_ALIAS / "sae" / "probe"
+    OUT_DIR = ROOT / "results" / "figs" / MODEL_ALIAS / "sae"
+
+    if MODEL_ALIAS not in _MODEL_REGISTRY:
+        raise SystemExit(
+            f"Alias {MODEL_ALIAS!r} not in sae.probe._MODEL_REGISTRY — "
+            f"add a registry entry there first."
+        )
+
+    print(f"Resolved model: alias={MODEL_ALIAS!r}  hf_id={MODEL_ID!r}  device={DEVICE!r}")
+    print(f"  probe_dir={PROBE_DIR.relative_to(ROOT)}")
+    print(f"  out_dir={OUT_DIR.relative_to(ROOT)}")
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    layers = args.layers or _default_layers(args.variant)
+    layers = args.layers or _default_layers(args.variant, MODEL_ALIAS)
 
     # embed_tokens uses a higher n_neighbors default to absorb the much bigger
-    # background point cloud (128k tokens vs 16k SAE features).
+    # background point cloud (vocab size » SAE feature count).
     if args.variant == "embed_tokens" and args.neighbors == 15:
         n_neighbors = 30
     else:
