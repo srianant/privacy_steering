@@ -14,6 +14,7 @@ Narrative index for what the project has found so far, with embedded headline fi
 4. **Tone × structural-PII directions are near-parallel at L12** (cos = 0.99 for formality × addresses/phones), but the **mechanism is corpus-driven, not concept superposition** (per the cross-corpus audit). Compositional steering still cannot happen at a single layer; the deployed path uses multi-layer hooks instead. See [§5](#5-composability-and-the-audit-driven-reframe) and [§6](#6-cross-corpus-audit-and-the-path-b-reframe).
 5. **LoRA is strong but fragile.** Drop rate: names 1.00, phones 1.00, **addresses −0.33** (backfires — the rewrite prompt template biases toward LOCATION continuations). CAA is the lower-variance option; LoRA numbers are an upper bound reflecting 216-pair template memorisation, not robust generalisation. See [§4](#4-baselines--lora-vs-caa).
 6. **Orthogonalisation reframed as deployment-time denoising; names collapse under joint-subspace orthogonalisation is the surviving interpretability finding.** The cross-corpus audit revealed three converging confounds (PII contamination of tone-high cells, parallel length asymmetry, parallel PROPN-density asymmetry) that explain the cos = 0.994 between v_addr and v_formality without invoking model-level concept superposition. Pavlick formality is structurally length-bimodal (n_remaining = 134 after PII filter + length match — Path C infeasible). When `v_names` is projected onto the null space of span{v_formality, v_politeness, v_sentiment} jointly (the *joint-subspace orthogonalisation* described in [§5](#5-composability-and-the-audit-driven-reframe)), **names suppression collapses 1.000 → 0.000** — and this finding survives the audit because the names corpus is the cleanest of the three on every audited axis. See [§6](#6-cross-corpus-audit-and-the-path-b-reframe).
+7. **Multi-LLM recipe transfers across 1B, 8B, and Qwen3-8B with α scaling per architecture.** The per-PII recipe is deployed at α=2 on Llama-3.2-1B and Llama-3.1-8B but needs **α=4 on Qwen3-8B** for clean addresses + names (drop=0.600 / 0.533 respectively); phones is structurally hard on Qwen3 in any tested α range. The *depth-band hypothesis* (60-85% depth for names) is **falsified across all three models** — names peaks at L08 (1B / 50%), L07 (8B / 22%), and L09 (Qwen3 / 25%); the consistent multi-LLM finding is "structural-PII at low depth". See §6.5 and [`config/recipes/qwen-3-8b.toml`](../config/recipes/qwen-3-8b.toml).
 
 ---
 
@@ -192,6 +193,41 @@ What becomes a manuscript Limitation:
 The audit also documented why **ensemble synthetic generation (Claude + GPT + Gemini) was considered and not pursued** — the dominant audit-flagged confounds (Pavlick PII contamination, length asymmetry, PROPN asymmetry, the structural design of pronoun anonymisation) are upstream of which LLM authored the priv corpora. Ensemble would address only the narrow "Claude defaults bleeding through" concern from §A3.6 of the audit; it does not move the headline cosine. Documented as §7 Limitations + §8 Future Work in the manuscript outline.
 
 Full audit dossier: [audit/data_audit.md](../audit/data_audit.md). Analytical writeup with paths discussion: [project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md). Path B manuscript outline: [project_plan/M2_manuscript_outline.md](../project_plan/M2_manuscript_outline.md). Raw audit script outputs: [results/analyses/data_audit.md](../results/analyses/data_audit.md), [results/llama-3-2-1b/audit/pavlick_survival.md](../results/llama-3-2-1b/audit/pavlick_survival.md), [results/llama-3-2-1b/audit/pii_specificity_addresses.md](../results/llama-3-2-1b/audit/pii_specificity_addresses.md).
+
+---
+
+## 6.5 Multi-LLM transferability — recipe transfers with α scaling per architecture
+
+**Phase 2.1 ran the locked per-PII recipe on Llama-3.1-8B and Qwen3-8B in addition to the 1B
+deployed model.** Per-pii-config OOD drops (multi-seed layer-sweep verdict, drop ≥ 0.5 = clean):
+
+| PII | Llama-3.2-1B (α=2) | Llama-3.1-8B (α=2) | Qwen3-8B (deployed α=4) |
+|---|---|---|---|
+| addresses | clean ✅ | clean ✅ (L05, drop=0.665) | **clean ✅** (L06, drop=0.600) |
+| names | clean ✅ | clean ✅ (L07, drop=0.876) | **clean ✅** (L09, multi-seed drop=0.533) |
+| phones | clean ✅ | clean ✅ (L02 matrix-winner v2_noisy, drop=1.000) | candidate (L03, drop=0.158 at α=2; α=4 drop=0.050; α=8 destroys coherence) |
+
+**Three findings:**
+
+1. **Recipe transfers, with α scaling per model architecture.** α=2 works for both Llama families;
+   Qwen3 needs α=4 for clean addresses + names. We added per-hook `alpha` to the recipe schema
+   (commit 9a08bdb) so a single TOML can pin α=4 on the Qwen3 deployed hooks while the rest of the
+   pipeline uses the global α=2 default. Recipe is at [`config/recipes/qwen-3-8b.toml`](../config/recipes/qwen-3-8b.toml).
+2. **Depth-band hypothesis falsified across all three models for names.** The committed prediction
+   (`audit/committed_criteria.md` §B) was 60–85% depth for names; observed peaks were 50% (1B L08),
+   22% (8B L07), and 25% (Qwen3 L09). The consistent multi-LLM finding is **"structural-PII at
+   low depth"** — same pattern as addresses (also 0–25% depth on every model).
+3. **Phones is structurally hard on Qwen3 in the tested α range.** Sweep at α=2 gave drop=0.158;
+   re-running at α=4 (recipe-locked names α-sweep on the polish run) gave drop=0.050; α=8 collapses
+   the model to repetition (`The. The. The...`). Phones stays `recipe_status = "candidate"`;
+   manuscript §Limitations item.
+
+**Caveat: Qwen3 names cleanness is multi-seed-confirmed but vqc-marginal.** The layer-sweep at
+n=125 × 3 seeds is the authoritative cleanness gate per `audit/committed_criteria.md` and
+landed mean drop=0.533, std<0.10, agree ≥2/3 (CLEAN). A subsequent vqc per-pii-config single-seed
+n=25 spot-check showed drop=0.250 for the same configuration — discrepancy attributable to
+sample-size + prompt-set differences. We report the multi-seed number as the deployed verdict and
+document the discrepancy honestly. See `docs/MODULE_MODEL_TRACKER.md` "Multi-LLM Phase 2.1 — completion log" for details.
 
 ---
 
