@@ -452,8 +452,9 @@ def main(smoke: bool = False, model_alias: str | None = None,
     orth = make_orth_vectors(priv_vectors, tone_vectors, log)
 
     # ---------------- Build steerer + analyzer + judge ----------------
-    log.info("Initialising HybridSteerer")
-    steerer = HybridSteerer(HybridSteerConfig(alpha=ALPHA, mode="continuation",
+    log.info("Initialising HybridSteerer (alias=%s)", MODEL_ALIAS)
+    steerer = HybridSteerer(HybridSteerConfig(alias=MODEL_ALIAS,
+                                              alpha=ALPHA, mode="continuation",
                                               max_new_tokens=OOD_MAX_NEW,
                                               log_level=logging.WARNING))
     analyzer = steerer.analyzer  # already loaded by HybridSteerer
