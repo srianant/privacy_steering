@@ -102,7 +102,10 @@ def main() -> int:
     model, tok = load_model(alias)
     rel_vec = args.vec.relative_to(ROOT) if args.vec.is_relative_to(ROOT) else args.vec
     LOG.info("Loading vector %s", rel_vec)
-    vec = torch.load(args.vec, weights_only=True).to(device).to(dtype)
+    # weights_only=False because the saved vectors carry non-tensor metadata
+    # (extraction stats, alias). Same fix as sae/feature_ablation.py — these
+    # files come from our own pipeline so trust is fine.
+    vec = torch.load(args.vec, weights_only=False).to(device).to(dtype)
 
     inputs = [args.input] if args.input else _read_prompts(args.prompts)
     LOG.info("Running %d prompt(s) through layer L%02d at α=%.2f",
