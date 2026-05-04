@@ -79,7 +79,11 @@ def load_top_features(probe_path, top_k: int, device: str = "mps") -> torch.Tens
         raise FileNotFoundError(
             f"Missing SAE probe artifact: {p}. Run sae_probe.py first."
         )
-    probe = torch.load(p, weights_only=True)
+    # weights_only=False because probe artifacts contain a Python dict with
+    # non-tensor metadata (max_act_contexts is a list[str]); newer torch
+    # (≥2.6) defaulted weights_only to True which fails on UnpicklingError.
+    # Probe files come from our own pipeline so trust is fine.
+    probe = torch.load(p, weights_only=False)
     ids = probe["top_feature_ids"][:top_k]
     return torch.tensor(ids, device=device, dtype=torch.long)
 
