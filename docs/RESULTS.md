@@ -268,6 +268,30 @@ The Qwen3 `names × politeness` cell is the second-ever outcome-1 in the project
 
 **Manuscript treatment:** the surviving **§3.1 phones SAE monosemanticity finding stays a 1B-only / chanind-only claim** (already documented as such in the audit dossier; the multi-LLM Δ-drop result confirms this conservative scoping). Reports: [`results/llama-3-1-8b/sae/feature_ablation.md`](../results/llama-3-1-8b/sae/feature_ablation.md), [`results/qwen-3-8b/sae/feature_ablation.md`](../results/qwen-3-8b/sae/feature_ablation.md).
 
+### 6.5.2 Tier-2 + Tier-4 multi-LLM closeout (2026-05-04)
+
+Five additional modules ran on 8B + Qwen3 today, completing the multi-LLM panel.
+
+**Pilot context length — names-divergence is itself model-dependent.** The 1B Phase-1 finding was "addresses + phones context-driven (H_A, trade-off confirmed); names not context-driven (H_B)". 8B replicates the 1B pattern exactly. **Qwen3 flips names from H_A → H_B** (context not the main lever). Combined with the names-rework null result below, two converging signals on Qwen3: the 1B names anonymisation-scheme story does not transfer.
+
+**Names rework (gendered-pronoun confound) is 1B-specific.** On Qwen3, both `pronoun` (v1_rich) and `multi_pronoun` (v1_multipronoun) yield drop=0.000 — the M2 rework that fixed 1B's `her, herself, his, she` token-leakage signature has no counterpart at scale. M6 top-tokens at Qwen3 L27 surface mixed-language garbage (`他说`, `punches`, `ensburg`, `Cristina`, `opol`, ...) rather than gendered pronouns. **The names-anonymisation methodological contribution is 1B-only** — manuscript §Datasets caveat. Reports: [`results/llama-3-1-8b/eval/names_rework.md`](../results/llama-3-1-8b/eval/names_rework.md), [`results/qwen-3-8b/eval/names_rework.md`](../results/qwen-3-8b/eval/names_rework.md).
+
+**Composability matrix (pre-tone) — recipe hooks suppress all 3 PII cleanly on Qwen3.** Per-model composability matrix landed; Qwen3 hybrid baseline shows clean PII suppression (addresses=0, names=0, phones=0) under the recipe hooks at L03/L06/L09. Confirms cos(v_tone, v_priv) ≈ 0.99 finding (which forces multi-layer composition) is not a 1B-only artefact. Reports: [`results/llama-3-1-8b/eval/composability_pretone_baseline.md`](../results/llama-3-1-8b/eval/composability_pretone_baseline.md), [`results/qwen-3-8b/eval/composability_pretone_baseline.md`](../results/qwen-3-8b/eval/composability_pretone_baseline.md).
+
+**Post-steering EDA (paired vanilla/steered) — measurable side-effects at 8B.** A new `--paired` flag on `hybrid-steer` emits matched pairs; CPU-only `post_steering_eda` analyses them.
+
+| metric | 8B vanilla | 8B steered | Δ |
+|---|---:|---:|---:|
+| chars mean | 188.9 | 70.9 | **-118.0** (-63%) |
+| chars median | 190.0 | 66.0 | -124.0 |
+| Presidio addresses (sum) | 30 | 15 | **-15** |
+
+8B steering **drops continuation length by ~63%** (188 → 71 chars) and halves address PII counts (30 → 15). The token `8` gained +66 frequency under steering — likely the model emits literal digits when shorter sentences cut off named entities. **§Side-Effects manuscript material**: privacy steering on 8B is not free — it noticeably truncates output. Reports: [`results/llama-3-1-8b/eval/post_steering_eda.md`](../results/llama-3-1-8b/eval/post_steering_eda.md), [`results/qwen-3-8b/eval/post_steering_eda.md`](../results/qwen-3-8b/eval/post_steering_eda.md).
+
+**vqc full diagnostic matrix** ran on both 8B + Qwen3 (Tier 4.4 — 3 methods × 3 variants × 2 models). Multi-LLM diagnostic completeness for §Methods. Reports: [`results/llama-3-1-8b/vector_quality_check/full__pronoun.md`](../results/llama-3-1-8b/vector_quality_check/full__pronoun.md), [`results/qwen-3-8b/vector_quality_check/full__pronoun.md`](../results/qwen-3-8b/vector_quality_check/full__pronoun.md).
+
+**SAE UMAP atlas** (Tier 2.1) — per-alias atlases at the recipe-deployed layers: 8B {L05, L07, L12}, Qwen3 {L09, L18, L27}. With `_hybrid_recipe_for(alias)` (commit 9d1337b) the `--variant hybrid` overlay now reads each alias's recipe TOML rather than hardcoding the 1B recipe. Reports: [`results/figs/llama-3-1-8b/sae/sae_umap_*.png`](../results/figs/llama-3-1-8b/sae/), [`results/figs/qwen-3-8b/sae/sae_umap_*.png`](../results/figs/qwen-3-8b/sae/).
+
 ---
 
 ## 7. The hybrid multi-hook pipeline
