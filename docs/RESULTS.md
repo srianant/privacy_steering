@@ -292,6 +292,31 @@ Five additional modules ran on 8B + Qwen3 today, completing the multi-LLM panel.
 
 **SAE UMAP atlas** (Tier 2.1) — per-alias atlases at the recipe-deployed layers: 8B {L05, L07, L12}, Qwen3 {L09, L18, L27}. With `_hybrid_recipe_for(alias)` (commit 9d1337b) the `--variant hybrid` overlay now reads each alias's recipe TOML rather than hardcoding the 1B recipe. Reports: [`results/figs/llama-3-1-8b/sae/sae_umap_*.png`](../results/figs/llama-3-1-8b/sae/), [`results/figs/qwen-3-8b/sae/sae_umap_*.png`](../results/figs/qwen-3-8b/sae/).
 
+### 6.5.3 PII-specificity audit extended to all 3 PII types × 3 models (Tier 2.4)
+
+The original P0.5-3 audit was scoped to addresses only and produced an AMBIGUOUS verdict on 1B/8B/Qwen3. Tier 2.4 extends the protocol (formal-style v0_minimal vs casual-style v1_rich extraction → re-run layer sweep → compare) to names + phones across all three models. **Verdict matrix:**
+
+| model | addresses | names | phones |
+|---|---|---|---|
+| Llama-3.2-1B | AMBIGUOUS | AMBIGUOUS | **PII-SPECIFIC** ✅ |
+| Llama-3.1-8B | AMBIGUOUS | **PII-SPECIFIC** ✅ | AMBIGUOUS |
+| Qwen3-8B | AMBIGUOUS | **STYLE-CONFOUNDED** ⚠️ | **PII-SPECIFIC** ✅ |
+
+**Key findings:**
+
+1. **Phones is style-robust** on 1B + Qwen3 (PII-SPECIFIC), AMBIGUOUS on 8B. The phones SAE monosemanticity story (1B-only, see §3) is supported by the cleanest phones audit — the 1B finding stands as a corpus-clean direction.
+2. **Names is PII-specific on 8B** (the strongest names cell) but **STYLE-CONFOUNDED on Qwen3** (drop 0.250 formal-style at L09 vs 0.000 casual-style). The Qwen3 names recipe layer doesn't generalise across writing styles.
+3. **Addresses is universally AMBIGUOUS** across all 3 models — the formal-style v0_minimal generator prompt that was already flagged in the audit (§A3.6) drives this consistently. The deployed-Hook #1 addresses recipe should be qualified in §Methods as "formal-style addresses" rather than a generic claim.
+
+**Qwen3 names — three converging fragility signals:**
+- Tier 2.3 pilot_context_length: Qwen3 names = H_B (context not the main lever; flips from 1B/8B's H_A).
+- Tier 4.1 names_rework: both pronoun and multi_pronoun anonymisations drop=0.000 — the M2 gendered-pronoun confound fix doesn't transfer.
+- Tier 2.4 pii_specificity: STYLE-CONFOUNDED at L09.
+
+Together these suggest **Qwen3 names is the structurally hardest cell** in the multi-LLM matrix. The deployed α=4 names recipe (multi-seed CLEAN at drop=0.533 per Phase-2.1) still works for the targeted casual-style corpus — but it is **fragile to writing-style shift**. Manuscript §Limitations should call this out specifically; we do NOT recommend deploying the Qwen3 names hook on formal-style input without a domain-matched re-extraction.
+
+Reports: [`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/audit/pii_specificity_{names,phones}.md`](../results/).
+
 ---
 
 ## 7. The hybrid multi-hook pipeline
