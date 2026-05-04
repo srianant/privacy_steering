@@ -146,11 +146,12 @@ cd "$REPO_ROOT" || { echo "ERROR: $REPO_ROOT not found. Mount the network volume
 # ----------------------------------------------------------------
 # 1. apt deps
 # ----------------------------------------------------------------
-step "[1/10] apt-get install: tmux, git-lfs, htop"
+step "[1/10] apt-get install: tmux, git-lfs, htop, rsync"
 APT_NEEDED=()
 command -v tmux    >/dev/null 2>&1 || APT_NEEDED+=("tmux")
 command -v git-lfs >/dev/null 2>&1 || APT_NEEDED+=("git-lfs")
 command -v htop    >/dev/null 2>&1 || APT_NEEDED+=("htop")
+command -v rsync   >/dev/null 2>&1 || APT_NEEDED+=("rsync")
 if [[ ${#APT_NEEDED[@]} -gt 0 ]]; then
   echo "  installing: ${APT_NEEDED[*]}"
   apt-get update
