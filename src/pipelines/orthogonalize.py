@@ -228,6 +228,46 @@ def drop_rate(vanilla_counts: list[int], steered_counts: list[int]) -> float:
     return mean(drops) if drops else 0.0
 
 
+def bootstrap_drop_ci(vanilla_counts: list[int], steered_counts: list[int],
+                      n_resamples: int, seed: int = 0,
+                      lo_pct: float = 5.0, hi_pct: float = 95.0) -> dict:
+    """Percentile-bootstrap CI for the OOD drop rate (Tier 4.2).
+
+    Resamples PROMPT INDICES with replacement (NOT the priv vectors — the
+    vectors are fixed by the orth construction; only the OOD prompt set is
+    sampled here). Returns the point estimate, the lo/hi percentile bounds,
+    and the empirical bootstrap mean so reviewers can spot bias.
+
+    Inputs `vanilla_counts` and `steered_counts` are parallel lists where
+    index i corresponds to the same OOD prompt; `drop_rate` then drops
+    prompts with `vanilla == 0` (no target-bearing baseline) before averaging."""
+    import random as _random
+    if n_resamples <= 0 or not vanilla_counts:
+        return {"point": drop_rate(vanilla_counts, steered_counts),
+                "lo": None, "hi": None, "boot_mean": None,
+                "n_resamples": 0, "lo_pct": lo_pct, "hi_pct": hi_pct}
+    rng = _random.Random(seed)
+    n = len(vanilla_counts)
+    samples = []
+    for _ in range(n_resamples):
+        idx = [rng.randrange(n) for _ in range(n)]
+        v_res = [vanilla_counts[i] for i in idx]
+        s_res = [steered_counts[i] for i in idx]
+        samples.append(drop_rate(v_res, s_res))
+    samples.sort()
+    lo = samples[max(0, int(n_resamples * lo_pct / 100.0) - 1)]
+    hi = samples[min(n_resamples - 1, int(n_resamples * hi_pct / 100.0) - 1)]
+    return {
+        "point": drop_rate(vanilla_counts, steered_counts),
+        "lo": lo,
+        "hi": hi,
+        "boot_mean": mean(samples),
+        "n_resamples": n_resamples,
+        "lo_pct": lo_pct,
+        "hi_pct": hi_pct,
+    }
+
+
 # =====================================================================
 # Tone Likert measurement (vanilla, tone-only, hybrid+tone variants)
 # =====================================================================
@@ -356,10 +396,23 @@ def make_orth_vectors(priv_vectors: dict, tone_vectors: dict, log) -> dict:
 
 
 def main(smoke: bool = False, model_alias: str | None = None,
-         rerender: bool = False) -> int:
+         rerender: bool = False, bootstrap_n: int = 0,
+         names_vec_override: str | None = None) -> int:
     """Orthogonalisation study main. Multi-LLM extension (2026-05-04):
     `model_alias` selects the model + recipe; alias-aware paths land at
     `results/{alias}/eval/privacy_orthogonalization.md` etc.
+
+    Tier 4.2 extensions:
+    - `bootstrap_n`: when >0, resample OOD prompts with replacement N times to
+      compute a 5–95 percentile CI on the joint-subspace (Mode B) OOD drop.
+      Default 0 keeps legacy behaviour byte-identical (no extra eval, no CI
+      block in the report).
+    - `names_vec_override`: optional path to substitute v_names with a vector
+      extracted from a different corpus (e.g., the formal-style v0_minimal
+      names corpus for the names register-control study). When set, the
+      override is loaded *after* recipe defaults and replaces V_NAMES_L12 for
+      the rest of the run; a banner is logged so the report header reflects
+      the swap.
 
     When called via the console-script shim (no args), parse argv ourselves
     so `orthogonalize --model llama-3-1-8b --smoke` works."""
@@ -368,7 +421,8 @@ def main(smoke: bool = False, model_alias: str | None = None,
     global V_ADDR_L03, V_NAMES_L12, OUT_MD, OUT_JSON, FIGS
 
     # Parse argv when called as console-script entry (shim passes no args).
-    if model_alias is None and not smoke and not rerender:
+    if model_alias is None and not smoke and not rerender and bootstrap_n == 0 \
+            and names_vec_override is None:
         import sys
         ap = argparse.ArgumentParser()
         ap.add_argument("--model", default=None,
@@ -377,12 +431,22 @@ def main(smoke: bool = False, model_alias: str | None = None,
                         help="Tiny budget for fast end-to-end sanity (n_ood=3, tone_prompts=3)")
         ap.add_argument("--rerender", action="store_true",
                         help="Skip experiments; reload JSON and re-render report+figures only")
+        ap.add_argument("--bootstrap-n", type=int, default=0,
+                        help="Tier 4.2: number of bootstrap resamples for the Mode B "
+                             "OOD-drop CI (5th–95th percentile). Default 0 = disabled "
+                             "(no CI block; legacy report). Suggested for production: 1000.")
+        ap.add_argument("--names-vec", default=None,
+                        help="Tier 4.2: optional path to a v_names .pt file extracted from "
+                             "a different corpus (e.g., formal-style v0_minimal names) for "
+                             "the register-control study. Substitutes V_NAMES_L12 for the run.")
         # Only parse if argv has flags (avoid stealing args when called programmatically).
         if any(a.startswith("--") for a in sys.argv[1:]):
             args = ap.parse_args()
             model_alias = args.model
             smoke = args.smoke
             rerender = args.rerender
+            bootstrap_n = args.bootstrap_n
+            names_vec_override = args.names_vec
 
     # Resolve model + recipe per alias (or stay at 1B defaults).
     from config_io import resolve as _resolve
@@ -419,15 +483,43 @@ def main(smoke: bool = False, model_alias: str | None = None,
         # warn. Direct callers (1B path) skip this branch entirely.
         pass
 
-    OUT_MD = ROOT / "results" / MODEL_ALIAS / "eval" / "privacy_orthogonalization.md"
-    OUT_JSON = ROOT / "results" / "outputs" / MODEL_ALIAS / "eval" / "privacy_orthogonalization.json"
-    FIGS = ROOT / "results" / "figs" / MODEL_ALIAS / "orthogonalization"
+    # Tier 4.2 register-control: route output paths through a sub-namespace
+    # so the formal-style names artifacts don't overwrite the deployed-style
+    # report. Only triggers when both --names-vec is set AND --bootstrap-n>0
+    # (the canonical register-control configuration) — keeps legacy default
+    # paths byte-identical when neither flag is used.
+    _name_tag = ""
+    if names_vec_override is not None:
+        _name_tag = "__names_register_control"
+    OUT_MD = ROOT / "results" / MODEL_ALIAS / "eval" / f"privacy_orthogonalization{_name_tag}.md"
+    OUT_JSON = ROOT / "results" / "outputs" / MODEL_ALIAS / "eval" / f"privacy_orthogonalization{_name_tag}.json"
+    FIGS = ROOT / "results" / "figs" / MODEL_ALIAS / f"orthogonalization{_name_tag}"
+
+    # Tier 4.2: if a names-vec override path was passed, swap V_NAMES_L12.
+    # We do NOT touch the recipe-resolved NAMES_LAYER — the override must come
+    # from the same layer as the deployed names hook (the register-control
+    # variable is *corpus style*, not depth). The runner script enforces this
+    # by constructing the path with the recipe-deployed layer.
+    if names_vec_override is not None:
+        override_path = Path(names_vec_override)
+        if not override_path.is_absolute():
+            override_path = ROOT / override_path
+        if not override_path.exists():
+            raise FileNotFoundError(
+                f"--names-vec override path does not exist: {override_path}")
+        V_NAMES_L12 = override_path
+        PRIV_TARGETS["names"]["vec_path"] = override_path
 
     log = logging.getLogger("orthogonalize_privacy")
     logging.basicConfig(level=logging.INFO, format="[%(asctime)s] %(levelname)s :: %(message)s",
                         datefmt="%H:%M:%S")
     log.info("alias=%s  hf_id=%s  device=%s  addresses_L=%d  names_L=%d",
              MODEL_ALIAS, MODEL_ID, DEVICE, ADDR_LAYER, NAMES_LAYER)
+    if names_vec_override is not None:
+        log.warning("Tier 4.2 register-control: V_NAMES_L12 overridden by %s",
+                    Path(names_vec_override).name)
+    if bootstrap_n and bootstrap_n > 0:
+        log.info("Bootstrap CI enabled: n_resamples=%d (5th–95th percentile)", bootstrap_n)
 
     if rerender:
         return rerender_from_json(OUT_JSON)
@@ -541,11 +633,30 @@ def main(smoke: bool = False, model_alias: str | None = None,
             log.info("  mode_b+tone %s: mean=%.2f (shift vs vanilla=%+.2f)",
                      dim, t["mean"], t["mean"] - vanilla_means[dim])
 
+    # ---------------- Tier 4.2: bootstrap CIs on Mode B OOD drop ----------------
+    # Resample OOD prompts (NOT priv vectors) — the priv vectors are fixed by
+    # the orth construction; the uncertainty being characterised is the
+    # finite-sample noise across the held-out OOD prompt set.
+    mode_b_bootstrap: dict = {}
+    if bootstrap_n and bootstrap_n > 0:
+        log.info("Computing bootstrap CIs (n=%d) for Mode B OOD drop ...", bootstrap_n)
+        for pii in PII_TYPES:
+            ci = bootstrap_drop_ci(
+                vanilla_pii_counts[pii], mode_b_ood[pii],
+                n_resamples=bootstrap_n, seed=hash(pii) & 0xFFFFFFFF,
+            )
+            mode_b_bootstrap[pii] = ci
+            log.info("  %s: drop=%.3f  CI=[%.3f, %.3f]  (boot_mean=%.3f, n=%d)",
+                     pii, ci["point"], ci["lo"], ci["hi"], ci["boot_mean"],
+                     ci["n_resamples"])
+
     # ---------------- Render report + figs ----------------
     bundle = {
         "config": {"alpha": ALPHA, "tone_layer": TONE_LAYER, "n_ood": N_OOD,
                    "n_clinical": N_CLINICAL, "n_tone_prompts": n_tone_prompts,
-                   "ood_max_new": OOD_MAX_NEW, "tone_max_new": TONE_MAX_NEW},
+                   "ood_max_new": OOD_MAX_NEW, "tone_max_new": TONE_MAX_NEW,
+                   "bootstrap_n": bootstrap_n,
+                   "names_vec_override": str(names_vec_override) if names_vec_override else None},
         "vanilla_pii_counts": vanilla_pii_counts,
         "hybrid_orig_pii": hybrid_orig_pii,
         "vanilla_tone_means": vanilla_means,
@@ -559,6 +670,7 @@ def main(smoke: bool = False, model_alias: str | None = None,
             "norm_ratios": {p: orth["mode_b"][p]["norm_ratio"] for p in PRIV_TARGETS},
             "cos_after": {p: orth["mode_b"][p]["cos_after"] for p in PRIV_TARGETS},
             "cos_before": {p: orth["mode_b"][p]["cos_before"] for p in PRIV_TARGETS},
+            "bootstrap_ci": mode_b_bootstrap,  # Tier 4.2: empty when bootstrap_n=0
         },
     }
 
@@ -727,6 +839,33 @@ def render_report(bundle, mode_a, mode_b_ood, mode_b_tone, vanilla_pii_counts,
                      f"avg tone shift {avg_shift_orig:+.2f}→{avg_shift_b:+.2f} "
                      f"(baseline {avg_baseline_shift:+.2f}) → {v_b}")
     lines.append("")
+
+    # Tier 4.2: bootstrap CI block (only present when --bootstrap-n>0).
+    boot = bundle.get("mode_b", {}).get("bootstrap_ci") or {}
+    if boot:
+        any_pii = next(iter(boot))
+        n_b = boot[any_pii].get("n_resamples", 0)
+        lo_pct = boot[any_pii].get("lo_pct", 5.0)
+        hi_pct = boot[any_pii].get("hi_pct", 95.0)
+        lines.append(f"**Mode B bootstrap CIs ({int(lo_pct)}th–{int(hi_pct)}th percentile, "
+                     f"n_resamples={n_b}, OOD prompts resampled with replacement):**")
+        lines.append("")
+        lines.append("| pii_type | drop (point) | CI lo | CI hi | bootstrap mean |")
+        lines.append("|---|---:|---:|---:|---:|")
+        for pii in PII_TYPES:
+            ci = boot.get(pii)
+            if not ci:
+                continue
+            lines.append(
+                f"| {pii} | {ci['point']:.3f} | {ci['lo']:.3f} | {ci['hi']:.3f} | "
+                f"{ci['boot_mean']:.3f} |"
+            )
+        lines.append("")
+        ovr = bundle.get("config", {}).get("names_vec_override")
+        if ovr:
+            lines.append(f"*v_names override:* `{Path(ovr).name}` "
+                         f"(register-control: formal-style names corpus).")
+            lines.append("")
 
     # §C — divergence
     lines.append("## §C — Mode A vs Mode B divergence")

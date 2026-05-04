@@ -112,6 +112,7 @@ omit = [
     "src/data/synthetic_clinical.py",         # LLM calls
     "src/data/tab_legal.py",                  # HF dataset
     "src/data/tone_dataset_prep.py",          # HF dataset
+    "src/data/triviaqa_loader.py",            # HF dataset (TriviaQA, ~2.5 GB) + spaCy NER
     # Pipeline scripts — main() loads model. Library helpers that live in
     # these files (_run_tag, determine_outcome, _vec_path, parse_recipe, etc.)
     # are exercised via direct unit tests in tests/pipelines/.
