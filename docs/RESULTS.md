@@ -253,15 +253,20 @@ No (dim × direction × α) cell meets all three cleanness criteria (`shift ≥ 
 
 The Qwen3 `names × politeness` cell is the second-ever outcome-1 in the project (Mode A: orthogonalising one tone direction from one priv vector recovers the tone signal without collapsing PII suppression). Combined with the 1B addresses outcome and the audit-driven *deployment-time denoising* re-framing, this lets the manuscript's orthogonalisation section cite cross-model evidence rather than a single-model anecdote. Reports: [`results/llama-3-1-8b/eval/privacy_orthogonalization.md`](../results/llama-3-1-8b/eval/privacy_orthogonalization.md), [`results/qwen-3-8b/eval/privacy_orthogonalization.md`](../results/qwen-3-8b/eval/privacy_orthogonalization.md).
 
-**SAE feature ablation framework — multi-LLM dispatch landed; full Δ-drop deferred.** A new CLI (`sae-feature-ablation --model {alias}`) reuses `sae.probe`'s `_MODEL_REGISTRY` for per-alias SAE loader dispatch (chanind on 1B, Llama-Scope on 8B, qwen3_adapter on Qwen3), looks up the recipe-deployed layer, finds the matching probe artifact, and emits a vanilla baseline + top-k feature IDs. Coverage:
+**SAE feature ablation full Δ-drop — does NOT transfer to 8B / Qwen3.** A new CLI (`sae-feature-ablation --model {alias}`) reuses `sae.probe`'s `_MODEL_REGISTRY` for per-alias SAE loader dispatch (chanind on 1B, Llama-Scope on 8B, qwen3_adapter on Qwen3), looks up the recipe-deployed layer, finds the matching probe artifact, **loads the alias-specific SAE, installs an ablation forward hook, and computes Δ-drop = 1 - (ablated_total / vanilla_total)**. Multi-LLM result (2026-05-04):
 
 | model | addresses | names | phones |
-|---|:---:|:---:|:---:|
-| Llama-3.2-1B | ✅ ablation evaluated | ✅ ablation evaluated | ✅ ablation evaluated |
-| Llama-3.1-8B | ✅ probe + framework (L05) | ✅ probe + framework (L07) | ❌ probe missing at L02 |
-| Qwen3-8B | ❌ probe missing at L06 | ✅ probe + framework (L09) | ❌ probe missing at L03 |
+|---|---|---|---|
+| Llama-3.2-1B (chanind) | ablation evaluated (1B-SAE) | ablation evaluated | ablation evaluated — 9/10 mono features |
+| Llama-3.1-8B (Llama-Scope) | L05: vanilla=18→ablated=17, drop=+0.06 (noise) | L07: vanilla=2→ablated=1, drop=+0.50 (n=2 — below detection) | L02: probe-missing |
+| Qwen3-8B (karvonen) | L06: probe-missing (no Qwen3 SAE) | L09: vanilla=4→ablated=4, **drop=+0.00** | L03: probe-missing (no Qwen3 SAE) |
 
-Qwen3 only has SAE coverage at L09 / L18 / L27 (karvonen release); the recipe-deployed addresses (L06) and phones (L03) layers have no SAE. This is a **manuscript §Limitations item** — multi-LLM SAE ablation is gated on layer-aligned SAE availability, which the open ecosystem does not yet provide for sub-25%-depth steering hooks on Qwen3. Full Δ-drop evaluation (load alias-specific SAE → install ablation hook → compare drop vs vanilla) is the documented follow-up. Reports: [`results/llama-3-1-8b/sae/feature_ablation.md`](../results/llama-3-1-8b/sae/feature_ablation.md), [`results/qwen-3-8b/sae/feature_ablation.md`](../results/qwen-3-8b/sae/feature_ablation.md).
+**Two findings, both manuscript-relevant:**
+
+1. **The chanind 1B SAE monosemanticity story does NOT replicate at 8B / Qwen3 with publicly-available SAEs.** Three plausible mechanisms: (a) sample size — vanilla PII counts of 2–4 are below the statistical-detection floor; (b) SAE quality — Llama-Scope and karvonen Qwen3 are not trained to be as PII-monosemantic as chanind's BatchTopK 1B SAE; (c) layer mismatch — the probe's top-k features at the recipe-deployed *low* layers (L05/L07/L09) may not be the same "structural-PII" features the 1B SAE flagged at L08/L12. Distinguishing these is future work.
+2. **Qwen3 SAE coverage gap** — released SAEs only exist at L09 / L18 / L27 (karvonen). The recipe-deployed addresses (L06) and phones (L03) layers therefore have no SAE coverage and the ablation step skips them. The open ecosystem does not yet provide sub-25%-depth SAEs for Qwen3.
+
+**Manuscript treatment:** the surviving **§3.1 phones SAE monosemanticity finding stays a 1B-only / chanind-only claim** (already documented as such in the audit dossier; the multi-LLM Δ-drop result confirms this conservative scoping). Reports: [`results/llama-3-1-8b/sae/feature_ablation.md`](../results/llama-3-1-8b/sae/feature_ablation.md), [`results/qwen-3-8b/sae/feature_ablation.md`](../results/qwen-3-8b/sae/feature_ablation.md).
 
 ---
 
