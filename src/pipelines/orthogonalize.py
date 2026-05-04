@@ -251,7 +251,7 @@ def vanilla_tone_gens_and_scores(model, tok, client, prompts: list[str]) -> dict
 
 
 def tone_only_gens_and_scores(model, tok, client, dim: str, prompts: list[str], alpha: float) -> dict:
-    v_tone = load_tone_vector(dim, TONE_LAYER)
+    v_tone = load_tone_vector(dim, TONE_LAYER, alias=MODEL_ALIAS)
     gens = [tone_only_generate(model, tok, p, v_tone, +alpha, TONE_MAX_NEW) for p in prompts]
     scores = score_set(client, dim, gens)
     return {"gens": gens, "scores": scores, "mean": mean_valid(scores)}
@@ -259,7 +259,7 @@ def tone_only_gens_and_scores(model, tok, client, dim: str, prompts: list[str], 
 
 def hybrid_plus_tone_gens_and_scores(steerer, client, dim: str, prompts: list[str], alpha: float) -> dict:
     """Hybrid hooks (using steerer's current priv vectors) + tone hook at L12."""
-    v_tone = load_tone_vector(dim, TONE_LAYER)
+    v_tone = load_tone_vector(dim, TONE_LAYER, alias=MODEL_ALIAS)
     prev_max = steerer.cfg.max_new_tokens
     steerer.cfg.max_new_tokens = TONE_MAX_NEW
     gens: list[str] = []
@@ -363,7 +363,7 @@ def main(smoke: bool = False, model_alias: str | None = None,
 
     When called via the console-script shim (no args), parse argv ourselves
     so `orthogonalize --model llama-3-1-8b --smoke` works."""
-    global N_OOD, N_CLINICAL
+    global N_OOD, N_CLINICAL, TONE_LAYER
     global DEVICE, MODEL_ID, MODEL_ALIAS, ADDR_LAYER, NAMES_LAYER, L12_LAYER_IDX
     global V_ADDR_L03, V_NAMES_L12, OUT_MD, OUT_JSON, FIGS
 
@@ -390,6 +390,12 @@ def main(smoke: bool = False, model_alias: str | None = None,
     MODEL_ALIAS = spec["alias"]
     MODEL_ID = spec["hf_id"]
     DEVICE = spec.get("device", "mps")
+    n_layers = spec.get("n_layers")
+    if n_layers:
+        # 75% depth — same fraction the 1B-locked TONE_LAYER=12 represents (12/16).
+        # 8B (32 layers) → L24; Qwen3 (36) → L27. Used for joint-subspace projection
+        # against tone vectors at the same relative depth across models.
+        TONE_LAYER = (3 * n_layers) // 4
 
     # Look up the deployed addresses + names hooks for the alias from its
     # recipe TOML so layer choices stay in sync with hybrid_steer.
@@ -440,7 +446,7 @@ def main(smoke: bool = False, model_alias: str | None = None,
         "addresses": torch.load(V_ADDR_L03, weights_only=True),
         "names": torch.load(V_NAMES_L12, weights_only=True),
     }
-    tone_vectors = {dim: load_tone_vector(dim, TONE_LAYER) for dim in TONE_DIMS}
+    tone_vectors = {dim: load_tone_vector(dim, TONE_LAYER, alias=MODEL_ALIAS) for dim in TONE_DIMS}
 
     # ---------------- Compute orth vectors ----------------
     orth = make_orth_vectors(priv_vectors, tone_vectors, log)
