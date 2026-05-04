@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tier 4.2 — names register-control + bootstrap CIs.
+# Tier 4.2 — names pii-specificity + bootstrap CIs.
 #
 # Stress-tests whether the joint-subspace orthogonalisation headline
 # ("v_names suppression collapses 1.000 -> 0.000 under joint-orth") is robust
@@ -54,7 +54,7 @@ print_cmd () {
 
 cat <<'BANNER'
 ================================================================================
-Tier 4.2 — names register-control + bootstrap CIs
+Tier 4.2 — names pii-specificity + bootstrap CIs
 ================================================================================
 Goal:
   Re-run the orthogonalisation study on each model, but with v_names extracted
@@ -63,9 +63,9 @@ Goal:
   finite-sample noise around the joint-subspace OOD drop.
 
 Output paths (per alias):
-  results/{alias}/eval/privacy_orthogonalization__names_register_control.md
-  results/outputs/{alias}/eval/privacy_orthogonalization__names_register_control.json
-  results/figs/{alias}/orthogonalization__names_register_control/
+  results/{alias}/eval/privacy_orthogonalization__names_pii_specificity.md
+  results/outputs/{alias}/eval/privacy_orthogonalization__names_pii_specificity.json
+  results/figs/{alias}/orthogonalization__names_pii_specificity/
 
 Compare these against the deployed-style point estimate at:
   results/{alias}/eval/privacy_orthogonalization.md
@@ -95,6 +95,6 @@ Notes:
   - --bootstrap-n=${BOOTSTRAP_N} resamples OOD prompts (NOT priv vectors) with
     replacement; CI is 5th–95th percentile of the per-resample drop rate.
   - Default --bootstrap-n=0 (no CI, legacy behaviour) when the flag is absent.
-  - Override BOOTSTRAP_N via env var: BOOTSTRAP_N=200 ./scripts/run_names_register_control.sh
+  - Override BOOTSTRAP_N via env var: BOOTSTRAP_N=200 ./scripts/run_names_pii_specificity.sh
 ================================================================================
 FOOTER

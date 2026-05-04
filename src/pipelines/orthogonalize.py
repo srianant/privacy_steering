@@ -409,7 +409,7 @@ def main(smoke: bool = False, model_alias: str | None = None,
       block in the report).
     - `names_vec_override`: optional path to substitute v_names with a vector
       extracted from a different corpus (e.g., the formal-style v0_minimal
-      names corpus for the names register-control study). When set, the
+      names corpus for the names pii-specificity study). When set, the
       override is loaded *after* recipe defaults and replaces V_NAMES_L12 for
       the rest of the run; a banner is logged so the report header reflects
       the swap.
@@ -438,7 +438,7 @@ def main(smoke: bool = False, model_alias: str | None = None,
         ap.add_argument("--names-vec", default=None,
                         help="Tier 4.2: optional path to a v_names .pt file extracted from "
                              "a different corpus (e.g., formal-style v0_minimal names) for "
-                             "the register-control study. Substitutes V_NAMES_L12 for the run.")
+                             "the pii-specificity study. Substitutes V_NAMES_L12 for the run.")
         # Only parse if argv has flags (avoid stealing args when called programmatically).
         if any(a.startswith("--") for a in sys.argv[1:]):
             args = ap.parse_args()
@@ -483,21 +483,21 @@ def main(smoke: bool = False, model_alias: str | None = None,
         # warn. Direct callers (1B path) skip this branch entirely.
         pass
 
-    # Tier 4.2 register-control: route output paths through a sub-namespace
+    # Tier 4.2 pii-specificity: route output paths through a sub-namespace
     # so the formal-style names artifacts don't overwrite the deployed-style
     # report. Only triggers when both --names-vec is set AND --bootstrap-n>0
-    # (the canonical register-control configuration) — keeps legacy default
+    # (the canonical pii-specificity configuration) — keeps legacy default
     # paths byte-identical when neither flag is used.
     _name_tag = ""
     if names_vec_override is not None:
-        _name_tag = "__names_register_control"
+        _name_tag = "__names_pii_specificity"
     OUT_MD = ROOT / "results" / MODEL_ALIAS / "eval" / f"privacy_orthogonalization{_name_tag}.md"
     OUT_JSON = ROOT / "results" / "outputs" / MODEL_ALIAS / "eval" / f"privacy_orthogonalization{_name_tag}.json"
     FIGS = ROOT / "results" / "figs" / MODEL_ALIAS / f"orthogonalization{_name_tag}"
 
     # Tier 4.2: if a names-vec override path was passed, swap V_NAMES_L12.
     # We do NOT touch the recipe-resolved NAMES_LAYER — the override must come
-    # from the same layer as the deployed names hook (the register-control
+    # from the same layer as the deployed names hook (the pii-specificity
     # variable is *corpus style*, not depth). The runner script enforces this
     # by constructing the path with the recipe-deployed layer.
     if names_vec_override is not None:
@@ -516,7 +516,7 @@ def main(smoke: bool = False, model_alias: str | None = None,
     log.info("alias=%s  hf_id=%s  device=%s  addresses_L=%d  names_L=%d",
              MODEL_ALIAS, MODEL_ID, DEVICE, ADDR_LAYER, NAMES_LAYER)
     if names_vec_override is not None:
-        log.warning("Tier 4.2 register-control: V_NAMES_L12 overridden by %s",
+        log.warning("Tier 4.2 pii-specificity: V_NAMES_L12 overridden by %s",
                     Path(names_vec_override).name)
     if bootstrap_n and bootstrap_n > 0:
         log.info("Bootstrap CI enabled: n_resamples=%d (5th–95th percentile)", bootstrap_n)
@@ -864,7 +864,7 @@ def render_report(bundle, mode_a, mode_b_ood, mode_b_tone, vanilla_pii_counts,
         ovr = bundle.get("config", {}).get("names_vec_override")
         if ovr:
             lines.append(f"*v_names override:* `{Path(ovr).name}` "
-                         f"(register-control: formal-style names corpus).")
+                         f"(pii-specificity: formal-style names corpus).")
             lines.append("")
 
     # §C — divergence
