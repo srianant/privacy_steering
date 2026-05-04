@@ -195,7 +195,7 @@ def _load_dense_vec(hook_cfg: dict, alias: str, device: str, dtype: torch.dtype)
             f"{p.relative_to(ROOT)}. Re-run extract_vectors for "
             f"alias={alias} variant={hook_cfg['variant']}."
         )
-    return torch.load(p, weights_only=True).to(device).to(dtype)
+    return torch.load(p, weights_only=False).to(device).to(dtype)
 
 
 # ---------------------------------------------------------------------------

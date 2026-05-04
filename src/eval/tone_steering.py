@@ -102,7 +102,7 @@ def load_tone_vector(dim: str, layer: int, norm: str = "norm",
     aliases use the suffixed bucket (`vectors/tone/{dim}__{alias}/...`)."""
     suffix = _alias_suffix(alias)
     return torch.load(TONE_VEC_DIR / f"{dim}{suffix}" / f"layer_{layer:02d}_{norm}.pt",
-                      weights_only=True)
+                      weights_only=False)
 
 
 def load_privacy_vector(pii_type: str, method: str, variant: str, layer: int,
@@ -111,7 +111,7 @@ def load_privacy_vector(pii_type: str, method: str, variant: str, layer: int,
     the un-suffixed bucket name; non-default appends `__{alias}`."""
     suffix = _alias_suffix(alias)
     return torch.load(PRIV_VEC_DIR / pii_type / f"pii_varying__{method}__{variant}{suffix}" /
-                      f"layer_{layer:02d}_{norm}.pt", weights_only=True)
+                      f"layer_{layer:02d}_{norm}.pt", weights_only=False)
 
 
 @torch.no_grad()

@@ -132,7 +132,7 @@ def load_tone_vector(dim: str, layer: int = TARGET_LAYER, norm: str = "norm",
     suffix = "" if resolve_model(alias)["is_default"] else f"__{alias}"
     return torch.load(
         TONE_VEC_DIR / f"{dim}{suffix}" / f"layer_{layer:02d}_{norm}.pt",
-        weights_only=True,
+        weights_only=False,
     ).float().cpu()
 
 
@@ -173,8 +173,8 @@ def compute_geometric_matrix(steerer: HybridSteerer) -> dict:
     (1B) we report projection-onto-W_dec[phone_ids]; when phones is `dense_caa`
     (8B / Qwen3) we report a plain cosine against the dense phones vector and
     leave the SAE-projection field as None for downstream renderers."""
-    v_addr = torch.load(V_ADDR, weights_only=True).float().cpu()
-    v_names = torch.load(V_NAMES, weights_only=True).float().cpu()
+    v_addr = torch.load(V_ADDR, weights_only=False).float().cpu()
+    v_names = torch.load(V_NAMES, weights_only=False).float().cpu()
 
     sae_phone_state = None
     v_phones_dense = None
@@ -185,7 +185,7 @@ def compute_geometric_matrix(steerer: HybridSteerer) -> dict:
         phone_ids = sae_phone_state["feat_ids"].cpu()
         W_dec_phones = sae_phone_state["sae"].W_dec.detach().cpu().float()[phone_ids]
     elif V_PHONES is not None:
-        v_phones_dense = torch.load(V_PHONES, weights_only=True).float().cpu()
+        v_phones_dense = torch.load(V_PHONES, weights_only=False).float().cpu()
 
     rows = {}
     for dim in TONE_DIMS:
