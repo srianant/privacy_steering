@@ -15,8 +15,8 @@ JSON file with the schema `[{"input": ..., "vanilla_continuation": ...,
 "steered_continuation": ...}, ...]`.
 
 Output:
-    results/post_steering_eda__{alias}.md
-    results/figs/post_steering_eda/{length_hist,entity_hits}__{alias}.png
+    results/{alias}/eval/post_steering_eda.md
+    results/figs/{alias}/post_steering_eda/{length_hist,entity_hits}.png
 
 Usage:
     post-steering-eda --model llama-3-2-1b \\
@@ -151,7 +151,7 @@ def _plot_length_hist(vanilla: list[str], steered: list[str], alias: str,
     ax.set_title(f"Continuation length distribution — {alias}")
     ax.legend()
     fig.tight_layout()
-    p = figs_dir / f"length_hist__{alias}.png"
+    p = figs_dir / "length_hist.png"
     add_interpretation(fig, caption_for(p.name) or "")
     fig.savefig(p, dpi=120)
     plt.close(fig)
@@ -174,7 +174,7 @@ def _plot_entity_hits(per_record: list[Counter], alias: str, kind: str,
     ax.set_ylabel("Presidio entity hits (sum across continuations)")
     ax.set_title(f"{kind.title()} continuation entity counts — {alias}")
     fig.tight_layout()
-    p = figs_dir / f"entity_hits_{kind}__{alias}.png"
+    p = figs_dir / f"entity_hits_{kind}.png"
     add_interpretation(fig, caption_for(p.name) or "")
     fig.savefig(p, dpi=120)
     plt.close(fig)
@@ -277,7 +277,7 @@ def main() -> int:
     LOG.info("  %d record(s)", len(records))
 
     summary_only = all(r.get("_summary_only") for r in records) if records else False
-    figs_dir = ROOT / "results" / "figs" / "post_steering_eda"
+    figs_dir = ROOT / "results" / "figs" / alias / "post_steering_eda"
 
     if summary_only:
         # No continuation text — just plot the per-PII totals from the
@@ -319,7 +319,7 @@ def main() -> int:
         _plot_entity_hits([_entity_counts(t, analyzer) for t in steered_texts],
                           alias, "steered", figs_dir)
 
-    md_path = ROOT / "results" / f"post_steering_eda__{alias}.md"
+    md_path = ROOT / "results" / alias / "eval" / "post_steering_eda.md"
     _render_report(records, alias, length_v, length_s,
                     vanilla_totals, steered_totals, vocab_delta, md_path)
     LOG.info("Wrote %s", md_path.relative_to(ROOT))
