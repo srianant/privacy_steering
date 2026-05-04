@@ -358,6 +358,15 @@ def main() -> int:
     OUT_JSON = ROOT / "results" / "outputs" / MODEL_ALIAS / "eval" / "tone_alpha_sweep.json"
     FIGS = ROOT / "results" / "figs" / MODEL_ALIAS / "tone_alpha_sweep"
 
+    # Override eval.tone_steering's module-global DEVICE — the helper functions
+    # (generate_with_hook, judge_tone) read DEVICE from the eval.tone_steering
+    # module, not this one. Without this override, .to(DEVICE) calls inside
+    # those helpers stay at the eval.tone_steering default 'mps' even when
+    # we resolved cuda here.
+    import eval.tone_steering as _ts
+    _ts.DEVICE = DEVICE
+    _ts.MODEL_ID = MODEL_ID
+
     print(f"Resolved model: alias={MODEL_ALIAS!r}  hf_id={MODEL_ID!r}  device={DEVICE!r}  LAYER={LAYER}")
     print(f"Loading {MODEL_ID}...")
     tok = AutoTokenizer.from_pretrained(MODEL_ID)
