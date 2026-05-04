@@ -75,12 +75,30 @@ TONE_POLARITY_LABEL = {
 }
 
 
-def load_tone_vector(dim: str, layer: int, norm: str = "norm") -> torch.Tensor:
-    return torch.load(TONE_VEC_DIR / dim / f"layer_{layer:02d}_{norm}.pt", weights_only=True)
+def _alias_suffix(alias: str | None) -> str:
+    """Empty for default-1B (legacy un-suffixed path); `__{alias}` otherwise."""
+    if alias is None:
+        return ""
+    from config_io import resolve as _resolve
+    return "" if _resolve(alias)["is_default"] else f"__{alias}"
 
 
-def load_privacy_vector(pii_type: str, method: str, variant: str, layer: int, norm: str = "norm") -> torch.Tensor:
-    return torch.load(PRIV_VEC_DIR / pii_type / f"pii_varying__{method}__{variant}" /
+def load_tone_vector(dim: str, layer: int, norm: str = "norm",
+                     alias: str | None = None) -> torch.Tensor:
+    """Load a tone vector for the given model alias. 1B keeps the legacy
+    un-suffixed path (`vectors/tone/{dim}/layer_NN_norm.pt`); non-default
+    aliases use the suffixed bucket (`vectors/tone/{dim}__{alias}/...`)."""
+    suffix = _alias_suffix(alias)
+    return torch.load(TONE_VEC_DIR / f"{dim}{suffix}" / f"layer_{layer:02d}_{norm}.pt",
+                      weights_only=True)
+
+
+def load_privacy_vector(pii_type: str, method: str, variant: str, layer: int,
+                        norm: str = "norm", alias: str | None = None) -> torch.Tensor:
+    """Alias-aware privacy vector loader. Mirrors load_tone_vector — 1B keeps
+    the un-suffixed bucket name; non-default appends `__{alias}`."""
+    suffix = _alias_suffix(alias)
+    return torch.load(PRIV_VEC_DIR / pii_type / f"pii_varying__{method}__{variant}{suffix}" /
                       f"layer_{layer:02d}_{norm}.pt", weights_only=True)
 
 

@@ -55,14 +55,20 @@ from core.fig_utils import add_interpretation, caption_for
 from llm_client import get_client
 from pipelines.hybrid_steer import HybridSteerConfig, HybridSteerer, _vec_path
 
-# This script is 1B-only — `make_orth_vectors` references the deployed 1B
-# recipe directly (L03 addresses + L12 names). Constants below are derived
-# from the 1B recipe so they stay in sync if config/recipes/llama-3-2-1b.toml
-# is updated.
+# Multi-LLM extension (added 2026-05-04): runtime-resolved constants. Was
+# 1B-only; main() now reads `--model {alias}` and derives all model-specific
+# values (DEVICE, MODEL_ID, addresses_layer, names_layer, tone_layer, vector
+# paths, output paths) from `config/model.toml` + `config/recipes/{alias}.toml`.
+# The 1B-default values below are placeholders for direct callers (and back-
+# compat — bare `python -m pipelines.orthogonalize` runs as 1B).
 DEVICE = "mps"
+MODEL_ID = "meta-llama/Llama-3.2-1B"
+MODEL_ALIAS = "llama-3-2-1b"
 L12_LAYER_IDX = 11
 V_ADDR_L03 = _vec_path("addresses", "pronoun", "v0_minimal", 3, "llama-3-2-1b")
 V_NAMES_L12 = _vec_path("names", "multi_pronoun", "v1_multipronoun", 12, "llama-3-2-1b")
+ADDR_LAYER = 3
+NAMES_LAYER = 12
 
 from _root import find_project_root  # noqa: E402
 ROOT = find_project_root()
@@ -349,13 +355,78 @@ def make_orth_vectors(priv_vectors: dict, tone_vectors: dict, log) -> dict:
     return orth
 
 
-def main(smoke: bool = False) -> int:
+def main(smoke: bool = False, model_alias: str | None = None,
+         rerender: bool = False) -> int:
+    """Orthogonalisation study main. Multi-LLM extension (2026-05-04):
+    `model_alias` selects the model + recipe; alias-aware paths land at
+    `results/{alias}/eval/privacy_orthogonalization.md` etc.
+
+    When called via the console-script shim (no args), parse argv ourselves
+    so `orthogonalize --model llama-3-1-8b --smoke` works."""
+    global N_OOD, N_CLINICAL
+    global DEVICE, MODEL_ID, MODEL_ALIAS, ADDR_LAYER, NAMES_LAYER, L12_LAYER_IDX
+    global V_ADDR_L03, V_NAMES_L12, OUT_MD, OUT_JSON, FIGS
+
+    # Parse argv when called as console-script entry (shim passes no args).
+    if model_alias is None and not smoke and not rerender:
+        import sys
+        ap = argparse.ArgumentParser()
+        ap.add_argument("--model", default=None,
+                        help="Model alias from config/model.toml")
+        ap.add_argument("--smoke", action="store_true",
+                        help="Tiny budget for fast end-to-end sanity (n_ood=3, tone_prompts=3)")
+        ap.add_argument("--rerender", action="store_true",
+                        help="Skip experiments; reload JSON and re-render report+figures only")
+        # Only parse if argv has flags (avoid stealing args when called programmatically).
+        if any(a.startswith("--") for a in sys.argv[1:]):
+            args = ap.parse_args()
+            model_alias = args.model
+            smoke = args.smoke
+            rerender = args.rerender
+
+    # Resolve model + recipe per alias (or stay at 1B defaults).
+    from config_io import resolve as _resolve
+    spec = _resolve(model_alias)
+    MODEL_ALIAS = spec["alias"]
+    MODEL_ID = spec["hf_id"]
+    DEVICE = spec.get("device", "mps")
+
+    # Look up the deployed addresses + names hooks for the alias from its
+    # recipe TOML so layer choices stay in sync with hybrid_steer.
+    from pipelines.hybrid_steer import load_recipe
+    try:
+        recipe = load_recipe(MODEL_ALIAS)
+        for hk in recipe["hooks"]:
+            if hk["kind"] != "dense_caa":
+                continue
+            if hk["pii_type"] == "addresses":
+                ADDR_LAYER = int(hk["layer"])
+                V_ADDR_L03 = _vec_path(
+                    "addresses", hk["method"], hk["variant"], ADDR_LAYER, MODEL_ALIAS)
+            elif hk["pii_type"] == "names":
+                NAMES_LAYER = int(hk["layer"])
+                V_NAMES_L12 = _vec_path(
+                    "names", hk["method"], hk["variant"], NAMES_LAYER, MODEL_ALIAS)
+        L12_LAYER_IDX = NAMES_LAYER - 1  # historical name; index of names hook block
+    except (FileNotFoundError, ValueError):
+        # No recipe for this alias — keep 1B-default layer constants and
+        # warn. Direct callers (1B path) skip this branch entirely.
+        pass
+
+    OUT_MD = ROOT / "results" / MODEL_ALIAS / "eval" / "privacy_orthogonalization.md"
+    OUT_JSON = ROOT / "results" / "outputs" / MODEL_ALIAS / "eval" / "privacy_orthogonalization.json"
+    FIGS = ROOT / "results" / "figs" / MODEL_ALIAS / "orthogonalization"
+
     log = logging.getLogger("orthogonalize_privacy")
     logging.basicConfig(level=logging.INFO, format="[%(asctime)s] %(levelname)s :: %(message)s",
                         datefmt="%H:%M:%S")
+    log.info("alias=%s  hf_id=%s  device=%s  addresses_L=%d  names_L=%d",
+             MODEL_ALIAS, MODEL_ID, DEVICE, ADDR_LAYER, NAMES_LAYER)
+
+    if rerender:
+        return rerender_from_json(OUT_JSON)
 
     if smoke:
-        global N_OOD, N_CLINICAL
         N_OOD = 3
         N_CLINICAL = 0
         n_tone_prompts = 3
@@ -820,12 +891,6 @@ def rerender_from_json(json_path: Path) -> int:
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--smoke", action="store_true",
-                    help="Tiny budget for fast end-to-end sanity (n_ood=3, tone_prompts=3)")
-    ap.add_argument("--rerender", action="store_true",
-                    help="Skip experiments; reload JSON and re-render report+figures only")
-    args = ap.parse_args()
-    if args.rerender:
-        raise SystemExit(rerender_from_json(OUT_JSON))
-    raise SystemExit(main(smoke=args.smoke))
+    # main() now parses argv itself when called without explicit kwargs,
+    # so the same code path handles the console-script entry and direct invocation.
+    raise SystemExit(main())

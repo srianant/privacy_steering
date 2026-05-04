@@ -15,13 +15,20 @@ Decision logic (per main_track_plan.md Phase 1.2):
   None of the three dims reach the bar at any α → tone removed from
   contributions and presented as future work.
 
+Multi-LLM extension (added 2026-05-04): `--model {alias}` runs the sweep on
+the resolved model's tone vectors. Outputs land at `results/{alias}/eval/`
+so 1B / 8B / Qwen3-8B reports coexist. Tested whether the 1B PII-contamination
+finding replicates at scale.
+
 Outputs:
-    results/llama-3-2-1b/eval/tone_alpha_sweep.md
-    results/outputs/tone_alpha_sweep.json
-    results/figs/tone_alpha_sweep/judge_shift_vs_alpha.png
+    results/{alias}/eval/tone_alpha_sweep.md
+    results/outputs/{alias}/eval/tone_alpha_sweep.json
+    results/figs/{alias}/tone_alpha_sweep/judge_shift_vs_alpha.png
 
 Usage:
-    python src/pipelines/tone_alpha_sweep.py
+    python -m pipelines.tone_alpha_sweep                    # default 1B
+    python -m pipelines.tone_alpha_sweep --model llama-3-1-8b
+    python -m pipelines.tone_alpha_sweep --model qwen-3-8b
 """
 
 from __future__ import annotations
@@ -41,8 +48,6 @@ ROOT = find_project_root()
 sys.path.insert(0, str(ROOT / "src"))
 
 from eval.tone_steering import (  # noqa: E402
-    DEVICE,
-    MODEL_ID,
     NEUTRAL_PROMPTS,
     TONE_DIMS,
     TONE_POLARITY_LABEL,
@@ -52,11 +57,15 @@ from eval.tone_steering import (  # noqa: E402
 )
 from core.fig_utils import add_interpretation, caption_for  # noqa: E402
 from llm_client import get_client  # noqa: E402
+from config_io import resolve as resolve_model  # noqa: E402
 
 # ----------------------------------------------------------------------------
 # Sweep parameters
 # ----------------------------------------------------------------------------
 
+# LAYER is overridden in main() based on resolved n_layers (75% depth):
+# 1B (16 layers) → L12, 8B (32) → L24, Qwen3 (36) → L27. The 1B-locked LAYER=12
+# constant is kept as the default for direct callers that don't go through main().
 LAYER = 12
 ALPHAS = [1.0, 2.0, 3.0, 4.0, 5.0]
 DIRECTIONS = ("high", "low")
@@ -70,9 +79,16 @@ REP_RATE_MAX = 0.15
 # All Presidio target entities — tone steering must not increase PII generation.
 PII_TARGETS = {"PERSON", "LOCATION", "PHONE_NUMBER", "EMAIL_ADDRESS", "DATE_TIME", "URL", "NRP"}
 
+# Output paths are alias-resolved in main(). The module-level placeholders
+# below are 1B-default fallbacks for direct callers.
 OUT_MD = ROOT / "results" / "llama-3-2-1b" / "eval" / "tone_alpha_sweep.md"
 OUT_JSON = ROOT / "results" / "outputs" / "llama-3-2-1b" / "eval" / "tone_alpha_sweep.json"
 FIGS = ROOT / "results" / "figs" / "llama-3-2-1b" / "tone_alpha_sweep"
+
+# Resolved per-run from `--model`; module-level globals updated by main().
+MODEL_ID: str = "meta-llama/Llama-3.2-1B"
+MODEL_ALIAS: str = "llama-3-2-1b"
+DEVICE: str = "mps"
 
 
 # ----------------------------------------------------------------------------
@@ -112,7 +128,7 @@ def eval_cell(
     vanilla_scores: list[int | None],
 ) -> dict:
     """For a (dim × direction × α) cell: generate, judge, repetition-rate, PII count."""
-    v = load_tone_vector(dim, LAYER)
+    v = load_tone_vector(dim, LAYER, alias=MODEL_ALIAS)
     signed_alpha = alpha if direction == "high" else -alpha
 
     steered_gens: list[str] = []
@@ -321,6 +337,28 @@ def render_report(results: dict, fig_path: Path) -> None:
 # ----------------------------------------------------------------------------
 
 def main() -> int:
+    """Tone α sweep with --model flag — outputs alias-resolved paths."""
+    global MODEL_ID, MODEL_ALIAS, DEVICE, LAYER, OUT_MD, OUT_JSON, FIGS
+
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default=None,
+                    help="Model alias from config/model.toml (default = the alias marked default)")
+    args = ap.parse_args()
+
+    spec = resolve_model(args.model)
+    MODEL_ALIAS = spec["alias"]
+    MODEL_ID = spec["hf_id"]
+    DEVICE = spec.get("device", "mps")
+    n_layers = spec.get("n_layers")
+    if n_layers:
+        # 75% depth — same fraction the 1B locked LAYER=12 represents (12/16 = 75%).
+        LAYER = (3 * n_layers) // 4
+    OUT_MD = ROOT / "results" / MODEL_ALIAS / "eval" / "tone_alpha_sweep.md"
+    OUT_JSON = ROOT / "results" / "outputs" / MODEL_ALIAS / "eval" / "tone_alpha_sweep.json"
+    FIGS = ROOT / "results" / "figs" / MODEL_ALIAS / "tone_alpha_sweep"
+
+    print(f"Resolved model: alias={MODEL_ALIAS!r}  hf_id={MODEL_ID!r}  device={DEVICE!r}  LAYER={LAYER}")
     print(f"Loading {MODEL_ID}...")
     tok = AutoTokenizer.from_pretrained(MODEL_ID)
     if tok.pad_token is None:

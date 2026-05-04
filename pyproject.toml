@@ -24,6 +24,7 @@ steer                = "cli.steer:main"
 tone-alpha-sweep     = "cli.tone_alpha_sweep:main"
 eda                  = "cli.eda:main"
 post-steering-eda    = "cli.post_steering_eda:main"
+sae-feature-ablation = "cli.sae_feature_ablation:main"
 
 # Editable install layout. src/ is a flat namespace package root containing
 # core/, data/, metrics/, pipelines/, audit/, eval/, sae/, viz/. cli/ ships
