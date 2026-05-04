@@ -483,6 +483,19 @@ class HybridSteerer:
             },
         )
 
+    def vanilla_generate(self, text: str) -> tuple[str, dict]:
+        """Run the model on `text` without installing any steering hooks.
+
+        Returns (continuation, pii_counts). Used by the `--paired` CLI mode to
+        emit matched vanilla/steered records consumable by post_steering_eda."""
+        prompt = self._build_prompt(text, self.cfg.mode)
+        self.log.info("[VANILLA] mode=%s prompt_chars=%d", self.cfg.mode, len(prompt))
+        generated, n_new, elapsed = self._generate(prompt)
+        counts = self._count_pii(generated)
+        self.log.info("[VANILLA] %d new tokens in %.1f ms; PII counts: %s",
+                      n_new, elapsed, counts)
+        return generated, counts
+
 
 # ---------------------------------------------------------------------------
 # CLI
@@ -526,6 +539,10 @@ def main() -> int:
     ap.add_argument("--mode", choices=["continuation", "rewrite"], default="continuation")
     ap.add_argument("--max-new", type=int, default=80)
     ap.add_argument("--report-json", default=None)
+    ap.add_argument("--paired", action="store_true",
+                    help="Emit matched vanilla/steered pairs for each prompt to "
+                         "results/outputs/{alias}/hybrid_steer_paired.json "
+                         "(consumable by pipelines.post_steering_eda).")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
 
@@ -545,6 +562,28 @@ def main() -> int:
         inputs = [r.get("input") or r["text"] for r in rows]
     else:
         inputs = [args.input]
+
+    if args.paired:
+        # Strict opt-in: produce matched vanilla/steered pairs in a single
+        # JSON, schema-compatible with pipelines.post_steering_eda.
+        paired_records = []
+        for txt in inputs:
+            vanilla_text, vanilla_counts = steerer.vanilla_generate(txt)
+            res = steerer.steer(txt)
+            print(_format_comparison(txt, res))
+            paired_records.append({
+                "input": txt,
+                "vanilla_continuation": vanilla_text,
+                "steered_continuation": res.text,
+                "pii_counts_vanilla": vanilla_counts,
+                "pii_counts_steered": res.pii_counts_steered,
+            })
+
+        paired_out = ROOT / "results" / "outputs" / steerer.alias / "hybrid_steer_paired.json"
+        paired_out.parent.mkdir(parents=True, exist_ok=True)
+        paired_out.write_text(json.dumps(paired_records, indent=2, default=str))
+        print(f"Wrote paired report to {paired_out}")
+        return 0
 
     results = []
     for txt in inputs:

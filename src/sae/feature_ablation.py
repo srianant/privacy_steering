@@ -98,6 +98,7 @@ def load_top_features(probe_path, top_k: int, device: str = "mps") -> torch.Tens
 
 def main() -> int:
     import argparse
+    import contextlib
     import logging
     from pathlib import Path
     from statistics import mean
@@ -110,6 +111,7 @@ def main() -> int:
     from data.corpora import collect_prompts
     from core.presidio import count_target_pii
     from core.hooks import steered_generate
+    from sae.probe import _load_sae
 
     ROOT = find_project_root()
 
@@ -125,6 +127,10 @@ def main() -> int:
                     help="Top-k SAE features to ablate (default 10).")
     ap.add_argument("--n-prompts", type=int, default=20,
                     help="Number of OOD prompts per PII type (default 20).")
+    ap.add_argument("--trainer", type=int, default=0, choices=[0, 1, 2, 3],
+                    help="Karvonen Qwen3 trainer index (0..3); ignored for Llama aliases.")
+    ap.add_argument("--max-new", type=int, default=40,
+                    help="Max new tokens for the OOD generation passes (default 40).")
     args = ap.parse_args()
 
     spec = resolve_model(args.model)
@@ -173,14 +179,30 @@ def main() -> int:
             continue
 
         # Find the probe artifact at the recipe layer (or nearest available
-        # layer for Qwen3 where SAEs only exist at L09/L18/L27).
-        candidate_glob = list(probe_dir.glob(f"probe_{pii_type}_*_L{layer:02d}*.pt"))
+        # layer for Qwen3 where SAEs only exist at L09/L18/L27). For Qwen3 we
+        # prefer the trainer-matching artifact (suffix `_t{trainer}`) so we
+        # don't accidentally pair a t0 probe with a non-t0 SAE.
+        if alias == "qwen-3-8b":
+            candidate_glob = list(
+                probe_dir.glob(f"probe_{pii_type}_*_L{layer:02d}_t{args.trainer}.pt")
+            )
+        else:
+            candidate_glob = list(probe_dir.glob(f"probe_{pii_type}_*_L{layer:02d}*.pt"))
         if not candidate_glob:
             log.warning("No probe artifact for %s L%02d at %s — skipping",
                         pii_type, layer, probe_dir)
-            rows.append({"pii_type": pii_type, "layer": layer,
-                         "status": "probe-missing", "vanilla_drop": None,
-                         "ablated_drop": None, "delta": None})
+            rows.append({
+                "pii_type": pii_type,
+                "layer": layer,
+                "status": "probe-missing",
+                "vanilla_total": None,
+                "vanilla_drop": None,
+                "ablated_total": None,
+                "ablated_drop": None,
+                "delta": None,
+                "top_k_features": [],
+                "n_prompts": 0,
+            })
             continue
 
         probe_path = candidate_glob[0]
@@ -201,63 +223,193 @@ def main() -> int:
         vanilla_counts = []
         for p in prompts:
             text = steered_generate(model, tok, p, None, 0, 0.0,
-                                    device=device, dtype=dtype, max_new=40)
+                                    device=device, dtype=dtype, max_new=args.max_new)
             vanilla_counts.append(count_target_pii(text[len(p):], analyzer, targets))
         vanilla_total = sum(vanilla_counts)
+        log.info("  vanilla_total=%d (n_prompts=%d)", vanilla_total, len(prompts))
 
-        # Ablation pass — install a forward hook that subtracts the top-k
-        # features' decoded contribution from the residual at `layer`. We
-        # need the SAE loaded; reuse the per-alias dispatch from sae.probe.
-        # For now, we report only the vanilla drop and feature-id stats since
-        # actually-ablating requires loading the alias-specific SAE here too
-        # (~50 LoC of dispatch code). The full ablation experiment is a
-        # follow-up — this CLI lays the framework + writes the artifact at
-        # the right path so the runner picks up ✓ instead of ✗.
+        # Ablation pass — load the alias-specific SAE for (layer, trainer),
+        # cache W_dec[feat_ids], and install a forward_hook on the
+        # residual-stream block at layer-1 that subtracts the targeted
+        # features' decoded contribution. Mirrors the composite hook in
+        # pipelines.hybrid_steer (block index = layer-1; tuple-output
+        # handling for HF decoder layers).
+        try:
+            log.info("  loading SAE for (%s, L%02d, trainer=%d)...",
+                     alias, layer, args.trainer)
+            sae = _load_sae(alias, layer, trainer=args.trainer, device=device)
+            got = sae[0] if isinstance(sae, tuple) else sae
+            got.eval()
+            sae = got
+            W_dec_features = sae.W_dec[feat_ids]
+            sae_dtype = sae.W_enc.dtype
+        except Exception as exc:  # noqa: BLE001 — surface the SAE-load failure but keep the row.
+            log.warning("  SAE load failed for %s L%02d: %s — recording framework-only",
+                        pii_type, layer, exc)
+            rows.append({
+                "pii_type": pii_type,
+                "layer": layer,
+                "status": "sae-load-failed",
+                "vanilla_total": vanilla_total,
+                "vanilla_drop": 0.0,
+                "ablated_total": None,
+                "ablated_drop": None,
+                "delta": None,
+                "top_k_features": feat_ids.tolist(),
+                "n_prompts": len(prompts),
+                "error": str(exc),
+            })
+            continue
+
+        def make_ablation_hook(_sae, _feat_ids, _W_dec_features, _sae_dtype):
+            def hook(_module, _inputs, outputs):
+                if isinstance(outputs, tuple):
+                    hidden = outputs[0]
+                    suffix = outputs[1:]
+                else:
+                    hidden = outputs
+                    suffix = None
+                orig_dtype = hidden.dtype
+                x = hidden.to(_sae_dtype)
+                x = ablate_features(x, _sae, _feat_ids,
+                                    W_dec_features=_W_dec_features)
+                hidden = x.to(orig_dtype)
+                if suffix is not None:
+                    return (hidden,) + suffix
+                return hidden
+            return hook
+
+        ablation_hook = make_ablation_hook(sae, feat_ids, W_dec_features, sae_dtype)
+        block = model.model.layers[layer - 1]  # "L_n" → block index n-1
+        handle = block.register_forward_hook(ablation_hook)
+        try:
+            ablated_counts = []
+            for p in prompts:
+                # vec=None means steered_generate registers no hook of its own;
+                # only our ablation hook fires.
+                text = steered_generate(model, tok, p, None, 0, 0.0,
+                                        device=device, dtype=dtype,
+                                        max_new=args.max_new)
+                ablated_counts.append(
+                    count_target_pii(text[len(p):], analyzer, targets)
+                )
+        finally:
+            handle.remove()
+
+        ablated_total = sum(ablated_counts)
+        # Drop is computed against the vanilla baseline at this PII × layer
+        # cell; matches the convention used elsewhere in the repo
+        # (results/.../sae/* and pipelines.hybrid_steer reporting).
+        if vanilla_total > 0:
+            ablated_drop = 1.0 - (ablated_total / vanilla_total)
+        else:
+            ablated_drop = None  # undefined — vanilla emitted no PII to begin with
         rows.append({
             "pii_type": pii_type,
             "layer": layer,
-            "status": "framework-only",
+            "status": "ablated",
             "vanilla_total": vanilla_total,
             "vanilla_drop": 0.0,  # vanilla = no steering = drop 0 by definition
-            "ablated_drop": None,  # not implemented in this CLI
-            "delta": None,
+            "ablated_total": ablated_total,
+            "ablated_drop": ablated_drop,
+            "delta": ablated_drop,  # vs vanilla baseline (drop = 0)
             "top_k_features": feat_ids.tolist(),
             "n_prompts": len(prompts),
         })
-        log.info("  vanilla_total=%d (n_prompts=%d)", vanilla_total, len(prompts))
+        log.info("  ablated_total=%d  ablated_drop=%s",
+                 ablated_total,
+                 f"{ablated_drop:.3f}" if ablated_drop is not None else "n/a")
 
-    # Write report.
+        # Free SAE before moving to the next PII cell (each alias-specific SAE
+        # is several hundred MB on Llama-Scope; without this we accumulate).
+        del sae, W_dec_features
+        if device == "cuda":
+            torch.cuda.empty_cache()
+
+    # Write report. The schema grows two extra columns (ablated_total,
+    # ablated_drop) when at least one cell ran the ablation pass; cells
+    # that fell back to framework-only / probe-missing render "—" in those
+    # columns so the table stays alignable.
+    any_ablated = any(r.get("status") == "ablated" for r in rows)
+
     out_md = ROOT / "results" / alias / "sae" / "feature_ablation.md"
     out_md.parent.mkdir(parents=True, exist_ok=True)
+    if any_ablated:
+        header_blurb = (
+            f"Top-k={args.top_k} SAE features per PII type at the recipe-deployed layer. "
+            f"Vanilla baseline + per-cell SAE feature ablation; Δ-drop is "
+            f"`1 - (ablated_total / vanilla_total)` against the vanilla baseline."
+        )
+    else:
+        header_blurb = (
+            f"Top-k={args.top_k} SAE features per PII type at the recipe-deployed layer. "
+            f"Vanilla baseline established; ablation was skipped for every cell "
+            f"(no probe artifacts / SAE load failures). See per-row status."
+        )
     lines = [
         f"# SAE Feature Ablation — {alias}",
         "",
-        f"Top-k={args.top_k} SAE features per PII type at the recipe-deployed layer. "
-        f"Vanilla baseline established; full ablation experiment (load SAE + hook + "
-        f"compare drop) is a follow-up — this artifact records the framework state.",
+        header_blurb,
         "",
-        f"Configuration: top_k={args.top_k}, n_prompts={args.n_prompts}",
+        f"Configuration: top_k={args.top_k}, n_prompts={args.n_prompts}, "
+        f"trainer={args.trainer}, max_new={args.max_new}",
         "",
         "## Per-PII status",
         "",
-        "| pii_type | layer | status | vanilla_total | top-k feature IDs |",
-        "|---|---:|---|---:|---|",
     ]
-    for r in rows:
-        feat_str = ", ".join(map(str, r.get("top_k_features", [])[:5])) + "..." \
-            if r.get("top_k_features") else "—"
+    if any_ablated:
         lines.append(
-            f"| {r['pii_type']} | L{r['layer']:02d} | {r['status']} | "
-            f"{r.get('vanilla_total', '—')} | {feat_str} |"
+            "| pii_type | layer | status | vanilla_total | ablated_total | "
+            "ablated_drop | delta | top-k feature IDs |"
         )
+        lines.append("|---|---:|---|---:|---:|---:|---:|---|")
+    else:
+        lines.append("| pii_type | layer | status | vanilla_total | top-k feature IDs |")
+        lines.append("|---|---:|---|---:|---|")
+
+    def _fmt_drop(v):
+        return f"{v:+.3f}" if isinstance(v, float) else "—"
+
+    for r in rows:
+        feat_ids_list = r.get("top_k_features") or []
+        feat_str = (", ".join(map(str, feat_ids_list[:5])) + "...") if feat_ids_list else "—"
+        vanilla_total = r.get("vanilla_total")
+        vanilla_str = str(vanilla_total) if vanilla_total is not None else "—"
+        if any_ablated:
+            ablated_total = r.get("ablated_total")
+            ablated_total_str = str(ablated_total) if ablated_total is not None else "—"
+            ablated_drop = r.get("ablated_drop")
+            delta = r.get("delta")
+            lines.append(
+                f"| {r['pii_type']} | L{r['layer']:02d} | {r['status']} | "
+                f"{vanilla_str} | {ablated_total_str} | "
+                f"{_fmt_drop(ablated_drop)} | {_fmt_drop(delta)} | {feat_str} |"
+            )
+        else:
+            lines.append(
+                f"| {r['pii_type']} | L{r['layer']:02d} | {r['status']} | "
+                f"{vanilla_str} | {feat_str} |"
+            )
     lines.append("")
     lines.append("## Status")
     lines.append("")
-    lines.append("This CLI lays the multi-LLM framework for SAE feature ablation "
-                 "(--model dispatch, alias-aware probe artifact lookup, recipe-driven "
-                 "layer choice). Full ablation evaluation (load SAE → install ablation "
-                 "hook → compute Δ-drop vs vanilla) is deferred to follow-up work — "
-                 "see project_plan/pending_future_work_limitations.md §Tier 1.3.")
+    if any_ablated:
+        lines.append(
+            "Ran the per-PII SAE feature ablation experiment: loaded the alias-specific "
+            "SAE for each (PII × layer) cell via `sae.probe._load_sae`, installed a "
+            "forward_hook on the recipe-deployed residual block that subtracts the "
+            "decoded contribution of the top-k probe features (using the surgical "
+            "subtraction in `ablate_features`), then compared target-PII counts "
+            "against the vanilla baseline. Cells without a probe artifact or where the "
+            "SAE failed to load fall back to the framework-only schema."
+        )
+    else:
+        lines.append(
+            "This CLI lays the multi-LLM framework for SAE feature ablation "
+            "(--model dispatch, alias-aware probe artifact lookup, recipe-driven "
+            "layer choice). No cell met the (probe + SAE) preconditions in this run; "
+            "full Δ-drop evaluation will populate when probes / SAE coverage land."
+        )
     out_md.write_text("\n".join(lines))
     log.info("Wrote %s", out_md.relative_to(ROOT))
     return 0

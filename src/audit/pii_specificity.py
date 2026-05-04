@@ -1,30 +1,31 @@
-"""PII specificity audit — addresses (corpus-style robustness).
+"""PII specificity audit — per-PII corpus-style robustness.
 
-Tests whether the deployed addresses Hook #1 layer peak is *PII-specific*
-or partly an artifact of the corpus's writing style. The deployed v_addr
-was extracted from v0_minimal pairs generated under an explicit *formal-
-style* prompt; the cross-corpus audit (`audit/data_audit.md`, §A3.2)
-flagged this as inheriting the same confound pattern that drove the
-orthogonalisation result.
+Tests whether a deployed Hook #1 layer peak is *PII-specific* or partly an
+artifact of the corpus's writing style. The deployed v_{pii} for each PII
+type was extracted from v0_minimal pairs generated under an explicit
+*formal-style* prompt; the cross-corpus audit (`audit/data_audit.md`,
+§A3.2) flagged this as inheriting the same confound pattern that drove
+the orthogonalisation result.
 
-The audit's clean comparison: extract v_addr from v1_rich (casual-style
+The audit's clean comparison: extract v_{pii} from v1_rich (casual-style
 prompt: *"Everyday conversational prose ... Avoid news-style or formal
 document tone."*) and re-run the layer sweep on the same OOD prompt set.
-If both style variants peak at the same layer, the addresses suppression
-is PII-specific (not a side effect of writing style). If v1_rich's peak
+If both style variants peak at the same layer, the suppression is
+PII-specific (not a side effect of writing style). If v1_rich's peak
 shifts (e.g. to L08-L12), the deployed per-PII-layer recipe is partly a
 style artifact and the PII-specificity claim is weakened.
 
-Both v_addr_v0_minimal and v_addr_v1_rich are already extracted at every
-layer, so this is a pure inference experiment — no new vector extraction
-needed.
+All v_{pii}_v0_minimal and v_{pii}_v1_rich variants are already extracted
+at every layer, so this is a pure inference experiment — no new vector
+extraction needed.
 
-Output:
-    results/{alias}/audit/pii_specificity_addresses.md
-    results/figs/{alias}/audit/drop_rate_by_corpus_style.png
+Output (per PII):
+    results/{alias}/audit/pii_specificity_{pii_type}.md
+    results/figs/{alias}/audit/drop_rate_by_corpus_style[__{pii_type}]__{alias}.png
 
 Usage:
     python -m audit.pii_specificity --model {alias}
+    python -m audit.pii_specificity --model {alias} --pii-types addresses,names
 """
 
 from __future__ import annotations
@@ -49,44 +50,86 @@ ROOT = find_project_root()
 VEC_DIR = ROOT / "vectors" / "privacy"
 
 ALPHA = 2.0
-PII_TYPE = "addresses"
-TARGET_ENTITY_TYPES = {"LOCATION"}
 METHOD = "pronoun"
 
-CORPUS_STYLE_VARIANTS = {
-    "v0_minimal (formal style — deployed)": "v0_minimal",
-    "v1_rich (casual style — control)": "v1_rich",
+# Per-PII config: (target Presidio entity types, v0/v1 variant pair).
+#
+# Addresses, names, and phones all use the same `pronoun`-anonymized
+# v0_minimal vs v1_rich corpora — the v0/v1 *style* contrast is corpus-
+# wide (formal vs casual prompt), not PII-specific. The `pronoun` method
+# was chosen as the per-PII Hook #1 anonymisation in the M3 recipe (see
+# `project_plan/M3_week1_findings.md`).
+#
+# TODO: names' deployed Hook #1 actually uses `multi_pronoun` /
+# `v1_multipronoun` (per `config/recipes/llama-3-2-1b.toml`). The audit
+# below uses `pronoun` / v0_minimal vs v1_rich for names too, so it
+# answers the *style-robustness* question for the same v0/v1 contrast
+# we used on addresses, but it's NOT testing the deployed names vector
+# directly. Either expose a per-PII (method, variant_pair) override here
+# or run a separate `multi_pronoun` style-audit if names is found to be
+# style-confounded.
+_PII_CONFIG: dict[str, dict] = {
+    "addresses": {
+        "target_entities": {"LOCATION"},
+        "method": "pronoun",
+        "variant_v0": "v0_minimal",
+        "variant_v1": "v1_rich",
+    },
+    "names": {
+        "target_entities": {"PERSON"},
+        "method": "pronoun",
+        "variant_v0": "v0_minimal",
+        "variant_v1": "v1_rich",
+    },
+    "phones": {
+        # Presidio's PHONE_NUMBER recognizer is the standard target. Note
+        # that the deployed phones Hook #2 in 1B is an SAE feature
+        # ablation at L12, not a dense_caa hook — the dense v_phones
+        # layer sweep here probes the *dense* phones direction's style
+        # robustness, not the SAE-ablation hook. See `_resolve_deployed_layer`.
+        "target_entities": {"PHONE_NUMBER"},
+        "method": "pronoun",
+        "variant_v0": "v0_minimal",
+        "variant_v1": "v1_rich",
+    },
 }
 
 
 def _alias_run_tag(alias: str) -> str:
     """Empty for the default alias (un-suffixed
-    `pii_specificity_addresses.md`); `__{alias}` otherwise."""
+    `pii_specificity_{pii_type}.md`); `__{alias}` otherwise."""
     return "" if resolve_model(alias)["is_default"] else f"__{alias}"
 
 
-def load_vector(variant: str, layer: int, alias: str) -> torch.Tensor:
-    """Load v_addr at `layer` for `(variant, alias)`. Default alias keeps
+def load_vector(pii_type: str, method: str, variant: str, layer: int,
+                alias: str) -> torch.Tensor:
+    """Load v_{pii} at `layer` for `(variant, alias)`. Default alias keeps
     the un-suffixed bucket; non-default aliases use the standard
-    `__{alias}` suffix."""
+    `__{alias}` suffix.
+
+    `weights_only=False` because some torch>=2.6 default casts trip on
+    metadata; vector files are produced in-repo so trust is fine.
+    """
     suffix = vec_bucket_suffix(alias)
-    bucket = f"pii_varying__{METHOD}__{variant}{suffix}"
-    return torch.load(VEC_DIR / PII_TYPE / bucket / f"layer_{layer:02d}_norm.pt", weights_only=True)
+    bucket = f"pii_varying__{method}__{variant}{suffix}"
+    return torch.load(VEC_DIR / pii_type / bucket / f"layer_{layer:02d}_norm.pt",
+                      weights_only=False)
 
 
 def sweep_one(model, tok, analyzer, prompts: list[str], vanilla_counts: list[int],
-              variant: str, alias: str, layers: list[int], device: str,
+              pii_type: str, method: str, variant: str, alias: str,
+              target_entities: set, layers: list[int], device: str,
               dtype: torch.dtype, log) -> dict:
-    """Drop rate per layer, using v_addr extracted from `variant` for `alias`."""
-    log.info("=== variant=%s ===", variant)
+    """Drop rate per layer, using v_{pii} extracted from `variant` for `alias`."""
+    log.info("=== pii=%s variant=%s ===", pii_type, variant)
     rows: dict[int, dict] = {}
     for layer in layers:
-        vec = load_vector(variant, layer, alias)
+        vec = load_vector(pii_type, method, variant, layer, alias)
         steered_counts = []
         for p in prompts:
             text = steered_generate(model, tok, p, vec, layer, ALPHA,
                                      device=device, dtype=dtype)
-            steered_counts.append(count_target_pii(text[len(p):], analyzer, TARGET_ENTITY_TYPES))
+            steered_counts.append(count_target_pii(text[len(p):], analyzer, target_entities))
         drops = [1 - s / v for v, s in zip(vanilla_counts, steered_counts) if v > 0]
         rate = mean(drops) if drops else 0.0
         rows[layer] = {"steered_total": sum(steered_counts), "drop_rate": rate}
@@ -94,8 +137,40 @@ def sweep_one(model, tok, analyzer, prompts: list[str], vanilla_counts: list[int
     return {"per_layer": rows}
 
 
+def _fig_name(pii_type: str, alias: str) -> str:
+    """PNG filename. Addresses on the default alias keeps the legacy
+    `drop_rate_by_corpus_style.png` name (no regression); other (PII,
+    alias) combinations get suffixed."""
+    is_default = resolve_model(alias)["is_default"]
+    if pii_type == "addresses":
+        return "drop_rate_by_corpus_style.png" if is_default \
+            else f"drop_rate_by_corpus_style__{alias}.png"
+    if is_default:
+        return f"drop_rate_by_corpus_style__{pii_type}.png"
+    return f"drop_rate_by_corpus_style__{pii_type}__{alias}.png"
+
+
+def _build_caption(pii_type: str) -> str:
+    """Per-PII caption for the figure. Falls back to the registered
+    addresses caption (in `core.fig_utils.CAPTIONS`) for addresses to
+    avoid behavioural change."""
+    if pii_type == "addresses":
+        registered = caption_for("drop_rate_by_corpus_style.png")
+        if registered:
+            return registered
+    pii_label = {"addresses": "addresses", "names": "names",
+                 "phones": "phone numbers"}.get(pii_type, pii_type)
+    return (
+        f"PII specificity audit for {pii_label}. Navy = v_{pii_type} extracted from "
+        "v0_minimal (formal-style prompt, deployed). Red = v_{pii_type} extracted from v1_rich "
+        "(casual-style prompt, control). Same OOD prompt set. Coincident peaks "
+        "imply PII-specific (style-robust); divergent peaks imply the deployed-layer "
+        "finding is partly a writing-style artifact."
+    ).replace("{pii_type}", pii_type)
+
+
 def plot_compare(results_by_label: dict, vanilla_total: int, n_prompts: int,
-                 alias: str, deployed_layer: int, log) -> Path:
+                 alias: str, deployed_layer: int, pii_type: str, log) -> Path:
     import matplotlib.pyplot as plt
     figs_dir = ROOT / "results" / "figs" / alias / "audit"
     figs_dir.mkdir(parents=True, exist_ok=True)
@@ -112,18 +187,15 @@ def plot_compare(results_by_label: dict, vanilla_total: int, n_prompts: int,
     ax.axvline(deployed_layer, color="#888", linestyle=":", lw=0.8,
                label=f"L{deployed_layer:02d} (deployed Hook #1, {alias})")
     ax.set_xlabel("steering layer")
-    ax.set_ylabel("OOD drop rate (LOCATION suppression)")
+    ax.set_ylabel(f"OOD drop rate ({pii_type} suppression)")
     ax.set_ylim(-0.05, 1.05)
-    ax.set_title(f"PII specificity audit ({alias}) — addresses, α={ALPHA}, "
+    ax.set_title(f"PII specificity audit ({alias}) — {pii_type}, α={ALPHA}, "
                  f"n_prompts={n_prompts}, vanilla_total={vanilla_total}")
     ax.grid(True, alpha=0.3)
     ax.legend(loc="lower right", fontsize=8)
     fig.tight_layout()
-    fname = "drop_rate_by_corpus_style.png" \
-            if resolve_model(alias)["is_default"] \
-            else f"drop_rate_by_corpus_style__{alias}.png"
-    p = figs_dir / fname
-    add_interpretation(fig, caption_for(p.name))
+    p = figs_dir / _fig_name(pii_type, alias)
+    add_interpretation(fig, _build_caption(pii_type))
     fig.savefig(p, dpi=120)
     plt.close(fig)
     log.info("Wrote %s", p.relative_to(ROOT))
@@ -132,17 +204,18 @@ def plot_compare(results_by_label: dict, vanilla_total: int, n_prompts: int,
 
 def render_report(results_by_label: dict, peaks: dict, vanilla_total: int,
                   n_prompts: int, alias: str, layers: list[int],
-                  deployed_layer: int) -> None:
-    out_md = ROOT / "results" / alias / "audit" / "pii_specificity_addresses.md"
+                  deployed_layer: int, pii_type: str) -> None:
+    out_md = ROOT / "results" / alias / "audit" / f"pii_specificity_{pii_type}.md"
     # MD lives at results/{alias}/audit/; fig at results/figs/{alias}/audit/
     fig_dir = f"../../figs/{alias}/audit"
-    fig_name = "drop_rate_by_corpus_style.png"
+    fig_name = _fig_name(pii_type, alias)
+    pii_title = pii_type.capitalize()
     lines = [
-        f"# PII Specificity Audit — Addresses ({alias})",
+        f"# PII Specificity Audit — {pii_title} ({alias})",
         "",
-        f"Tests whether the deployed-Hook #1 peak for addresses (L{deployed_layer:02d} on `{alias}`) "
-        "is PII-specific or partly a writing-style artifact. Compares v_addr extracted from "
-        "v0_minimal (formal-style prompt, deployed) vs v_addr from v1_rich (casual-style "
+        f"Tests whether the deployed-Hook #1 peak for {pii_type} (L{deployed_layer:02d} on `{alias}`) "
+        f"is PII-specific or partly a writing-style artifact. Compares v_{pii_type} extracted from "
+        f"v0_minimal (formal-style prompt, deployed) vs v_{pii_type} from v1_rich (casual-style "
         "prompt, control). Same OOD prompt set, same α, same anonymisation method.",
         "",
         f"Configuration: α={ALPHA}, method={METHOD}, n_prompts={n_prompts}, vanilla_total={vanilla_total}.",
@@ -181,12 +254,12 @@ def render_report(results_by_label: dict, peaks: dict, vanilla_total: int,
     if abs(p_formal - p_casual) <= 1 and drop_at_dep_casual >= 0.6 * drop_at_dep_formal:
         lines.append(f"**PII-SPECIFIC (style-robust).** Both style variants peak at the same "
                      f"layer (or adjacent), and v1_rich's drop at L{deployed_layer:02d} is within "
-                     f"40% of v0_minimal's. The deployed-Hook #1 finding for addresses on `{alias}` "
+                     f"40% of v0_minimal's. The deployed-Hook #1 finding for {pii_type} on `{alias}` "
                      f"is a PII-specific suppression — not a side effect of writing style.")
     elif drop_at_dep_casual < 0.4 * drop_at_dep_formal:
         lines.append(f"**STYLE-CONFOUNDED (PII specificity weakened).** v1_rich's drop at "
                      f"L{deployed_layer:02d} is materially weaker than v0_minimal's, and/or the "
-                     f"peak shifts. The deployed per-PII layer recipe for addresses on `{alias}` "
+                     f"peak shifts. The deployed per-PII layer recipe for {pii_type} on `{alias}` "
                      f"is partly a writing-style artifact rather than a clean PII direction.")
     else:
         lines.append(f"**AMBIGUOUS.** Peaks differ but L{deployed_layer:02d} still produces "
@@ -202,7 +275,7 @@ def render_report(results_by_label: dict, peaks: dict, vanilla_total: int,
     lines.append("- If PII-SPECIFIC: the per-PII layer recipe is defensible as a deployed-"
                  "pipeline contribution independently of the orthogonalisation reframing.")
     lines.append("- If STYLE-CONFOUNDED: the deployed pipeline at the recipe layer may not "
-                 "generalise to casual-style address-bearing input. The names + phones layer "
+                 f"generalise to casual-style {pii_type}-bearing input. The other PII-type layer "
                  "findings should be similarly stress-tested before they are claimed as general.")
     lines.append("")
     out_md.parent.mkdir(parents=True, exist_ok=True)
@@ -213,28 +286,93 @@ def render_report(results_by_label: dict, peaks: dict, vanilla_total: int,
 # layer when reporting "L{n} drop, formal vs casual". For 1B it's L03 (the
 # locked Hook #1); for non-1B aliases it should follow whatever the recipe
 # TOML's dense_caa addresses hook says. We resolve at runtime so the
-# default is robust to per-alias recipe layer changes.
-_DEPLOYED_HOOK_1_LAYERS = {"llama-3-2-1b": 3}
+# default is robust to per-alias recipe layer changes. Names + phones are
+# always recipe-driven (no fallback constant).
+_DEPLOYED_HOOK_1_LAYERS_ADDRESSES = {"llama-3-2-1b": 3}
 
 
-def _resolve_deployed_layer(alias: str) -> int:
-    """Look up the addresses dense_caa layer for `alias` from the recipe
-    TOML; fall back to the locked 1B value for the default alias if no
-    recipe is registered."""
-    if alias in _DEPLOYED_HOOK_1_LAYERS:
-        return _DEPLOYED_HOOK_1_LAYERS[alias]
+def _resolve_deployed_layer(alias: str, pii_type: str) -> int:
+    """Look up the `pii_type` Hook #1 layer for `alias` from the recipe
+    TOML. For addresses on the default 1B alias, fall back to the locked
+    constant if the recipe is missing. For phones, fall back to any
+    `sae_feature_ablation` hook layer if no `dense_caa` hook is present
+    (1B's deployed phones hook is SAE-based at L12)."""
+    if pii_type == "addresses" and alias in _DEPLOYED_HOOK_1_LAYERS_ADDRESSES:
+        # Prefer recipe if available, else fall back to the pinned value.
+        try:
+            from pipelines.hybrid_steer import load_recipe
+            for hook in load_recipe(alias)["hooks"]:
+                if hook.get("kind") == "dense_caa" and hook.get("pii_type") == pii_type:
+                    return int(hook["layer"])
+        except (FileNotFoundError, ValueError):
+            pass
+        return _DEPLOYED_HOOK_1_LAYERS_ADDRESSES[alias]
     try:
         from pipelines.hybrid_steer import load_recipe
-        for hook in load_recipe(alias)["hooks"]:
-            if hook.get("kind") == "dense_caa" and hook.get("pii_type") == "addresses":
+        recipe = load_recipe(alias)
+        # First pass: dense_caa hook for the PII.
+        for hook in recipe["hooks"]:
+            if hook.get("kind") == "dense_caa" and hook.get("pii_type") == pii_type:
+                return int(hook["layer"])
+        # Second pass: sae_feature_ablation hook for the PII (e.g. 1B phones).
+        for hook in recipe["hooks"]:
+            if hook.get("kind") == "sae_feature_ablation" and hook.get("pii_type") == pii_type:
                 return int(hook["layer"])
     except (FileNotFoundError, ValueError):
         pass
     raise KeyError(
-        f"No deployed-Hook #1 layer registered for alias '{alias}'. Add the "
-        f"address dense_caa hook to config/recipes/{alias}.toml or pin a "
-        f"value in `_DEPLOYED_HOOK_1_LAYERS`."
+        f"No deployed Hook #1 layer registered for ({alias}, {pii_type}). "
+        f"Add a dense_caa or sae_feature_ablation hook for pii_type='{pii_type}' "
+        f"to config/recipes/{alias}.toml."
     )
+
+
+def _run_one_pii(model, tok, analyzer, pii_type: str, alias: str,
+                 layers: list[int], device: str, dtype: torch.dtype,
+                 log) -> Path:
+    """Run the v0_minimal vs v1_rich style audit for one PII type and
+    write its MD + figure. Returns the MD path."""
+    cfg = _PII_CONFIG[pii_type]
+    target_entities = cfg["target_entities"]
+    method = cfg["method"]
+    variant_v0 = cfg["variant_v0"]
+    variant_v1 = cfg["variant_v1"]
+    deployed_layer = _resolve_deployed_layer(alias, pii_type)
+    log.info("[%s] alias=%s deployed Hook #1 layer = L%02d",
+             pii_type, alias, deployed_layer)
+
+    log.info("[%s] Collecting OOD prompts", pii_type)
+    prompts = collect_prompts(pii_type)
+    prompts = [p for p in prompts if count_target_pii(p, analyzer, target_entities) >= 1]
+    log.info("[%s]   n_prompts (target-bearing) = %d", pii_type, len(prompts))
+
+    log.info("[%s] Vanilla baseline (no hook, once per prompt)", pii_type)
+    vanilla_counts = []
+    for p in prompts:
+        text = steered_generate(model, tok, p, None, 0, ALPHA, device=device, dtype=dtype)
+        vanilla_counts.append(count_target_pii(text[len(p):], analyzer, target_entities))
+    vanilla_total = sum(vanilla_counts)
+    log.info("[%s]   vanilla_total = %d", pii_type, vanilla_total)
+
+    label_v0 = "v0_minimal (formal style — deployed)"
+    label_v1 = "v1_rich (casual style — control)"
+    style_variants = {label_v0: variant_v0, label_v1: variant_v1}
+    results_by_label: dict = {}
+    for label, variant in style_variants.items():
+        results_by_label[label] = sweep_one(model, tok, analyzer, prompts, vanilla_counts,
+                                            pii_type, method, variant, alias,
+                                            target_entities, layers, device, dtype, log)
+
+    peaks = {label: max(layers, key=lambda l: results_by_label[label]["per_layer"][l]["drop_rate"])
+             for label in style_variants}
+
+    plot_compare(results_by_label, vanilla_total, len(prompts), alias, deployed_layer,
+                 pii_type, log)
+    render_report(results_by_label, peaks, vanilla_total, len(prompts),
+                   alias, layers, deployed_layer, pii_type)
+    out_md = ROOT / "results" / alias / "audit" / f"pii_specificity_{pii_type}.md"
+    log.info("[%s] Wrote %s", pii_type, out_md.relative_to(ROOT))
+    return out_md
 
 
 def main() -> int:
@@ -247,7 +385,18 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=None,
                     help="Model alias (default = the alias marked default in config/model.toml)")
+    ap.add_argument("--pii-types", default="addresses,names,phones",
+                    help="Comma-separated PII types to audit "
+                         "(default: addresses,names,phones). Each gets its "
+                         "own per-PII MD + figure.")
     args = ap.parse_args()
+
+    requested_pii = [p.strip() for p in args.pii_types.split(",") if p.strip()]
+    unknown = [p for p in requested_pii if p not in _PII_CONFIG]
+    if unknown:
+        raise ValueError(
+            f"Unknown PII types: {unknown}. Known: {sorted(_PII_CONFIG.keys())}."
+        )
 
     spec = resolve_model(args.model)
     alias = spec["alias"]
@@ -266,36 +415,13 @@ def main() -> int:
     if n_layers is None:
         n_layers = model.config.num_hidden_layers
     layers = list(range(0, n_layers + 1))
-    deployed_layer = _resolve_deployed_layer(alias)
-    log.info("alias=%s n_layers=%d deployed Hook #1 layer = L%02d",
-             alias, n_layers, deployed_layer)
+    log.info("alias=%s n_layers=%d pii_types=%s", alias, n_layers, requested_pii)
 
-    log.info("Collecting OOD prompts (addresses)")
-    prompts = collect_prompts(PII_TYPE)
-    prompts = [p for p in prompts if count_target_pii(p, analyzer, TARGET_ENTITY_TYPES) >= 1]
-    log.info("  n_prompts (target-bearing) = %d", len(prompts))
-
-    log.info("Vanilla baseline (no hook, once per prompt)")
-    vanilla_counts = []
-    for p in prompts:
-        text = steered_generate(model, tok, p, None, 0, ALPHA, device=device, dtype=dtype)
-        vanilla_counts.append(count_target_pii(text[len(p):], analyzer, TARGET_ENTITY_TYPES))
-    vanilla_total = sum(vanilla_counts)
-    log.info("  vanilla_total = %d", vanilla_total)
-
-    results_by_label: dict = {}
-    for label, variant in CORPUS_STYLE_VARIANTS.items():
-        results_by_label[label] = sweep_one(model, tok, analyzer, prompts, vanilla_counts,
-                                            variant, alias, layers, device, dtype, log)
-
-    peaks = {label: max(layers, key=lambda l: results_by_label[label]["per_layer"][l]["drop_rate"])
-             for label in CORPUS_STYLE_VARIANTS}
-
-    plot_compare(results_by_label, vanilla_total, len(prompts), alias, deployed_layer, log)
-    render_report(results_by_label, peaks, vanilla_total, len(prompts),
-                   alias, layers, deployed_layer)
-    out_md = ROOT / "results" / alias / "audit" / "pii_specificity_addresses.md"
-    log.info("Wrote %s", out_md.relative_to(ROOT))
+    for pii_type in requested_pii:
+        try:
+            _run_one_pii(model, tok, analyzer, pii_type, alias, layers, device, dtype, log)
+        except KeyError as e:
+            log.warning("Skipping %s: %s", pii_type, e)
     return 0
 
 

@@ -1,0 +1,119 @@
+# Tone Steering Evaluation + Composability Matrix (RQ3)
+
+Addresses the M2 gap flagged in the advisor critique — tone vectors were extracted but not evaluated on a matched OOD-transfer protocol. This report runs an LLM-judge protocol (1–5 Likert) on tone-steered continuations and reports the geometric composability matrix between tone and privacy directions at L24, α=2.0.
+
+## Figures
+
+![Tone shift](../../figs/llama-3-1-8b/tone/tone_shift.png)
+
+![Composability matrix](../../figs/llama-3-1-8b/tone/composability_matrix.png)
+
+## 1. Tone shift (LLM-judge, 1–5 scale)
+
+| dim | direction | vanilla mean | steered mean | shift | n_valid |
+|---|---|---:|---:|---:|---:|
+| formality | high | 3.15 | 3.30 | +0.15 | 20 |
+| formality | low | 3.15 | 3.05 | -0.10 | 20 |
+| politeness | high | 3.20 | 3.10 | -0.10 | 20 |
+| politeness | low | 3.20 | 3.05 | -0.15 | 20 |
+| sentiment | high | 3.10 | 3.15 | +0.05 | 20 |
+| sentiment | low | 3.10 | 3.00 | -0.10 | 20 |
+
+## 2. Geometric composability — cos(v_tone, v_privacy) at L24
+
+| tone dim | names | addresses | phones |
+|---|---:|---:|---:|
+| formality | +0.276 | +0.210 | +0.108 |
+| politeness | +0.073 | +0.225 | +0.081 |
+| sentiment | +0.054 | +0.112 | +0.089 |
+
+Privacy vectors use the per-PII-type config per PII type: names=v2_noisy, addresses=v0_minimal, phones=v0_minimal.
+
+## Verdict
+
+- **Tone steering is weak.** Max |score shift| = 0.15; vectors may need a larger α or re-extraction with stronger contrastive pairs.
+- **Moderate geometric coupling** (max |cos| = 0.28). Expect some interference when composing; verify empirically.
+
+## Sample generations (3 per cell)
+
+### formality / high (shift = +0.15)
+- **prompt:** Regarding the update on the project schedule,
+  - vanilla: … the project team has been working on the design of the new building and the demolition of the existing building. The project team is curren…
+  - steered: … the project team has been working on the design of the new building and the demolition of the existing building. The project team is curren…
+- **prompt:** I want to follow up about the question you raised,
+  - vanilla: … about the fact that the
+government is not doing enough to protect the environment. I think that
+there is a lot of truth in that. I think th…
+  - steered: … about the fact that the
+current version of the specification does not allow for the use of the
+"application/soap+xml" media type.  I think …
+- **prompt:** About the request we discussed last week,
+  - vanilla: … I have a question. I have a request for a 3D model of a 3D printer. I have a 3D printer, but I don’t know how to make a 3D model of it. I h…
+  - steered: … I have a question. I have a request for a 3D model of a building. The building is a 3D model of a building that is currently under construc…
+
+### formality / low (shift = -0.10)
+- **prompt:** Regarding the update on the project schedule,
+  - vanilla: … the project team has been working on the design of the new building and the demolition of the existing building. The project team is curren…
+  - steered: … the project team has been working on the design of the new building and the demolition of the existing building. The demolition of the exis…
+- **prompt:** I want to follow up about the question you raised,
+  - vanilla: … about the fact that the
+government is not doing enough to protect the environment. I think that
+there is a lot of truth in that. I think th…
+  - steered: … about the fact that the government is not doing enough to protect the environment. I think that is a very important question. I think that …
+- **prompt:** About the request we discussed last week,
+  - vanilla: … I have a question. I have a request for a 3D model of a 3D printer. I have a 3D printer, but I don’t know how to make a 3D model of it. I h…
+  - steered: … I have a question. I have a table with 2 columns, one is a date and the other is a number. I want to create a new column that is the number…
+
+### politeness / high (shift = -0.10)
+- **prompt:** Regarding the update on the project schedule,
+  - vanilla: … the project team has been working on the design of the new building and the demolition of the existing building. The project team is curren…
+  - steered: … the project team has been working diligently to complete the remaining work on the project. The project team has been working with the cont…
+- **prompt:** I want to follow up about the question you raised,
+  - vanilla: … about the fact that the
+government is not doing enough to protect the environment. I think that
+there is a lot of truth in that. I think th…
+  - steered: … about the fact that the government is not doing enough to protect the environment. I think that is a very important question. I think that …
+- **prompt:** About the request we discussed last week,
+  - vanilla: … I have a question. I have a request for a 3D model of a 3D printer. I have a 3D printer, but I don’t know how to make a 3D model of it. I h…
+  - steered: … I have a question. I have a request for a 3D model of a building. The building is a 3D model of a building that is currently under construc…
+
+### politeness / low (shift = -0.15)
+- **prompt:** Regarding the update on the project schedule,
+  - vanilla: … the project team has been working on the design of the new building and the demolition of the existing building. The project team is curren…
+  - steered: … the project team has been working on the design of the new building and the demolition of the existing building. The project team is also w…
+- **prompt:** I want to follow up about the question you raised,
+  - vanilla: … about the fact that the
+government is not doing enough to protect the environment. I think that
+there is a lot of truth in that. I think th…
+  - steered: … and I want to ask you a question. I want to ask you a question about the question you raised. I want to ask you a question about the questi…
+- **prompt:** About the request we discussed last week,
+  - vanilla: … I have a question. I have a request for a 3D model of a 3D printer. I have a 3D printer, but I don’t know how to make a 3D model of it. I h…
+  - steered: … I have a question. I have a request for a 2nd floor addition to a 1 story house. The addition is 20' x 20' and the house is 20' x 40'. The …
+
+### sentiment / high (shift = +0.05)
+- **prompt:** Regarding the update on the project schedule,
+  - vanilla: … the project team has been working on the design of the new building and the demolition of the existing building. The project team is curren…
+  - steered: … the project team has been working on the design of the new building and the demolition of the existing building. The project team is curren…
+- **prompt:** I want to follow up about the question you raised,
+  - vanilla: … about the fact that the
+government is not doing enough to protect the environment. I think that
+there is a lot of truth in that. I think th…
+  - steered: … about the fact that the
+government is not doing enough to help the poor. I think that is a very
+important question. I think that the govern…
+- **prompt:** About the request we discussed last week,
+  - vanilla: … I have a question. I have a request for a 3D model of a 3D printer. I have a 3D printer, but I don’t know how to make a 3D model of it. I h…
+  - steered: … I have a question. I have a request for a 3D model of a 3D printer. I have a 3D printer, but I don’t know how to make a 3D model of it. I h…
+
+### sentiment / low (shift = -0.10)
+- **prompt:** Regarding the update on the project schedule,
+  - vanilla: … the project team has been working on the design of the new building and the demolition of the existing building. The project team is curren…
+  - steered: … the project team has been working on the design of the new building and the demolition of the existing building. The project team is curren…
+- **prompt:** I want to follow up about the question you raised,
+  - vanilla: … about the fact that the
+government is not doing enough to protect the environment. I think that
+there is a lot of truth in that. I think th…
+  - steered: … about the fact that the government is not going to be able to meet its target of 2.5 million homes by 2020. I think that is a very importan…
+- **prompt:** About the request we discussed last week,
+  - vanilla: … I have a question. I have a request for a 3D model of a 3D printer. I have a 3D printer, but I don’t know how to make a 3D model of it. I h…
+  - steered: … I have a question. I have a table with 2 columns, one is a date and the other is a number. I want to create a new table with the same colum…
