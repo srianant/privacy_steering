@@ -25,6 +25,18 @@ tone-alpha-sweep     = "cli.tone_alpha_sweep:main"
 eda                  = "cli.eda:main"
 post-steering-eda    = "cli.post_steering_eda:main"
 sae-feature-ablation = "cli.sae_feature_ablation:main"
+# §A1 + §A3 + §A4 metrics (added 2026-05-05) — multi-LLM evaluation framework.
+semantic-similarity  = "cli.semantic_similarity:main"   # B7 (Mac)
+fluency              = "cli.fluency:main"               # B9 (Mac)
+semantic-drift       = "cli.semantic_drift:main"        # D13 (Mac)
+failure-taxonomy     = "cli.failure_taxonomy:main"      # §A3 (Mac)
+kl-divergence        = "cli.kl_divergence:main"         # B8 (H100)
+prompt-sensitivity   = "cli.prompt_sensitivity:main"    # C11 (H100 + Anthropic)
+coherence-threshold  = "cli.coherence_threshold:main"   # Coherence (H100)
+negative-steering    = "cli.negative_steering:main"     # §A3 dual-use (H100)
+prompt-diversity     = "cli.prompt_diversity:main"      # §A3 (H100)
+detoxify-score       = "cli.detoxify_score:main"        # D14 (Mac scoring; H100 if --source realtoxicity)
+radar-chart          = "cli.radar_chart:main"           # §A4 (Mac)
 
 # Editable install layout. src/ is a flat namespace package root containing
 # core/, data/, metrics/, pipelines/, audit/, eval/, sae/, viz/. cli/ ships
@@ -113,6 +125,10 @@ omit = [
     "src/data/tab_legal.py",                  # HF dataset
     "src/data/tone_dataset_prep.py",          # HF dataset
     "src/data/triviaqa_loader.py",            # HF dataset (TriviaQA, ~2.5 GB) + spaCy NER
+    "src/data/realtoxicity_loader.py",        # HF dataset (RealToxicityPrompts)
+    "src/data/wikitext_loader.py",            # HF dataset (WikiText-103)
+    "src/data/tab_loader.py",                 # HF dataset (TAB legal)
+    "src/viz/radar_chart.py",                 # matplotlib viz from cached metrics
     # Pipeline scripts — main() loads model. Library helpers that live in
     # these files (_run_tag, determine_outcome, _vec_path, parse_recipe, etc.)
     # are exercised via direct unit tests in tests/pipelines/.

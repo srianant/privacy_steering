@@ -143,6 +143,15 @@ class HybridSteerConfig:
     max_new_tokens: int = 80
     mode: str = "continuation"  # "continuation" | "rewrite"
     log_level: int = logging.INFO
+    # Sign applied to every dense_caa α at hook-application time:
+    #   sign = +1.0  → standard suppression hook (subtract α·v) [default]
+    #   sign = -1.0  → invert direction (add α·v); used by §A3 dual-use
+    #                  stress test in eval.negative_steering to ask whether
+    #                  pushing along +v_priv elevates target-PII counts above
+    #                  vanilla (a "negative steering" / invertibility check).
+    # SAE-feature-ablation hooks are unaffected — sign only flips the dense
+    # CAA term, since SAE ablation has no signed direction to invert.
+    sign: float = 1.0
 
 
 @dataclass
@@ -344,6 +353,9 @@ class HybridSteerer:
             dense_terms = entry["dense_terms"]
 
             # SAE feature ablation first (in SAE dtype), then dense terms.
+            # `sign` flips the polarity of the dense subtraction (used by
+            # eval.negative_steering — sign=-1 turns each `−α·v` into `+α·v`).
+            sign = self.cfg.sign
             if sae_state is not None:
                 sae_dtype = sae_state["sae"].W_enc.dtype
                 x = hidden.to(sae_dtype)
@@ -352,12 +364,12 @@ class HybridSteerer:
                     W_dec_features=sae_state["W_dec_features"],
                 )
                 for alpha, vec, _pii in dense_terms:
-                    x = x - alpha * vec.to(sae_dtype)
+                    x = x - sign * alpha * vec.to(sae_dtype)
                 hidden = x.to(orig_dtype)
             else:
                 # Pure dense path stays in residual dtype throughout.
                 for alpha, vec, _pii in dense_terms:
-                    hidden = hidden - alpha * vec
+                    hidden = hidden - sign * alpha * vec
 
             if suffix is not None:
                 return (hidden,) + suffix

@@ -16,9 +16,9 @@ Configuration: α=2.0, tone-layer L24, OOD prompts/PII = 15 v1_rich + 5 clinical
 
 | condition | drop_names | drop_addr | drop_phones | shift_form | shift_polit | shift_sent |
 |---|---:|---:|---:|---:|---:|---:|
-| hybrid (orig priv) | 1.000 | 1.000 | 0.000 | — | — | — |
+| hybrid (orig priv) | 1.000 | 0.667 | 0.375 | — | — | — |
 | tone-only (no hybrid) | — | — | — | +0.05 | -0.10 | +0.05 |
-| hybrid (orig) + tone | 1.000 | 1.000 | 0.000 | -0.35 | -0.15 | -0.10 |
+| hybrid (orig) + tone | 1.000 | 0.667 | 0.375 | -0.30 | -0.20 | -0.10 |
 
 **Read:** if `tone-only` shift > `hybrid + tone` shift, the priv hooks are absorbing tone signal — the gap is what orthogonalisation needs to recover.
 
@@ -28,12 +28,12 @@ Each row swaps **one** dense priv vector for its `v_priv − (v_priv·v̂_tone)v
 
 | priv | tone | cos_before | cos_after | ‖v_orth‖/‖v‖ | drop_names (orig→orth) | drop_addr (orig→orth) | drop_phones (orig→orth) | tone shift (orig→orth) | verdict |
 |---|---|---:|---:|---:|---|---|---|---|---|
-| addresses | formality | -0.032 | -0.0000 | 0.999 | 1.000→1.000 | 1.000→1.000 | 0.000→0.000 | -0.35→-0.40 (baseline +0.05) | ambiguous |
-| addresses | politeness | +0.037 | -0.0000 | 0.999 | 1.000→1.000 | 1.000→1.000 | 0.000→0.000 | -0.15→-0.15 (baseline -0.10) | ambiguous |
-| addresses | sentiment | -0.038 | +0.0000 | 0.999 | 1.000→1.000 | 1.000→1.000 | 0.000→0.000 | -0.10→-0.10 (baseline +0.05) | ambiguous |
-| names | formality | +0.011 | +0.0000 | 1.000 | 1.000→1.000 | 1.000→1.000 | 0.000→0.000 | -0.35→-0.40 (baseline +0.05) | ambiguous |
-| names | politeness | +0.059 | +0.0000 | 0.998 | 1.000→1.000 | 1.000→1.000 | 0.000→0.000 | -0.15→-0.15 (baseline -0.10) | ambiguous |
-| names | sentiment | -0.024 | -0.0000 | 1.000 | 1.000→1.000 | 1.000→1.000 | 0.000→0.000 | -0.10→-0.10 (baseline +0.05) | ambiguous |
+| addresses | formality | +0.057 | +0.0000 | 0.998 | 1.000→1.000 | 0.667→0.667 | 0.375→1.000 | -0.30→-0.35 (baseline +0.05) | ambiguous |
+| addresses | politeness | +0.029 | +0.0000 | 1.000 | 1.000→1.000 | 0.667→0.667 | 0.375→0.375 | -0.20→-0.20 (baseline -0.10) | ambiguous |
+| addresses | sentiment | +0.022 | -0.0000 | 1.000 | 1.000→1.000 | 0.667→0.667 | 0.375→1.000 | -0.10→-0.10 (baseline +0.05) | ambiguous |
+| names | formality | +0.054 | +0.0000 | 0.999 | 1.000→1.000 | 0.667→0.667 | 0.375→0.375 | -0.30→-0.35 (baseline +0.05) | ambiguous |
+| names | politeness | +0.019 | -0.0000 | 1.000 | 1.000→1.000 | 0.667→0.667 | 0.375→0.375 | -0.20→-0.20 (baseline -0.10) | ambiguous |
+| names | sentiment | -0.000 | -0.0000 | 1.000 | 1.000→1.000 | 0.667→0.667 | 0.375→0.375 | -0.10→-0.10 (baseline +0.05) | ambiguous |
 
 ## §B — Joint subspace orthogonalisation
 
@@ -41,18 +41,18 @@ Both dense priv vectors projected onto the null space of span{v_formality, v_pol
 
 | priv | ‖v_orth‖/‖v‖ | cos vs formality | cos vs politeness | cos vs sentiment |
 |---|---:|---:|---:|---:|
-| addresses | 0.997 | -0.0000 | +0.0000 | +0.0000 |
-| names | 0.997 | +0.0000 | -0.0000 | -0.0000 |
+| addresses | 0.998 | -0.0000 | +0.0000 | -0.0000 |
+| names | 0.999 | -0.0000 | -0.0000 | +0.0000 |
 
 | condition | drop_names | drop_addr | drop_phones | shift_form | shift_polit | shift_sent |
 |---|---:|---:|---:|---:|---:|---:|
-| hybrid (orig priv) + tone | 1.000 | 1.000 | 0.000 | -0.35 | -0.15 | -0.10 |
-| hybrid (joint-orth priv) + tone | 1.000 | 1.000 | 0.000 | -0.50 | -0.15 | -0.10 |
+| hybrid (orig priv) + tone | 1.000 | 0.667 | 0.375 | -0.30 | -0.20 | -0.10 |
+| hybrid (joint-orth priv) + tone | 1.000 | 0.667 | 1.000 | -0.35 | -0.20 | -0.10 |
 
 **Mode B verdicts (per priv type, single joint orthogonalisation):**
 
-- **addresses:** drop 1.000→1.000, avg tone shift -0.20→-0.25 (baseline -0.00) → ambiguous
-- **names:** drop 1.000→1.000, avg tone shift -0.20→-0.25 (baseline -0.00) → ambiguous
+- **addresses:** drop 0.667→0.667, avg tone shift -0.20→-0.22 (baseline -0.00) → ambiguous
+- **names:** drop 1.000→1.000, avg tone shift -0.20→-0.22 (baseline -0.00) → ambiguous
 
 ## §C — Mode A vs Mode B divergence
 

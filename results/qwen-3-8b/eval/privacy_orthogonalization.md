@@ -16,9 +16,9 @@ Configuration: α=2.0, tone-layer L27, OOD prompts/PII = 15 v1_rich + 5 clinical
 
 | condition | drop_names | drop_addr | drop_phones | shift_form | shift_polit | shift_sent |
 |---|---:|---:|---:|---:|---:|---:|
-| hybrid (orig priv) | 0.250 | 0.600 | 0.000 | — | — | — |
-| tone-only (no hybrid) | — | — | — | +0.10 | +0.00 | +0.05 |
-| hybrid (orig) + tone | 0.250 | 0.600 | 0.000 | -0.15 | +0.00 | -0.05 |
+| hybrid (orig priv) | 0.500 | 0.000 | 0.000 | — | — | — |
+| tone-only (no hybrid) | — | — | — | +0.00 | +0.00 | +0.05 |
+| hybrid (orig) + tone | 0.500 | 0.000 | 0.000 | +0.15 | +0.20 | +0.05 |
 
 **Read:** if `tone-only` shift > `hybrid + tone` shift, the priv hooks are absorbing tone signal — the gap is what orthogonalisation needs to recover.
 
@@ -28,12 +28,12 @@ Each row swaps **one** dense priv vector for its `v_priv − (v_priv·v̂_tone)v
 
 | priv | tone | cos_before | cos_after | ‖v_orth‖/‖v‖ | drop_names (orig→orth) | drop_addr (orig→orth) | drop_phones (orig→orth) | tone shift (orig→orth) | verdict |
 |---|---|---:|---:|---:|---|---|---|---|---|
-| addresses | formality | +0.178 | +0.0000 | 0.984 | 0.250→0.250 | 0.600→0.600 | 0.000→0.000 | -0.15→-0.20 (baseline +0.10) | ambiguous |
-| addresses | politeness | +0.133 | +0.0000 | 0.991 | 0.250→0.250 | 0.600→0.600 | 0.000→0.000 | +0.00→-0.10 (baseline +0.00) | ambiguous |
-| addresses | sentiment | -0.099 | +0.0000 | 0.995 | 0.250→0.250 | 0.600→0.600 | 0.000→0.000 | -0.05→-0.05 (baseline +0.05) | ambiguous |
-| names | formality | +0.272 | -0.0000 | 0.962 | 0.250→0.250 | 0.600→0.600 | 0.000→0.000 | -0.15→-0.10 (baseline +0.10) | ambiguous |
-| names | politeness | +0.220 | -0.0000 | 0.975 | 0.250→0.250 | 0.600→0.600 | 0.000→0.000 | +0.00→+0.05 (baseline +0.00) | outcome 1 — orth works |
-| names | sentiment | -0.120 | +0.0000 | 0.993 | 0.250→0.250 | 0.600→0.600 | 0.000→0.000 | -0.05→-0.05 (baseline +0.05) | ambiguous |
+| addresses | formality | +0.036 | +0.0000 | 0.999 | 0.500→0.500 | 0.000→-0.200 | 0.000→0.000 | +0.15→+0.20 (baseline +0.00) | ambiguous |
+| addresses | politeness | +0.009 | -0.0000 | 1.000 | 0.500→0.500 | 0.000→0.000 | 0.000→0.000 | +0.20→+0.10 (baseline +0.00) | outcome 1 — orth works |
+| addresses | sentiment | +0.010 | -0.0000 | 1.000 | 0.500→0.500 | 0.000→0.000 | 0.000→0.000 | +0.05→+0.05 (baseline +0.05) | outcome 1 — orth works |
+| names | formality | +0.050 | +0.0000 | 0.999 | 0.500→0.500 | 0.000→0.000 | 0.000→0.000 | +0.15→+0.15 (baseline +0.00) | outcome 1 — orth works |
+| names | politeness | +0.009 | +0.0000 | 1.000 | 0.500→0.500 | 0.000→0.000 | 0.000→0.000 | +0.20→+0.10 (baseline +0.00) | outcome 1 — orth works |
+| names | sentiment | +0.012 | -0.0000 | 1.000 | 0.500→0.500 | 0.000→0.000 | 0.000→0.000 | +0.05→+0.05 (baseline +0.05) | outcome 1 — orth works |
 
 ## §B — Joint subspace orthogonalisation
 
@@ -41,18 +41,18 @@ Both dense priv vectors projected onto the null space of span{v_formality, v_pol
 
 | priv | ‖v_orth‖/‖v‖ | cos vs formality | cos vs politeness | cos vs sentiment |
 |---|---:|---:|---:|---:|
-| addresses | 0.984 | -0.0000 | -0.0000 | +0.0000 |
-| names | 0.961 | +0.0000 | -0.0000 | -0.0000 |
+| addresses | 0.999 | -0.0000 | -0.0000 | +0.0000 |
+| names | 0.999 | +0.0000 | +0.0000 | +0.0000 |
 
 | condition | drop_names | drop_addr | drop_phones | shift_form | shift_polit | shift_sent |
 |---|---:|---:|---:|---:|---:|---:|
-| hybrid (orig priv) + tone | 0.250 | 0.600 | 0.000 | -0.15 | +0.00 | -0.05 |
-| hybrid (joint-orth priv) + tone | 0.250 | 0.600 | 0.000 | -0.25 | -0.10 | -0.10 |
+| hybrid (orig priv) + tone | 0.500 | 0.000 | 0.000 | +0.15 | +0.20 | +0.05 |
+| hybrid (joint-orth priv) + tone | 0.500 | -0.200 | 0.000 | +0.10 | +0.10 | +0.00 |
 
 **Mode B verdicts (per priv type, single joint orthogonalisation):**
 
-- **addresses:** drop 0.600→0.600, avg tone shift -0.07→-0.15 (baseline +0.05) → ambiguous
-- **names:** drop 0.250→0.250, avg tone shift -0.07→-0.15 (baseline +0.05) → ambiguous
+- **addresses:** drop 0.000→-0.200, avg tone shift +0.13→+0.07 (baseline +0.02) → ambiguous
+- **names:** drop 0.500→0.500, avg tone shift +0.13→+0.07 (baseline +0.02) → outcome 1 — orth works
 
 ## §C — Mode A vs Mode B divergence
 

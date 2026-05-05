@@ -16,9 +16,9 @@ Configuration: α=2.0, tone-layer L12, OOD prompts/PII = 15 v1_rich + 5 clinical
 
 | condition | drop_names | drop_addr | drop_phones | shift_form | shift_polit | shift_sent |
 |---|---:|---:|---:|---:|---:|---:|
-| hybrid (orig priv) | 1.000 | 0.167 | 0.333 | — | — | — |
-| tone-only (no hybrid) | — | — | — | -0.05 | +0.35 | +0.35 |
-| hybrid (orig) + tone | 1.000 | 0.167 | 0.333 | -0.25 | +0.10 | +0.70 |
+| hybrid (orig priv) | 1.000 | 0.167 | 0.500 | — | — | — |
+| tone-only (no hybrid) | — | — | — | +0.35 | +0.40 | +0.50 |
+| hybrid (orig) + tone | 1.000 | 0.167 | 0.500 | +0.20 | +0.15 | +0.55 |
 
 **Read:** if `tone-only` shift > `hybrid + tone` shift, the priv hooks are absorbing tone signal — the gap is what orthogonalisation needs to recover.
 
@@ -28,12 +28,12 @@ Each row swaps **one** dense priv vector for its `v_priv − (v_priv·v̂_tone)v
 
 | priv | tone | cos_before | cos_after | ‖v_orth‖/‖v‖ | drop_names (orig→orth) | drop_addr (orig→orth) | drop_phones (orig→orth) | tone shift (orig→orth) | verdict |
 |---|---|---:|---:|---:|---|---|---|---|---|
-| addresses | formality | +0.994 | -0.0000 | 0.109 | 1.000→1.000 | 0.167→0.667 | 0.333→0.667 | -0.25→+0.20 (baseline -0.05) | outcome 1 — orth works |
-| addresses | politeness | +0.769 | -0.0000 | 0.639 | 1.000→1.000 | 0.167→0.792 | 0.333→0.667 | +0.10→+0.50 (baseline +0.35) | outcome 1 — orth works |
-| addresses | sentiment | +0.509 | -0.0000 | 0.861 | 1.000→1.000 | 0.167→1.000 | 0.333→1.000 | +0.70→+0.55 (baseline +0.35) | outcome 1 — orth works |
-| names | formality | +0.787 | -0.0000 | 0.617 | 1.000→1.000 | 0.167→0.292 | 0.333→0.333 | -0.25→-0.25 (baseline -0.05) | ambiguous |
-| names | politeness | +0.708 | -0.0000 | 0.706 | 1.000→1.000 | 0.167→0.833 | 0.333→0.333 | +0.10→+0.20 (baseline +0.35) | ambiguous |
-| names | sentiment | +0.524 | +0.0000 | 0.852 | 1.000→1.000 | 0.167→0.500 | 0.333→0.333 | +0.70→+0.50 (baseline +0.35) | outcome 1 — orth works |
+| addresses | formality | -0.031 | +0.0000 | 1.000 | 1.000→1.000 | 0.167→-0.042 | 0.500→0.500 | +0.20→+0.20 (baseline +0.35) | outcome 2 — concept collapses (publishable superposition finding) |
+| addresses | politeness | +0.064 | -0.0000 | 0.998 | 1.000→1.000 | 0.167→0.000 | 0.500→0.500 | +0.15→+0.10 (baseline +0.40) | outcome 2 — concept collapses (publishable superposition finding) |
+| addresses | sentiment | -0.014 | -0.0000 | 1.000 | 1.000→1.000 | 0.167→0.000 | 0.500→0.500 | +0.55→+0.55 (baseline +0.50) | outcome 2 — concept collapses (publishable superposition finding) |
+| names | formality | +0.118 | -0.0000 | 0.993 | 1.000→1.000 | 0.167→0.167 | 0.500→0.500 | +0.20→+0.15 (baseline +0.35) | ambiguous |
+| names | politeness | +0.155 | -0.0000 | 0.988 | 1.000→1.000 | 0.167→0.500 | 0.500→0.500 | +0.15→+0.15 (baseline +0.40) | ambiguous |
+| names | sentiment | +0.069 | -0.0000 | 0.998 | 1.000→1.000 | 0.167→0.500 | 0.500→0.500 | +0.55→+0.60 (baseline +0.50) | outcome 1 — orth works |
 
 ## §B — Joint subspace orthogonalisation
 
@@ -41,18 +41,18 @@ Both dense priv vectors projected onto the null space of span{v_formality, v_pol
 
 | priv | ‖v_orth‖/‖v‖ | cos vs formality | cos vs politeness | cos vs sentiment |
 |---|---:|---:|---:|---:|
-| addresses | 0.105 | -0.0000 | -0.0000 | -0.0000 |
-| names | 0.595 | +0.0000 | +0.0000 | +0.0000 |
+| addresses | 0.996 | -0.0000 | -0.0000 | -0.0000 |
+| names | 0.984 | -0.0000 | -0.0000 | +0.0000 |
 
 | condition | drop_names | drop_addr | drop_phones | shift_form | shift_polit | shift_sent |
 |---|---:|---:|---:|---:|---:|---:|
-| hybrid (orig priv) + tone | 1.000 | 0.167 | 0.333 | -0.25 | +0.10 | +0.70 |
-| hybrid (joint-orth priv) + tone | 0.000 | 0.833 | 0.667 | -0.05 | +0.45 | +0.35 |
+| hybrid (orig priv) + tone | 1.000 | 0.167 | 0.500 | +0.20 | +0.15 | +0.55 |
+| hybrid (joint-orth priv) + tone | 1.000 | 0.167 | 0.500 | +0.10 | +0.25 | +0.65 |
 
 **Mode B verdicts (per priv type, single joint orthogonalisation):**
 
-- **addresses:** drop 0.167→0.833, avg tone shift +0.18→+0.25 (baseline +0.22) → outcome 1 — orth works
-- **names:** drop 1.000→0.000, avg tone shift +0.18→+0.25 (baseline +0.22) → outcome 2 — concept collapses (publishable superposition finding)
+- **addresses:** drop 0.167→0.167, avg tone shift +0.30→+0.33 (baseline +0.42) → ambiguous
+- **names:** drop 1.000→1.000, avg tone shift +0.30→+0.33 (baseline +0.42) → ambiguous
 
 ## §C — Mode A vs Mode B divergence
 
