@@ -483,6 +483,19 @@ def main(smoke: bool = False, model_alias: str | None = None,
         # warn. Direct callers (1B path) skip this branch entirely.
         pass
 
+    # Sync PRIV_TARGETS with the recipe-resolved per-alias paths + layers.
+    # Without this, the orth save loop writes to the un-suffixed 1B path
+    # using the 1B layer (12) regardless of `--model`, which silently
+    # overwrites the 1B orth artefacts when 8B/Qwen3 runs (and mislabels
+    # the layer in the filename). Each alias's orth vectors must land at
+    # `vectors/privacy/{pii}/{corpus_dir}__{alias}/orth/layer_NN_*.pt`.
+    PRIV_TARGETS["addresses"]["vec_path"] = V_ADDR_L03
+    PRIV_TARGETS["addresses"]["layer"] = ADDR_LAYER
+    PRIV_TARGETS["addresses"]["orth_dir"] = V_ADDR_L03.parent / "orth"
+    PRIV_TARGETS["names"]["vec_path"] = V_NAMES_L12
+    PRIV_TARGETS["names"]["layer"] = NAMES_LAYER
+    PRIV_TARGETS["names"]["orth_dir"] = V_NAMES_L12.parent / "orth"
+
     # Tier 4.2 pii-specificity: route output paths through a sub-namespace
     # so the formal-style names artifacts don't overwrite the deployed-style
     # report. Only triggers when both --names-vec is set AND --bootstrap-n>0
