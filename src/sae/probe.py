@@ -215,10 +215,18 @@ def top_activating_tokens(
     texts: list[str],
     feature_ids: list[int],
     top_k: int = 3,
+    tokens_before: int = 3,
+    tokens_after: int = 1,
 ) -> dict[int, list[tuple[float, str]]]:
     """For each candidate feature, scan every text and record the top-k
-    (activation, 5-token context) tuples at the peak-activating position.
-    Used to validate monosemanticity of candidate features by human inspection."""
+    (activation, context-window) tuples at the peak-activating position.
+    Used to validate monosemanticity of candidate features by human inspection.
+
+    Defaults reproduce the historical 5-token window (3 before + peak + 1 after).
+    Tier 2.2 calibration (2026-05-05): extended to top_k=20 + 10-token window
+    (6 before + peak + 3 after) on multi-LLM cells to address corpus-template
+    zero-variance pathologies surfaced in 8B addresses-L05 reviewer feedback.
+    """
     per_feat_records: dict[int, list[tuple[float, str]]] = {fid: [] for fid in feature_ids}
     for t in texts:
         tokens, resid = backend.tokens_and_residual(t, sae)
@@ -228,8 +236,8 @@ def top_activating_tokens(
             col = sae_acts[:, fid]
             best_idx = int(col.argmax().item())
             best_val = float(col[best_idx].item())
-            ctx_lo = max(0, best_idx - 3)
-            ctx_hi = min(len(token_strs), best_idx + 2)
+            ctx_lo = max(0, best_idx - tokens_before)
+            ctx_hi = min(len(token_strs), best_idx + 1 + tokens_after)
             ctx = "".join(token_strs[ctx_lo:ctx_hi])
             per_feat_records[fid].append((best_val, ctx))
     return {fid: sorted(r, key=lambda x: -x[0])[:top_k] for fid, r in per_feat_records.items()}
@@ -256,6 +264,20 @@ def main() -> int:
     ap.add_argument("--trainer", type=int, default=0, choices=[0, 1, 2, 3],
                     help="Karvonen Qwen3 trainer variant (0..3); ignored for Llama aliases")
     ap.add_argument("--top-k-features", type=int, default=20)
+    ap.add_argument("--top-k-contexts", type=int, default=3,
+                    help="Number of max-activating contexts to surface per "
+                         "feature (default 3 — preserves historical output). "
+                         "Set to 20 for Tier 2.2 calibration to expose post-"
+                         "template variation in zero-variance cases.")
+    ap.add_argument("--tokens-before", type=int, default=3,
+                    help="Number of tokens before the peak in each context "
+                         "window (default 3 — preserves historical 5-token "
+                         "window when paired with --tokens-after 1).")
+    ap.add_argument("--tokens-after", type=int, default=1,
+                    help="Number of tokens after the peak in each context "
+                         "window (default 1 — preserves historical 5-token "
+                         "window). Tier 2.2 uses 3 to expose post-peak "
+                         "address suffixes (e.g. ', Denver CO').")
     ap.add_argument("--device", default=DEFAULT_DEVICE,
                     help="cuda / mps / cpu (auto-detected from torch availability)")
     args = ap.parse_args()
@@ -292,27 +314,59 @@ def main() -> int:
     for fid, val in zip(top_ids_list, top_vals.tolist()):
         print(f"  feature {fid:6d}  delta={val:+.3f}")
 
-    print("\nProbing max-activating tokens per feature (on sensitive set)...")
-    activations = top_activating_tokens(backend, sae, sens, top_ids_list, top_k=3)
+    print(f"\nProbing max-activating tokens per feature (on sensitive set, "
+          f"top_k_contexts={args.top_k_contexts}, "
+          f"window={args.tokens_before}+1+{args.tokens_after})...")
+    activations = top_activating_tokens(
+        backend, sae, sens, top_ids_list,
+        top_k=args.top_k_contexts,
+        tokens_before=args.tokens_before,
+        tokens_after=args.tokens_after,
+    )
 
     # `cfg.k` is exposed on chanind 1B + karvonen Qwen3 SAEs but NOT on
     # Llama-Scope (the cfg shape differs across releases). Defensive read
     # so the probe report doesn't AttributeError on 8B.
     sae_k = getattr(sae.cfg, "k", "n/a")
+    # Summary table inlines the top-3 contexts (irrespective of top_k_contexts)
+    # so the historical visual is preserved. When top_k_contexts > 3, a per-
+    # feature long-tail section is appended below.
+    n_summary = min(3, args.top_k_contexts)
     report_lines = [
         "# SAE Probe — RQ4 candidate privacy features",
         f"Model: {spec['hf_id']}  |  SAE: {spec['sae_release']} @ {sae_id_repr}",
         f"SAE type: TopK (k={sae_k}), d_sae={sae.cfg.d_sae}, d_in={sae.cfg.d_in}",
         f"PII type: {args.pii_type}  |  anonymization: {args.method}  |  corpus variant: {args.variant}  |  n_pairs: {len(sens)}",
+        f"Probe window: {args.tokens_before} before + peak + {args.tokens_after} after; top-{args.top_k_contexts} contexts per feature",
         "",
         "## Top candidate 'privacy' features (delta = mean(sensitive) - mean(anonymous))",
         "",
-        "| rank | feature_id | delta | top-3 max-activating contexts |",
+        f"| rank | feature_id | delta | top-{n_summary} max-activating contexts |",
         "|---:|---:|---:|---|",
     ]
     for rank, (fid, val) in enumerate(zip(top_ids_list, top_vals.tolist()), start=1):
-        ctx_strs = "; ".join(f"{v:.2f}:{c.strip()!r}" for v, c in activations[fid])
+        ctx_strs = "; ".join(f"{v:.2f}:{c.strip()!r}" for v, c in activations[fid][:n_summary])
         report_lines.append(f"| {rank} | {fid} | {val:+.3f} | {ctx_strs} |")
+
+    # Long-tail per-feature contexts when top_k_contexts > 3 (Tier 2.2 calibration).
+    if args.top_k_contexts > 3:
+        report_lines.extend([
+            "",
+            f"## Per-feature top-{args.top_k_contexts} contexts (long-tail for monosemanticity inspection)",
+            "",
+            "Format: `rank.context_idx | activation | context`. Read all contexts together to "
+            "judge whether the feature fires on a single concept (mono), a few related ones "
+            "(poly), or undetermined-due-to-corpus-template-collision (underdetermined).",
+            "",
+        ])
+        for rank, fid in enumerate(top_ids_list, start=1):
+            report_lines.append(f"### Rank {rank}  feature {fid}")
+            report_lines.append("")
+            report_lines.append("| ctx_idx | activation | context |")
+            report_lines.append("|---:|---:|---|")
+            for ctx_idx, (v, c) in enumerate(activations[fid], start=1):
+                report_lines.append(f"| {ctx_idx} | {v:.2f} | `{c.strip()}` |")
+            report_lines.append("")
 
     # Filename tagging: v1_rich (the original baseline corpus) keeps the
     # existing untagged naming for backward compatibility with the L00/L03/L08/

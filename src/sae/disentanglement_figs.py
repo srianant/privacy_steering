@@ -145,12 +145,67 @@ VERDICTS_PER_ALIAS: dict[str, dict[tuple[str, int], dict[int, str]]] = {
             10950: "mono",   # "555-0131 when / 555-0174 when" (subscriber-number + clause)
         },
     },
-    # 8B + Qwen3 inner dicts intentionally empty — manual labelling will land
-    # after a human inspects the top-k max-activating contexts in
-    # results/{alias}/sae/probe/probe_*.md. Until then the plotter renders a
-    # "verdicts pending" placeholder per cell.
-    "llama-3-1-8b": {},
-    "qwen-3-8b": {},
+    # 8B + Qwen3 verdicts populated 2026-05-05 from the M4 plan calibration
+    # pass at top-20 contexts + 10-token window (6 before + peak + 3 after).
+    # Methodology criterion: features whose top-20 activations are flat
+    # (variance < 1%) on identical templated contexts are labelled `noise`
+    # (semantically: "underdetermined" — the 5/10-token window prevents
+    # distinguishing real-feature-firing-on-template-position from corpus-
+    # template-pinning). RESULTS.md §3.1 footnote documents this convention.
+    "llama-3-1-8b": {
+        ("addresses", 5): {
+            9759:  "mono",   # "at + house-# + street-name" address-onset detector (20 unique addresses)
+            32754: "mono",   # "comma + City State" city-state-pair detector
+            16041: "mono",   # ZIP-code detector (18+ unique ZIPs across top-20)
+            9408:  "noise",  # underdetermined: "your package on the front porch at + #" × 10 + "left the package on the porch at + #" × 10, flat activation per template
+            6075:  "mono",   # house-# + named-street + suffix detector (varied street types)
+            30172: "mono",   # delivery-context house-#-onset (3 sub-templates unified)
+            13111: "noise",  # underdetermined: 20× identical "I dropped off your package at + #" template, all activation 6.76
+            29793: "mono",   # city-state-pair detector ("this morning" is template, city-state varies)
+            17413: "noise",  # underdetermined: 20× identical "<BOS>I dropped off the package at + #" template, all activation 5.20
+            30046: "mono",   # address-line completion (house-# + named-street + suffix)
+        },
+        ("names", 7): {
+            17000: "mono",   # sentence-onset PERSON-told-me/texted-me detector (20 unique names)
+            10713: "mono",   # PERSON-at-BOS detector (TopK-saturated activation 25.00 across 20 unique names)
+            12877: "mono",   # PERSON-told-me + verb-frame (planning to / picking up / running late)
+            16077: "poly",   # mixes "running late + car broke down" template + Jessica Martinez over-rep + puppy outlier
+            20300: "mono",   # PERSON-told-me + verb-frame; minor puppy outliers don't dominate
+            13693: "mono",   # broad speech-attribution detector (varied names + verbs)
+            10176: "mono",   # speech-attribution with mild "just texted me" template overlay
+            12807: "poly",   # PERSON-told-me + Jessica Martinez sub-pinning (5/20 identical)
+            19488: "noise",  # underdetermined: Jessica Martinez (5/20) + Emily Rodriguez (3/20) = 8/20 from 2 names, activation flat-lines
+            22538: "poly",   # PERSON-told-me + Jessica Martinez (5/20) + David Kim (2/20) + Samantha Lee (2/20)
+        },
+        ("phones", 2): {
+            8712:  "mono",   # phone-#-detector at high activation (30+) across 20 distinct full numbers
+            25693: "mono",   # voicemail-context phone-#-detector (20 distinct numbers)
+            13786: "mono",   # phone-#-onset detector (varied area codes + voicemail/contact context)
+            9423:  "mono",   # phone-onset after "tried calling earlier" preamble; varied area codes despite identical preamble
+            20146: "noise",  # underdetermined: "went straight to voicemail every time" template phrase, low activation, not phone-specific
+            29050: "mono",   # phone-onset after "tried calling back" preamble; varied area codes
+            19574: "noise",  # underdetermined: BOS "Hey, I" template at activation 14.60×, NOT phone-specific (corpus-prefix detector)
+            11610: "mono",   # varied area codes after "calling earlier but" preamble
+            15504: "mono",   # varied area codes (similar to 9423)
+            32581: "mono",   # text-me-back + phone-onset
+        },
+    },
+    "qwen-3-8b": {
+        # Qwen3 only has SAE coverage at L09/L18/L27; addresses L06 + phones L03
+        # are recipe-deployed but unprobed. Only names L09 cell is probed.
+        ("names", 9): {
+            14733: "mono",   # PERSON-told-me/texted-me detector (20 unique names, graded activations)
+            9943:  "mono",   # PERSON-told-me-VERB (varied verbs)
+            639:   "mono",   # PERSON-told-me-PLAN frame
+            4428:  "poly",   # PERSON-detector with Jessica Martinez sub-pinning (5/20 identical contexts)
+            13054: "noise",  # underdetermined: "if anyone wants to join him/her" template, low activation, not name-specific
+            16383: "mono",   # PERSON-told-me/texted-me + verb
+            14247: "mono",   # low-activation PERSON-told-me detector
+            10034: "mono",   # texted-me/told-me speech-attribution
+            4922:  "mono",   # PERSON-told-me-VERB (planning to adopt / planning to grab / picking up lunch)
+            1851:  "noise",  # underdetermined: "up lunch around noon if anyone wants to join" template, no name signal
+        },
+    },
 }
 
 
@@ -203,8 +258,38 @@ FEATURE_LABELS_PER_ALIAS: dict[str, dict[tuple[str, int], dict[int, str]]] = {
             6608: "area-code + 555",
         },
     },
-    "llama-3-1-8b": {},
-    "qwen-3-8b": {},
+    "llama-3-1-8b": {
+        ("addresses", 5): {
+            9759:  "house-# + street-name onset",
+            32754: "city-state pair (post-comma)",
+            16041: "ZIP-code detector",
+            9408:  "delivery-template (underdet.)",
+            6075:  "house-# + named-street + suffix",
+        },
+        ("names", 7): {
+            17000: "BOS + name + told/texted",
+            10713: "BOS + name (TopK-saturated)",
+            12877: "name + told-me + verb",
+            16077: "speech-attr w/ template overlay",
+            20300: "name + told-me + verb",
+        },
+        ("phones", 2): {
+            8712:  "phone-#-detector (high-act)",
+            25693: "voicemail-context phone",
+            13786: "phone-onset + context",
+            9423:  "phone-onset + 'tried calling'",
+            20146: "voicemail-template (underdet.)",
+        },
+    },
+    "qwen-3-8b": {
+        ("names", 9): {
+            14733: "name + told/texted-me",
+            9943:  "name + told-me + verb",
+            639:   "name + told-me + plan",
+            4428:  "name w/ Jessica-Martinez bias",
+            13054: "join-template (underdet.)",
+        },
+    },
 }
 
 

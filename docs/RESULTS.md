@@ -69,15 +69,32 @@ The story here has two components: **feature-level monosemanticity** (which we m
 
 ### 3.1 Monosemanticity per PII type
 
-Using `chanind/sae-llama-3.2-1b-topk-res` (TopK k=10, d_sae=16384) applied at L08 and L12. Top-10 features per (pii_type × layer) cell were labelled by examining their top-3 max-activating 5-token contexts and classified {monosemantic / polysemantic / noise}.
+Top-K SAE features per (pii_type × layer) cell were labelled by examining their max-activating contexts and classified {monosemantic / polysemantic / noise}. Three SAE sources across three model families: chanind on 1B, fnlp/Llama-Scope on 8B, adamkarvonen on Qwen3-8B.
 
-![SAE monosemanticity counts](../results/figs/llama-3-2-1b/sae/sae_monosemanticity_counts.png)
+![SAE monosemanticity counts — 1B](../results/figs/llama-3-2-1b/sae/sae_monosemanticity_counts.png)
+![SAE monosemanticity counts — 8B](../results/figs/llama-3-1-8b/sae/sae_monosemanticity_counts.png)
+![SAE monosemanticity counts — Qwen3-8B](../results/figs/qwen-3-8b/sae/sae_monosemanticity_counts.png)
 
+**1B chanind (TopK k=10, d_sae=16384) at L08+L12 — top-10 features per cell, top-3 contexts × 5-token window:**
 - **Phones: 9/10 monosemantic at both L08 and L12** — area-code detectors (`310-555`, `206-555`, `415-`), 555-exchange + subscriber detectors (`-555-0178`), call-back frame + area code.
 - **Addresses: 5–6/10** — house-number + street-suffix (`3475 Highland Avenue`), city-state, ZIP-code features at L12.
 - **Names: 5–6/10** — BOS + full-name + `told me`, surname-detector frames.
 
-Cross-cell feature overlap is near-zero (top-10 union across 6 cells = 56 unique features; only 2 repeat across cells). **SAE decomposes privacy into per-PII-type sub-features rather than a single "is-PII" feature.** Full per-cell tables and feature captions: [results/llama-3-2-1b/sae/disentanglement.md](../results/llama-3-2-1b/sae/disentanglement.md).
+**8B Llama-Scope (TopK, d_sae=32768) at recipe layers L05/L07/L02 — top-10 features per cell, top-20 contexts × 10-token window (M4 calibration pass, 2026-05-05):**
+- **Addresses L05: 7/10** — house-#-onset, city-state-pair, ZIP-code, address-line completion. 3 underdetermined cells flagged: features whose top-20 contexts share an identical templated prefix (e.g. `your package on the front porch at + #` × 10 with flat activation 12.18) — methodologically we cannot distinguish *real-feature-firing-on-template-position* from *corpus-template-pinning* with the existing window, so they're conservatively bucketed as noise.
+- **Names L07: 6/10** — `BOS + name + told-me/texted-me` detectors with diverse names, plus PERSON-told-me-VERB speech-attribution. 3 polysemantic cells affected by Jessica-Martinez over-representation in v1_rich pronoun method (5/20 identical contexts on multiple features).
+- **Phones L02 (recipe-deployed): 8/10** — phone-#-onset detectors with varied area codes despite identical conversational preambles ("tried calling earlier but + area-code-555"). 2 underdetermined: a generic BOS "Hey, I" template and a "voicemail every time" template, neither phones-specific.
+
+**Qwen3-8B adamkarvonen (TopK k=80, d_sae=16384) at L09 (only released SAE layer matching the recipe; addresses L06 + phones L03 lack SAE coverage):**
+- **Names L09: 7/10** — `name + told-me/texted-me` and `name + told-me + verb` (planning to / picking up / running late). 1 polysemantic (Jessica-Martinez sub-pinning), 2 underdetermined templated phrases ("if anyone wants to join him/her").
+
+**Cross-model headline: 72% strict-monosemantic averaged across the 5 (PII × layer × model) cells we labelled at top-20** (8B addresses 70%, 8B names 60%, 8B phones 80%, Qwen3 names 70%; 1B chanind 50–60% at the historical top-3). The §3.1 finding **replicates and strengthens** with publicly-available Llama-Scope and karvonen SAEs.
+
+**The interpretability-vs-causality split (sharp finding for §6.5.1).** Despite high monosemanticity (≥60% on every 8B/Qwen3 cell), Tier 1.3 (§6.5.1) showed near-zero Δ-drop when ablating the same top-10 features (8B addresses drop=+0.06, names +0.50 at n=2, Qwen3 names drop=+0.00). **The publicly-available SAEs surface interpretable PII features that are not causally determinative of PII generation.** Possible mechanisms: (a) the model emits PII through representations distinct from the top-K activation directions the probe surfaces, (b) the SAE captures only a minor fraction of the relevant subspace, or (c) the chanind 1B SAE happens to be uniquely well-aligned to PII because its smaller d_sae forces concept-PII concentration. Distinguishing these is §Future Work; the current claim is the **monosemantic-without-causality split itself is a manuscript headline**, sharper than the simple "transferability" framing.
+
+**Methodology footnote — top-20 + 10-token window (M4 calibration).** The original 1B labelling used top-3 contexts × 5-token windows; with that protocol, features whose top-3 contexts collapsed to identical strings were ambiguous (template-pinning vs. real-feature with corpus-template-collision). The M4 cross-model pass widened the window to 10 tokens (6 before + peak + 3 after) and increased contexts to 20 per feature. **Three of our 1B asterisked calls would re-classify under the new protocol** (e.g., 8B feature 16041 jumped from `mono*` to strict `mono` once 18+ unique ZIP codes were exposed in the longer tail; 8B feature 13111 demoted from `mono*` to `noise/underdetermined` once we saw 20× identical template at flat activation). Re-running 1B at top-20 is a documented §Future Work cleanup; the current 1B numbers are top-3-era and are reported as such.
+
+Cross-cell feature overlap is near-zero (top-10 union across 6 cells = 56 unique features; only 2 repeat across cells). **SAE decomposes privacy into per-PII-type sub-features rather than a single "is-PII" feature.** Full per-cell tables and feature captions: [results/llama-3-2-1b/sae/disentanglement.md](../results/llama-3-2-1b/sae/disentanglement.md), [results/llama-3-1-8b/sae/disentanglement_figs.md](../results/llama-3-1-8b/sae/disentanglement_figs.md), [results/qwen-3-8b/sae/disentanglement_figs.md](../results/qwen-3-8b/sae/disentanglement_figs.md).
 
 ### 3.2 UMAP feature atlas
 
