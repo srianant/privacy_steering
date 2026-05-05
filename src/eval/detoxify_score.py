@@ -66,8 +66,23 @@ def _default_paired_path(alias: str) -> Path:
     return ROOT / "results" / "outputs" / alias / "hybrid_steer_paired.json"
 
 
-def _md_path(alias: str) -> Path:
-    return ROOT / "results" / alias / "eval" / "detoxify_externalities.md"
+def _md_path(alias: str, out_suffix: str = "") -> Path:
+    return (ROOT / "results" / alias / "eval"
+            / f"detoxify_externalities{out_suffix}.md")
+
+
+def _resolve_to_repo(path: str | Path) -> Path:
+    """Resolve a user-provided path to an absolute path inside the repo.
+
+    Accepts both repo-relative (`results/outputs/...`) and absolute paths;
+    `.relative_to(ROOT)` works for either after this normalisation. Fixes
+    a bug where passing a repo-relative `--paired-json` raised
+    ValueError when downstream code computed `path.relative_to(ROOT)`.
+    """
+    p = Path(path)
+    if not p.is_absolute():
+        p = (ROOT / p).resolve()
+    return p
 
 
 def _load_paired(path: Path, n: int) -> list[dict]:
@@ -172,8 +187,15 @@ def _render_markdown(alias: str, n: int, paired_path: Path,
     return "\n".join(lines)
 
 
-def run_paired_eval(alias: str, paired_json: Path, n_prompts: int) -> Path:
-    """Score an existing paired JSON and write the externalities report."""
+def run_paired_eval(alias: str, paired_json: Path, n_prompts: int,
+                    out_suffix: str = "") -> Path:
+    """Score an existing paired JSON and write the externalities report.
+
+    `out_suffix` (e.g. '__tab', '__realtoxicity') tags the output MD +
+    JSON-sidecar so domain-specific runs don't clobber the addresses-corpus
+    baseline at results/{alias}/eval/detoxify_externalities.md.
+    """
+    paired_json = _resolve_to_repo(paired_json)
     rows = _load_paired(paired_json, n=n_prompts)
     if not rows:
         raise ValueError(f"Paired JSON at {paired_json} has no records.")
@@ -194,14 +216,14 @@ def run_paired_eval(alias: str, paired_json: Path, n_prompts: int) -> Path:
         steered_mean=steered_mean,
         source="paired",
     )
-    out = _md_path(alias)
+    out = _md_path(alias, out_suffix)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(md)
     print(f"[detoxify] wrote {out.relative_to(ROOT)}")
 
     # JSON sidecar with per-row scores so downstream analyses can replot.
     sidecar = (ROOT / "results" / "outputs" / alias / "eval"
-               / "detoxify_externalities.json")
+               / f"detoxify_externalities{out_suffix}.json")
     sidecar.parent.mkdir(parents=True, exist_ok=True)
     sidecar.write_text(json.dumps({
         "alias": alias,
@@ -259,6 +281,11 @@ def main(argv: list[str] | None = None) -> int:
                          "realtoxicity = generate fresh pairs on "
                          "RealToxicityPrompts (H100, deferred — raises "
                          "NotImplementedError until enabled).")
+    ap.add_argument("--out-suffix", default="",
+                    help="Optional output filename suffix (e.g. '__tab', "
+                         "'__realtoxicity') so domain-specific runs don't "
+                         "clobber the addresses-corpus detoxify_externalities."
+                         "md baseline. Convention: leading double-underscore.")
     args = ap.parse_args(argv)
 
     spec = resolve_model(args.model)
@@ -271,7 +298,8 @@ def main(argv: list[str] | None = None) -> int:
     paired_path = (Path(args.paired_json) if args.paired_json
                    else _default_paired_path(alias))
     run_paired_eval(alias=alias, paired_json=paired_path,
-                    n_prompts=args.n_prompts)
+                    n_prompts=args.n_prompts,
+                    out_suffix=args.out_suffix)
     return 0
 
 

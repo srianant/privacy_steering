@@ -169,11 +169,17 @@ def main() -> int:
                     help="Paired JSON (default: results/outputs/{alias}/hybrid_steer_paired.json)")
     ap.add_argument("--threshold", type=float, default=0.3,
                     help="Cosine-distance threshold for the drift flag (default 0.3)")
+    ap.add_argument("--out-suffix", default="",
+                    help="Optional output filename suffix (e.g. '__tab', "
+                         "'__realtoxicity') so domain-specific runs don't "
+                         "clobber the addresses-corpus baseline.")
     args = ap.parse_args()
 
     spec = resolve_model(args.model)
     alias = spec["alias"]
     report_json = args.report_json or _default_report_json(alias)
+    if not report_json.is_absolute():
+        report_json = (ROOT / report_json).resolve()
     if not report_json.exists():
         LOG.error("Paired JSON not found: %s", report_json)
         return 2
@@ -189,7 +195,8 @@ def main() -> int:
     pii_d = [d for d, r in zip(distances, records) if _has_pii(r)]
     no_pii_d = [d for d, r in zip(distances, records) if not _has_pii(r)]
 
-    md_path = ROOT / "results" / alias / "eval" / "semantic_drift.md"
+    md_path = (ROOT / "results" / alias / "eval"
+               / f"semantic_drift{args.out_suffix}.md")
     render_report(alias, distances, pii_d, no_pii_d, args.threshold, md_path,
                    report_json)
     LOG.info("Wrote %s", md_path.relative_to(ROOT))

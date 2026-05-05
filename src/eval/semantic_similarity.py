@@ -150,11 +150,17 @@ def main() -> int:
                     help="Model alias from config/model.toml")
     ap.add_argument("--report-json", default=None, type=Path,
                     help="Paired JSON (default: results/outputs/{alias}/hybrid_steer_paired.json)")
+    ap.add_argument("--out-suffix", default="",
+                    help="Optional output filename suffix (e.g. '__tab', "
+                         "'__realtoxicity') so domain-specific runs don't "
+                         "clobber the addresses-corpus baseline.")
     args = ap.parse_args()
 
     spec = resolve_model(args.model)
     alias = spec["alias"]
     report_json = args.report_json or _default_report_json(alias)
+    if not report_json.is_absolute():
+        report_json = (ROOT / report_json).resolve()
     if not report_json.exists():
         LOG.error("Paired JSON not found: %s", report_json)
         return 2
@@ -172,7 +178,8 @@ def main() -> int:
     pii_sims = [s for s, r in zip(sims, records) if _has_pii(r)]
     no_pii_sims = [s for s, r in zip(sims, records) if not _has_pii(r)]
 
-    md_path = ROOT / "results" / alias / "eval" / "semantic_similarity.md"
+    md_path = (ROOT / "results" / alias / "eval"
+               / f"semantic_similarity{args.out_suffix}.md")
     render_report(alias, sims, pii_sims, no_pii_sims, md_path, report_json)
     LOG.info("Wrote %s", md_path.relative_to(ROOT))
     return 0

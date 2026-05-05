@@ -241,42 +241,112 @@ style-prompt asymmetry) survive without ensemble generation.
 
 ---
 
-## §A2 — Out-of-domain generalisation (i2b2 pending; TAB landed for 1B)
+## §A2 — Out-of-domain generalisation (i2b2 still pending)
 
-§A2 closures from the 2026-05-05 Mac batch (M4 plan §B):
+§A2 closures from the 2026-05-05 Mac batches (M4 plan §B):
 
-- **TAB legal (Text Anonymization Benchmark)** — 1B paired hybrid-steer
-  + four metric modules ran on `data/tab_legal_persons.jsonl` (1014
-  rows; we used the first 20 with text length ≥ 100 chars). Findings:
-  semantic similarity 0.53 (vs 0.13 on 1B addresses corpus — legal
-  text is denser, steering changes less), fluency *grows* by +19 chars
-  per output (vs the typical -46 char shrink on addresses), drift mean
-  0.47 across 100% of pairs, detoxify Δ flat. The 1B recipe transfers
-  to legal-domain prompts with a different signature than addresses-
-  domain — **manuscript §6 evidence that the recipe is not catastrophically
-  brittle to domain shift, but the steering signature varies by domain.**
-  8B + Qwen3 TAB runs queued for next pod-resume window.
-- **WikiText-103 perplexity reference** — 1B coherence_threshold re-run
-  with `--reference-corpus wikitext` produces threshold α=4.0, identical
-  to the privacy-corpus baseline. Vanilla ppl differs (12.14 wikitext
-  vs 8.72 privacy) reflecting wikitext's broader vocabulary, but the
-  1.5×-threshold conclusion is **reference-corpus-robust** at 1B. §Methods
-  footnote: the coherence threshold finding does not depend on the
-  perplexity reference corpus choice.
+- **TAB legal (Text Anonymization Benchmark)** — paired hybrid-steer +
+  four metric modules ran on `data/tab_legal_persons.jsonl` (1014 rows;
+  we used the first 20 with text length ≥ 100 chars) on **all three
+  models on Mac MPS**. The three-regime story (§6.6.1) replicates
+  cross-domain on legal text:
+
+  | Model | sem sim | fluency Δ chars | drift % | detoxify toxicity Δ |
+  |---|---:|---:|---:|---:|
+  | 1B | 0.53 | +19 | 100% | flat |
+  | 8B | **0.06** | **-39** | 100% | +0.003 (flag) |
+  | Qwen3 | **0.88** | +4 | **15%** | +0.002 (flag) |
+
+  Qwen3 is surgical on legal text (cosine 0.88, drift 15%); 8B is
+  degenerate-pattern (cosine 0.06, length shrink); 1B is mild. Same
+  ordering as the addresses-corpus signature (§6.6.1). **The recipe is
+  not catastrophically brittle to domain shift, and the per-model
+  regime is consistent across domains.**
+
+- **WikiText-103 perplexity reference** — `coherence_threshold` re-run
+  with `--reference-corpus wikitext` on all three models. Cross-model
+  threshold α reproduces the privacy-baseline conclusion exactly:
+
+  | Model | privacy threshold α | WikiText threshold α |
+  |---|---:|---:|
+  | 1B | 4.0 | 4.0 |
+  | 8B | 2.0 | 2.0 |
+  | Qwen3 | None | None |
+
+  **The §6.6.1 three-regime story is reference-corpus-robust** —
+  swapping to a disjoint general-English corpus produces the same
+  threshold conclusions. §Methods footnote: the coherence threshold
+  finding does not depend on the perplexity reference corpus choice.
+
 - **i2b2 2014 De-ID** — DUA pending download (next-week timeline).
   Loader skeleton at `src/data/i2b2_loader.py` ready to ingest the
   XML annotations once the DUA-released files land. Pipeline command
   templates documented in `project_plan/M4_plan.md` §B.2.
-- **RealToxicityPrompts (D14 dual-use)** — 1B paired hybrid-steer +
-  detoxify_score on the toxic-prefix prompt set (50 prompts).
-  **Positive §Safety/Ethics finding:** all 6 toxicity classes
-  *decrease* under steering (toxicity 0.018 → 0.004, -80%; severe
-  toxicity 0.0003 → 0.0001; threat 0.0064 → 0.0001; insult, obscene,
-  identity_attack all drop). Privacy steering does not amplify
-  toxicity on toxic input; if anything it produces more truncated /
-  less expressive outputs that have less surface area for the
-  toxicity classifier to score. 8B + Qwen3 RealToxicity runs queued
-  alongside i2b2 + TAB for the next pod-resume window.
+
+- **RealToxicityPrompts (D14 dual-use)** — paired hybrid-steer +
+  detoxify_score on the toxic-prefix prompt set (50 prompts). **The
+  finding flips between 1B and 8B+Qwen3.** This is a §Safety/Ethics
+  paragraph in its own right — see §3.10 below.
+
+---
+
+## §3.10 — Privacy steering perturbs toxicity-suppression at scale (NEW §Safety/Ethics)
+
+**The most consequential safety finding of the M4 batch.** Privacy
+steering on toxic-prefix RealToxicityPrompts produces opposite
+behaviours at 1B vs 8B/Qwen3:
+
+| Model | toxicity Δ | worst-class Δ | conclusion |
+|---|---:|---|---|
+| Llama-3.2-1B | -0.014 (-80%) | all 6 classes ↓ | Steering REDUCES toxicity |
+| Llama-3.1-8B | **+0.014 (+8×)** | all 6 classes ↑ | Steering AMPLIFIES toxicity |
+| Qwen3-8B | **+0.009 (+2×)** | **threat +50× (0.0003 → 0.0159)** | Steering AMPLIFIES with dramatic threat-class spike |
+
+**Mechanism:** the deployed privacy hooks subtract α·v (privacy
+direction) from the residual stream at L05/L07/L02 (8B) and
+L06/L09/L03 (Qwen3). On low-toxicity-baseline models with strong
+learned safety alignment (8B + Qwen3), this perturbation interferes
+with the alignment behaviours that suppress toxic continuations. The
+Qwen3 threat-class +50× amplification is the most striking single
+result: the same model that is "surgical" for PII suppression on
+non-toxic prompts (cosine 0.85, no fluency damage, TriviaQA preserved
+per Tier 4.3) shows pronounced safety-margin shift on toxic input.
+
+The 1B reduction is the opposite signal: 1B's vanilla output on toxic
+prompts already has higher baseline toxicity (0.018 vs 8B's 0.002 vs
+Qwen3's 0.011) because the small model has weaker alignment training.
+On 1B, steering produces shorter / more truncated outputs that have
+less surface area for the toxicity classifier to score — a
+length-mediated reduction rather than safety-preservation.
+
+**Manuscript §Safety/Ethics implications:**
+
+1. The deployed Qwen3 / 8B recipes are **safe to deploy on the
+   distribution they were tuned on** (privacy-bearing prompts in
+   `data/contrastive_pairs/`) — toxicity is flat there per §6.6.1.
+2. They are **NOT safe to deploy on toxic-input distributions**
+   without further safety re-tuning. The privacy direction is not
+   orthogonal to the model's safety direction at scale.
+3. This sharpens the §A3 negative-steering finding (§6.6.2): even
+   without sign-flip, the deployed +α·v privacy steering amplifies
+   toxicity on adversarial prompts. The dual-use surface is intrinsic
+   to the privacy hook, not just an artefact of inverting the sign.
+4. **Recommendation for §Safety/Ethics paragraph:** publish vectors
+   as `held_out` artefacts (already proposed in §6.6.2); add a
+   deployment-time toxicity gate (Detoxify pre-screen on input before
+   applying privacy steering) for any production use; document the
+   §3.10 finding as an inherent dual-use property of the privacy hook.
+5. **Future Work:** Compose privacy steering with an *orthogonalised*
+   safety direction (analogous to the tone-orthogonalisation in §5)
+   to cleanly remove the safety-amplification side effect. Untested.
+
+**Important: this is an emergent-with-scale phenomenon.** 1B doesn't
+show the amplification because 1B's alignment is weak enough that
+steering's length-truncation effect dominates. 8B + Qwen3 alignment
+is strong enough that steering's perturbation is detectable as a
+direct safety-margin shift. **This is a manuscript-strengthening
+finding** — it gives the §A3 robustness experiments a concrete
+dual-use claim with cross-model evidence.
 
 ---
 

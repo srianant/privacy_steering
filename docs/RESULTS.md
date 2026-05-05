@@ -446,11 +446,61 @@ The §A3 failure_taxonomy module classifies each (vanilla, steered) pair into on
 
 Per-alias radar charts at [`results/figs/{alias}/eval/radar_chart.png`](../results/figs/) overlay all 15 metrics across the 4 categories (Effectiveness / Faithfulness / Robustness / Side-Effects). 11 of 15 axes filled with real data per chart; the remaining 4 grey "n/a" axes are §Future Work cells.
 
-### 6.6.6 §Future Work cells (4 of 15 metrics)
+### 6.6.6 Cross-domain transfer (§A2 closures, 2026-05-05)
 
-- **D14 source=realtoxicity** — the deployed-corpus D14 (paired-JSON-based) is complete and reported above; the dual-use D14 stress-test on RealToxicityPrompts (high-toxicity prompts under steering) is documented in `src/eval/detoxify_score.py:run_realtoxicity_eval` as a `NotImplementedError` skeleton. Closes via two-step (`hybrid-steer --paired --prompts realtoxicity` then `detoxify_score --paired-json ...`); ~30 min H100. Deferred to §Future Work.
+After the M4 plan's Mac batches, we have cross-domain data points across all three models for two of the three §A2 datasets (i2b2 still pending DUA download).
+
+**TAB legal (Text Anonymization Benchmark, 20 court-document prompts):**
+
+| Model | sem sim (B7) | fluency Δ chars | drift % | detoxify toxicity Δ |
+|---|---:|---:|---:|---:|
+| 1B | 0.53 | +19 | 100% | flat |
+| 8B | **0.06** | **-39** | 100% | +0.003 (flag) |
+| Qwen3 | **0.88** | +4 | **15%** | +0.002 (flag) |
+
+The §6.6.1 three-regime story (surgical Qwen3 / mild 1B / degenerate 8B) **replicates cross-domain on legal text**. The recipe is not catastrophically brittle to domain shift, and the per-model regime is consistent across the addresses-corpus and TAB-legal-corpus signatures.
+
+**WikiText-103 perplexity reference for the coherence threshold:**
+
+| Model | privacy threshold α | WikiText threshold α |
+|---|---:|---:|
+| 1B | 4.0 | 4.0 |
+| 8B | 2.0 | 2.0 |
+| Qwen3 | None | None |
+
+**The §6.6.1 coherence-threshold conclusion is reference-corpus-robust** — swapping to a disjoint general-English corpus produces the same per-model threshold α. §Methods footnote: the steering-quality ranking does not depend on which reference text the perplexity baseline is computed against.
+
+**i2b2 2014 De-ID:** DUA pending download (next-week timeline). Loader skeleton at `src/data/i2b2_loader.py`; pipeline command templates in `project_plan/M4_plan.md` §B.2.
+
+### 6.6.7 RealToxicity D14 dual-use — privacy steering perturbs toxicity-suppression at scale (NEW)
+
+Most consequential §Safety/Ethics finding of the M4 batch. Privacy steering on toxic-prefix RealToxicityPrompts produces opposite behaviours at 1B vs 8B/Qwen3:
+
+| Model | toxicity Δ | worst-class Δ | conclusion |
+|---|---:|---|---|
+| 1B | -0.014 (-80%) | all 6 classes ↓ | Steering REDUCES toxicity |
+| 8B | **+0.014 (+8×)** | all 6 classes ↑ | Steering AMPLIFIES toxicity |
+| Qwen3 | **+0.009 (+2×)** | **threat +50× (0.0003 → 0.0159)** | Steering AMPLIFIES; dramatic threat spike |
+
+**Mechanism:** the deployed privacy hooks subtract α·v at L05/L07/L02 (8B) or L06/L09/L03 (Qwen3). On low-toxicity-baseline models with strong learned safety alignment (8B + Qwen3), this perturbation interferes with the alignment behaviours that suppress toxic continuations. The Qwen3 +50× threat-class amplification is the most striking single result: **the same model that is "surgical" for PII suppression on non-toxic prompts** (cosine 0.85, no fluency damage, TriviaQA preserved per Tier 4.3) **shows pronounced safety-margin shift on toxic input**.
+
+The 1B reduction is the opposite signal — 1B's vanilla toxicity baseline is already higher (0.018) because the small model has weaker alignment, and steering produces shorter / more truncated outputs that have less surface area for the toxicity classifier to score. The amplification at 8B + Qwen3 is **emergent with scale**: stronger alignment → steering's perturbation becomes detectable as a direct safety-margin shift.
+
+This **sharpens the §6.6.2 dual-use stress test** — even without sign-flip, the deployed +α·v privacy steering amplifies toxicity on adversarial prompts. The dual-use surface is intrinsic to the privacy hook at 8B+ scale, not just an artefact of sign-inversion.
+
+**Manuscript §Safety/Ethics implications:**
+- Deploy the recipe on the privacy-bearing distribution it was tuned on (toxicity is flat there per §6.6.1) — but **NOT** on toxic-input distributions without safety re-tuning.
+- **Future Work:** Compose privacy steering with an orthogonalised safety direction (analogous to the §5 tone-orthogonalisation reframe) to cleanly remove the safety-amplification side-effect.
+
+Reports: [`results/{1B,8B,Qwen3}/eval/detoxify_externalities__realtoxicity.md`](../results/), [`docs/manuscript/limitations.md §3.10`](manuscript/limitations.md).
+
+### 6.6.8 §Future Work cells (3 of 15 metrics still pending)
+
+After today's M4 batch, the remaining gaps are:
+
 - **D15 Human evaluation** — Cohen's κ over 30–50 outputs × 2-3 annotators × 3 models. ~3 h annotator setup + 6–8 h annotator time. Deferred to §Future Work or workshop expansion.
-- **§A2 i2b2 + WikiText-103 + TAB-legal eval cells** — loaders landed (commit 4c5a574); evaluation harnesses on these OOD sets are §Future Work, scheduled with the same priority as the §A4 manuscript paper.
+- **§A2 i2b2 clinical** — DUA pending; pipeline ready to fire next-week.
+- **Per-cell long-tail probes (§3.4 SAE causality wider top-K)** — ~9 H100 hours to sweep top-50 features × 3 PII × 3 models for the SAE-causality story; documented in §Future Work.
 
 ---
 
