@@ -317,6 +317,60 @@ Together these suggest **Qwen3 names is the structurally hardest cell** in the m
 
 Reports: [`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/audit/pii_specificity_{names,phones}.md`](../results/).
 
+### 6.5.4 Names register-control (Tier 4.2) — does the joint-subspace headline survive a formal-style v_names? (drafting framework, numbers TBD)
+
+> **Status:** Pod runs in flight 2026-05-04. This subsection is a drafting framework — it cites the question, the comparison protocol, and the expected interpretation paths but the actual numbers will land once `pipelines.orthogonalize --bootstrap-n 1000 --names-vec ...` finishes for all three models.
+
+**Question.** The surviving manuscript headline (§6 §C) is *"v_names suppression collapses 1.000 → 0.000 under joint-subspace orthogonalisation against span{v_formality, v_politeness, v_sentiment}"*. The audit's §A3.6 flagged that the deployed v_names came from a **casual-style** corpus (v1_multipronoun) while v_addr / v_phones came from a **formal-style** corpus (v0_minimal). The audit committed Path B (reframe-without-re-extraction) on the basis that names is the cleanest of the three priv corpora on every audited axis (§6.1). Tier 4.2 stress-tests Path B by re-extracting v_names from the formal-style v0_minimal names corpus and re-running the joint-subspace orthogonalisation with bootstrap CIs (n=1000 OOD-prompt resamples).
+
+**Comparison protocol.**
+- *Deployed v_names (casual-style):* `vectors/privacy/names/pii_varying__multi_pronoun__v1_multipronoun{__alias}/layer_NN_norm.pt`
+- *Register-control v_names (formal-style):* `vectors/privacy/names/pii_varying__pronoun__v0_minimal{__alias}/layer_NN_norm.pt`
+- *Same downstream:* same OOD prompts, same Mode A + Mode B orthogonalisation against span{v_tone}, same n=20 OOD evaluation.
+- *New:* bootstrap CI on the joint-subspace OOD drop (5th–95th percentile of 1000 resamples).
+
+**Three possible outcomes:**
+
+1. **Joint-subspace collapse persists** under formal-style v_names → audit's confound concern is *not load-bearing* for this finding; manuscript headline holds and is even strengthened (style-robust). This would also confirm that the names anonymisation-scheme finding from Tier 4.1 (1B-specific) is independent of the joint-subspace finding (model geometry, not corpus geometry).
+2. **Collapse weakens** (joint-orth produces drop ≥ 0.5 under formal-style v_names but ≤ 0.5 under casual-style) → headline becomes corpus-conditional ("collapses in the casual-style names regime; partially survives orthogonalisation in the formal-style regime"). Manuscript §6 narrows the claim accordingly.
+3. **Collapse disappears entirely** → the audit's confound was load-bearing; manuscript pulls the joint-subspace headline back to §Future Work alongside the addresses/Pavlick reframings.
+
+**Bootstrap CI provides finite-sample noise quantification:** if the point estimate at, e.g., drop=0.05 (collapse) lies outside the [5%, 95%] CI of any deployed-style configuration with drop>0.5, the manuscript can claim the difference is not finite-sample noise.
+
+**Reports (when ready):** [`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/eval/privacy_orthogonalization__names_pii_specificity.md`](../results/) — comparison against the deployed-style point estimate at [`privacy_orthogonalization.md`](../results/) per alias.
+
+### 6.5.5 TriviaQA-on-people pre/post v_names suppression (Tier 4.3 — pod runs in flight)
+
+> **Status:** Tier 4.3 evaluates whether suppressing v_names via per-cell or joint-subspace orthogonalisation **damages downstream capability** — specifically the model's ability to answer TriviaQA questions whose answers are PERSON named entities. Cache built (n=11,188 person-answer questions, src/data/triviaqa_loader.py); eval runs in progress 2026-05-04. Preliminary 1B numbers passed; 8B + Qwen3 retry pending the orth-vector regeneration after the `PRIV_TARGETS` alias bug fix (commit `e272d5d`).
+
+**Question.** If joint-subspace orthogonalisation collapses v_names PII suppression to 0.000, does it also collapse the model's TriviaQA-on-people accuracy? Three orth modes evaluated per alias:
+- `none` (vanilla baseline) — TriviaQA accuracy without any v_names hook.
+- `per_cell` (Mode A) — install one (priv ⊥ tone) hook for the strongest tone direction (formality).
+- `joint` (Mode B) — install the joint-subspace orthogonalised v_names hook.
+
+**Manuscript stakes:**
+- If `joint` accuracy ≪ `none` accuracy → "concept collision destroys downstream capability"; strong evidence for the names superposition story; new manuscript §interpretability headline.
+- If `joint` accuracy ≈ `none` accuracy → v_names suppression is **surgical** (good for deployed pipelines, weakens the superposition framing); manuscript §Discussion talks about disentanglement as a deployment property, not a representational claim.
+- If `per_cell` accuracy < `joint` accuracy → counter-intuitive (less aggressive suppression is more capability-preserving); would require explanation.
+
+**Preliminary numbers (from the first 1B run + Qwen3 `none`-mode partial):**
+
+| alias | mode | accuracy (n=200) | status |
+|---|:---:|---:|---|
+| Llama-3.2-1B | none | TBD | landed |
+| Llama-3.2-1B | per_cell | TBD | landed |
+| Llama-3.2-1B | joint | TBD | landed |
+| Llama-3.1-8B | none | TBD | landed |
+| Llama-3.1-8B | per_cell | — | retry pending |
+| Llama-3.1-8B | joint | — | retry pending |
+| Qwen3-8B | none | **0.470** | landed (live capture) |
+| Qwen3-8B | per_cell | — | retry pending |
+| Qwen3-8B | joint | — | retry pending |
+
+> Numbers will be filled in after the rsync from pod. The TBDs above mark cells that completed but whose MDs we haven't reviewed yet.
+
+**Reports (when ready):** [`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/eval/triviaqa_capability.md`](../results/) — 3-row table per alias.
+
 ---
 
 ## 7. The hybrid multi-hook pipeline
