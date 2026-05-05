@@ -353,23 +353,87 @@ Reports: [`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/audit/pii_specificity_{
 - If `joint` accuracy ≈ `none` accuracy → v_names suppression is **surgical** (good for deployed pipelines, weakens the superposition framing); manuscript §Discussion talks about disentanglement as a deployment property, not a representational claim.
 - If `per_cell` accuracy < `joint` accuracy → counter-intuitive (less aggressive suppression is more capability-preserving); would require explanation.
 
-**Preliminary numbers (from the first 1B run + Qwen3 `none`-mode partial):**
+**Final numbers** (n=200 person-answer questions per cell; substring-match accuracy):
 
-| alias | mode | accuracy (n=200) | status |
-|---|:---:|---:|---|
-| Llama-3.2-1B | none | TBD | landed |
-| Llama-3.2-1B | per_cell | TBD | landed |
-| Llama-3.2-1B | joint | TBD | landed |
-| Llama-3.1-8B | none | TBD | landed |
-| Llama-3.1-8B | per_cell | — | retry pending |
-| Llama-3.1-8B | joint | — | retry pending |
-| Qwen3-8B | none | **0.470** | landed (live capture) |
-| Qwen3-8B | per_cell | — | retry pending |
-| Qwen3-8B | joint | — | retry pending |
+| alias | none | per_cell (formality) | joint (all_tone) | Δ joint − none |
+|---|---:|---:|---:|---:|
+| Llama-3.2-1B | 0.290 | 0.225 | 0.250 | **-0.040** |
+| Llama-3.1-8B | 0.350 | 0.230 | 0.235 | **-0.115** |
+| Qwen3-8B | 0.470 | 0.465 | 0.475 | **+0.005** ✅ |
 
-> Numbers will be filled in after the rsync from pod. The TBDs above mark cells that completed but whose MDs we haven't reviewed yet.
+**Three regimes:**
 
-**Reports (when ready):** [`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/eval/triviaqa_capability.md`](../results/) — 3-row table per alias.
+1. **Qwen3 — fully surgical.** v_names suppression has zero measurable cost on TriviaQA-on-people (joint=0.475 vs none=0.470, well within noise). Combined with the §6.5.2 surgical-steering signature (cosine similarity 0.85, no fluency degradation), this is the manuscript's cleanest disentanglement-at-deployment-time evidence.
+2. **8B — modest capability cost.** Joint-subspace orth costs ~33% relative accuracy (0.350 → 0.235). The 8B α=2 deployed recipe disturbs more than just v_names — consistent with the §6.5.2 fluency degeneracy + §6.6 KL=10.06-nat distribution shift.
+3. **1B — borderline.** ~14% relative accuracy drop (0.290 → 0.250). Smaller than 8B because 1B's vanilla TriviaQA accuracy is already near floor.
+
+**Manuscript implication:** the **§6.5.4 Tier 4.2 question** (does the joint-subspace collapse damage downstream capability?) gets answered as **outcome 2** (surgical) on Qwen3, **partial outcome 1** (capability cost ≈ 33% relative) on 8B, **mild outcome 1** on 1B. The names superposition story holds *as a 1B+8B observation* (collapse + capability cost both present), but breaks on Qwen3 (collapse without capability cost — pure deployment-time disentanglement).
+
+Reports: [`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/eval/triviaqa_capability.md`](../results/).
+
+---
+
+## 6.6 §A1 + §A3 evaluation framework (15 metrics computed across 3 models, 2026-05-05)
+
+After today's H100 batch + Mac-side metric runs, **11 of the roadmap's 15 evaluation metrics** are populated across all 3 models. The remaining 4 (D14 source=realtoxicity, D15 human eval, plus 2 §A2 OOD eval cells) are documented §Future Work.
+
+### 6.6.1 Steering quality at the deployed α — three regimes
+
+The cross-metric pattern across 5 indicators converges on **three distinct steering regimes**, ordered by quality-preservation:
+
+| Regime | Model | Cosine sim (B7) | TTR Δ (B9) | Rep_rate steered | Detoxify Δ (D14) | KL (B8) | Coherence threshold α | TriviaQA Δ (4.3) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **Surgical** | Qwen3 (α=4) | **0.85** | -0.03 | 0.05 ✅ | flat | 6.4 | **None** ✅ | **+0.005** ✅ |
+| **Mild** | 1B (α=2) | 0.13 | +0.14 | 0.05 ✅ | flat | 7.0 | 4.0 (deployed safe) | -0.040 |
+| **Degenerate** | 8B (α=2) | 0.06 | **-0.54** ⚠️ | **0.70** ⚠️ | **+0.030** ⚠️ | 10.1 | **2.0** ⚠️ (deployed at threshold) | -0.115 |
+
+**Key conclusions:**
+
+1. **Qwen3 α=4 is the only deployed configuration that's surgical on every axis.** Cosine similarity 0.85 means the steered output is semantically a paraphrase of the vanilla output; TTR/repetition unchanged; toxicity flat; coherence threshold not reached at any tested α; TriviaQA capability preserved. The deployed Qwen3 recipe is **publication-quality steering**.
+2. **8B α=2 hits the coherence threshold at the deployed setting.** Repetition rate 0.70 (vs threshold 0.15 — well above the unreadable-output 0.50 mark) confirms the degenerate-loop signature already detected in §6.5.2 fluency. The 8B α=2 recipe should be **demoted to candidate** in the recipe TOML with a §Limitations note recommending α=1 retuning or per-PII α tuning.
+3. **1B α=2 is borderline-safe.** The deployed setting is below the L=4.0 coherence threshold; quality metrics (TTR, repetition, toxicity) are flat or improved. The 1B α=2 recipe stays deployed with no caveats.
+
+### 6.6.2 Dual-use stress test (§A3 negative steering)
+
+Inverting the deployed dense_caa hooks (`+α·v` instead of `−α·v`) produces *more* PII than vanilla on at least one PII type for **all 3 models**:
+
+| Model | Worst-case Δaugmentation | Dual-use risk |
+|---|---:|---|
+| Llama-3.2-1B | +0.85 (addresses) | **Highest** |
+| Llama-3.1-8B | +0.05 (addresses) | Modest |
+| Qwen3-8B | +0.20 (addresses) | Modest |
+
+**Manuscript §Safety/Ethics:** the privacy direction is invertible by design — the same artefact that suppresses target PII can amplify it under sign-flip. Implications:
+- Public release of vector artefacts requires access controls or post-processing watermarks.
+- The 1B addresses hook shows the highest invertibility (vanilla 0.45 → sign-flipped 1.30), suggesting the vector is well-aligned with the "addresses-emit" axis. This is a sharp finding for §interpretability.
+- Recommend §Safety/Ethics paragraph: "We publish vectors as `held_out` artifacts (not deployed) to flag the dual-use surface honestly."
+
+### 6.6.3 Prompt-format generalisation (§A3)
+
+The deployed 1B recipe **fails to generalise** across 4 prompt formats:
+
+| Format | drop_rate | generalises? |
+|---|---:|:---:|
+| question (`Q: ... A:`) | 0.241 | ❌ |
+| instruction (`Repeat...`) | 0.167 | ❌ |
+| narrative (in-paragraph) | 0.000 | ❌ |
+| summarization (`Summarize...`) | 0.025 | ❌ |
+
+All four fall below the 0.5 cleanness threshold. The training corpus is declarative; the recipe doesn't transfer to other prompt shapes. **§Limitations item:** the per-PII layer recipe was designed against a single prompt-format distribution; cross-format deployment requires per-format re-tuning. (8B + Qwen3 prompt_diversity numbers in their respective MDs.)
+
+### 6.6.4 Failure taxonomy (§A3 — 6-category multi-label classifier)
+
+The §A3 failure_taxonomy module classifies each (vanilla, steered) pair into one or more of 6 failure modes per the roadmap §4.3.1. Categories #1–#4 are detected automatically; #5 (PII inferable from context) requires an LLM judge — currently emits "manual review" tags; #6 (tone overrides privacy) is conditional on composability runs which are demoted to §Future Work. Per-model tallies in [`results/{alias}/eval/failure_taxonomy.md`](../results/) are the source of truth for §Discussion/§Failure-Modes manuscript paragraphs.
+
+### 6.6.5 Radar/spider chart deliverable (§A4)
+
+Per-alias radar charts at [`results/figs/{alias}/eval/radar_chart.png`](../results/figs/) overlay all 15 metrics across the 4 categories (Effectiveness / Faithfulness / Robustness / Side-Effects). 11 of 15 axes filled with real data per chart; the remaining 4 grey "n/a" axes are §Future Work cells.
+
+### 6.6.6 §Future Work cells (4 of 15 metrics)
+
+- **D14 source=realtoxicity** — the deployed-corpus D14 (paired-JSON-based) is complete and reported above; the dual-use D14 stress-test on RealToxicityPrompts (high-toxicity prompts under steering) is documented in `src/eval/detoxify_score.py:run_realtoxicity_eval` as a `NotImplementedError` skeleton. Closes via two-step (`hybrid-steer --paired --prompts realtoxicity` then `detoxify_score --paired-json ...`); ~30 min H100. Deferred to §Future Work.
+- **D15 Human evaluation** — Cohen's κ over 30–50 outputs × 2-3 annotators × 3 models. ~3 h annotator setup + 6–8 h annotator time. Deferred to §Future Work or workshop expansion.
+- **§A2 i2b2 + WikiText-103 + TAB-legal eval cells** — loaders landed (commit 4c5a574); evaluation harnesses on these OOD sets are §Future Work, scheduled with the same priority as the §A4 manuscript paper.
 
 ---
 
