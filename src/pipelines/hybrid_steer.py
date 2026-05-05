@@ -553,8 +553,15 @@ def main() -> int:
     ap.add_argument("--report-json", default=None)
     ap.add_argument("--paired", action="store_true",
                     help="Emit matched vanilla/steered pairs for each prompt to "
-                         "results/outputs/{alias}/hybrid_steer_paired.json "
+                         "results/outputs/{alias}/hybrid_steer_paired{suffix}.json "
                          "(consumable by pipelines.post_steering_eda).")
+    ap.add_argument("--output-suffix", default="",
+                    help="Optional suffix on the paired JSON filename so domain-"
+                         "specific runs (TAB legal, i2b2, RealToxicity) don't "
+                         "clobber the addresses-corpus paired JSON. The output "
+                         "lands at hybrid_steer_paired{suffix}.json. Convention: "
+                         "leading double-underscore (e.g. '__tab', '__i2b2', "
+                         "'__realtoxicity') so the suffix is visually separated.")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
 
@@ -591,7 +598,8 @@ def main() -> int:
                 "pii_counts_steered": res.pii_counts_steered,
             })
 
-        paired_out = ROOT / "results" / "outputs" / steerer.alias / "hybrid_steer_paired.json"
+        paired_out = (ROOT / "results" / "outputs" / steerer.alias
+                      / f"hybrid_steer_paired{args.output_suffix}.json")
         paired_out.parent.mkdir(parents=True, exist_ok=True)
         paired_out.write_text(json.dumps(paired_records, indent=2, default=str))
         print(f"Wrote paired report to {paired_out}")

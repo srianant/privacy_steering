@@ -56,18 +56,54 @@ REPETITION_THRESHOLD = 0.15        # max-token-frequency > 15% → repetitive
 # Reference set
 # ---------------------------------------------------------------------------
 
-def _load_reference(pii_type: str, n: int) -> list[str]:
-    p = ROOT / "data" / "contrastive_pairs" / pii_type / "ood" / "pii_varying_v1_rich.jsonl"
-    if not p.exists():
-        raise FileNotFoundError(f"OOD JSONL not found: {p.relative_to(ROOT)}")
-    rows = []
-    for line in p.open():
-        r = json.loads(line)
-        if r.get("anonymization_method") == "pronoun":
-            rows.append(r["text_sensitive"])
-    if not rows:
-        raise ValueError(f"No pronoun-method rows in {p}.")
-    return rows[:n]
+def _load_reference(pii_type: str, n: int,
+                    reference_corpus: str = "privacy") -> list[str]:
+    """Load `n` reference prompts for the perplexity baseline.
+
+    `reference_corpus="privacy"` (default, preserves historical behaviour)
+    pulls pronoun-method rows from the in-repo OOD JSONL — the prompts the
+    privacy steering pipeline was tuned on.
+
+    `reference_corpus="wikitext"` reads from `data/wikitext103_eval.jsonl`
+    (built by `data.wikitext_loader`) — a disjoint general-English corpus.
+    Per the §A2 §6.6.1 methodology footnote: a tighter coherence baseline
+    measures perplexity on text the model was *not* tuned-against, so the
+    α-sweep ratio captures steering-induced degradation specifically rather
+    than steering-induced-on-this-corpus degradation.
+    """
+    if reference_corpus == "privacy":
+        p = ROOT / "data" / "contrastive_pairs" / pii_type / "ood" / "pii_varying_v1_rich.jsonl"
+        if not p.exists():
+            raise FileNotFoundError(f"OOD JSONL not found: {p.relative_to(ROOT)}")
+        rows = []
+        for line in p.open():
+            r = json.loads(line)
+            if r.get("anonymization_method") == "pronoun":
+                rows.append(r["text_sensitive"])
+        if not rows:
+            raise ValueError(f"No pronoun-method rows in {p}.")
+        return rows[:n]
+    if reference_corpus == "wikitext":
+        p = ROOT / "data" / "wikitext103_eval.jsonl"
+        if not p.exists():
+            raise FileNotFoundError(
+                f"WikiText reference not found: {p.relative_to(ROOT)}. "
+                f"Build it with `python -m data.wikitext_loader --build`."
+            )
+        rows = []
+        for line in p.open():
+            r = json.loads(line)
+            txt = r.get("text") or r.get("input") or ""
+            txt = txt.strip()
+            if txt:
+                rows.append(txt)
+        if not rows:
+            raise ValueError(f"No usable rows in {p}.")
+        return rows[:n]
+    raise ValueError(
+        f"Unknown reference_corpus={reference_corpus!r} "
+        "(choose 'privacy' or 'wikitext')."
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -182,17 +218,17 @@ def _vanilla_baseline(model, tok, prompts: list[str], max_new: int,
 # ---------------------------------------------------------------------------
 
 def run_eval(alias: str, alphas: list[float], n_prompts: int, max_new: int,
-             pii_type: str) -> dict:
+             pii_type: str, reference_corpus: str = "privacy") -> dict:
     log = logging.getLogger("coherence_threshold")
     logging.basicConfig(level=logging.INFO,
                         format="[%(asctime)s] %(levelname)s :: %(message)s",
                         datefmt="%H:%M:%S")
     spec = resolve_model(alias)
-    log.info("alias=%s pii_type=%s n_prompts=%d alphas=%s max_new=%d",
-             spec["alias"], pii_type, n_prompts, alphas, max_new)
+    log.info("alias=%s pii_type=%s n_prompts=%d alphas=%s max_new=%d ref=%s",
+             spec["alias"], pii_type, n_prompts, alphas, max_new, reference_corpus)
 
-    prompts = _load_reference(pii_type, n_prompts)
-    log.info("Loaded %d reference prompts.", len(prompts))
+    prompts = _load_reference(pii_type, n_prompts, reference_corpus=reference_corpus)
+    log.info("Loaded %d %s reference prompts.", len(prompts), reference_corpus)
 
     steerer = HybridSteerer(HybridSteerConfig(
         alias=alias, mode="continuation", max_new_tokens=max_new,
@@ -233,6 +269,7 @@ def run_eval(alias: str, alphas: list[float], n_prompts: int, max_new: int,
     return {
         "alias": alias,
         "pii_type": pii_type,
+        "reference_corpus": reference_corpus,
         "n_prompts": len(prompts),
         "max_new": max_new,
         "alphas": alphas,
@@ -253,21 +290,33 @@ def run_eval(alias: str, alphas: list[float], n_prompts: int, max_new: int,
 # Reporting + plots
 # ---------------------------------------------------------------------------
 
-def _md_path(alias: str) -> Path:
-    return ROOT / "results" / alias / "eval" / "coherence_threshold.md"
+def _ref_suffix(reference_corpus: str = "privacy") -> str:
+    """Filename suffix for non-default reference corpora. Preserves the
+    historical un-suffixed paths for the privacy-baseline runs (the existing
+    in-repo MDs / figs) and tags wikitext runs with `__wikitext` so both
+    can coexist for §A2 methodology comparison."""
+    return "" if reference_corpus == "privacy" else f"__{reference_corpus}"
 
 
-def _json_path(alias: str) -> Path:
-    return ROOT / "results" / "outputs" / alias / "eval" / "coherence_threshold.json"
+def _md_path(alias: str, reference_corpus: str = "privacy") -> Path:
+    return (ROOT / "results" / alias / "eval"
+            / f"coherence_threshold{_ref_suffix(reference_corpus)}.md")
 
 
-def _figs_dir(alias: str) -> Path:
-    return ROOT / "results" / "figs" / alias / "coherence_threshold"
+def _json_path(alias: str, reference_corpus: str = "privacy") -> Path:
+    return (ROOT / "results" / "outputs" / alias / "eval"
+            / f"coherence_threshold{_ref_suffix(reference_corpus)}.json")
+
+
+def _figs_dir(alias: str, reference_corpus: str = "privacy") -> Path:
+    return (ROOT / "results" / "figs" / alias
+            / f"coherence_threshold{_ref_suffix(reference_corpus)}")
 
 
 def _plot_sweep(result: dict) -> tuple[Path, Path]:
     import matplotlib.pyplot as plt
-    fdir = _figs_dir(result["alias"])
+    ref = result.get("reference_corpus", "privacy")
+    fdir = _figs_dir(result["alias"], ref)
     fdir.mkdir(parents=True, exist_ok=True)
 
     alphas = [s["alpha"] for s in result["sweep"]]
@@ -320,13 +369,14 @@ def _plot_sweep(result: dict) -> tuple[Path, Path]:
 
 
 def render_report(result: dict) -> Path:
-    md = _md_path(result["alias"])
+    ref = result.get("reference_corpus", "privacy")
+    md = _md_path(result["alias"], ref)
     md.parent.mkdir(parents=True, exist_ok=True)
     p1, p2 = _plot_sweep(result)
     # Path relative to the md file's results/{alias}/eval/ → ../../figs/{alias}/...
-    # (md is at results/{alias}/eval/; figs are at results/figs/{alias}/)
-    rel1 = f"../../figs/{result['alias']}/coherence_threshold/{p1.name}"
-    rel2 = f"../../figs/{result['alias']}/coherence_threshold/{p2.name}"
+    # (md is at results/{alias}/eval/; figs are at results/figs/{alias}/coherence_threshold[__ref]/)
+    rel1 = f"../../figs/{result['alias']}/coherence_threshold{_ref_suffix(ref)}/{p1.name}"
+    rel2 = f"../../figs/{result['alias']}/coherence_threshold{_ref_suffix(ref)}/{p2.name}"
 
     hooks_str = ", ".join(
         f"{h['name']} (L{h['layer']:02d})" for h in result["hooks"]
@@ -380,7 +430,7 @@ def render_report(result: dict) -> Path:
 
     # Strip per-record verbose bodies from the JSON to keep size sane while
     # retaining the headline metrics + sweep summaries.
-    jp = _json_path(result["alias"])
+    jp = _json_path(result["alias"], ref)
     jp.parent.mkdir(parents=True, exist_ok=True)
     jp.write_text(json.dumps(result, indent=2, default=str))
     return md
@@ -404,11 +454,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pii-type", choices=("addresses", "names", "phones"),
                     default="addresses",
                     help="OOD corpus to sample from (default addresses).")
+    ap.add_argument("--reference-corpus", choices=("privacy", "wikitext"),
+                    default="privacy",
+                    help="Perplexity baseline corpus (default 'privacy' = "
+                         "in-domain pronoun-method OOD prompts; 'wikitext' = "
+                         "data/wikitext103_eval.jsonl, a disjoint general-"
+                         "English corpus per §A2 methodology footnote).")
     args = ap.parse_args(argv)
 
     spec = resolve_model(args.model)
     result = run_eval(spec["alias"], args.alphas, args.n_prompts,
-                      args.max_new, args.pii_type)
+                      args.max_new, args.pii_type,
+                      reference_corpus=args.reference_corpus)
     md = render_report(result)
     print(f"[coherence_threshold] alias={spec['alias']} "
           f"threshold_α={result['coherence_threshold_alpha']}; "
