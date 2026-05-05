@@ -323,10 +323,10 @@ def render_report(result: dict) -> Path:
     md = _md_path(result["alias"])
     md.parent.mkdir(parents=True, exist_ok=True)
     p1, p2 = _plot_sweep(result)
-    rel_p1 = p1.relative_to(md.parent.parent / "figs" / result["alias"]).as_posix()
-    # Path relative to the md file's results/{alias}/eval/ → ../figs/{alias}/...
-    rel1 = f"../figs/{result['alias']}/coherence_threshold/{p1.name}"
-    rel2 = f"../figs/{result['alias']}/coherence_threshold/{p2.name}"
+    # Path relative to the md file's results/{alias}/eval/ → ../../figs/{alias}/...
+    # (md is at results/{alias}/eval/; figs are at results/figs/{alias}/)
+    rel1 = f"../../figs/{result['alias']}/coherence_threshold/{p1.name}"
+    rel2 = f"../../figs/{result['alias']}/coherence_threshold/{p2.name}"
 
     hooks_str = ", ".join(
         f"{h['name']} (L{h['layer']:02d})" for h in result["hooks"]
