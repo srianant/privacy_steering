@@ -2,20 +2,20 @@
 `core.hooks.steered_generate`.
 
 This is the *thin* counterpart to `pipelines.hybrid_steer`. Where
-hybrid_steer composes a recipe-defined set of hooks at multiple layers,
+hybrid_steer composes a profile-defined set of hooks at multiple layers,
 this loads **one** vector and runs **one** hook on **one** layer for a
 prompt (or a JSONL of prompts).
 
 Use cases:
 - Ad-hoc check that a freshly-extracted v_addr produces the expected
   drop on a held-out prompt.
-- Pre-deployment smoke before promoting a recipe-TOML hook from
+- Pre-deployment smoke before promoting a profile-TOML hook from
   candidate → deployed.
 - Sanity checks during layer-sweep development.
 
 Anything beyond a single hook lives in `pipelines.hybrid_steer` (which
-already supports `recipe_status = candidate` for one-off recipes — see
-`config/recipes/qwen-3-8b.toml` for the placeholder pattern).
+already supports `profile_status = candidate` for one-off profiles — see
+`config/profiles/qwen-3-8b.toml` for the placeholder pattern).
 
 Usage:
     steer --model llama-3-2-1b \\

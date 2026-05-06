@@ -208,15 +208,15 @@ except Exception as e:
       layer-sweep --model "$alias" --pii-types phones
   fi
 
-  # P1 — vector_quality_check per-pii-config (depends on the per-model recipe TOML
-  # being filled in from CP4 results; warn if the recipe has only `untested`
+  # P1 — vector_quality_check per-pii-config (depends on the per-model profile TOML
+  # being filled in from CP4 results; warn if the steering profile has only `untested`
   # hooks).
   local vqc_md="results/vector_quality_check__${alias}__per-pii-config.md"
   if gate "$vqc_md"; then
     run "P1 [$alias] vector-quality-check --mode per-pii-config" \
       "logs/vqc_${alias}_per_pii_config.log" \
       vector-quality-check --model "$alias" --mode per-pii-config || \
-      echo "(non-fatal) per-pii-config needs config/recipes/${alias}.toml with cleanness-passing hooks; verify CP4a outcome before retrying"
+      echo "(non-fatal) per-pii-config needs config/profiles/${alias}.toml with cleanness-passing hooks; verify CP4a outcome before retrying"
   fi
 }
 
@@ -236,9 +236,9 @@ echo "All done. Total wall-time: $(( (END_TS - START_TS) / 60 )) min"
 echo "========================================================================"
 echo "Next steps (manual):"
 echo "  1. Inspect results/layer_sweep__{alias}{,__phones}.md per alias."
-echo "  2. Update config/recipes/{alias}.toml with cleanness-passing hooks."
+echo "  2. Update config/profiles/{alias}.toml with cleanness-passing hooks."
 echo "  3. Re-run 'vector-quality-check --model {alias} --mode per-pii-config'"
-echo "     (was tagged non-fatal above pending the recipe lock-in)."
+echo "     (was tagged non-fatal above pending the steering-profile lock-in)."
 echo "  4. Run 'tone-alpha-sweep --model qwen-3-8b' (then llama-3-1-8b if Qwen passes)."
 echo "  5. Run 'audit.pii_specificity --model {alias}' for corpus-style robustness."
 echo "  6. Run sae.probe / sae.umap_atlas per model (see M3_plan.md M.5–M.6)."

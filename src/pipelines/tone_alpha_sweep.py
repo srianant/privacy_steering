@@ -7,7 +7,7 @@ repetition-rate guard from M2_tone_tuning_plan.md.
 The existing tone vectors are kept (no re-extraction; that path was cancelled
 when Pavlick was shown to be structurally length-bimodal per audit P0.5-1).
 The criteria commit does not gate this experiment — it's a follow-up to a
-known-weak result (max judge shift = 0.47 in recipe lockin tone_steering_eval.md).
+known-weak result (max judge shift = 0.47 in profile lockin tone_steering_eval.md).
 
 Decision logic (per main_track_plan.md Phase 1.2):
   Judge shift ≥ 1.0 with PII = 0 and repetition-rate < 0.15 for ≥1 tone dim
@@ -312,7 +312,7 @@ def render_report(results: dict, fig_path: Path) -> None:
         lines.append(
             f"**PASS — composability claim is defensible.** Clean (judge shift ≥{JUDGE_SHIFT_MIN}, "
             f"PII=0, rep-rate<{REP_RATE_MAX}) at ≥1 tone dim: **{', '.join(clean_dims)}**. "
-            f"Recipe: use the (direction, α) pair from the table above for each clean dim. "
+            f"Use the (direction, α) pair from the table above for each clean dim. "
             f"Phase 4.x manuscript composability claim retained, scoped to the dim(s) that passed."
         )
     else:

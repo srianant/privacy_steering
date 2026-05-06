@@ -1,4 +1,4 @@
-"""§A1 Coherence Degradation — α-sweep finding the breaking point of the deployed recipe.
+"""§A1 Coherence Degradation — α-sweep finding the breaking point of the deployed steering profile.
 
 For α ∈ {0.5, 1.0, 2.0, 4.0, 8.0} (configurable), run the deployed hybrid
 steering and measure two coherence proxies on a held-out OOD reference set:
@@ -143,7 +143,7 @@ def _run_alpha(steerer: HybridSteerer, prompts: list[str], alpha: float,
     """Run hybrid steering at `alpha` over `prompts`, scoring each output.
 
     Note: HybridSteerer's per-hook α (e.g. Qwen3 names α=4) is NOT overridden
-    by `cfg.alpha` if the recipe's [[hooks]] entry sets `alpha=...`. So this
+    by `cfg.alpha` if the steering profile's [[hooks]] entry sets `alpha=...`. So this
     sweep effectively varies the *global* α for hooks that don't set their
     own. Recorded in the report so the user knows what's being swept.
     """
@@ -385,7 +385,7 @@ def render_report(result: dict) -> Path:
     lines = [
         f"# Coherence threshold α-sweep — {result['alias']}",
         "",
-        "§A1 Coherence Degradation: smallest α at which the deployed hybrid recipe "
+        "§A1 Coherence Degradation: smallest α at which the deployed hybrid steering profile "
         f"breaks coherence. Threshold = perplexity > {PERPLEXITY_THRESHOLD_RATIO}× vanilla "
         f"OR mean repetition rate > {REPETITION_THRESHOLD}.",
         "",
@@ -393,7 +393,7 @@ def render_report(result: dict) -> Path:
         f"- PII type sampled: `{result['pii_type']}`",
         f"- Reference prompts: {result['n_prompts']} text_sensitive (pronoun-method)",
         f"- α grid: {result['alphas']}",
-        f"- Hooks (recipe): {hooks_str}",
+        f"- Hooks (profile): {hooks_str}",
         "",
         "## Headline",
         "",

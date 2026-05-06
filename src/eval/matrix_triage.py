@@ -194,7 +194,7 @@ def render_md(rows: list[dict]) -> str:
         "Take the **top in_band_clean cell per PII type** (or top out_of_band_clean if no "
         "in_band_clean exists). This gives the smallest set of (method, variant, "
         "disentanglement) configurations that demonstrably steer cleanly on 1B; running "
-        "those on 8B and Qwen3 tests *transfer of the locked recipe*, not a fresh search.",
+        "those on 8B and Qwen3 tests *transfer of the locked steering profile*, not a fresh search.",
         "",
     ]
 

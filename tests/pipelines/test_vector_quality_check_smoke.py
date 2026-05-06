@@ -2,7 +2,7 @@
 
 Exercises model-free helpers in `pipelines.vector_quality_check`:
 - module imports
-- PER_PII_CONFIG / UNIFORM_CONFIG recipe shape
+- PER_PII_CONFIG / UNIFORM_CONFIG cell shape
 - _short_v / _full_run_tag tag generation
 - AI4PRIVACY_LABEL_MAP completeness
 - compute_cos_matrix pair-label structure (no I/O — empty FileNotFound branch)
@@ -19,21 +19,21 @@ def test_module_imports():
 
     # Public surface that the rest of the tests poke at.
     for name in ("compute_full_one_variant", "compute_cos_matrix",
-                 "compute_recipe_cell", "compute_recipe_ood_drop",
+                 "compute_pii_cell", "compute_pii_cell_ood_drop",
                  "render_full_report", "render_per_pii_config_report",
                  "PER_PII_CONFIG", "UNIFORM_CONFIG", "VARIANTS_DEFAULT",
                  "PII_TYPES_DEFAULT"):
         assert hasattr(vqc, name), f"vqc missing public symbol {name}"
 
 
-def test_recipe_shape():
+def test_per_pii_cell_shape():
     from pipelines.vector_quality_check import UNIFORM_CONFIG, PER_PII_CONFIG
 
     assert set(UNIFORM_CONFIG) == {"names", "addresses", "phones"}
     assert set(PER_PII_CONFIG) == {"names", "addresses", "phones"}
-    for pii_type, recipe in PER_PII_CONFIG.items():
+    for pii_type, cell in PER_PII_CONFIG.items():
         for required in ("variant", "method", "layer"):
-            assert required in recipe, f"M3 {pii_type} missing {required}"
+            assert required in cell, f"per-PII {pii_type} missing {required}"
 
 
 def test_per_pii_config_layers_match_lock():
@@ -141,10 +141,10 @@ def test_load_per_pii_config_default_matches_locked_constants():
     assert out["phones"]["layer"] == 14
 
 
-def test_load_per_pii_config_non_default_reads_recipe_toml():
+def test_load_per_pii_config_non_default_reads_profile_toml():
     """Non-default aliases load their dense_caa hooks from
-    config/recipes/{alias}.toml. Qwen3-8B recipe upgraded 2026-05-03
-    after the names α=4 layer-rediscovery sweep:
+    config/profiles/{alias}.toml. Qwen3-8B steering profile upgraded
+    2026-05-03 after the names α=4 layer-rediscovery sweep:
       addresses L06 deployed at α=4
       names     L09 deployed at α=4 (was L15 candidate at α=2)
       phones    L03 candidate (no clean cell at any tested α)
@@ -160,13 +160,13 @@ def test_load_per_pii_config_non_default_reads_recipe_toml():
     assert out["names"]["layer"] == 9
     assert out["names"]["alpha"] == 4.0
     assert out["phones"]["layer"] == 3
-    # phones omits `alpha` — vqc falls back to the global ALPHA in compute_recipe_cell
+    # phones omits `alpha` — vqc falls back to the global ALPHA in compute_pii_cell
     assert "alpha" not in out["phones"]
 
 
 def test_load_per_pii_config_llama_3_1_8b_placeholder():
     """Llama-3.1-8B has a placeholder addresses hook at L05 (matches the
-    16%-depth predicted band centre on the 32-layer 8B). recipe_status is
+    16%-depth predicted band centre on the 32-layer 8B). profile_status is
     `untested` until the Phase 2.1 sweep lands a clean peak."""
     from pipelines.vector_quality_check import load_per_pii_config
 
@@ -202,14 +202,14 @@ def test_load_uniform_config_non_default_uses_75pct_layer():
     assert all(c["layer"] == 27 for c in m2_qwen.values())
 
 
-def test_hook_recipe_dict_rejects_sae_kind():
+def test_hook_pii_cell_dict_rejects_sae_kind():
     """per-pii-config head-to-head only handles dense_caa hooks; SAE-ablation
     hooks should error rather than silently feeding nonsense to
-    compute_recipe_cell."""
-    from pipelines.vector_quality_check import _hook_recipe_dict
+    compute_pii_cell."""
+    from pipelines.vector_quality_check import _hook_pii_cell_dict
     import pytest
     with pytest.raises(ValueError, match="dense_caa"):
-        _hook_recipe_dict({
+        _hook_pii_cell_dict({
             "name": "phones_sae", "kind": "sae_feature_ablation",
             "pii_type": "phones", "layer": 12,
         })

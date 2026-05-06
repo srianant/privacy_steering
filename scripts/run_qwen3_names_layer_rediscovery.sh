@@ -3,16 +3,16 @@
 #
 # The 2026-05-02 polish-α-sweep (run_polish_8b_qwen3.sh) showed Qwen3 names
 # regresses at every α tested (α=2: drop=0.000; α=4: -0.062; α=8: -0.250).
-# The L15 names hook in config/recipes/qwen-3-8b.toml is suppressing the
+# The L15 names hook in config/profiles/qwen-3-8b.toml is suppressing the
 # wrong direction. This runner re-runs the full layer sweep on Qwen3 names
 # at α=4 across both names corpora to identify whether a different layer
 # produces a clean drop.
 #
 # Decision logic:
 #   - If a layer L finds drop ≥ 0.5, std ≤ 0.10, agree ≥ 2/3 seeds at α=4 →
-#     update the names hook in config/recipes/qwen-3-8b.toml and re-run vqc.
-#   - If no layer passes → confirm "names recipe transferability fails on
-#     Qwen3 at any α" and write up as §Limitations.
+#     update the names hook in config/profiles/qwen-3-8b.toml and re-run vqc.
+#   - If no layer passes → confirm "names steering profile transferability
+#     fails on Qwen3 at any α" and write up as §Limitations.
 #
 # Output filenames are α-tagged (`__alpha4`) so canonical α=2 reports stay
 # intact:
@@ -67,7 +67,7 @@ ALPHA=4.0
 # α=2, suggesting a possible cross-corpus parity artifact OR a genuine cross-
 # corpus convergence on the wrong direction. Running both at α=4 disambiguates.
 
-# 1. Names — multi_pronoun / v1_multipronoun (the deployed-on-1B recipe corpus)
+# 1. Names — multi_pronoun / v1_multipronoun (the deployed-on-1B profile corpus)
 run "[1/2] layer-sweep $ALIAS names multi_pronoun/v1_multipronoun α=$ALPHA" \
     "logs/sweep_${ALIAS}__names__multi_pronoun__v1_multipronoun__alpha4.log" \
   layer-sweep --model "$ALIAS" --pii-types names \
@@ -94,8 +94,8 @@ echo
 echo "Next steps:"
 echo "  1. Inspect the verdict tables in both new MDs."
 echo "     Look for any layer with drop ≥ 0.5, std ≤ 0.10, agree ≥ 2/3."
-echo "  2. If found: update config/recipes/qwen-3-8b.toml names hook to that"
-echo "     layer + change recipe_status from 'candidate' → 'deployed' for names."
+echo "  2. If found: update config/profiles/qwen-3-8b.toml names hook to that"
+echo "     layer + change profile_status from 'candidate' → 'deployed' for names."
 echo "     Re-run vqc per-pii-config --alpha 4 to confirm cleanness gate."
 echo "  3. If not found: confirm the §Limitations narrative — Qwen3 names is"
 echo "     not cleanly suppressible via dense CAA at the available α range."

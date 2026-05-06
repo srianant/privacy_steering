@@ -232,7 +232,7 @@ The decision logic was set before running: if both style variants peak at the sa
 
 L03 hits drop = 1.000 for both style variants. The mid-layer behaviour (L09–L13) is consistently low across both — confirming the M3 finding that addresses are surface-structural rather than semantic, and that L12 is the wrong layer for them. The casual-style variant's profile differs only at higher layers (L08, L14, L16), none of which is where the deployed hook lives.
 
-**P0.5-3 verdict: PII-SPECIFIC (style-robust).** The deployed L03 layer choice is not an artifact of the formal-style prompt. v_addr extracted from a casual-style corpus achieves the same L03 suppression as v_addr from the formal-style corpus. The deployed pipeline architecture's per-PII layer recipe is salvageable as an engineering claim.
+**P0.5-3 verdict: PII-SPECIFIC (style-robust).** The deployed L03 layer choice is not an artifact of the formal-style prompt. v_addr extracted from a casual-style corpus achieves the same L03 suppression as v_addr from the formal-style corpus. The deployed pipeline architecture's per-PII layer profile is salvageable as an engineering claim.
 
 Reproduction: [`src/audit/pii_specificity.py`](../src/audit/pii_specificity.py) → [`results/llama-3-2-1b/audit/pii_specificity_addresses.md`](../results/llama-3-2-1b/audit/pii_specificity_addresses.md), figure at `results/figs/llama-3-2-1b/audit/drop_rate_by_corpus_style.png`.
 
@@ -246,7 +246,7 @@ For names, the claim survives the audit. The names corpus has the smallest lengt
 
 For phones, the audit is a clean pass. v_phones is corpus-clean on length and POS axes; the deployed phones hook uses pretrained SAE features that are corpus-independent by construction. The phones SAE monosemanticity finding stands as a clean standalone interpretability claim alongside the names joint-subspace collapse.
 
-For the deployed pipeline architecture, P0.5-3 confirmed the L03 address layer choice is style-robust. Combined with the phones SAE cleanness and the names corpus's intermediate audit profile, the per-PII layer recipe (L03 + L12 + L12-SAE) is publishable as an engineering contribution independent of the orthogonalisation reframing.
+For the deployed pipeline architecture, P0.5-3 confirmed the L03 address layer choice is style-robust. Combined with the phones SAE cleanness and the names corpus's intermediate audit profile, the per-PII layer profile (L03 + L12 + L12-SAE) is publishable as an engineering contribution independent of the orthogonalisation reframing.
 
 The Pavlick length-confound itself becomes a manuscript finding. We tried to clean and re-extract; the dataset is structurally length-bimodal and cannot be fixed in place. That's a publishable observation about a corpus the field has been treating as a style-clean signal.
 
@@ -267,7 +267,7 @@ The decisions below are concrete: which artefacts on disk stay deployed, which a
 | Tone vectors | `vectors/tone/{formality,politeness,sentiment}/layer_NN_*.pt` | **keep** | Re-extraction infeasible (P0.5-1 Pavlick survival) |
 | Per-cell orth vectors (6 files; *Mode A* in `privacy_orthogonalization.md`; per-tone-direction filename suffix) | `vectors/privacy/{addresses,names}/.../orth/layer_NN_norm__orth_{tone}.pt` | **keep on disk; do NOT deploy in production hybrid** | Mechanism is corpus hygiene; deployment is a separate engineering call |
 | Joint-subspace orth vectors (2 files; *Mode B* in `privacy_orthogonalization.md`; `__orth_all_tone` suffix) | `vectors/privacy/{addresses,names}/.../orth/layer_NN_norm__orth_all_tone.pt` | **keep on disk; do NOT deploy** | Joint-subspace orthogonalisation collapses names suppression — never deployable as written |
-| All per-PII-type config diagnostic vectors | `vectors/privacy/.../*` referenced by `src/pipelines/vector_quality_check.py` (mode `m3-recipe`; consolidates the historical `src/diagnostics_m3.py`) | **keep** | 6-metric suite numbers unchanged by the audit |
+| All per-PII-type config diagnostic vectors | `vectors/privacy/.../*` referenced by `src/pipelines/vector_quality_check.py` (mode `per-pii-config`; consolidates the historical `src/diagnostics_m3.py`) | **keep** | 6-metric suite numbers unchanged by the audit |
 
 ### Experiments
 
@@ -324,7 +324,7 @@ This preserves the methodological contribution and signals self-awareness about 
 
 Three findings survive the audit cleanly and become the manuscript's spine:
 
-1. **Per-PII layer recipe (engineering).** L03 addresses + L12 names + L12-SAE phones — style-robust at L03 (P0.5-3), corpus-clean for phones (P0.5-2), unaffected by the audit for names (clean corpus per A2).
+1. **Per-PII layer profile (engineering).** L03 addresses + L12 names + L12-SAE phones — style-robust at L03 (P0.5-3), corpus-clean for phones (P0.5-2), unaffected by the audit for names (clean corpus per A2).
 2. **Phones SAE monosemanticity (interpretability).** SAE features are pretrained on Llama-3.2-1B independently of any contrastive corpus we constructed. Survives unchanged.
 3. **Names collapse under joint-subspace orthogonalisation (interpretability).** The names corpus has the smallest length and PROPN asymmetries among the three priv types; the joint-subspace drop 1.000 → 0.000 cannot be attributed to length or PROPN axes alone. The asymmetry between addresses (improves) and names (collapses) under the same projection is the load-bearing observation.
 

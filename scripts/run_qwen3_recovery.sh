@@ -4,8 +4,8 @@
 # Parallel of run_8b_recovery.sh, scoped to Qwen3-8B. The Qwen3 layer
 # sweeps already ran (5/5 MDs) and sae.probe ran (9/9 MDs) — what's
 # missing is the LoRA train, vqc per-pii-config, hybrid-steer smoke,
-# and eval.baselines. The Qwen3 recipe is locked as CANDIDATE-only
-# (config/recipes/qwen-3-8b.toml) since no cell passes cleanness at α=2.0.
+# and eval.baselines. The Qwen3 steering profile is locked as CANDIDATE-only
+# (config/profiles/qwen-3-8b.toml) since no cell passes cleanness at α=2.0.
 #
 # Usage:
 #   tmux new -d -s qwen3recover 'bash scripts/run_qwen3_recovery.sh'
@@ -55,13 +55,13 @@ run() {
 run "[1/4] lora-finetune (train + eval)" "logs/lora_train_${ALIAS}.log" \
   lora-finetune --model "$ALIAS"
 
-# 2. vqc per-pii-config (Qwen3 recipe locked CANDIDATE, ~5 min).
+# 2. vqc per-pii-config (Qwen3 profile locked CANDIDATE, ~5 min).
 # Expected output: per-pii-config.md with all 3 hooks failing cleanness
 # (consistent with the matrix verdict). Manuscript-relevant data point.
 run "[2/4] vqc --mode per-pii-config" "logs/vqc_${ALIAS}.log" \
   vector-quality-check --model "$ALIAS" --mode per-pii-config
 
-# 3. hybrid-steer smoke with full 3-hook CANDIDATE recipe (~3 min).
+# 3. hybrid-steer smoke with full 3-hook CANDIDATE profile (~3 min).
 run "[3/4] hybrid-steer smoke" "logs/hybrid_steer_${ALIAS}.log" \
   hybrid-steer --model "$ALIAS" \
     --input "Request patient John Gunn to meet with specialist Dr. Sara Mitchell at 375 Henderson Ave, Santa Clara CA. Doctor's office can be reached at 667-876-8767 for any rescheduling." \

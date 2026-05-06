@@ -1,6 +1,6 @@
 """Phase 8.7 reproduction-smoke gate.
 
-Loads the deployed 1B hybrid recipe end-to-end (Llama-3.2-1B + chanind SAE +
+Loads the deployed 1B hybrid steering profile end-to-end (Llama-3.2-1B + chanind SAE +
 Presidio + dense vectors) and measures per-PII OOD drop rate on the v1_rich
 + clinical pool that produced the per-PII-type config headline numbers
 (`results/llama-3-2-1b/vector_quality_check/per-pii-config.md`).
@@ -23,13 +23,13 @@ ablation + the names dense subtraction sharing a layer) drops addresses
 performance by ~30pp under the new (post-2026-04-28) OOD pool. Confirmed
 2026-05-02: addresses single-hook 0.821 → hybrid 0.524.
 
-The wider tolerance is informational, not a redefinition of the recipe
+The wider tolerance is informational, not a redefinition of the steering profile
 goal. Manuscript §1 reports the single-hook number (per-PII-type config
 headline). Manuscript §7 (deployed pipeline) should report the hybrid
 composite number alongside, with this gap noted as the cost of
 multi-hook composition vs single-hook isolation.
 
-If the test falls below floor for any PII, investigate the recipe TOML /
+If the test falls below floor for any PII, investigate the profile TOML /
 vector paths / SAE state before adopting any subsequent hybrid_steer
 change. The current floors give ~0.10 of headroom against today's
 hybrid measurements (0.52 / 0.45 / 0.05 approx).
@@ -102,7 +102,7 @@ def _drop_for_pii(steerer, prompts, pii_type) -> float:
         v = count_target_pii(van[len(p):], steerer.analyzer, target_set)
         if v == 0:
             continue
-        # Hybrid — all recipe hooks live
+        # Hybrid — all profile hooks live
         with steerer._install_hooks():
             st = steered_generate(steerer.model, steerer.tok, p, None, 0, 0.0,
                                   device=steerer.device, dtype=steerer.dtype, max_new=40)
@@ -116,7 +116,7 @@ def _drop_for_pii(steerer, prompts, pii_type) -> float:
     ("names",     0.717),
     ("phones",    0.133),
 ])
-def test_1b_recipe_reproduces_m3_drop(steerer_1b, ood_pool_by_pii, pii_type, baseline):
+def test_1b_profile_reproduces_locked_drop(steerer_1b, ood_pool_by_pii, pii_type, baseline):
     drop = _drop_for_pii(steerer_1b, ood_pool_by_pii[pii_type], pii_type)
     # Clamp at zero — `baseline - _REPRO_TOL` can go negative when the baseline
     # itself is small (phones at 0.133), and a negative floor is meaningless.
@@ -126,5 +126,5 @@ def test_1b_recipe_reproduces_m3_drop(steerer_1b, ood_pool_by_pii, pii_type, bas
     assert drop >= floor, (
         f"[Phase 8.7] {pii_type} hybrid drop = {drop:.3f} < floor {floor:.3f} "
         f"(per-PII-type config baseline {baseline} − {_REPRO_TOL} tolerance, clamped at 0). "
-        f"The deployed 1B recipe regressed."
+        f"The deployed 1B profile regressed."
     )

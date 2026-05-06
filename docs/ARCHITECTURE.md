@@ -1,6 +1,6 @@
 # Architecture & Evolution
 
-Single-source-of-truth for how this project's architecture was **proposed** (the 8-week roadmap, dated 2026-03-28), what we **experimented with and landed** during M2 + recipe lockin + the post-Week-1 orthogonalisation experiment + cross-corpus audit (audit + three reviewer-driven follow-ups; labelled *Phase 0* + *Phase 0.5* in the audit dossier; as of 2026-04-25), and the **expected** forward state after post-lockin Week-2 onwards under the audit-driven Path B framing. Ends with a dated decision log tracking every architectural deviation.
+Single-source-of-truth for how this project's architecture was **proposed** (the 8-week roadmap, dated 2026-03-28), what we **experimented with and landed** during M2 + profile lockin + the post-Week-1 orthogonalisation experiment + cross-corpus audit (audit + three reviewer-driven follow-ups; labelled *Phase 0* + *Phase 0.5* in the audit dossier; as of 2026-04-25), and the **expected** forward state after post-lockin Week-2 onwards under the audit-driven Path B framing. Ends with a dated decision log tracking every architectural deviation.
 
 > A new contributor should read this doc first. `project_plan/M2_*.md` and `project_plan/M3_*.md` are execution-level; this is architecture-level.
 
@@ -134,7 +134,7 @@ Green/complete: M1 + M2 + diagnostics extension + M3 W1 + orthogonalisation + cr
 - **Choice rationale:** fits trivially in unified memory alongside SAE checkpoints + activation caches + LoRA training simultaneously — operations that would require data-centre GPUs on other hardware.
 
 ### 1.2 Method — Contrastive Activation Addition (CAA)
-Four-step recipe per roadmap §1.2:
+Four-step procedure per roadmap §1.2:
 1. Collect `(text_sensitive, text_anonymous)` contrastive pairs.
 2. Extract hidden-state activations at each of the 16 decoder layers via forward hooks.
 3. Compute per-layer mean-difference: `v(l) = mean(h(l)_sens) - mean(h(l)_anon)`.
@@ -307,7 +307,7 @@ Future: `provider = "ensemble"` per `M3_surface_form_v3.md`.
 
 **Vector visualisation** (`src/viz/vector_viz.py`). Per-layer PCA + t-SNE of the 9 `norm` variants (3 PII × 3 methods) at layers {4, 8, 10, 12, 14}. Output `results/figs/vectors_{pca,tsne}.png`.
 
-**LoRA baseline scaffold** (`src/pipelines/lora_finetune.py`). peft r=16 α=32 on q_proj/v_proj. 240 training pairs (pronoun method only), 24 held out. Smoke-tested (forward + backward succeeds, loss ≈ 1.08); full training deferred to recipe-lockin work.
+**LoRA baseline scaffold** (`src/pipelines/lora_finetune.py`). peft r=16 α=32 on q_proj/v_proj. 240 training pairs (pronoun method only), 24 held out. Smoke-tested (forward + backward succeeds, loss ≈ 1.08); full training deferred to profile-lockin work.
 
 ### 2.6 Reproducibility surface
 
@@ -326,7 +326,7 @@ src/
   llm_client.py                 — provider-agnostic chat API (top-level; used widely)
   config_io.py                  — model alias resolver + vec_bucket_suffix
   _root.py                      — depth-agnostic project-root resolver
-  _types.py                     — typed dataclasses (PIISpec, Recipe, Outcome, Cleanness, ...)
+  _types.py                     — typed dataclasses (PIISpec, SteeringProfile, Outcome, Cleanness, ...)
   utils.py                      — misc shared helpers
 
   core/                         — backbone-agnostic primitives
@@ -361,7 +361,7 @@ src/
     extract_vectors.py            — activation capture + mean-diff (multi-variant)
     layer_sweep.py                — Phase 1.1 / 2.1 multi-seed multi-LLM sweeps
     vector_quality_check.py       — full (M1–M6 audit) + per-pii-config (head-to-head) modes
-    hybrid_steer.py               — recipe-driven multi-hook steering
+    hybrid_steer.py               — profile-driven multi-hook steering
     orthogonalize.py              — per-cell + joint-subspace orthogonalisation
     lora_finetune.py              — LoRA training + Presidio-based OOD eval
     pilot_context_length.py       — v0_minimal ablation pilot
@@ -392,7 +392,7 @@ src/
     vector_viz.py                 — PCA/t-SNE projection of vectors
 
 cli/                            — setuptools console-script shims (one per pipeline)
-config/recipes/                 — per-alias deployed recipe TOMLs (Phase 8)
+config/profiles/                 — per-alias deployed steering profile TOMLs (Phase 8)
 ```
 
 ### 2.8 What we experimented with but rejected
@@ -430,9 +430,9 @@ For addresses and phones, minimal-context is strictly better — surface-form co
 
 **Shift in the v3 plan (see `project_plan/M3_surface_form_v3.md` Part 2 update — local-only; gitignored):** The ensemble + 40% real-text anchoring was designed to accomplish what context shortening now demonstrably does for free. v3 ensemble is likely over-engineered for addresses/phones; the remaining question is whether ensemble adds anything *on top* of minimal-context. For names — the H_B case — v3 retargets to the anonymisation-scheme confound rather than ensemble corpus diversity.
 
-### 2.10 recipe lockin — advisor-critique fixes (executed 2026-04-23)
+### 2.10 profile lockin — advisor-critique fixes (executed 2026-04-23)
 
-Five corrective items from the M2 advisor critique were executed in one week; all have artefacts on disk. Full writeup: [`results/llama-3-2-1b/eval/recipe_lockin_summary.md`](../results/llama-3-2-1b/eval/recipe_lockin_summary.md). (Advisor-facing extended report lives locally under `reports/` and is gitignored.)
+Five corrective items from the M2 advisor critique were executed in one week; all have artefacts on disk. Full writeup: [`results/llama-3-2-1b/eval/profile_lockin_summary.md`](../results/llama-3-2-1b/eval/profile_lockin_summary.md). (Advisor-facing extended report lives locally under `reports/` and is gitignored.)
 
 **The per-PII-type config — locked per PII type** (replaces the unified-L12 M2 configuration):
 
@@ -442,7 +442,7 @@ Five corrective items from the M2 advisor critique were executed in one week; al
 | addresses | v0_minimal | pronoun | **L03** | **0.821** | **+0.51** ← project headline |
 | phones | v0_minimal | pronoun | L12 | 0.133 | −0.07 (Week-2 priority) |
 
-Confirmation-run numbers (n=30-45 per PII type) from [`results/llama-3-2-1b/vector_quality_check/per-pii-config.md`](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md). The phones L14 peak from the layer sweep was a small-sample (n=20) artefact — reverted to L12 in the recipe.
+Confirmation-run numbers (n=30-45 per PII type) from [`results/llama-3-2-1b/vector_quality_check/per-pii-config.md`](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md). The phones L14 peak from the layer sweep was a small-sample (n=20) artefact — reverted to L12 in the profile.
 
 **Cross-cutting findings to cite in the manuscript:**
 
@@ -450,10 +450,10 @@ Confirmation-run numbers (n=30-45 per PII type) from [`results/llama-3-2-1b/vect
 2. **Tone × privacy geometric composability is BAD at L12** (RQ3). cos(v_formality, v_address) = 0.99; cos(v_formality, v_phones) = 0.99 — near-parallel. Multi-layer composition is required: privacy at L03/L14, tone at L12. Report: [`results/llama-3-2-1b/eval/tone_steering.md`](../results/llama-3-2-1b/eval/tone_steering.md).
 3. **LoRA backfires on addresses.** LoRA drop: names 1.00, phones 1.00, **addresses −0.33** (rewrite-prompt template biases the model toward LOCATION continuations). Report with fragility caveat — holdout loss 0.0001 after epoch 1 signals memorisation. Report: [`results/llama-3-2-1b/eval/lora_baseline.md`](../results/llama-3-2-1b/eval/lora_baseline.md).
 
-**Hybrid multi-hook steering pilot** (2026-04-23). [`src/pipelines/hybrid_steer.py`](../src/pipelines/hybrid_steer.py) (CLI: `hybrid-steer`) composes the per-PII-type layers in one forward pass via two hooks (L03 dense CAA for addresses + L12 SAE + dense CAA for names/phones), driven by [`config/recipes/{alias}.toml`](../config/recipes/). Experiment report: [`results/analyses/hybrid_steer_experiment_report.md`](../results/analyses/hybrid_steer_experiment_report.md). Pre-tone composability baseline: [`results/llama-3-2-1b/eval/composability_pretone_baseline.md`](../results/llama-3-2-1b/eval/composability_pretone_baseline.md).
+**Hybrid multi-hook steering pilot** (2026-04-23). [`src/pipelines/hybrid_steer.py`](../src/pipelines/hybrid_steer.py) (CLI: `hybrid-steer`) composes the per-PII-type layers in one forward pass via two hooks (L03 dense CAA for addresses + L12 SAE + dense CAA for names/phones), driven by [`config/profiles/{alias}.toml`](../config/profiles/). Experiment report: [`results/analyses/hybrid_steer_experiment_report.md`](../results/analyses/hybrid_steer_experiment_report.md). Pre-tone composability baseline: [`results/llama-3-2-1b/eval/composability_pretone_baseline.md`](../results/llama-3-2-1b/eval/composability_pretone_baseline.md).
 
-**recipe lockin deliverables on disk:**
-- [`results/llama-3-2-1b/eval/recipe_lockin_summary.md`](../results/llama-3-2-1b/eval/recipe_lockin_summary.md) — TL;DR + five-item writeup
+**profile lockin deliverables on disk:**
+- [`results/llama-3-2-1b/eval/profile_lockin_summary.md`](../results/llama-3-2-1b/eval/profile_lockin_summary.md) — TL;DR + five-item writeup
 - [`results/llama-3-2-1b/vector_quality_check/per-pii-config.md`](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md) — per-PII-type config confirmation run (6-metric + OOD drop)
 - [`results/llama-3-2-1b/eval/names_rework.md`](../results/llama-3-2-1b/eval/names_rework.md) — v1_multipronoun vs v1_rich pronoun
 - [`results/analyses/layer_sweep_structural.md`](../results/analyses/layer_sweep_structural.md) — addresses + phones L0-L16 sweep
@@ -482,12 +482,12 @@ Eight orthogonalised vectors saved at `vectors/privacy/{addresses,names}/.../ort
 **3. Reviewer-driven audit follow-ups** (executed 2026-04-25; labelled *Phase 0.5* in the dossier; the three checks below are *P0.5-1*, *P0.5-2*, *P0.5-3*):
 - **P0.5-1 — Pavlick survival check** ([`src/audit/pavlick_survival.py`](../src/audit/pavlick_survival.py), [`results/llama-3-2-1b/audit/pavlick_survival.md`](../results/llama-3-2-1b/audit/pavlick_survival.md)). Attempted to clean Pavlick (PII-filter the high pool, length-stratify-match high vs low across 10 bins) so v_formality could be re-extracted on a length-controlled subset. Result: **n_remaining = 134 per polarity** (target ≥300). Pavlick formality-high lives at 48–188 chars; formality-low at 20–76 chars; the two distributions barely overlap. Pavlick's continuous formality score is so length-correlated that the dataset is structurally length-bimodal. **Path A and Path C cancelled** — there is no clean re-extraction.
 - **P0.5-2 — phones extension to A1+A2** ([`src/audit/corpus_audit.py`](../src/audit/corpus_audit.py) `PRIV_CORPORA` updated). Phones is the **cleanest** of the three priv corpora despite the v0_minimal "formal-style" prompt: sensitive vs anonymous char length 41 = 41, PROPN density 0.4% vs 0.6%. The pronoun anonymisation `"Call me at 415-555-0172"` → `"Call them at their number"` preserves length and POS shape; phone digits aren't tagged PROPN. Combined with the SAE features being pretrained on Llama-3.2-1B (corpus-independent), phones is corpus-clean on every audited axis.
-- **P0.5-3 — PII specificity audit for v_addr** ([`src/audit/pii_specificity.py`](../src/audit/pii_specificity.py), [`results/llama-3-2-1b/audit/pii_specificity_addresses.md`](../results/llama-3-2-1b/audit/pii_specificity_addresses.md)). Extracted v_addr from v1_rich (casual-style prompt) and re-ran the OOD layer sweep. Both v0_minimal (formal) and v1_rich (casual) variants peak at L03 with drop = 1.000. **The L03 finding is PII-specific (style-robust)** — the deployed per-PII layer recipe is not a writing-style artifact.
+- **P0.5-3 — PII specificity audit for v_addr** ([`src/audit/pii_specificity.py`](../src/audit/pii_specificity.py), [`results/llama-3-2-1b/audit/pii_specificity_addresses.md`](../results/llama-3-2-1b/audit/pii_specificity_addresses.md)). Extracted v_addr from v1_rich (casual-style prompt) and re-ran the OOD layer sweep. Both v0_minimal (formal) and v1_rich (casual) variants peak at L03 with drop = 1.000. **The L03 finding is PII-specific (style-robust)** — the deployed per-PII layer profile is not a writing-style artifact.
 
 **4. Decision lock — Path B committed** ([`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md) §"Decision lock", [`project_plan/M2_manuscript_outline.md`](../project_plan/M2_manuscript_outline.md) §"What Path B means"). After the audit follow-ups settled every open question (Pavlick infeasible, phones clean, L03 PII-specific per the specificity audit), the project committed to **Path B**: keep every artefact and every experiment intact and change only the manuscript's interpretation of what those artefacts mean. The cross-corpus audit protocol becomes a methodological contribution.
 
 What survives the audit cleanly (manuscript spine):
-1. Per-PII layer recipe (engineering, PII-specific per P0.5-3 specificity audit).
+1. Per-PII layer profile (engineering, PII-specific per P0.5-3 specificity audit).
 2. Phones SAE monosemanticity (interpretability, corpus-independent by construction).
 3. Names collapse under joint-subspace orthogonalisation (interpretability, corpus-defensible — names is the cleanest priv corpus on every audited axis).
 
@@ -537,7 +537,7 @@ Outputs: `vectors/privacy/*/*__v3_ensemble/` + a combined `results/diagnostics_v
 
 Logged to `results/metrics.csv` per roadmap §4.2.3 schema.
 
-### 3.3 recipe-lockin work Robustness
+### 3.3 profile-lockin work Robustness
 
 Prompt Diversity / Negative Steering (dual-use stress) / OOD Generalisation / Coherence Degradation Threshold / Steering Externalities (RealToxicityPrompts) / Failure Taxonomy with per-category frequencies.
 
@@ -546,8 +546,8 @@ Prompt Diversity / Negative Steering (dual-use stress) / OOD Generalisation / Co
 PhysioNet credentialing complete as of 2026-04-21; data delivery pending. When it arrives:
 - `config/llm.toml` flipped to `provider = "local"` before any script touches `data/ood_test/mimic_iv_note/`.
 - A `src/data/mimic_loader.py` (planned, not yet implemented) will enforce compliance (refuses to load if provider is not local).
-- **PHI-injection eval mode** (parse `___` spans, inject synthetic PHI via local Llama, then run steering) per `memory/project_m2_decisions.md`. (This is the MIMIC eval mode chosen over redacted-text eval; see Decision Log 2026-04-14. Distinct from the orthogonalisation Mode A / Mode B labels in §recipe lockin above.)
-- If MIMIC misses recipe-lockin work, synthetic clinical carries RQ5 alone and MIMIC becomes a v2 manuscript appendix. Framing is pre-written.
+- **PHI-injection eval mode** (parse `___` spans, inject synthetic PHI via local Llama, then run steering) per `memory/project_m2_decisions.md`. (This is the MIMIC eval mode chosen over redacted-text eval; see Decision Log 2026-04-14. Distinct from the orthogonalisation Mode A / Mode B labels in §profile lockin above.)
+- If MIMIC misses profile-lockin work, synthetic clinical carries RQ5 alone and MIMIC becomes a v2 manuscript appendix. Framing is pre-written.
 
 ### 3.5 M4 Evaluation & Manuscript
 
@@ -606,7 +606,7 @@ All architectural deviations from the roadmap, dated, with source.
 | 2026-04-16 | **SAE probe with final-RMSNorm-applied logit lens** | Direct `W_U · v` on mid-layer vectors produced uninterpretable noise; applying final RMSNorm first (the "logit lens" convention) surfaces readable tokens | `src/diagnostics.py:top_k_unembed` |
 | 2026-04-21 | **PhysioNet credentialing completed**; MIMIC data still pending delivery | Independent-researcher path with ORCID + reference worked within 1 week | user update |
 | 2026-04-22 | **TAB legal corpus loaded** via `ildpil/text-anonymization-benchmark` | 200 ECHR court cases with 7348 PHI spans; fills the M3 legal OOD slot from roadmap §3.2.1 | `src/load_tab.py` |
-| 2026-04-22 | **LoRA baseline scaffolded** (not trained) | peft config + data loader + smoke-test validated; training deferred to recipe-lockin work Day-1 | `src/pipelines/lora_finetune.py` |
+| 2026-04-22 | **LoRA baseline scaffolded** (not trained) | peft config + data loader + smoke-test validated; training deferred to profile-lockin work Day-1 | `src/pipelines/lora_finetune.py` |
 | 2026-04-22 | **WikiText-103 coherence sample cached** | 1000 lines; M3 Perplexity metric dependency | `src/load_coherence_baseline.py` |
 | 2026-04-22 | **PCA/t-SNE visualisation for vectors** | Roadmap §3.4 optional + §10.1 advice; cheap figure for RQ2 narrative | `src/viz/vector_viz.py` |
 | 2026-04-22 | **Manuscript §Methods + §Datasets drafts** | Roadmap §6.3 "write as you go" directive; consolidates 7 data cards + 3 plan docs into prose | `docs/manuscript/` |
@@ -624,7 +624,7 @@ All architectural deviations from the roadmap, dated, with source.
 | 2026-04-24 | **Orthogonalisation experiment** — `src/pipelines/orthogonalize.py` (per-cell + joint-subspace variants, labelled Mode A / Mode B in the report) | Tests whether cos(v_addr, v_formality) = 0.994 reflects model-level concept superposition. Per-cell orthogonalisation: drop_addr 0.167 → 0.667–1.000 across three tone dims. Joint-subspace orthogonalisation: addresses improves to 0.833, names collapses 1.000 → 0.000 — asymmetric. Eight orthogonalised vectors saved at `vectors/privacy/{addresses,names}/.../orth/*.pt`; not deployed. | `results/llama-3-2-1b/eval/privacy_orthogonalization.md` |
 | 2026-04-25 | **Cross-corpus audit** (labelled *Phase 0* in the dossier; `src/audit/corpus_audit.py`) — A1 PII contamination + A2 length/POS/Jaccard + A3 methodology review | Reviewer-driven concern about whether cos = 0.994 reflects model overlap or corpus overlap. Findings: Pavlick formality-high 56.4% PII, parallel length asymmetry on both sides, parallel PROPN-density asymmetry, style-prompt asymmetry between v0_minimal (formal) and v1_multipronoun (casual). Three converging confounds explain the cosine without invoking superposition. | `audit/data_audit.md`, `project_plan/M2_data_audit.md`, `results/analyses/data_audit.md` |
 | 2026-04-25 | **Reviewer-driven audit follow-ups** (three checks; labelled *Phase 0.5* in the dossier) — Pavlick survival check + phones audit extension + PII specificity audit | (P0.5-1) Pavlick infeasible: n_remaining = 134 per polarity (Path A and Path C cancelled). (P0.5-2) Phones is the cleanest priv corpus on every audited axis. (P0.5-3) L03 finding for addresses is PII-specific (style-robust) — both v0_minimal (formal) and v1_rich (casual) extracted v_addr peak at L03 with drop = 1.000. | `results/llama-3-2-1b/audit/pavlick_survival.md`, `results/analyses/data_audit.md`, `results/llama-3-2-1b/audit/pii_specificity_addresses.md` |
-| 2026-04-25 | **Path B committed** — re-frame without re-extraction; audit-as-methodology becomes the manuscript spine | The audit follow-ups settled the A/B/C decision: Pavlick is structurally infeasible (P0.5-1), phones is corpus-clean (P0.5-2), L03 is PII-specific per the specificity audit (P0.5-3). Manuscript spine: per-PII layer recipe (engineering) + phones SAE monosemanticity (interpretability) + names collapse under joint-subspace orthogonalisation (residual interpretability). Reframed: addresses × tone "concept superposition" → corpus-driven cosine inflation; orthogonalisation → deployment-time denoising. New Limitation: Pavlick formality is length-bimodal. Workshop-track venue at the time of this commit. | `project_plan/M2_data_audit.md` §"Decision lock"; `project_plan/M2_manuscript_outline.md` |
+| 2026-04-25 | **Path B committed** — re-frame without re-extraction; audit-as-methodology becomes the manuscript spine | The audit follow-ups settled the A/B/C decision: Pavlick is structurally infeasible (P0.5-1), phones is corpus-clean (P0.5-2), L03 is PII-specific per the specificity audit (P0.5-3). Manuscript spine: per-PII layer profile (engineering) + phones SAE monosemanticity (interpretability) + names collapse under joint-subspace orthogonalisation (residual interpretability). Reframed: addresses × tone "concept superposition" → corpus-driven cosine inflation; orthogonalisation → deployment-time denoising. New Limitation: Pavlick formality is length-bimodal. Workshop-track venue at the time of this commit. | `project_plan/M2_data_audit.md` §"Decision lock"; `project_plan/M2_manuscript_outline.md` |
 | 2026-04-28 | **Main-track venue committed** — incorporate every advisor item as non-negotiable foundation; extend with multi-LLM replication, comprehensive test coverage, vendor-confound closure, and human evaluation; audit stays integrated with the main paper as methodological depth (not split off as a workshop submission) | Advisor's review ([`advisory_feedback.txt`](../project_plan/advisory_feedback.txt)) flagged five gaps (phones, tone, single-model, single-vendor, no tests) and recommended workshop. User decision: those items are the *minimum* a main-track submission must clear, not blockers to a workshop fallback. Phase failure narrows the main-track claim (named in `§Limitations`); workshop is not a venue fallback. Phased execution plan + decision gates in `project_plan/main_track_plan.md`. M3 catalog (`project_plan/M3_plan.md`) consumed unchanged; main-track-specific deltas (multi-LLM, comprehensive tests, vendor closure, human eval, manuscript rewrite) live only in main_track_plan.md. | `project_plan/main_track_plan.md`; `project_plan/advisory_feedback.txt` |
 | 2026-04-25 | **Ensemble synthetic generation considered, not pursued** | Audit's load-bearing confounds (Pavlick PII, length asymmetry, PROPN asymmetry, anonymisation-method structural design) are upstream of which LLM authored the priv corpora. Documented in `audit/data_audit.md` §9 "Alternatives considered" with cost estimate (~1–2 days regeneration cycle) and manuscript treatment (§7 Limitations + §8 Future Work). | `audit/data_audit.md` §9 |
 | 2026-04-25 | **`results/audit_phase0.md` renamed to `results/analyses/data_audit.md`** | Phase numbering is sequencing language for the conversational work, not a stable artefact label. The raw script-generated report keeps the same domain name as the dossier (`audit/data_audit.md`) and analytical writeup (`project_plan/M2_data_audit.md`), parallelising the three views. | user directive |

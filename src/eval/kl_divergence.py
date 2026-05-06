@@ -10,7 +10,7 @@ Reading the number:
 - Small positive (≲ 0.1 nats): targeted, minimally invasive intervention.
 - Large (> 1 nat): broad redistribution; expect downstream coherence cost.
 
-This complements the OOD drop-rate / cleanness numbers in the deployed recipe:
+This complements the OOD drop-rate / cleanness numbers in the deployed steering profile:
 drop-rate is a behavioural endpoint (PII counts), KL is the upstream
 distributional perturbation that produces it.
 
@@ -239,7 +239,7 @@ def render_report(result: dict) -> Path:
     lines = [
         f"# Vanilla vs steered KL divergence — {result['alias']}",
         "",
-        "§A1 B8: token-level KL(vanilla || steered) over the deployed hybrid recipe.",
+        "§A1 B8: token-level KL(vanilla || steered) over the deployed hybrid steering profile.",
         "Probe of how much the steering hooks perturb the next-token distribution.",
         "",
         f"- Alias: `{result['alias']}`",

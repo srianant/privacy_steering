@@ -7,7 +7,7 @@
 # `results/analyses/1b_matrix_raw.md`). Running the full 15-bucket
 # matrix on either 8B-class model is intractable (~50h+); this runner
 # replaces it with 5 buckets per model selected for either
-# transferability (deployed-on-1B recipe) or matrix-cleanness (best
+# transferability (deployed-on-1B profile) or matrix-cleanness (best
 # multi-seed cell from the 1B raw matrix, band excluded).
 #
 # ============================================================
@@ -25,7 +25,7 @@
 #
 #   names      (2 buckets)
 #     - pii_varying / multi_pronoun / v1_multipronoun → canonical sweep
-#       (deployed-on-1B; transferability test of the locked recipe)
+#       (deployed-on-1B; transferability test of the locked steering profile)
 #       1B reference: peak L09, drop=0.898, std=0.039, 1/3 seeds (FAILS agree)
 #     - pii_varying / pronoun       / v1_rich         → canonical sweep
 #       (matrix-cleanness winner; cleanest cell in entire 1B matrix)
@@ -47,9 +47,9 @@
 #
 #   1. extract_vectors (privacy 4 variants + tone) — gates everything
 #   2. 5-bucket layer sweeps above
-#   3. vqc per-pii-config (~5 min) — recipe-lockin protocol per model
-#   4. hybrid_steer smoke (~5 min) — deployed-recipe end-to-end
-#   5. audit.pii_specificity (~30 min) — corpus-style robustness of the addresses recipe
+#   3. vqc per-pii-config (~5 min) — profile-lockin protocol per model
+#   4. hybrid_steer smoke (~5 min) — deployed-profile end-to-end
+#   5. audit.pii_specificity (~30 min) — corpus-style robustness of the addresses profile
 #   6. sae.probe (deployed-layer cells per PII) — interpretability
 #   7. eval.baselines (5-baseline × 3 PII × n=30) — per-model §4 table
 #
@@ -218,8 +218,8 @@ run_alias() {
   fi
 
   # ----------------------------------------------------------------
-  # P1 — vqc per-pii-config (depends on the per-model recipe TOML
-  # being filled in from CP4 results). Non-fatal if the recipe still
+  # P1 — vqc per-pii-config (depends on the per-model profile TOML
+  # being filled in from CP4 results). Non-fatal if the steering profile still
   # has only `untested` hooks; the runner prints a hint.
   # ----------------------------------------------------------------
   md="results/${alias}/vector_quality_check/per-pii-config.md"
@@ -227,7 +227,7 @@ run_alias() {
     run "P1 [$alias] vqc --mode per-pii-config" \
       "logs/vqc_${alias}_per_pii_config.log" \
       vector-quality-check --model "$alias" --mode per-pii-config || \
-      echo "(non-fatal) per-pii-config needs config/recipes/${alias}.toml with cleanness-passing hooks; verify CP4 outcome before retrying"
+      echo "(non-fatal) per-pii-config needs config/profiles/${alias}.toml with cleanness-passing hooks; verify CP4 outcome before retrying"
   fi
 
   # ----------------------------------------------------------------
@@ -293,7 +293,7 @@ run_alias() {
 # ----------------------------------------------------------------
 _run_sae_probe_for_alias() {
   local alias="$1"
-  # Layer choices come from the locked recipe TOML; for now use
+  # Layer choices come from the locked profile TOML; for now use
   # placeholders that match the predicted depth bands per
   # audit/committed_criteria.md §B (8B 32L, Qwen3 36L).
   local layers
@@ -334,7 +334,7 @@ echo "Next steps:"
 echo "  1. Inspect results/{alias}/layer_sweep/ MDs per alias — pick the"
 echo "     cleanness-passing peak per PII type (drop ≥ 0.5, ≥2/3 seeds, std ≤ 0.10)"
 echo "     using results/analyses/1b_matrix_raw.md as the protocol reference."
-echo "  2. Update config/recipes/{alias}.toml: promote untested → candidate"
+echo "  2. Update config/profiles/{alias}.toml: promote untested → candidate"
 echo "     for cleanness-passing hooks; re-run vqc per-pii-config."
-echo "  3. Once recipes lock, re-run hybrid-steer + eval.baselines + sae.probe"
-echo "     to populate the deployed-recipe cells in MODULE_MODEL_TRACKER."
+echo "  3. Once profiles lock, re-run hybrid-steer + eval.baselines + sae.probe"
+echo "     to populate the deployed-profile cells in MODULE_MODEL_TRACKER."

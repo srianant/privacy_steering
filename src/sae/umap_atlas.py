@@ -23,7 +23,7 @@ Multi-LLM extension (added 2026-05-04): `--model {alias}` runs the atlas on the
 resolved model's SAE / embedding stack. Outputs land at
 `results/figs/{alias}/sae/...` so 1B / 8B / Qwen3-8B figures coexist. The SAE
 loader dispatch is shared with `sae.probe._load_sae` (chanind for 1B,
-Llama-Scope for 8B, qwen3_adapter for Qwen3); the hybrid recipe is only
+Llama-Scope for 8B, qwen3_adapter for Qwen3); the hybrid steering profile is only
 defined for the 1B project default — other aliases fall back to the v1_rich
 pronoun overlay (`--variant sae`).
 
@@ -60,7 +60,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from core.fig_utils import add_interpretation, caption_for  # noqa: E402
 from config_io import resolve as resolve_model  # noqa: E402
-from pipelines.hybrid_steer import parse_recipe  # noqa: E402
+from pipelines.hybrid_steer import parse_profile  # noqa: E402
 from sae.probe import _MODEL_REGISTRY, _load_sae  # noqa: E402
 
 # --- Module-level defaults (1B; overridden in main() for other aliases) ----
@@ -81,32 +81,32 @@ PII_TYPES = ("names", "addresses", "phones")
 COLOR_BY_PII = {"names": "#1f4e99", "addresses": "#2a7a2a", "phones": "#b5321f"}
 MARKER_BY_PII = {"names": "o", "addresses": "s", "phones": "^"}
 
-# Hybrid overlay recipe lookup is now alias-driven via `_hybrid_recipe_for`.
-# The recipe TOMLs at config/recipes/{alias}.toml encode the (PII × layer ×
+# Hybrid overlay steering-profile lookup is alias-driven via `_hybrid_profile_for`.
+# The profile TOMLs at config/profiles/{alias}.toml encode the (PII × layer ×
 # method × variant) cells; we read them through `pipelines.hybrid_steer.
-# parse_recipe` so the atlas tracks whatever recipe is locked per alias
-# without a second source of truth here.
+# parse_profile` so the atlas tracks whatever steering profile is locked per
+# alias without a second source of truth here.
 #
 # Expected 1B keys (regression-check vs the old static dict):
 #   {("addresses", 3), ("names", 12)}
 # Note: the old static dict also surfaced ("phones", 12) at method=pronoun,
-# variant=v0_minimal, but the 1B recipe encodes phones L12 as a
+# variant=v0_minimal, but the 1B profile encodes phones L12 as a
 # sae_feature_ablation hook (not dense_caa), which has no (method, variant)
 # pair to look up a probe under. The hybrid overlay is dense-CAA-only by
 # construction; phones L12 is intentionally dropped here.
 
 
 @functools.lru_cache(maxsize=8)
-def _hybrid_recipe_for(alias: str) -> dict[tuple[str, int], tuple[str, str]]:
+def _hybrid_profile_for(alias: str) -> dict[tuple[str, int], tuple[str, str]]:
     """Per-alias (pii_type, layer) -> (method, variant) lookup for the hybrid
-    overlay. Reads `config/recipes/{alias}.toml` and pulls method/variant from
+    overlay. Reads `config/profiles/{alias}.toml` and pulls method/variant from
     each `dense_caa` hook's extras. `sae_feature_ablation` hooks are skipped
     because they reference an SAE probe directly and don't carry a
     (method, variant) pair.
     """
-    recipe = parse_recipe(alias)
+    profile = parse_profile(alias)
     out: dict[tuple[str, int], tuple[str, str]] = {}
-    for hook in recipe.hooks:
+    for hook in profile.hooks:
         if hook.kind != "dense_caa":
             continue
         method = hook.extras.get("method")
@@ -118,16 +118,16 @@ def _hybrid_recipe_for(alias: str) -> dict[tuple[str, int], tuple[str, str]]:
 
 
 def _hybrid_hook_label(alias: str, layer: int) -> str:
-    """Subtitle label for the hybrid plot at `layer`, derived from the recipe's
+    """Subtitle label for the hybrid plot at `layer`, derived from the profile's
     own hook order so 8B/Qwen3 figures don't reuse the 1B "Hook #1 / Hook #2"
     text. Each layer's label lists the 1-indexed hook position(s) and the
     pii_types they cover at that layer; SAE-ablation hooks are flagged so the
     reader sees both kinds when a layer mixes them (e.g. 1B L12 has dense-CAA
     names + sae-ablation phones).
     """
-    recipe = parse_recipe(alias)
+    profile = parse_profile(alias)
     matched: list[str] = []
-    for idx, hook in enumerate(recipe.hooks, start=1):
+    for idx, hook in enumerate(profile.hooks, start=1):
         if hook.layer != layer:
             continue
         kind_tag = {"dense_caa": "dense-CAA",
@@ -200,7 +200,7 @@ def load_probe_pronoun(pii_type: str, layer: int) -> dict:
     return _load_probe_pt(_probe_path(f"probe_{pii_type}_pronoun_L{layer:02d}"))
 
 
-def load_probe_recipe(pii_type: str, method: str, variant: str, layer: int) -> dict:
+def load_probe_variant(pii_type: str, method: str, variant: str, layer: int) -> dict:
     """Variant-tagged probe (used by --variant hybrid)."""
     return _load_probe_pt(_probe_path(f"probe_{pii_type}_{method}_{variant}_L{layer:02d}"))
 
@@ -311,11 +311,11 @@ def plot_hybrid_variant(layer: int, n_neighbors: int, min_dist: float) -> Path:
     fig, ax = plt.subplots(figsize=(9, 7))
     ax.scatter(xy[:, 0], xy[:, 1], s=3, c="lightgrey", alpha=0.5, linewidths=0, zorder=1)
 
-    recipe_lookup = _hybrid_recipe_for(MODEL_ALIAS)
-    cells_at_layer = [(pii, m, v) for (pii, lyr), (m, v) in recipe_lookup.items()
+    profile_lookup = _hybrid_profile_for(MODEL_ALIAS)
+    cells_at_layer = [(pii, m, v) for (pii, lyr), (m, v) in profile_lookup.items()
                       if lyr == layer]
     for pii_type, method, variant in cells_at_layer:
-        probe = load_probe_recipe(pii_type, method, variant, layer)
+        probe = load_probe_variant(pii_type, method, variant, layer)
         ids = np.asarray(probe["top_feature_ids"], dtype=int)
         deltas = np.asarray(probe["deltas"], dtype=float)
         _scatter_overlay_pts(ax, xy, ids, deltas, pii_type,
@@ -326,7 +326,7 @@ def plot_hybrid_variant(layer: int, n_neighbors: int, min_dist: float) -> Path:
     out_path = OUT_DIR / f"hybrid_umap_L{layer:02d}.png"
     _save(fig, ax, out_path, d_sae,
           f"SAE feature atlas ({sae_release}, {MODEL_ALIAS} L{layer:02d}) — "
-          f"{hook_label}; per-PII-type hybrid config overlay ({d_sae:,} decoder rows)")
+          f"{hook_label}; per-PII-type steering profile overlay ({d_sae:,} decoder rows)")
     return out_path
 
 
@@ -392,12 +392,12 @@ def plot_embed_tokens_variant(layer: int, n_neighbors: int, min_dist: float) -> 
 
 # Per-alias default layer lists for `--variant sae`. The 1B set (0/3/8/12) is
 # the historical default, taken at 0%/19%/50%/75% of the 16-layer stack. 8B
-# uses the recipe-deployed layers (L05 addresses / L07 names / L12 phones) —
+# uses the profile-deployed layers (L05 addresses / L07 names / L12 phones) —
 # matches what `sae.probe` actually ran on 8B per the tracker. Qwen3 resolves
 # to the released SAE layers {9, 18, 27} (25%/50%/75% depth) — early-band L00
 # has no Qwen3 SAE release, so that probe is unreachable on Qwen3.
 #
-# `hybrid` lists must contain every layer the alias's recipe deploys via
+# `hybrid` lists must contain every layer the alias's profile deploys via
 # `dense_caa` hooks (verified at module-load by `_validate_hybrid_layers`),
 # otherwise `--variant hybrid` would silently skip layers when the user
 # doesn't pass `--layers` explicitly.
@@ -408,20 +408,20 @@ _DEFAULT_LAYERS_PER_ALIAS = {
         "embed_tokens":  [12],
     },
     "llama-3-1-8b": {
-        # 8B recipe deploys dense_caa at L05 (addresses), L07 (names), L02
+        # 8B profile deploys dense_caa at L05 (addresses), L07 (names), L02
         # (phones). All three are listed under `hybrid` so the default run
-        # plots every recipe layer.
+        # plots every profile layer.
         "sae":           [5, 7, 12],
         "hybrid":        [2, 5, 7],
         "embed_tokens":  [12],
     },
     "qwen-3-8b": {
-        # Qwen3 recipe deploys dense_caa at L06 (addresses), L09 (names), and
+        # Qwen3 profile deploys dense_caa at L06 (addresses), L09 (names), and
         # marks L03 (phones) as candidate. L09 lines up with the released
         # BatchTopK SAE checkpoints (L09/L18/L27); L06 and L03 don't have a
         # released SAE so the hybrid background falls back to whatever
         # `_load_sae` raises — typically the user explicitly passes `--layers
-        # 9` for the only layer that has both a recipe hook AND an SAE.
+        # 9` for the only layer that has both a profile hook AND an SAE.
         "sae":           [9, 18, 27],
         "hybrid":        [3, 6, 9],
         "embed_tokens":  [27],

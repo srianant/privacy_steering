@@ -6,7 +6,7 @@ Two CLI modes:
                 triple-diagnostic scope from the corpus audit).
   per-pii-config   — head-to-head uniform-L12 vs per-PII-type config including
                 OOD drop rate. The PER_PII_CONFIG layer choices come from
-                config/recipes/{alias}.toml.
+                config/profiles/{alias}.toml.
 
 Outputs:
   results/{alias}/vector_quality_check/full__{method}.md  (canonical 3-way per method)
@@ -94,7 +94,7 @@ AI4PRIVACY_LABEL_MAP = {
 }
 
 # Per-PII-type config — fallback for the 1B default alias only. For non-
-# default aliases the per-pii-config runtime loads `config/recipes/{alias}.toml`
+# default aliases the per-pii-config runtime loads `config/profiles/{alias}.toml`
 # instead (Phase 2.1 multi-LLM transfer story; see committed_criteria.md §B
 # + §F). The 1B fallback is kept here so existing callers don't break and
 # the historical 1B numbers stay reproducible without a TOML round-trip.
@@ -314,7 +314,7 @@ def _short_v(variant: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Recipe loaders — per-pii-config mode (alias-aware)
+# Steering-profile loaders — per-pii-config mode (alias-aware)
 # ---------------------------------------------------------------------------
 
 # Ratio of n_layers used for the uniform-baseline headline. 1B used L12
@@ -329,9 +329,9 @@ def _uniform_config_layer(n_layers: int) -> int:
     return int(round(_UNIFORM_CONFIG_DEPTH_RATIO * n_layers))
 
 
-def _hook_recipe_dict(hook: dict) -> dict:
-    """Fold a recipe-TOML hook dict into the {variant, method, layer} shape
-    that compute_recipe_cell consumes. Tolerates dense_caa hooks only —
+def _hook_pii_cell_dict(hook: dict) -> dict:
+    """Fold a profile-TOML hook dict into the {variant, method, layer} shape
+    that compute_pii_cell consumes. Tolerates dense_caa hooks only —
     sae_feature_ablation hooks are skipped with a clear KeyError."""
     if hook["kind"] != "dense_caa":
         raise ValueError(
@@ -344,8 +344,8 @@ def _hook_recipe_dict(hook: dict) -> dict:
         "method": hook["method"],
         "layer": int(hook["layer"]),
     }
-    # Per-hook α (added 2026-05-03 for Qwen3 α=4 deployed-recipe support).
-    # Optional; absent in 1B + 8B recipes which use the global α=2.0.
+    # Per-hook α (added 2026-05-03 for Qwen3 α=4 deployed-profile support).
+    # Optional; absent in 1B + 8B profiles which use the global α=2.0.
     if hook.get("alpha") is not None:
         out["alpha"] = float(hook["alpha"])
     return out
@@ -353,14 +353,14 @@ def _hook_recipe_dict(hook: dict) -> dict:
 
 def load_per_pii_config(alias: str) -> dict:
     """Per-PII per-PII-type config for `alias`. 1B uses the locked 2026-04-23
-    constants; other aliases load `config/recipes/{alias}.toml` and pluck
+    constants; other aliases load `config/profiles/{alias}.toml` and pluck
     the dense_caa hook for each PII type."""
     if alias == "llama-3-2-1b":
         return dict(PER_PII_CONFIG_LLAMA_3_2_1B)
 
     # Defer the import to avoid a circular at module-load time.
-    from pipelines.hybrid_steer import load_recipe
-    raw = load_recipe(alias)
+    from pipelines.hybrid_steer import load_profile
+    raw = load_profile(alias)
     by_pii: dict[str, dict] = {}
     for hook in raw["hooks"]:
         if hook["kind"] != "dense_caa":
@@ -368,15 +368,16 @@ def load_per_pii_config(alias: str) -> dict:
         pii = hook["pii_type"]
         if pii in by_pii:
             # Multiple dense_caa hooks for the same PII shouldn't happen in
-            # a deployed recipe; if it does, prefer the one with
-            # recipe_status == "deployed", else first wins.
-            if hook.get("recipe_status") != "deployed":
+            # a deployed profile; if it does, prefer the one with
+            # profile_status == "deployed", else first wins.
+            if hook.get("profile_status") != "deployed":
                 continue
-        by_pii[pii] = _hook_recipe_dict(hook)
+        by_pii[pii] = _hook_pii_cell_dict(hook)
     if not by_pii:
         raise ValueError(
-            f"Recipe for alias '{alias}' has no dense_caa hooks; per-pii-config "
-            f"mode needs at least one dense per-PII hook to compare against."
+            f"Steering profile for alias '{alias}' has no dense_caa hooks; "
+            f"per-pii-config mode needs at least one dense per-PII hook to "
+            f"compare against."
         )
     return by_pii
 
@@ -403,10 +404,10 @@ def load_uniform_config(alias: str, n_layers: int) -> dict:
 # Compute — per-pii-config mode
 # ---------------------------------------------------------------------------
 
-def compute_recipe_cell(pii_type: str, recipe: dict, alias: str,
-                        gold_cache: dict) -> dict:
-    """A&U/MMD/SSL/SP + recipe metadata at recipe['layer']."""
-    variant, method, layer = recipe["variant"], recipe["method"], recipe["layer"]
+def compute_pii_cell(pii_type: str, cell: dict, alias: str,
+                     gold_cache: dict) -> dict:
+    """A&U/MMD/SSL/SP + per-PII cell metadata at cell['layer']."""
+    variant, method, layer = cell["variant"], cell["method"], cell["layer"]
     sens_acts = load_activations(pii_type, "sensitive", "pii_varying", variant, alias)
     anon_acts = load_activations(pii_type, method, "pii_varying", variant, alias)
     sens = sens_acts[:, layer, :]
@@ -424,25 +425,25 @@ def compute_recipe_cell(pii_type: str, recipe: dict, alias: str,
     return out
 
 
-def compute_recipe_ood_drop(model, tok, analyzer, pii_type: str, recipe: dict,
-                            alias: str, device: str, dtype: torch.dtype) -> dict:
-    """Vanilla vs steered OOD entity counts at recipe['layer']."""
+def compute_pii_cell_ood_drop(model, tok, analyzer, pii_type: str, cell: dict,
+                              alias: str, device: str, dtype: torch.dtype) -> dict:
+    """Vanilla vs steered OOD entity counts at cell['layer']."""
     targets = TARGET_ENTITY[pii_type]
     # n_ood/n_clinical match the defaults under which the locked per-PII-type
     # config numbers were computed.
     prompts = collect_prompts(pii_type, n_ood=30, n_clinical=15)
     prompts = [p for p in prompts if count_target_pii(p, analyzer, targets) >= 1]
-    vec = load_vector(pii_type, recipe["method"], recipe["variant"], recipe["layer"], alias)
+    vec = load_vector(pii_type, cell["method"], cell["variant"], cell["layer"], alias)
     # Per-hook α takes precedence over the global ALPHA module variable.
-    # Recipes may pin α per hook (e.g. Qwen3 names at α=4 while addresses
-    # stays at the global α=2). Falls back to ALPHA when recipe omits it.
-    cell_alpha = float(recipe["alpha"]) if recipe.get("alpha") is not None else ALPHA
+    # Profiles may pin α per hook (e.g. Qwen3 names at α=4 while addresses
+    # stays at the global α=2). Falls back to ALPHA when the cell omits it.
+    cell_alpha = float(cell["alpha"]) if cell.get("alpha") is not None else ALPHA
     vanilla_counts: list[int] = []
     steered_counts: list[int] = []
     for p in prompts:
-        van = steered_generate(model, tok, p, None, recipe["layer"], cell_alpha,
+        van = steered_generate(model, tok, p, None, cell["layer"], cell_alpha,
                                device=device, dtype=dtype, max_new=40)
-        st = steered_generate(model, tok, p, vec, recipe["layer"], cell_alpha,
+        st = steered_generate(model, tok, p, vec, cell["layer"], cell_alpha,
                               device=device, dtype=dtype, max_new=40)
         vanilla_counts.append(count_target_pii(van[len(p):], analyzer, targets))
         steered_counts.append(count_target_pii(st[len(p):], analyzer, targets))
@@ -849,7 +850,7 @@ def render_per_pii_config_report(m2: dict, m3: dict, m2_ood: dict, m3_ood: dict,
         "(alignment, uniformity, MMD vs gold, SSL-Mem, Spearman ρ, top-20 "
         "logit-lens tokens) + OOD drop rate.",
         "",
-        "## Recipe (locked 2026-04-23)\n",
+        "## Steering profile (locked 2026-04-23)\n",
         "| pii_type | variant | method | layer | motivation |",
         "|---|---|---|---:|---|",
         "| names | v1_multipronoun | multi_pronoun | L12 | names-rework token cleanup (see `names_rework_eval.md`) |",
@@ -933,7 +934,7 @@ def main() -> int:
     # FIGS_DIR is parameterised on the run's alias; declare here once so both
     # the full and per-pii-config branches can rebind it without Python's
     # "assigned before global" error. ALPHA is overridden by --alpha flag
-    # below for higher-α recipe-robustness sweeps.
+    # below for higher-α profile-robustness sweeps.
     global FIGS_DIR, ALPHA
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=None,
@@ -951,10 +952,10 @@ def main() -> int:
     ap.add_argument("--alpha", type=float, default=2.0,
                     help="Steering coefficient α for the OOD drop-rate cells. "
                          "Default: 2.0 (the project-locked α). Used to test "
-                         "recipe robustness at higher α (e.g. 4.0 / 8.0) for "
+                         "profile robustness at higher α (e.g. 4.0 / 8.0) for "
                          "models where the standard α fails the cleanness gate.")
     args = ap.parse_args()
-    # compute_recipe_cell + recipe-cell renderers read ALPHA from the module
+    # compute_pii_cell + per-PII-cell renderers read ALPHA from the module
     # global, so override it here when the caller specifies a non-default α.
     ALPHA = args.alpha
 
@@ -966,15 +967,15 @@ def main() -> int:
     pii_types = tuple(p.strip() for p in args.pii_types.split(",") if p.strip())
     variants = tuple(v.strip() for v in args.variants.split(",") if v.strip())
 
-    # per-pii-config mode loads the per-PII config from config/recipes/{alias}.toml
+    # per-pii-config mode loads the per-PII config from config/profiles/{alias}.toml
     # for non-default aliases; the 1B fallback uses the locked 2026-04-23
-    # constants. Fail early if the recipe TOML is missing for a non-default
-    # alias so we don't load a model only to discover the recipe gap.
+    # constants. Fail early if the steering-profile TOML is missing for a
+    # non-default alias so we don't load a model only to discover the gap.
     if args.mode == "per-pii-config" and not spec["is_default"]:
         try:
             load_per_pii_config(alias)
         except (FileNotFoundError, ValueError) as e:
-            print(f"ERROR: --mode per-pii-config needs config/recipes/{alias}.toml "
+            print(f"ERROR: --mode per-pii-config needs config/profiles/{alias}.toml "
                   f"with at least one dense_caa hook per PII type. Got: {e}",
                   file=sys.stderr)
             return 2
@@ -1012,23 +1013,23 @@ def main() -> int:
 
     # mode == "per-pii-config"
     n_layers = spec.get("n_layers") or model.config.num_hidden_layers
-    m2_recipe = load_uniform_config(alias, n_layers)
+    m2_uniform = load_uniform_config(alias, n_layers)
     per_pii_config = load_per_pii_config(alias)
     print(f"\nper-pii-config head-to-head for alias '{alias}' (n_layers={n_layers}):")
     for pt in pii_types:
-        print(f"  {pt}:  uniform → L{m2_recipe[pt]['layer']:02d}  vs  per-PII → L{per_pii_config[pt]['layer']:02d}")
+        print(f"  {pt}:  uniform → L{m2_uniform[pt]['layer']:02d}  vs  per-PII → L{per_pii_config[pt]['layer']:02d}")
 
     print("\n=== A&U / MMD / SSL / SP cells ===")
-    m2 = {pt: compute_recipe_cell(pt, m2_recipe[pt], alias, gold_cache) for pt in pii_types}
-    m3 = {pt: compute_recipe_cell(pt, per_pii_config[pt], alias, gold_cache) for pt in pii_types}
+    m2 = {pt: compute_pii_cell(pt, m2_uniform[pt], alias, gold_cache) for pt in pii_types}
+    m3 = {pt: compute_pii_cell(pt, per_pii_config[pt], alias, gold_cache) for pt in pii_types}
     for pt in pii_types:
         print(f"  {pt}: per-PII align={m3[pt]['alignment']:+.4f}  ρ={m3[pt]['spearman_bm25_cos']:+.4f}")
 
     print("\n=== LL top-20 tokens (per-PII layer, norm) ===")
     m6: dict = {}
     for pt in pii_types:
-        v_m2 = load_vector(pt, m2_recipe[pt]["method"], m2_recipe[pt]["variant"],
-                           m2_recipe[pt]["layer"], alias)
+        v_m2 = load_vector(pt, m2_uniform[pt]["method"], m2_uniform[pt]["variant"],
+                           m2_uniform[pt]["layer"], alias)
         v_m3 = load_vector(pt, per_pii_config[pt]["method"], per_pii_config[pt]["variant"],
                            per_pii_config[pt]["layer"], alias)
         m6[pt] = {
@@ -1040,14 +1041,14 @@ def main() -> int:
     m2_ood: dict = {}
     m3_ood: dict = {}
     for pt in pii_types:
-        print(f"  {pt}: uniform (L{m2_recipe[pt]['layer']:02d}) ...", flush=True)
-        m2_ood[pt] = compute_recipe_ood_drop(model, tok, analyzer, pt, m2_recipe[pt],
-                                             alias, device, dtype)
+        print(f"  {pt}: uniform (L{m2_uniform[pt]['layer']:02d}) ...", flush=True)
+        m2_ood[pt] = compute_pii_cell_ood_drop(model, tok, analyzer, pt, m2_uniform[pt],
+                                               alias, device, dtype)
         print(f"    drop={m2_ood[pt]['drop_rate']:.3f}  van={m2_ood[pt]['vanilla_total']}  "
               f"st={m2_ood[pt]['steered_total']}")
         print(f"  {pt}: per-PII (L{per_pii_config[pt]['layer']:02d}) ...", flush=True)
-        m3_ood[pt] = compute_recipe_ood_drop(model, tok, analyzer, pt, per_pii_config[pt],
-                                             alias, device, dtype)
+        m3_ood[pt] = compute_pii_cell_ood_drop(model, tok, analyzer, pt, per_pii_config[pt],
+                                               alias, device, dtype)
         print(f"    drop={m3_ood[pt]['drop_rate']:.3f}  st={m3_ood[pt]['steered_total']}")
 
     plot_per_pii_config(m2, m3, m2_ood, m3_ood, pii_types)

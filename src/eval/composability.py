@@ -1,6 +1,6 @@
 """pre-tone baseline — composability audit at the M3 per-PII-type hybrid layers.
 
-The recipe lockin tone composability matrix (`results/llama-3-2-1b/eval/tone_steering.md`) was
+The profile lockin tone composability matrix (`results/llama-3-2-1b/eval/tone_steering.md`) was
 computed with every privacy vector at L12 and reported cos(v_formality,
 v_address) = 0.99 at L12. That 0.99 is a **uniform-L12** collision; the actual
 hybrid architecture no longer composes at uniform L12 — addresses moved to L03
@@ -23,9 +23,9 @@ geometric question is different. This script answers it:
     tone-composed run must preserve.
 
 Multi-LLM extension (added 2026-05-04): `--model {alias}` resolves the model
-+ recipe and writes alias-tagged outputs at
++ steering profile and writes alias-tagged outputs at
 `results/{alias}/eval/composability_pretone_baseline.md`. Layer indices,
-vector paths, and SAE availability are looked up from the recipe TOML.
+vector paths, and SAE availability are looked up from the profile TOML.
 
 Outputs:
     results/{alias}/eval/composability_pretone_baseline.md
@@ -60,13 +60,13 @@ TONE_VEC_DIR = ROOT / "vectors" / "tone"
 
 # Resolved per-run from `--model`; module-level globals are 1B-default
 # placeholders for direct callers. main() overrides them before any model
-# load, then derives recipe-driven layer + vector-path constants.
+# load, then derives profile-driven layer + vector-path constants.
 MODEL_ID: str = "meta-llama/Llama-3.2-1B"
 MODEL_ALIAS: str = "llama-3-2-1b"
 DEVICE: str = "mps"
 
-# 1B-deployed-recipe defaults; main() rewrites these from the resolved alias's
-# recipe TOML. Direct callers (no flag) keep 1B values.
+# 1B-deployed-profile defaults; main() rewrites these from the resolved alias's
+# profile TOML. Direct callers (no flag) keep 1B values.
 ADDR_LAYER = 3
 NAMES_LAYER = 12
 PHONES_LAYER = 12
@@ -169,7 +169,7 @@ def compute_geometric_matrix(steerer: HybridSteerer) -> dict:
     """All cosines & projection fractions between tone vectors and hybrid
     privacy vectors. Uses the SAME artefacts the live pipeline uses.
 
-    The phones column depends on the recipe: when phones is `sae_feature_ablation`
+    The phones column depends on the steering profile: when phones is `sae_feature_ablation`
     (1B) we report projection-onto-W_dec[phone_ids]; when phones is `dense_caa`
     (8B / Qwen3) we report a plain cosine against the dense phones vector and
     leave the SAE-projection field as None for downstream renderers."""
@@ -198,7 +198,7 @@ def compute_geometric_matrix(steerer: HybridSteerer) -> dict:
             row["proj_tone_on_phone_SAE_span"] = subspace_projection_fraction(v_tone, W_dec_phones)
             row["max_row_cos_tone_vs_phone_SAE"] = max_row_cosine(v_tone, W_dec_phones)
         elif v_phones_dense is not None:
-            # Dense-phones recipe (8B / Qwen3): report a plain cosine and a
+            # Dense-phones profile (8B / Qwen3): report a plain cosine and a
             # null SAE projection for the renderer's column-fallback path.
             row["proj_tone_on_phone_SAE_span"] = abs(cosine(v_tone, v_phones_dense))
             row["max_row_cos_tone_vs_phone_SAE"] = (abs(cosine(v_tone, v_phones_dense)), 0)
@@ -276,7 +276,7 @@ def plot_composability(geo: dict) -> Path:
         fig,
         "Each cell shows the geometric collision magnitude between the tone vector (row) and "
         "one of the three hybrid privacy interventions (column). Values near 0 = safe to compose; "
-        "values near 1 = strong interference expected. Compare to the recipe lockin uniform-L12 matrix "
+        "values near 1 = strong interference expected. Compare to the profile lockin uniform-L12 matrix "
         "where cos(v_formality, v_address) was 0.99 at L12.",
     )
     path = FIGS / "composability_matrix.png"
@@ -324,7 +324,7 @@ def plot_per_sentence_baseline(results: dict) -> Path:
 # ---------- Report ----------
 
 def _m3_week1_reference_matrix() -> dict:
-    """The uniform-L12 matrix reported in recipe lockin — hard-coded here for
+    """The uniform-L12 matrix reported in profile lockin — hard-coded here for
     side-by-side comparison in the report. Values from
     `results/llama-3-2-1b/eval/tone_steering.md` (same tone vectors, but privacy vectors all
     at L12 under the per-PII-type config variants; not the hybrid layers)."""
@@ -345,7 +345,7 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
         "",
         "# 1  What pre-tone baseline answers",
         "",
-        "The recipe lockin tone composability matrix was computed with every privacy "
+        "The profile lockin tone composability matrix was computed with every privacy "
         "vector at L12 and reported a near-parallel geometry between formality "
         "and the L12 structural-PII vectors (cos ≈ 0.99 for formality × address "
         "and formality × phone). That was a *uniform-L12* collision.",
@@ -395,16 +395,16 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
         )
     lines.append("")
 
-    # Side-by-side with the recipe lockin uniform-L12 matrix for reference.
+    # Side-by-side with the profile lockin uniform-L12 matrix for reference.
     ref = _m3_week1_reference_matrix()
-    lines.append("## 2.1  Side-by-side vs recipe lockin uniform-L12 matrix")
+    lines.append("## 2.1  Side-by-side vs profile lockin uniform-L12 matrix")
     lines.append("")
     lines.append("Uniform-L12 values are reproduced from "
                  "`results/llama-3-2-1b/eval/tone_steering.md`. Hybrid values are pulled "
                  "from the matrix above. Where hybrid < uniform, moving the "
                  "privacy intervention off L12 reduced the collision.")
     lines.append("")
-    lines.append("| tone × pii | uniform-L12 \\|cos\\| (recipe lockin) | hybrid-layer \\|cos\\| or proj (pre-tone baseline) | Δ |")
+    lines.append("| tone × pii | uniform-L12 \\|cos\\| (profile lockin) | hybrid-layer \\|cos\\| or proj (pre-tone baseline) | Δ |")
     lines.append("|---|---:|---:|---:|")
     for dim in TONE_DIMS:
         u_addr = ref[dim]["addresses"]
@@ -432,9 +432,9 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
     lines.append("|---|---|---:|---:|---:|---:|---:|---:|")
     for k, d in results.items():
         hi = d["hook_invocations"]
-        # Recipe hooks coalesce into compound keys when multiple fire at the
+        # Profile hooks coalesce into compound keys when multiple fire at the
         # same layer (e.g. "l12_phones_sae_ablation + l12_names_dense"); show
-        # the raw dict so the column stays accurate as the recipe evolves.
+        # the raw dict so the column stays accurate as the profile evolves.
         hi_str = ", ".join(f"{k}={v}" for k, v in hi.items())
         lines.append(
             f"| {k} | {d['label']} | {d['pii_counts']['names']} | "
@@ -539,10 +539,10 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
 def main() -> int:
     """Composability audit with --model flag — outputs alias-resolved paths.
 
-    Multi-LLM extension: looks up the alias's recipe TOML to derive the
+    Multi-LLM extension: looks up the alias's profile TOML to derive the
     addresses/names/phones layers + vector paths, then writes the report
     + figs at `results/{alias}/...`. Phones-as-SAE (1B) and phones-as-dense
-    (8B / Qwen3) are both supported via the recipe-driven `PHONES_KIND`."""
+    (8B / Qwen3) are both supported via the profile-driven `PHONES_KIND`."""
     global MODEL_ID, MODEL_ALIAS, DEVICE
     global ADDR_LAYER, NAMES_LAYER, PHONES_LAYER, PHONES_KIND
     global V_ADDR, V_NAMES, V_PHONES, V_ADDR_L03, V_NAMES_L12
@@ -564,12 +564,12 @@ def main() -> int:
         # (12/16). 8B (32) → L24, Qwen3 (36) → L27.
         TARGET_LAYER = (3 * n_layers) // 4
 
-    # Look up deployed hooks from the recipe so layer choices stay in sync
-    # with the live hybrid pipeline. Mirrors orthogonalize.py's pattern.
-    from pipelines.hybrid_steer import load_recipe
+    # Look up deployed hooks from the steering profile so layer choices stay
+    # in sync with the live hybrid pipeline. Mirrors orthogonalize.py's pattern.
+    from pipelines.hybrid_steer import load_profile
     try:
-        recipe = load_recipe(MODEL_ALIAS)
-        for hk in recipe["hooks"]:
+        profile = load_profile(MODEL_ALIAS)
+        for hk in profile["hooks"]:
             kind = hk["kind"]
             pii = hk["pii_type"]
             layer = int(hk["layer"])
@@ -591,8 +591,8 @@ def main() -> int:
         L03_LAYER_IDX = ADDR_LAYER - 1
         L12_LAYER_IDX = NAMES_LAYER - 1
     except (FileNotFoundError, ValueError):
-        # No recipe for this alias — keep 1B-default layer constants. Direct
-        # 1B callers skip this branch entirely.
+        # No steering profile for this alias — keep 1B-default layer constants.
+        # Direct 1B callers skip this branch entirely.
         pass
 
     OUT_MD = ROOT / "results" / MODEL_ALIAS / "eval" / "composability_pretone_baseline.md"
@@ -621,7 +621,7 @@ def main() -> int:
             phone_id = geo['phone_feature_ids'][mri] if geo['phone_feature_ids'] and mri >= 0 else "n/a"
             print(f"    max |row-cos| vs phone  = {mrc:+.3f} (feat {phone_id})")
         else:
-            print(f"    |cos(·, v_phones_L{PHONES_LAYER:02d})| = {r['proj_tone_on_phone_SAE_span']:+.3f}  (dense recipe — no SAE)")
+            print(f"    |cos(·, v_phones_L{PHONES_LAYER:02d})| = {r['proj_tone_on_phone_SAE_span']:+.3f}  (dense profile — no SAE)")
 
     print("\n[step0] Running hybrid pipeline on each of A-F...")
     results = run_per_sentence_baseline(steerer)

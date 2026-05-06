@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tier 1 remainder runner — closes the 3 manuscript-strengthening items
 # from project_plan/pending_future_work_limitations.md that DON'T require
-# a recipe-lock decision (those are 1.4, the Qwen3 names α=4 rediscovery,
+# a profile-lock decision (those are 1.4, the Qwen3 names α=4 rediscovery,
 # in run_qwen3_names_layer_rediscovery.sh).
 #
 # Items chained, sequentially, for both 8B and Qwen3-8B:
@@ -111,7 +111,7 @@ done
 # ----------------------------------------------------------------
 # 1.3 — sae.feature_ablation on each non-default alias
 # ----------------------------------------------------------------
-# Causal interpretability: are the top-k SAE features at the deployed-recipe
+# Causal interpretability: are the top-k SAE features at the deployed-profile
 # layer responsible for the OOD drop? sae.probe outputs are already on disk
 # from the recovery queue (9 cells × 2 models). Ablation reads the cached
 # features, zeroes them in the residual stream, measures Δ-drop.

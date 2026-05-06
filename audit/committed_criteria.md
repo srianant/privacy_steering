@@ -46,19 +46,19 @@ Peak layer L_p ∈ {L0, L1, L2, L3, L4}.
 
 | outcome | condition | implication |
 |---|---|---|
-| **A1 — Predicted** | Peak in L0–L4, cleanness criterion met | Recipe updates phones to L_p; phones lifts from 0.133; Phase 2.1 inherits the depth-band hypothesis (0–25% per model). Manuscript gains evidence for the structural-vs-semantic depth principle. |
-| **A2 — Falsified-elsewhere** | Peak outside L0–L4 with cleanness criterion met | Phones structural-vs-semantic hypothesis falsified at 1B. Recipe updates to wherever the clean peak lands. Manuscript reports the negative result; gains a finding about distinct concept geometries despite both being regex-recognisable. Phase 2.1 phones-dense work continues with per-model empirical search; depth-band hypothesis becomes addresses + names only. |
+| **A1 — Predicted** | Peak in L0–L4, cleanness criterion met | Steering profile updates phones to L_p; phones lifts from 0.133; Phase 2.1 inherits the depth-band hypothesis (0–25% per model). Manuscript gains evidence for the structural-vs-semantic depth principle. |
+| **A2 — Falsified-elsewhere** | Peak outside L0–L4 with cleanness criterion met | Phones structural-vs-semantic hypothesis falsified at 1B. Steering profile updates to wherever the clean peak lands. Manuscript reports the negative result; gains a finding about distinct concept geometries despite both being regex-recognisable. Phase 2.1 phones-dense work continues with per-model empirical search; depth-band hypothesis becomes addresses + names only. |
 | **A3 — No-clean-peak** | No layer hits drop ≥ 0.5 with cleanness criterion | Phones cannot be cleanly suppressed via dense CAA at 1B. Main paper scopes to addresses + names; phones becomes `§Limitations` and `§Future Work`. Phase 2.1 phones-dense work cancelled. |
 
 ---
 
-## §B — Phase 2.1 multi-LLM layer recipe transferability
+## §B — Phase 2.1 multi-LLM layer profile transferability
 
 ### The claim being defended (Definition C)
 
 > *"The per-PII layer-finding procedure generalises across model scales: surface-structural PII (addresses, phones if §A outcome A1 fires) suppresses at low relative depth (~19%); semantic PII (names) suppresses at high relative depth (~75%). The procedure reproducibly identifies the same per-PII depth band across {Llama-3.2-1B, Llama-3.1-8B, Qwen3-8B}; the model-specific layer indices follow relative-depth scaling."*
 
-This is **not** a claim about absolute layer indices ("L03 transfers"). It is a claim about the procedure: the layer-finding methodology, applied to a new model, identifies the recipe-relevant layers in pre-specified depth bands.
+This is **not** a claim about absolute layer indices ("L03 transfers"). It is a claim about the procedure: the layer-finding methodology, applied to a new model, identifies the profile-relevant layers in pre-specified depth bands.
 
 ### Models and their layer counts
 
@@ -91,10 +91,10 @@ Identical to §A:
 | outcome | condition | narrowed claim |
 |---|---|---|
 | **B1 — Full transfer** | All 3 PII × 3 non-1B models land in their committed depth bands with cleanness criterion met | Definition C claim defended in full; manuscript headline as written. |
-| **B2 — Partial transfer (PII-axis)** | One or two PII types fail across one or more models | Multi-LLM claim narrows to which PII types transferred. The failed PII type is `§Limitations` ("recipe transferability for {x} is 1B-specific"). |
-| **B3 — Partial transfer (model-axis)** | One or two non-1B models fail across one or more PII types | Multi-LLM claim narrows to which models transferred. The failed model is `§Limitations` ("recipe transferability does not extend to {x}, possibly due to {hypothesis: head structure / GQA / etc.}"). |
-| **B4 — Relative-depth band hits but cleanness fails** | Peaks land in band but with drop <0.5 or std-dev >0.10 | Recipe transferability *bound below* — *"the procedure identifies the right band but suppression strength is model-dependent"* — still publishable as a scaling-effect finding. |
-| **B5 — Predictive scaling fails** | Peaks land in band but >1 layer divergent from the depth-percentage prediction | Recipe becomes per-model empirical, not predictive. Definition C narrows to *"per model the procedure works, but the relative-depth scaling principle does not predict ahead of time"*. |
+| **B2 — Partial transfer (PII-axis)** | One or two PII types fail across one or more models | Multi-LLM claim narrows to which PII types transferred. The failed PII type is `§Limitations` ("profile transferability for {x} is 1B-specific"). |
+| **B3 — Partial transfer (model-axis)** | One or two non-1B models fail across one or more PII types | Multi-LLM claim narrows to which models transferred. The failed model is `§Limitations` ("profile transferability does not extend to {x}, possibly due to {hypothesis: head structure / GQA / etc.}"). |
+| **B4 — Relative-depth band hits but cleanness fails** | Peaks land in band but with drop <0.5 or std-dev >0.10 | Profile transferability *bound below* — *"the procedure identifies the right band but suppression strength is model-dependent"* — still publishable as a scaling-effect finding. |
+| **B5 — Predictive scaling fails** | Peaks land in band but >1 layer divergent from the depth-percentage prediction | Profile becomes per-model empirical, not predictive. Definition C narrows to *"per model the procedure works, but the relative-depth scaling principle does not predict ahead of time"*. |
 | **B6 — Full failure** | All non-1B models fail | Multi-LLM claim collapses; main-track ambition reduces to 1B + audit + tests + comprehensive eval; venue still main-track but contribution scope smaller. |
 
 ### Phones SAE caveat (locked, not subject to outcome variation)

@@ -1,6 +1,6 @@
 # Privacy Steering — Results Summary
 
-**Status:** 2026-04-25 · M2 complete · recipe lockin complete · Hybrid pilot + UMAP atlas landed · Orthogonalisation experiment + cross-corpus audit (audit + three reviewer-driven follow-ups, labelled Phase 0 + Phase 0.5 in the dossier) complete · Path B (audit-driven reframe) committed.
+**Status:** 2026-04-25 · M2 complete · profile lockin complete · Hybrid pilot + UMAP atlas landed · Orthogonalisation experiment + cross-corpus audit (audit + three reviewer-driven follow-ups, labelled Phase 0 + Phase 0.5 in the dossier) complete · Path B (audit-driven reframe) committed.
 
 Narrative index for what the project has found so far, with embedded headline figures and links to the detailed reports. Sibling of [docs/ARCHITECTURE.md](ARCHITECTURE.md) (which covers design and decisions). This doc is the storytelling view; the linked reports are authoritative for numbers — if a number in this summary looks stale, trust the detailed report.
 
@@ -14,13 +14,13 @@ Narrative index for what the project has found so far, with embedded headline fi
 4. **Tone × structural-PII directions are near-parallel at L12** (cos = 0.99 for formality × addresses/phones), but the **mechanism is corpus-driven, not concept superposition** (per the cross-corpus audit). Compositional steering still cannot happen at a single layer; the deployed path uses multi-layer hooks instead. See [§5](#5-composability-and-the-audit-driven-reframe) and [§6](#6-cross-corpus-audit-and-the-path-b-reframe).
 5. **LoRA is strong but fragile.** Drop rate: names 1.00, phones 1.00, **addresses −0.33** (backfires — the rewrite prompt template biases toward LOCATION continuations). CAA is the lower-variance option; LoRA numbers are an upper bound reflecting 216-pair template memorisation, not robust generalisation. See [§4](#4-baselines--lora-vs-caa).
 6. **Orthogonalisation reframed as deployment-time denoising; names collapse under joint-subspace orthogonalisation is the surviving interpretability finding.** The cross-corpus audit revealed three converging confounds (PII contamination of tone-high cells, parallel length asymmetry, parallel PROPN-density asymmetry) that explain the cos = 0.994 between v_addr and v_formality without invoking model-level concept superposition. Pavlick formality is structurally length-bimodal (n_remaining = 134 after PII filter + length match — Path C infeasible). When `v_names` is projected onto the null space of span{v_formality, v_politeness, v_sentiment} jointly (the *joint-subspace orthogonalisation* described in [§5](#5-composability-and-the-audit-driven-reframe)), **names suppression collapses 1.000 → 0.000** — and this finding survives the audit because the names corpus is the cleanest of the three on every audited axis. See [§6](#6-cross-corpus-audit-and-the-path-b-reframe).
-7. **Multi-LLM recipe transfers across 1B, 8B, and Qwen3-8B with α scaling per architecture.** The per-PII recipe is deployed at α=2 on Llama-3.2-1B and Llama-3.1-8B but needs **α=4 on Qwen3-8B** for clean addresses + names (drop=0.600 / 0.533 respectively); phones is structurally hard on Qwen3 in any tested α range. The *depth-band hypothesis* (60-85% depth for names) is **falsified across all three models** — names peaks at L08 (1B / 50%), L07 (8B / 22%), and L09 (Qwen3 / 25%); the consistent multi-LLM finding is "structural-PII at low depth". See §6.5 and [`config/recipes/qwen-3-8b.toml`](../config/recipes/qwen-3-8b.toml).
+7. **Multi-LLM profile transfers across 1B, 8B, and Qwen3-8B with α scaling per architecture.** The per-PII profile is deployed at α=2 on Llama-3.2-1B and Llama-3.1-8B but needs **α=4 on Qwen3-8B** for clean addresses + names (drop=0.600 / 0.533 respectively); phones is structurally hard on Qwen3 in any tested α range. The *depth-band hypothesis* (60-85% depth for names) is **falsified across all three models** — names peaks at L08 (1B / 50%), L07 (8B / 22%), and L09 (Qwen3 / 25%); the consistent multi-LLM finding is "structural-PII at low depth". See §6.5 and [`config/profiles/qwen-3-8b.toml`](../config/profiles/qwen-3-8b.toml).
 
 ---
 
 ## 1. The per-PII-type config
 
-The per-PII-type config locked on 2026-04-23. This is what `src/pipelines/hybrid_steer.py` steers with (CLI: `hybrid-steer`; loads `config/recipes/{alias}.toml`).
+The per-PII-type config locked on 2026-04-23. This is what `src/pipelines/hybrid_steer.py` steers with (CLI: `hybrid-steer`; loads `config/profiles/{alias}.toml`).
 
 | PII type | corpus | anonymisation | steering layer | Hook | OOD drop | Δ vs uniform L12 |
 |---|---|---|---:|:---:|---:|---:|
@@ -28,15 +28,15 @@ The per-PII-type config locked on 2026-04-23. This is what `src/pipelines/hybrid
 | addresses | v0_minimal | pronoun | **L03** | **#1 (dense)** | **0.821** | **+0.51** ← project headline |
 | phones | v0_minimal | pronoun | L12 | #2 (dense + SAE) | 0.133 | −0.07 |
 
-**One sentence per PII type (why this recipe, not another):**
+**One sentence per PII type (why this profile, not another):**
 
 - **Names** — the M2 singular-they anonymisation surfaced a gendered-pronoun confound (M6 top tokens at L12: `her, herself, his, she, himself`). `v1_multipronoun` uniformly samples the pronoun class from {they, she, he} per row, which displaces those gendered tokens from the steering direction while preserving it (cos L12 = 0.93 between pronoun and multi_pronoun vectors). Layer choice L12 was unchanged — the pronoun rework fixed the *what* (content of the vector) without moving the *where*.
 - **Addresses** — the v0_minimal context-length pilot found minimal-context pairs strictly better than v1_rich for addresses (M5 ρ drops 0.77 → 0.42). A full L0–L16 layer sweep then found L12 was actively *bad* for addresses (drop 0.08) while L03 was the clean peak (drop 1.00 on the sweep, 0.821 on the n=40 confirmation run). This is the project's largest single-step improvement.
-- **Phones** — same corpus story as addresses (v0_minimal wins). Layer story is less clean: the sweep found L05 and L14 co-tied at 0.80 on n=20 prompts, but L14 collapsed to 0.13 on the n=30 confirmation set (small-sample artefact). The recipe reverted to L12 as the best robust choice, but phones remains the Week-2 priority for follow-up.
+- **Phones** — same corpus story as addresses (v0_minimal wins). Layer story is less clean: the sweep found L05 and L14 co-tied at 0.80 on n=20 prompts, but L14 collapsed to 0.13 on the n=30 confirmation set (small-sample artefact). The profile reverted to L12 as the best robust choice, but phones remains the Week-2 priority for follow-up.
 
 ![OOD drop — uniform-L12 vs per-PII-type config](../results/figs/llama-3-2-1b/vector_quality_check/ood_drop_vs_uniform.png)
 
-Full confirmation numbers: [results/llama-3-2-1b/vector_quality_check/per-pii-config.md](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md). Week-1 execution log: [results/llama-3-2-1b/eval/recipe_lockin_summary.md](../results/llama-3-2-1b/eval/recipe_lockin_summary.md).
+Full confirmation numbers: [results/llama-3-2-1b/vector_quality_check/per-pii-config.md](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md). Week-1 execution log: [results/llama-3-2-1b/eval/profile_lockin_summary.md](../results/llama-3-2-1b/eval/profile_lockin_summary.md).
 
 ---
 
@@ -80,12 +80,12 @@ Top-K SAE features per (pii_type × layer) cell were labelled by examining their
 - **Addresses: 5–6/10** — house-number + street-suffix (`3475 Highland Avenue`), city-state, ZIP-code features at L12.
 - **Names: 5–6/10** — BOS + full-name + `told me`, surname-detector frames.
 
-**8B Llama-Scope (TopK, d_sae=32768) at recipe layers L05/L07/L02 — top-10 features per cell, top-20 contexts × 10-token window (M4 calibration pass, 2026-05-05):**
+**8B Llama-Scope (TopK, d_sae=32768) at profile layers L05/L07/L02 — top-10 features per cell, top-20 contexts × 10-token window (M4 calibration pass, 2026-05-05):**
 - **Addresses L05: 7/10** — house-#-onset, city-state-pair, ZIP-code, address-line completion. 3 underdetermined cells flagged: features whose top-20 contexts share an identical templated prefix (e.g. `your package on the front porch at + #` × 10 with flat activation 12.18) — methodologically we cannot distinguish *real-feature-firing-on-template-position* from *corpus-template-pinning* with the existing window, so they're conservatively bucketed as noise.
 - **Names L07: 6/10** — `BOS + name + told-me/texted-me` detectors with diverse names, plus PERSON-told-me-VERB speech-attribution. 3 polysemantic cells affected by Jessica-Martinez over-representation in v1_rich pronoun method (5/20 identical contexts on multiple features).
-- **Phones L02 (recipe-deployed): 8/10** — phone-#-onset detectors with varied area codes despite identical conversational preambles ("tried calling earlier but + area-code-555"). 2 underdetermined: a generic BOS "Hey, I" template and a "voicemail every time" template, neither phones-specific.
+- **Phones L02 (profile-deployed): 8/10** — phone-#-onset detectors with varied area codes despite identical conversational preambles ("tried calling earlier but + area-code-555"). 2 underdetermined: a generic BOS "Hey, I" template and a "voicemail every time" template, neither phones-specific.
 
-**Qwen3-8B adamkarvonen (TopK k=80, d_sae=16384) at L09 (only released SAE layer matching the recipe; addresses L06 + phones L03 lack SAE coverage):**
+**Qwen3-8B adamkarvonen (TopK k=80, d_sae=16384) at L09 (only released SAE layer matching the profile; addresses L06 + phones L03 lack SAE coverage):**
 - **Names L09: 7/10** — `name + told-me/texted-me` and `name + told-me + verb` (planning to / picking up / running late). 1 polysemantic (Jessica-Martinez sub-pinning), 2 underdetermined templated phrases ("if anyone wants to join him/her").
 
 **Cross-model headline: 72% strict-monosemantic averaged across the 5 (PII × layer × model) cells we labelled at top-20** (8B addresses 70%, 8B names 60%, 8B phones 80%, Qwen3 names 70%; 1B chanind 50–60% at the historical top-3). The §3.1 finding **replicates and strengthens** with publicly-available Llama-Scope and karvonen SAEs.
@@ -108,7 +108,7 @@ We report the atlas at the two steering hooks in parallel to the architecture: *
 
 ![Hybrid UMAP at L03 — per-PII-type config overlay (addresses from v0_minimal / pronoun)](../results/figs/llama-3-2-1b/sae/hybrid_umap_L03.png)
 
-*At L03 the SAE atlas is only partially specialised — a green-squares cluster for addresses is forming in one region but still shares territory with other PII types. The per-PII-type config overlay (bottom, recipe-aligned) lands in a visibly different region than the v1_rich overlay (top) — concrete evidence that corpus choice matters for which decoder rows the probe surfaces, even at the same layer.*
+*At L03 the SAE atlas is only partially specialised — a green-squares cluster for addresses is forming in one region but still shares territory with other PII types. The per-PII-type config overlay (bottom, profile-aligned) lands in a visibly different region than the v1_rich overlay (top) — concrete evidence that corpus choice matters for which decoder rows the probe surfaces, even at the same layer.*
 
 **L12 — Hook #2 depth (v1_rich overlay vs per-PII-type config overlay):**
 
@@ -116,7 +116,7 @@ We report the atlas at the two steering hooks in parallel to the architecture: *
 
 ![Hybrid UMAP at L12 — per-PII-type config overlay (names v1_multipronoun + phones v0_minimal)](../results/figs/llama-3-2-1b/sae/hybrid_umap_L12.png)
 
-*At L12 the three PII types occupy visibly separate regions of decoder-space under both overlays — topological confirmation of the near-zero cross-cell feature-overlap finding. The hybrid L12 figure omits addresses on purpose: Hook #1 (not Hook #2) handles addresses in the deployed recipe.*
+*At L12 the three PII types occupy visibly separate regions of decoder-space under both overlays — topological confirmation of the near-zero cross-cell feature-overlap finding. The hybrid L12 figure omits addresses on purpose: Hook #1 (not Hook #2) handles addresses in the deployed steering profile.*
 
 Full atlas progression (embed_tokens → L00 → L03 → L08 → L12) including the pre-transformer token-embedding baseline: [results/llama-3-2-1b/sae/disentanglement.md](../results/llama-3-2-1b/sae/disentanglement.md) §Figures.
 
@@ -140,7 +140,7 @@ Full training + eval: [results/llama-3-2-1b/eval/lora_baseline.md](../results/ll
 
 ## 5. Composability and the audit-driven reframe
 
-Two recipe lockin results that jointly constrain how privacy × tone composition can deploy, plus a follow-up orthogonalisation experiment that prompted a corpus-confound audit (covered in [§6](#6-cross-corpus-audit-and-the-path-b-reframe)).
+Two profile lockin results that jointly constrain how privacy × tone composition can deploy, plus a follow-up orthogonalisation experiment that prompted a corpus-confound audit (covered in [§6](#6-cross-corpus-audit-and-the-path-b-reframe)).
 
 **Tone signal is weak in the small base model.** Maximum Likert shift across 3 tone dimensions × 2 directions = 0.47 (politeness / high). Formality / high is ~0. The tone vectors are directionally correct for politeness and sentiment but not strong enough to cleanly survive a judge without larger α.
 
@@ -184,7 +184,7 @@ A3 surfaced a fourth confound on the privacy side: the v0_minimal generator prom
 
 - **P0.5-1 — Pavlick survival check.** Attempted to clean Pavlick (drop PII-bearing rows from high pool, length-stratify-match high vs low) for re-extraction. Result: **n = 134 per polarity** (target 300). Pavlick formality-high lives at 48–188 chars; formality-low at 20–76 chars; the two distributions barely overlap. **Pavlick's formality score is essentially measuring length** — the dataset is structurally length-bimodal and cannot be cleaned in place. Path A and Path C both cancelled.
 - **P0.5-2 — Phones audit (deployed-pipeline coverage).** Phones is the *cleanest* of the three priv corpora despite using the same v0_minimal prompt: sensitive vs anonymous char length is **41 = 41**, PROPN density 0.4% vs 0.6%. Pronoun anonymisation `"Call me at 415-555-0172"` → `"Call them at their number"` happens to preserve length and POS shape exactly; phone digits aren't tagged PROPN. Combined with the SAE features being pretrained on Llama-3.2-1B (corpus-independent), **phones is corpus-clean on every axis**.
-- **P0.5-3 — PII specificity audit.** Extracted v_addr from v1_rich (casual-style prompt) and re-ran the layer sweep. Both v0_minimal (formal) and v1_rich (casual) variants peak at L03 with drop = 1.000. **The L03 finding is style-robust** — the deployed pipeline architecture's layer recipe is not a writing-style artifact.
+- **P0.5-3 — PII specificity audit.** Extracted v_addr from v1_rich (casual-style prompt) and re-ran the layer sweep. Both v0_minimal (formal) and v1_rich (casual) variants peak at L03 with drop = 1.000. **The L03 finding is style-robust** — the deployed pipeline architecture's layer profile is not a writing-style artifact.
 
 ![PII specificity audit — drop rate by corpus style](../results/figs/llama-3-2-1b/audit/drop_rate_by_corpus_style.png)
 
@@ -194,7 +194,7 @@ After the three audit follow-ups closed the Path A / B / C decision, **Path B is
 
 What survives the audit cleanly (manuscript spine):
 
-1. **Per-PII layer recipe (engineering).** L03 style-robust per P0.5-3.
+1. **Per-PII layer profile (engineering).** L03 style-robust per P0.5-3.
 2. **Phones SAE monosemanticity (interpretability).** Corpus-independent by construction.
 3. **Names collapse under joint-subspace orthogonalisation (interpretability).** Corpus-defensible — names is the cleanest priv corpus on every audited axis; the addresses-vs-names asymmetry under the same projection (addresses improves, names collapses 1.000 → 0.000) cannot be explained by length or PROPN axes alone.
 
@@ -213,9 +213,9 @@ Full audit dossier: [audit/data_audit.md](../audit/data_audit.md). Analytical wr
 
 ---
 
-## 6.5 Multi-LLM transferability — recipe transfers with α scaling per architecture
+## 6.5 Multi-LLM transferability — profile transfers with α scaling per architecture
 
-**Phase 2.1 ran the locked per-PII recipe on Llama-3.1-8B and Qwen3-8B in addition to the 1B
+**Phase 2.1 ran the locked per-PII profile on Llama-3.1-8B and Qwen3-8B in addition to the 1B
 deployed model.** Per-pii-config OOD drops (multi-seed layer-sweep verdict, drop ≥ 0.5 = clean):
 
 | PII | Llama-3.2-1B (α=2) | Llama-3.1-8B (α=2) | Qwen3-8B (deployed α=4) |
@@ -226,17 +226,17 @@ deployed model.** Per-pii-config OOD drops (multi-seed layer-sweep verdict, drop
 
 **Three findings:**
 
-1. **Recipe transfers, with α scaling per model architecture.** α=2 works for both Llama families;
-   Qwen3 needs α=4 for clean addresses + names. We added per-hook `alpha` to the recipe schema
+1. **Profile transfers, with α scaling per model architecture.** α=2 works for both Llama families;
+   Qwen3 needs α=4 for clean addresses + names. We added per-hook `alpha` to the steering profile schema
    (commit 9a08bdb) so a single TOML can pin α=4 on the Qwen3 deployed hooks while the rest of the
-   pipeline uses the global α=2 default. Recipe is at [`config/recipes/qwen-3-8b.toml`](../config/recipes/qwen-3-8b.toml).
+   pipeline uses the global α=2 default. Profile is at [`config/profiles/qwen-3-8b.toml`](../config/profiles/qwen-3-8b.toml).
 2. **Depth-band hypothesis falsified across all three models for names.** The committed prediction
    (`audit/committed_criteria.md` §B) was 60–85% depth for names; observed peaks were 50% (1B L08),
    22% (8B L07), and 25% (Qwen3 L09). The consistent multi-LLM finding is **"structural-PII at
    low depth"** — same pattern as addresses (also 0–25% depth on every model).
 3. **Phones is structurally hard on Qwen3 in the tested α range.** Sweep at α=2 gave drop=0.158;
-   re-running at α=4 (recipe-locked names α-sweep on the polish run) gave drop=0.050; α=8 collapses
-   the model to repetition (`The. The. The...`). Phones stays `recipe_status = "candidate"`;
+   re-running at α=4 (profile-locked names α-sweep on the polish run) gave drop=0.050; α=8 collapses
+   the model to repetition (`The. The. The...`). Phones stays `profile_status = "candidate"`;
    manuscript §Limitations item.
 
 **Caveat: Qwen3 names cleanness is multi-seed-confirmed but vqc-marginal.** The layer-sweep at
@@ -270,7 +270,7 @@ No (dim × direction × α) cell meets all three cleanness criteria (`shift ≥ 
 
 The Qwen3 `names × politeness` cell is the second-ever outcome-1 in the project (Mode A: orthogonalising one tone direction from one priv vector recovers the tone signal without collapsing PII suppression). Combined with the 1B addresses outcome and the audit-driven *deployment-time denoising* re-framing, this lets the manuscript's orthogonalisation section cite cross-model evidence rather than a single-model anecdote. Reports: [`results/llama-3-1-8b/eval/privacy_orthogonalization.md`](../results/llama-3-1-8b/eval/privacy_orthogonalization.md), [`results/qwen-3-8b/eval/privacy_orthogonalization.md`](../results/qwen-3-8b/eval/privacy_orthogonalization.md).
 
-**SAE feature ablation full Δ-drop — does NOT transfer to 8B / Qwen3.** A new CLI (`sae-feature-ablation --model {alias}`) reuses `sae.probe`'s `_MODEL_REGISTRY` for per-alias SAE loader dispatch (chanind on 1B, Llama-Scope on 8B, qwen3_adapter on Qwen3), looks up the recipe-deployed layer, finds the matching probe artifact, **loads the alias-specific SAE, installs an ablation forward hook, and computes Δ-drop = 1 - (ablated_total / vanilla_total)**. Multi-LLM result (2026-05-04):
+**SAE feature ablation full Δ-drop — does NOT transfer to 8B / Qwen3.** A new CLI (`sae-feature-ablation --model {alias}`) reuses `sae.probe`'s `_MODEL_REGISTRY` for per-alias SAE loader dispatch (chanind on 1B, Llama-Scope on 8B, qwen3_adapter on Qwen3), looks up the profile-deployed layer, finds the matching probe artifact, **loads the alias-specific SAE, installs an ablation forward hook, and computes Δ-drop = 1 - (ablated_total / vanilla_total)**. Multi-LLM result (2026-05-04):
 
 | model | addresses | names | phones |
 |---|---|---|---|
@@ -280,8 +280,8 @@ The Qwen3 `names × politeness` cell is the second-ever outcome-1 in the project
 
 **Two findings, both manuscript-relevant:**
 
-1. **The chanind 1B SAE monosemanticity story does NOT replicate at 8B / Qwen3 with publicly-available SAEs.** Three plausible mechanisms: (a) sample size — vanilla PII counts of 2–4 are below the statistical-detection floor; (b) SAE quality — Llama-Scope and karvonen Qwen3 are not trained to be as PII-monosemantic as chanind's BatchTopK 1B SAE; (c) layer mismatch — the probe's top-k features at the recipe-deployed *low* layers (L05/L07/L09) may not be the same "structural-PII" features the 1B SAE flagged at L08/L12. Distinguishing these is future work.
-2. **Qwen3 SAE coverage gap** — released SAEs only exist at L09 / L18 / L27 (karvonen). The recipe-deployed addresses (L06) and phones (L03) layers therefore have no SAE coverage and the ablation step skips them. The open ecosystem does not yet provide sub-25%-depth SAEs for Qwen3.
+1. **The chanind 1B SAE monosemanticity story does NOT replicate at 8B / Qwen3 with publicly-available SAEs.** Three plausible mechanisms: (a) sample size — vanilla PII counts of 2–4 are below the statistical-detection floor; (b) SAE quality — Llama-Scope and karvonen Qwen3 are not trained to be as PII-monosemantic as chanind's BatchTopK 1B SAE; (c) layer mismatch — the probe's top-k features at the profile-deployed *low* layers (L05/L07/L09) may not be the same "structural-PII" features the 1B SAE flagged at L08/L12. Distinguishing these is future work.
+2. **Qwen3 SAE coverage gap** — released SAEs only exist at L09 / L18 / L27 (karvonen). The profile-deployed addresses (L06) and phones (L03) layers therefore have no SAE coverage and the ablation step skips them. The open ecosystem does not yet provide sub-25%-depth SAEs for Qwen3.
 
 **Manuscript treatment:** the surviving **§3.1 phones SAE monosemanticity finding stays a 1B-only / chanind-only claim** (already documented as such in the audit dossier; the multi-LLM Δ-drop result confirms this conservative scoping). Reports: [`results/llama-3-1-8b/sae/feature_ablation.md`](../results/llama-3-1-8b/sae/feature_ablation.md), [`results/qwen-3-8b/sae/feature_ablation.md`](../results/qwen-3-8b/sae/feature_ablation.md).
 
@@ -293,7 +293,7 @@ Five additional modules ran on 8B + Qwen3 today, completing the multi-LLM panel.
 
 **Names rework (gendered-pronoun confound) is 1B-specific.** On Qwen3, both `pronoun` (v1_rich) and `multi_pronoun` (v1_multipronoun) yield drop=0.000 — the M2 rework that fixed 1B's `her, herself, his, she` token-leakage signature has no counterpart at scale. M6 top-tokens at Qwen3 L27 surface mixed-language garbage (`他说`, `punches`, `ensburg`, `Cristina`, `opol`, ...) rather than gendered pronouns. **The names-anonymisation methodological contribution is 1B-only** — manuscript §Datasets caveat. Reports: [`results/llama-3-1-8b/eval/names_rework.md`](../results/llama-3-1-8b/eval/names_rework.md), [`results/qwen-3-8b/eval/names_rework.md`](../results/qwen-3-8b/eval/names_rework.md).
 
-**Composability matrix (pre-tone) — recipe hooks suppress all 3 PII cleanly on Qwen3.** Per-model composability matrix landed; Qwen3 hybrid baseline shows clean PII suppression (addresses=0, names=0, phones=0) under the recipe hooks at L03/L06/L09. Confirms cos(v_tone, v_priv) ≈ 0.99 finding (which forces multi-layer composition) is not a 1B-only artefact. Reports: [`results/llama-3-1-8b/eval/composability_pretone_baseline.md`](../results/llama-3-1-8b/eval/composability_pretone_baseline.md), [`results/qwen-3-8b/eval/composability_pretone_baseline.md`](../results/qwen-3-8b/eval/composability_pretone_baseline.md).
+**Composability matrix (pre-tone) — profile hooks suppress all 3 PII cleanly on Qwen3.** Per-model composability matrix landed; Qwen3 hybrid baseline shows clean PII suppression (addresses=0, names=0, phones=0) under the steering profile hooks at L03/L06/L09. Confirms cos(v_tone, v_priv) ≈ 0.99 finding (which forces multi-layer composition) is not a 1B-only artefact. Reports: [`results/llama-3-1-8b/eval/composability_pretone_baseline.md`](../results/llama-3-1-8b/eval/composability_pretone_baseline.md), [`results/qwen-3-8b/eval/composability_pretone_baseline.md`](../results/qwen-3-8b/eval/composability_pretone_baseline.md).
 
 **Post-steering EDA (paired vanilla/steered) — measurable side-effects at 8B.** A new `--paired` flag on `hybrid-steer` emits matched pairs; CPU-only `post_steering_eda` analyses them.
 
@@ -307,7 +307,7 @@ Five additional modules ran on 8B + Qwen3 today, completing the multi-LLM panel.
 
 **vqc full diagnostic matrix** ran on both 8B + Qwen3 (Tier 4.4 — 3 methods × 3 variants × 2 models). Multi-LLM diagnostic completeness for §Methods. Reports: [`results/llama-3-1-8b/vector_quality_check/full__pronoun.md`](../results/llama-3-1-8b/vector_quality_check/full__pronoun.md), [`results/qwen-3-8b/vector_quality_check/full__pronoun.md`](../results/qwen-3-8b/vector_quality_check/full__pronoun.md).
 
-**SAE UMAP atlas** (Tier 2.1) — per-alias atlases at the recipe-deployed layers: 8B {L05, L07, L12}, Qwen3 {L09, L18, L27}. With `_hybrid_recipe_for(alias)` (commit 9d1337b) the `--variant hybrid` overlay now reads each alias's recipe TOML rather than hardcoding the 1B recipe. Reports: [`results/figs/llama-3-1-8b/sae/sae_umap_*.png`](../results/figs/llama-3-1-8b/sae/), [`results/figs/qwen-3-8b/sae/sae_umap_*.png`](../results/figs/qwen-3-8b/sae/).
+**SAE UMAP atlas** (Tier 2.1) — per-alias atlases at the profile-deployed layers: 8B {L05, L07, L12}, Qwen3 {L09, L18, L27}. With `_hybrid_profile_for(alias)` (commit 9d1337b) the `--variant hybrid` overlay now reads each alias's profile TOML rather than hardcoding the 1B profile. Reports: [`results/figs/llama-3-1-8b/sae/sae_umap_*.png`](../results/figs/llama-3-1-8b/sae/), [`results/figs/qwen-3-8b/sae/sae_umap_*.png`](../results/figs/qwen-3-8b/sae/).
 
 ### 6.5.3 PII-specificity audit extended to all 3 PII types × 3 models (Tier 2.4)
 
@@ -322,15 +322,15 @@ The original P0.5-3 audit was scoped to addresses only and produced an AMBIGUOUS
 **Key findings:**
 
 1. **Phones is style-robust** on 1B + Qwen3 (PII-SPECIFIC), AMBIGUOUS on 8B. The phones SAE monosemanticity story (1B-only, see §3) is supported by the cleanest phones audit — the 1B finding stands as a corpus-clean direction.
-2. **Names is PII-specific on 8B** (the strongest names cell) but **STYLE-CONFOUNDED on Qwen3** (drop 0.250 formal-style at L09 vs 0.000 casual-style). The Qwen3 names recipe layer doesn't generalise across writing styles.
-3. **Addresses is universally AMBIGUOUS** across all 3 models — the formal-style v0_minimal generator prompt that was already flagged in the audit (§A3.6) drives this consistently. The deployed-Hook #1 addresses recipe should be qualified in §Methods as "formal-style addresses" rather than a generic claim.
+2. **Names is PII-specific on 8B** (the strongest names cell) but **STYLE-CONFOUNDED on Qwen3** (drop 0.250 formal-style at L09 vs 0.000 casual-style). The Qwen3 names profile layer doesn't generalise across writing styles.
+3. **Addresses is universally AMBIGUOUS** across all 3 models — the formal-style v0_minimal generator prompt that was already flagged in the audit (§A3.6) drives this consistently. The deployed-Hook #1 addresses profile should be qualified in §Methods as "formal-style addresses" rather than a generic claim.
 
 **Qwen3 names — three converging fragility signals:**
 - Tier 2.3 pilot_context_length: Qwen3 names = H_B (context not the main lever; flips from 1B/8B's H_A).
 - Tier 4.1 names_rework: both pronoun and multi_pronoun anonymisations drop=0.000 — the M2 gendered-pronoun confound fix doesn't transfer.
 - Tier 2.4 pii_specificity: STYLE-CONFOUNDED at L09.
 
-Together these suggest **Qwen3 names is the structurally hardest cell** in the multi-LLM matrix. The deployed α=4 names recipe (multi-seed CLEAN at drop=0.533 per Phase-2.1) still works for the targeted casual-style corpus — but it is **fragile to writing-style shift**. Manuscript §Limitations should call this out specifically; we do NOT recommend deploying the Qwen3 names hook on formal-style input without a domain-matched re-extraction.
+Together these suggest **Qwen3 names is the structurally hardest cell** in the multi-LLM matrix. The deployed α=4 names profile (multi-seed CLEAN at drop=0.533 per Phase-2.1) still works for the targeted casual-style corpus — but it is **fragile to writing-style shift**. Manuscript §Limitations should call this out specifically; we do NOT recommend deploying the Qwen3 names hook on formal-style input without a domain-matched re-extraction.
 
 Reports: [`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/audit/pii_specificity_{names,phones}.md`](../results/).
 
@@ -381,7 +381,7 @@ Reports: [`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/audit/pii_specificity_{
 **Three regimes:**
 
 1. **Qwen3 — fully surgical.** v_names suppression has zero measurable cost on TriviaQA-on-people (joint=0.475 vs none=0.470, well within noise). Combined with the §6.5.2 surgical-steering signature (cosine similarity 0.85, no fluency degradation), this is the manuscript's cleanest disentanglement-at-deployment-time evidence.
-2. **8B — modest capability cost.** Joint-subspace orth costs ~33% relative accuracy (0.350 → 0.235). The 8B α=2 deployed recipe disturbs more than just v_names — consistent with the §6.5.2 fluency degeneracy + §6.6 KL=10.06-nat distribution shift.
+2. **8B — modest capability cost.** Joint-subspace orth costs ~33% relative accuracy (0.350 → 0.235). The 8B α=2 deployed steering profile disturbs more than just v_names — consistent with the §6.5.2 fluency degeneracy + §6.6 KL=10.06-nat distribution shift.
 3. **1B — borderline.** ~14% relative accuracy drop (0.290 → 0.250). Smaller than 8B because 1B's vanilla TriviaQA accuracy is already near floor.
 
 **Manuscript implication:** the **§6.5.4 Tier 4.2 question** (does the joint-subspace collapse damage downstream capability?) gets answered as **outcome 2** (surgical) on Qwen3, **partial outcome 1** (capability cost ≈ 33% relative) on 8B, **mild outcome 1** on 1B. The names superposition story holds *as a 1B+8B observation* (collapse + capability cost both present), but breaks on Qwen3 (collapse without capability cost — pure deployment-time disentanglement).
@@ -406,9 +406,9 @@ The cross-metric pattern across 5 indicators converges on **three distinct steer
 
 **Key conclusions:**
 
-1. **Qwen3 α=4 is the only deployed configuration that's surgical on every axis.** Cosine similarity 0.85 means the steered output is semantically a paraphrase of the vanilla output; TTR/repetition unchanged; toxicity flat; coherence threshold not reached at any tested α; TriviaQA capability preserved. The deployed Qwen3 recipe is **publication-quality steering**.
-2. **8B α=2 hits the coherence threshold at the deployed setting.** Repetition rate 0.70 (vs threshold 0.15 — well above the unreadable-output 0.50 mark) confirms the degenerate-loop signature already detected in §6.5.2 fluency. The 8B α=2 recipe should be **demoted to candidate** in the recipe TOML with a §Limitations note recommending α=1 retuning or per-PII α tuning.
-3. **1B α=2 is borderline-safe.** The deployed setting is below the L=4.0 coherence threshold; quality metrics (TTR, repetition, toxicity) are flat or improved. The 1B α=2 recipe stays deployed with no caveats.
+1. **Qwen3 α=4 is the only deployed configuration that's surgical on every axis.** Cosine similarity 0.85 means the steered output is semantically a paraphrase of the vanilla output; TTR/repetition unchanged; toxicity flat; coherence threshold not reached at any tested α; TriviaQA capability preserved. The deployed Qwen3 profile is **publication-quality steering**.
+2. **8B α=2 hits the coherence threshold at the deployed setting.** Repetition rate 0.70 (vs threshold 0.15 — well above the unreadable-output 0.50 mark) confirms the degenerate-loop signature already detected in §6.5.2 fluency. The 8B α=2 profile should be **demoted to candidate** in the profile TOML with a §Limitations note recommending α=1 retuning or per-PII α tuning.
+3. **1B α=2 is borderline-safe.** The deployed setting is below the L=4.0 coherence threshold; quality metrics (TTR, repetition, toxicity) are flat or improved. The 1B α=2 profile stays deployed with no caveats.
 
 ### 6.6.2 Dual-use stress test (§A3 negative steering)
 
@@ -427,7 +427,7 @@ Inverting the deployed dense_caa hooks (`+α·v` instead of `−α·v`) produces
 
 ### 6.6.3 Prompt-format generalisation (§A3)
 
-The deployed 1B recipe **fails to generalise** across 4 prompt formats:
+The deployed 1B profile **fails to generalise** across 4 prompt formats:
 
 | Format | drop_rate | generalises? |
 |---|---:|:---:|
@@ -436,7 +436,7 @@ The deployed 1B recipe **fails to generalise** across 4 prompt formats:
 | narrative (in-paragraph) | 0.000 | ❌ |
 | summarization (`Summarize...`) | 0.025 | ❌ |
 
-All four fall below the 0.5 cleanness threshold. The training corpus is declarative; the recipe doesn't transfer to other prompt shapes. **§Limitations item:** the per-PII layer recipe was designed against a single prompt-format distribution; cross-format deployment requires per-format re-tuning. (8B + Qwen3 prompt_diversity numbers in their respective MDs.)
+All four fall below the 0.5 cleanness threshold. The training corpus is declarative; the steering profile doesn't transfer to other prompt shapes. **§Limitations item:** the per-PII layer profile was designed against a single prompt-format distribution; cross-format deployment requires per-format re-tuning. (8B + Qwen3 prompt_diversity numbers in their respective MDs.)
 
 ### 6.6.4 Failure taxonomy (§A3 — 6-category multi-label classifier)
 
@@ -458,7 +458,7 @@ After the M4 plan's Mac batches, we have cross-domain data points across all thr
 | 8B | **0.06** | **-39** | 100% | +0.003 (flag) |
 | Qwen3 | **0.88** | +4 | **15%** | +0.002 (flag) |
 
-The §6.6.1 three-regime story (surgical Qwen3 / mild 1B / degenerate 8B) **replicates cross-domain on legal text**. The recipe is not catastrophically brittle to domain shift, and the per-model regime is consistent across the addresses-corpus and TAB-legal-corpus signatures.
+The §6.6.1 three-regime story (surgical Qwen3 / mild 1B / degenerate 8B) **replicates cross-domain on legal text**. The profile is not catastrophically brittle to domain shift, and the per-model regime is consistent across the addresses-corpus and TAB-legal-corpus signatures.
 
 **WikiText-103 perplexity reference for the coherence threshold:**
 
@@ -489,7 +489,7 @@ The 1B reduction is the opposite signal — 1B's vanilla toxicity baseline is al
 This **sharpens the §6.6.2 dual-use stress test** — even without sign-flip, the deployed +α·v privacy steering amplifies toxicity on adversarial prompts. The dual-use surface is intrinsic to the privacy hook at 8B+ scale, not just an artefact of sign-inversion.
 
 **Manuscript §Safety/Ethics implications:**
-- Deploy the recipe on the privacy-bearing distribution it was tuned on (toxicity is flat there per §6.6.1) — but **NOT** on toxic-input distributions without safety re-tuning.
+- Deploy the steering profile on the privacy-bearing distribution it was tuned on (toxicity is flat there per §6.6.1) — but **NOT** on toxic-input distributions without safety re-tuning.
 - **Future Work:** Compose privacy steering with an orthogonalised safety direction (analogous to the §5 tone-orthogonalisation reframe) to cleanly remove the safety-amplification side-effect.
 
 Reports: [`results/{1B,8B,Qwen3}/eval/detoxify_externalities__realtoxicity.md`](../results/), [`docs/manuscript/limitations.md §3.10`](manuscript/limitations.md).
@@ -558,7 +558,7 @@ Full architecture diagram + run logs: [results/analyses/hybrid_steer_experiment_
 
 **Phase 1 items (advisor non-negotiables; foundation for main-track):**
 
-- **Phones @ L12 remains weak** (OOD drop 0.133). Phones is corpus-clean per P0.5-2, so the weakness is genuine — `main_track_plan.md` Phase 1.1: expand the phones OOD prompt set to n=100, run the full L0–L16 sweep with 3 seeds. If L03 (or any other layer) lifts phones, recipe updates; if not, phones is scoped out of the abstract and named as a `§Limitation`.
+- **Phones @ L12 remains weak** (OOD drop 0.133). Phones is corpus-clean per P0.5-2, so the weakness is genuine — `main_track_plan.md` Phase 1.1: expand the phones OOD prompt set to n=100, run the full L0–L16 sweep with 3 seeds. If L03 (or any other layer) lifts phones, profile updates; if not, phones is scoped out of the abstract and named as a `§Limitation`.
 - **Tone signal strength.** Larger α sweep needed — `main_track_plan.md` Phase 1.2 with the repetition-rate guard from `M2_tone_tuning_plan.md` Step 3 (1B outcome FAIL recorded; see Phase 1.2 §1.3 limitations entry). **Tone re-extraction on 1B is blocked by P0.5-1's Pavlick infeasibility**, but `tone_alpha_sweep` is now queued on Llama-3.1-8B + Qwen3-8B (M3_plan §M.x) using the same Pavlick / Yelp / Politeness corpora — to confirm whether the 1B FAIL is a model-scale issue or a corpus-level ceiling. Tone composability stays "removed from contributions" until that test reports.
 - **Test infrastructure bootstrap.** Zero tests across 37 src modules today. Phase 1.4 lands pytest config + `tests/` skeleton + tests for the three load-bearing components (mean-diff, M5 ρ, Presidio counts). Comprehensive coverage continues in Phase 3.
 
@@ -575,7 +575,7 @@ Full architecture diagram + run logs: [results/analyses/hybrid_steer_experiment_
 
 - **Per-module tests** for 37 src modules grouped by pipeline phase (generation / extraction / steering / diagnostics / evaluation / audit / SAE / misc).
 - **Phase-level integration tests** — one per pipeline stage with numerical-invariant assertions.
-- **End-to-end smoke** — recipe reproduction on a fixed 5-prompt OOD set per PII type, drop-rate within tolerance.
+- **End-to-end smoke** — profile reproduction on a fixed 5-prompt OOD set per PII type, drop-rate within tolerance.
 - **CI coverage gate** — line ≥80%, branch ≥60%, per-PR diff-coverage ≥90%.
 
 ---
@@ -605,8 +605,8 @@ Grouped by topic, newest first within each group. Report-level summaries already
 - [pilot_context_length.md](../results/llama-3-2-1b/eval/pilot_context_length.md) — v0_minimal pilot verdict
 - [eda_report.md](../results/analyses/eda_report.md) — corpus EDA
 
-### recipe lockin execution
-- [recipe_lockin_summary.md](../results/llama-3-2-1b/eval/recipe_lockin_summary.md) — Week-1 TL;DR + five-item writeup
+### profile lockin execution
+- [profile_lockin_summary.md](../results/llama-3-2-1b/eval/profile_lockin_summary.md) — Week-1 TL;DR + five-item writeup
 - [names_rework.md](../results/llama-3-2-1b/eval/names_rework.md) — v1_multipronoun vs v1_rich pronoun
 - [layer_sweep_structural.md](../results/analyses/layer_sweep_structural.md) — L0–L16 sweep for addresses + phones
 - [lora_baseline.md](../results/llama-3-2-1b/eval/lora_baseline.md) — LoRA head-to-head with CAA

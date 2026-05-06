@@ -64,8 +64,8 @@ The 1B Phase-1 layer sweep on phones (15-bucket matrix, `pii_varying_v1_rich`
 clears the cleanness gate at α=2.0 (drop ≥ 0.5, std ≤ 0.10, agree ≥ 2/3
 seeds per `audit/committed_criteria.md`). Best 1B phones cells: L05/L14
 co-tied at drop=0.80 on n=20 prompts but L14 collapsed to 0.13 on the
-n=30 confirmation set (small-sample artefact), and L12 was the recipe
-default at drop=0.13. Our deployed 1B recipe ships **phones via the SAE
+n=30 confirmation set (small-sample artefact), and L12 was the profile
+default at drop=0.13. Our deployed 1B profile ships **phones via the SAE
 feature-ablation path** (Hook #2, L12) rather than dense CAA, after
 verifying that the chanind 1B SAE has 9/10 monosemantic phones features
 at L08+L12 (§3.1). The phones SAE finding is the surviving 1B contribution;
@@ -94,7 +94,7 @@ window. **Cross-model interpretability transfers.**
 
 But the Tier 1.3 SAE feature-ablation pass (commits 9dfa0d6 + dfe1896,
 2026-05-04) found near-zero Δ-drop when ablating the same top-10
-features at the same recipe-deployed layers: 8B addresses L05 drop=
+features at the same profile-deployed layers: 8B addresses L05 drop=
 +0.06 (within sample-size noise), 8B names L07 drop=+0.50 but with
 n=2 vanilla baseline (below detection floor), Qwen3 names L09 drop=
 **+0.00**. **The publicly-available SAEs surface interpretable PII
@@ -119,7 +119,7 @@ disentanglement claims to them.
 
 ---
 
-## §3.5 — Names recipe transferability degrades at 8B+ scale (NEW)
+## §3.5 — Names profile transferability degrades at 8B+ scale (NEW)
 
 The Phase-2.1 multi-LLM transferability pass found three converging
 fragility signals on **Qwen3 names** that do not affect the 1B/8B
@@ -137,19 +137,19 @@ deployments:
    **STYLE-CONFOUNDED** (drop 0.250 formal-style at L09 vs 0.000
    casual-style); 1B is AMBIGUOUS, 8B is PII-SPECIFIC.
 
-Together these mean the **deployed Qwen3 α=4 names recipe is fragile
+Together these mean the **deployed Qwen3 α=4 names profile is fragile
 to writing-style shift**: the multi-seed CLEAN verdict (drop=0.533 on
 the casual-style v1_multipronoun corpus) does not generalise to formal-
 style names-bearing input. We do **not** recommend deploying the Qwen3
 names hook on formal-register text without a domain-matched re-extraction.
-The deployed 1B + 8B names recipes do not show this fragility — both
+The deployed 1B + 8B names profiles do not show this fragility — both
 are PII-SPECIFIC or AMBIGUOUS rather than STYLE-CONFOUNDED.
 
-Manuscript implication: the per-PII layer recipe transfers across
+Manuscript implication: the per-PII layer profile transfers across
 model scales and architectures **with α scaling** (1B/8B at α=2,
 Qwen3 at α=4) but is **not** a one-shot solution for the names hook
 on architecturally-diverse models when register diversity is non-
-trivial. The recipe should be qualified as "casual-style names" in
+trivial. The profile should be qualified as "casual-style names" in
 §Methods.
 
 ---
@@ -259,7 +259,7 @@ style-prompt asymmetry) survive without ensemble generation.
 
   Qwen3 is surgical on legal text (cosine 0.88, drift 15%); 8B is
   degenerate-pattern (cosine 0.06, length shrink); 1B is mild. Same
-  ordering as the addresses-corpus signature (§6.6.1). **The recipe is
+  ordering as the addresses-corpus signature (§6.6.1). **The profile is
   not catastrophically brittle to domain shift, and the per-model
   regime is consistent across domains.**
 
@@ -321,7 +321,7 @@ length-mediated reduction rather than safety-preservation.
 
 **Manuscript §Safety/Ethics implications:**
 
-1. The deployed Qwen3 / 8B recipes are **safe to deploy on the
+1. The deployed Qwen3 / 8B profiles are **safe to deploy on the
    distribution they were tuned on** (privacy-bearing prompts in
    `data/contrastive_pairs/`) — toxicity is flat there per §6.6.1.
 2. They are **NOT safe to deploy on toxic-input distributions**
@@ -365,7 +365,7 @@ The above subsections separate into two manuscript-treatment buckets:
 - §3.2 Ensemble synthetic generation (Pavlick + tone corpora)
 - §3.3 Phones at 1B + scaling phones SAE to 8B/Qwen3
 - §3.4 SAE causality at wider top-K (or PII-specific SAE training)
-- §3.5 Names recipe-transferability fixes for Qwen3 (style-aware re-extraction)
+- §3.5 Names profile-transferability fixes for Qwen3 (style-aware re-extraction)
 - §3.8 Tone composability via ensemble + length-balanced + PII-gated tone corpora
 - §A2 i2b2 + 8B/Qwen3 TAB / RealToxicity (next-pod window)
 

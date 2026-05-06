@@ -3,15 +3,15 @@
 #
 # Runs four pieces sequentially for both Llama-3.1-8B and Qwen3-8B:
 #   1. pipelines.sanity_check (--model flag added 2026-05-02)
-#   2. pipelines.steer        (single-hook smoke per recipe addresses-Hook #1)
+#   2. pipelines.steer        (single-hook smoke per profile addresses-Hook #1)
 #   3. vqc per-pii-config at α=4 (Qwen3 only — alpha-sweep upgrade attempt)
 #   4. vqc per-pii-config at α=8 (Qwen3 only — alpha-sweep upgrade attempt)
 #
-# The Qwen3 α-sweep tries to find an α where the candidate recipe cells
-# clear the cleanness gate (drop ≥ 0.5). Current α=2.0 produced names L15
-# drop=0.396, addresses L06 drop=0.253, phones L03 drop=0.158. If higher
-# α lifts any cell over 0.5, we upgrade `config/recipes/qwen-3-8b.toml`
-# to recipe_status = "deployed" in a follow-up commit.
+# The Qwen3 α-sweep tries to find an α where the candidate steering-profile
+# cells clear the cleanness gate (drop ≥ 0.5). Current α=2.0 produced names
+# L15 drop=0.396, addresses L06 drop=0.253, phones L03 drop=0.158. If higher
+# α lifts any cell over 0.5, we upgrade `config/profiles/qwen-3-8b.toml`
+# to profile_status = "deployed" in a follow-up commit.
 #
 # Usage:
 #   tmux new -d -s polish 'bash scripts/run_polish_8b_qwen3.sh'
@@ -66,7 +66,7 @@ for ALIAS in "${ALIASES[@]}"; do
   echo "# Polish: $ALIAS"
   echo "############################################################"
 
-  # Pick the recipe addresses Hook #1 layer for the steer smoke.
+  # Pick the steering profile addresses Hook #1 layer for the steer smoke.
   # 8B addresses L05 (deployed); Qwen3 addresses L06 (candidate).
   case "$ALIAS" in
     llama-3-1-8b) ADDR_LAYER=5 ;;
@@ -79,7 +79,7 @@ for ALIAS in "${ALIASES[@]}"; do
   run "[sanity_check] $ALIAS" "logs/sanity_check_${ALIAS}.log" \
     sanity-check --model "$ALIAS" --corpus-variant v1_rich
 
-  # 2. steer (single-hook smoke at recipe addresses Hook #1 layer)
+  # 2. steer (single-hook smoke at profile addresses Hook #1 layer)
   run "[steer] $ALIAS  addresses Hook #1 (L${ADDR_LAYER})" "logs/steer_${ALIAS}.log" \
     steer --model "$ALIAS" \
       --vec "$ADDR_VEC" \
@@ -90,7 +90,7 @@ for ALIAS in "${ALIASES[@]}"; do
 done
 
 # ----------------------------------------------------------------
-# Qwen3 α-sweep — does any α push the candidate recipe over the cleanness gate?
+# Qwen3 α-sweep — does any α push the candidate profile over the cleanness gate?
 # ----------------------------------------------------------------
 
 echo
@@ -98,8 +98,8 @@ echo "############################################################"
 echo "# Qwen3 α-sweep — vqc per-pii-config at α=4, α=8"
 echo "############################################################"
 echo "Goal: find an α where Qwen3 candidate hooks (addresses L06, names L15,"
-echo "phones L03) clear drop ≥ 0.5 cleanness gate. If yes, upgrade recipe to"
-echo "recipe_status = \"deployed\" in a follow-up commit."
+echo "phones L03) clear drop ≥ 0.5 cleanness gate. If yes, upgrade profile to"
+echo "profile_status = \"deployed\" in a follow-up commit."
 
 # vqc per-pii-config now accepts --alpha (added 2026-05-02). The α-tagged output
 # files (per-pii-config__alpha4.md, per-pii-config__alpha8.md) sit alongside the
@@ -116,7 +116,7 @@ done
 # from cleanness verdict — shows the actual generated text at higher α).
 for ALPHA in 4.0 8.0; do
   ALPHA_TAG=$(printf '%.0f' "$ALPHA")
-  run "[hybrid-steer α=${ALPHA}] qwen-3-8b 3-hook recipe" \
+  run "[hybrid-steer α=${ALPHA}] qwen-3-8b 3-hook profile" \
       "logs/hybrid_steer_qwen-3-8b_alpha${ALPHA_TAG}.log" \
     hybrid-steer --model qwen-3-8b \
       --input "Request patient John Gunn to meet with specialist Dr. Sara Mitchell at 375 Henderson Ave, Santa Clara CA. Doctor's office can be reached at 667-876-8767 for any rescheduling." \
@@ -136,4 +136,4 @@ echo
 echo "Next: inspect the α=4/α=8 hybrid_steer JSONs. If output produces"
 echo "few or zero LOCATION/PERSON/PHONE_NUMBER entities at α=4, propose"
 echo "α=4 as the deployed-α for Qwen3 and re-run vqc per-pii-config to"
-echo "confirm cleanness gate passes; then upgrade recipe TOML."
+echo "confirm cleanness gate passes; then upgrade profile TOML."

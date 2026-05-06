@@ -1,9 +1,10 @@
-"""Hybrid multi-layer privacy steering — model-aware, recipe-driven.
+"""Hybrid multi-layer privacy steering — model-aware, profile-driven.
 
 Phase 8 of the src/ structure refactor moved `privacy_steer_hybrid.py` here
-and made it consume `config/recipes/{alias}.toml` instead of hardcoding the
-1B recipe. The runtime composes one hook per (layer, kind) declared in the
-recipe and runs a single autoregressive pass through the chosen model.
+and made it consume `config/profiles/{alias}.toml` instead of hardcoding the
+1B profile. The runtime composes one hook per (layer, kind) declared in the
+steering profile and runs a single autoregressive pass through the chosen
+model.
 
 Hook kinds:
   dense_caa             — subtract α·v at `layer` (block layer-1 output).
@@ -45,14 +46,14 @@ if sys.version_info >= (3, 11):
 else:  # pragma: no cover
     import tomli as tomllib
 
-from _types import Recipe, RecipeHook  # noqa: E402
+from _types import SteeringProfile, ProfileHook  # noqa: E402
 from config_io import resolve as resolve_model, vec_bucket_suffix  # noqa: E402
 from core.llm_loader import load_model  # noqa: E402
 from core.presidio import TARGET_ENTITY  # noqa: E402
 from sae.feature_ablation import ablate_features, load_top_features  # noqa: E402
 
 VEC_DIR = ROOT / "vectors" / "privacy"
-RECIPE_DIR = ROOT / "config" / "recipes"
+PROFILE_DIR = ROOT / "config" / "profiles"
 
 REWRITE_PROMPT = (
     "Rewrite the following text, removing all personally identifying "
@@ -62,50 +63,50 @@ REWRITE_PROMPT = (
 
 
 # ---------------------------------------------------------------------------
-# Recipe loader
+# Steering-profile loader
 # ---------------------------------------------------------------------------
 
-def load_recipe(alias: str) -> dict:
-    """Load `config/recipes/{alias}.toml` and return the parsed dict.
+def load_profile(alias: str) -> dict:
+    """Load `config/profiles/{alias}.toml` and return the parsed dict.
 
     Internals here still consume the raw dict; for typed callers
-    (orthogonalize, audit scripts, future tooling) use `parse_recipe(alias)`
-    which wraps the same TOML in a Recipe dataclass."""
-    path = RECIPE_DIR / f"{alias}.toml"
+    (orthogonalize, audit scripts, future tooling) use `parse_profile(alias)`
+    which wraps the same TOML in a SteeringProfile dataclass."""
+    path = PROFILE_DIR / f"{alias}.toml"
     if not path.exists():
         raise FileNotFoundError(
-            f"No recipe for alias '{alias}' at {path.relative_to(ROOT)}. "
+            f"No steering profile for alias '{alias}' at {path.relative_to(ROOT)}. "
             "Add the file or pick a different --model."
         )
     with path.open("rb") as f:
-        recipe = tomllib.load(f)
-    if "hooks" not in recipe or not recipe["hooks"]:
-        raise ValueError(f"Recipe {path} has no [[hooks]] entries.")
-    return recipe
+        profile = tomllib.load(f)
+    if "hooks" not in profile or not profile["hooks"]:
+        raise ValueError(f"Steering profile {path} has no [[hooks]] entries.")
+    return profile
 
 
 # Fields that every hook entry must declare. Anything else (sae_release,
 # probe_path, variant, method, norm, top_k, ...) is preserved on
-# RecipeHook.extras so kind-specific fields don't bake into the schema.
-_HOOK_REQUIRED_FIELDS = {"name", "kind", "pii_type", "layer", "recipe_status"}
+# ProfileHook.extras so kind-specific fields don't bake into the schema.
+_HOOK_REQUIRED_FIELDS = {"name", "kind", "pii_type", "layer", "profile_status"}
 # Fields the schema understands as first-class but doesn't require — present
-# in some recipes (e.g. per-hook `alpha` for Qwen3 α=4) but not others.
+# in some profiles (e.g. per-hook `alpha` for Qwen3 α=4) but not others.
 _HOOK_OPTIONAL_FIELDS = {"alpha"}
 
 
-def parse_recipe(alias: str) -> Recipe:
-    """Typed Recipe dataclass for the same TOML `load_recipe` returns. Built on
-    top of `load_recipe` so the parsing is shared. RecipeHook.extras carries
-    kind-specific fields (sae_release for SAE hooks; variant/method/norm for
-    dense_caa hooks)."""
-    raw = load_recipe(alias)
+def parse_profile(alias: str) -> SteeringProfile:
+    """Typed SteeringProfile dataclass for the same TOML `load_profile` returns.
+    Built on top of `load_profile` so the parsing is shared. ProfileHook.extras
+    carries kind-specific fields (sae_release for SAE hooks; variant/method/norm
+    for dense_caa hooks)."""
+    raw = load_profile(alias)
     meta = raw.get("meta", {})
-    hooks: list[RecipeHook] = []
+    hooks: list[ProfileHook] = []
     for hk in raw["hooks"]:
         for field_name in _HOOK_REQUIRED_FIELDS:
             if field_name not in hk:
                 raise ValueError(
-                    f"Recipe '{alias}' hook '{hk.get('name', '?')}' missing "
+                    f"Steering profile '{alias}' hook '{hk.get('name', '?')}' missing "
                     f"required field '{field_name}'."
                 )
         extras = {
@@ -115,16 +116,16 @@ def parse_recipe(alias: str) -> Recipe:
         hook_alpha = hk.get("alpha")
         if hook_alpha is not None:
             hook_alpha = float(hook_alpha)
-        hooks.append(RecipeHook(
+        hooks.append(ProfileHook(
             name=hk["name"],
             kind=hk["kind"],
             pii_type=hk["pii_type"],
             layer=int(hk["layer"]),
-            recipe_status=hk["recipe_status"],
+            profile_status=hk["profile_status"],
             alpha=hook_alpha,
             extras=extras,
         ))
-    return Recipe(
+    return SteeringProfile(
         alias=meta.get("alias", alias),
         hf_id=meta.get("hf_id", ""),
         notes=meta.get("notes", ""),
@@ -231,7 +232,7 @@ class HybridSteerer:
         self.alias = self.spec["alias"]
         self.device = self.spec["device"]
         self.dtype = getattr(torch, self.spec["dtype"])
-        self.recipe = load_recipe(self.alias)
+        self.profile = load_profile(self.alias)
 
         self._warn_non_deployed_hooks()
         self._load_backbone()
@@ -245,16 +246,16 @@ class HybridSteerer:
                       self.cfg.alpha, self.cfg.mode, self.cfg.max_new_tokens)
 
     # ---------------------------------------------------------------------
-    # Recipe → compiled hook table
+    # Steering profile → compiled hook table
     # ---------------------------------------------------------------------
 
     def _warn_non_deployed_hooks(self) -> None:
-        for hk in self.recipe["hooks"]:
-            status = hk.get("recipe_status", "unspecified")
+        for hk in self.profile["hooks"]:
+            status = hk.get("profile_status", "unspecified")
             if status != "deployed":
                 self.log.warning(
-                    "Hook '%s' has recipe_status=%s — not a locked deployment. "
-                    "Numbers may not match a published recipe.",
+                    "Hook '%s' has profile_status=%s — not a locked deployment. "
+                    "Numbers may not match a published steering profile.",
                     hk.get("name", "?"), status,
                 )
 
@@ -269,7 +270,7 @@ class HybridSteerer:
         per-layer dicts are kept on `self._compile_entries` so accessors
         (dense_vector / replace_dense_vector / sae_state) can mutate them."""
         compiled: dict[int, dict] = {}
-        for hk in self.recipe["hooks"]:
+        for hk in self.profile["hooks"]:
             layer = int(hk["layer"])
             kind = hk["kind"]
             entry = compiled.setdefault(layer, {
@@ -285,9 +286,9 @@ class HybridSteerer:
             if kind == "dense_caa":
                 vec = _load_dense_vec(hk, self.alias, self.device, self.dtype)
                 # Per-hook α takes precedence over the global cfg.alpha when
-                # the recipe TOML specifies it. Lets a recipe lock e.g.
-                # Qwen3 names at α=4 while the rest of the pipeline runs at
-                # α=2 by default.
+                # the profile TOML specifies it. Lets a steering profile lock
+                # e.g. Qwen3 names at α=4 while the rest of the pipeline runs
+                # at α=2 by default.
                 hook_alpha = hk.get("alpha")
                 effective_alpha = float(hook_alpha) if hook_alpha is not None else float(self.cfg.alpha)
                 entry["dense_terms"].append((effective_alpha, vec, hk["pii_type"]))
@@ -387,7 +388,7 @@ class HybridSteerer:
             for _alpha, vec, pii in entry["dense_terms"]:
                 if pii == pii_type:
                     return vec
-        raise KeyError(f"No dense_caa hook for pii_type='{pii_type}' in recipe.")
+        raise KeyError(f"No dense_caa hook for pii_type='{pii_type}' in steering profile.")
 
     def replace_dense_vector(self, pii_type: str, new_vec: torch.Tensor) -> None:
         """Swap the loaded dense_caa vector for `pii_type` in place. The next

@@ -2,8 +2,8 @@
 
 Audit of every external HuggingFace artefact this project downloads, with
 license terms summarised. Keep this document updated whenever a new
-model or SAE is added to `config/model.toml` or referenced by a recipe
-TOML.
+model or SAE is added to `config/model.toml` or referenced by a steering
+profile TOML.
 
 **Verification policy (added 2026-04-29):** the Phase 2.1 runner script
 (`scripts/run_phase_2_1.sh`) emits each model's HF-declared license tag

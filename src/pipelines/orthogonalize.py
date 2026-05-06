@@ -58,7 +58,7 @@ from pipelines.hybrid_steer import HybridSteerConfig, HybridSteerer, _vec_path
 # Multi-LLM extension (added 2026-05-04): runtime-resolved constants. Was
 # 1B-only; main() now reads `--model {alias}` and derives all model-specific
 # values (DEVICE, MODEL_ID, addresses_layer, names_layer, tone_layer, vector
-# paths, output paths) from `config/model.toml` + `config/recipes/{alias}.toml`.
+# paths, output paths) from `config/model.toml` + `config/profiles/{alias}.toml`.
 # The 1B-default values below are placeholders for direct callers (and back-
 # compat — bare `python -m pipelines.orthogonalize` runs as 1B).
 DEVICE = "mps"
@@ -327,7 +327,7 @@ def patch_priv_vectors(steerer: HybridSteerer, **swaps):
     """Temporarily swap the dense_caa vector for each (attr → tensor) in swaps.
     `attr` is the legacy `'v_addr' / 'v_names'` name; we map it to the
     underlying pii_type and call `steerer.replace_dense_vector`. Restores the
-    original vectors on exit so subsequent runs see the unmodified recipe."""
+    original vectors on exit so subsequent runs see the unmodified profile."""
     saved: dict = {}
     for attr, new in swaps.items():
         pii = _ATTR_TO_PII[attr]
@@ -399,7 +399,7 @@ def main(smoke: bool = False, model_alias: str | None = None,
          rerender: bool = False, bootstrap_n: int = 0,
          names_vec_override: str | None = None) -> int:
     """Orthogonalisation study main. Multi-LLM extension (2026-05-04):
-    `model_alias` selects the model + recipe; alias-aware paths land at
+    `model_alias` selects the model + steering profile; alias-aware paths land at
     `results/{alias}/eval/privacy_orthogonalization.md` etc.
 
     Tier 4.2 extensions:
@@ -410,7 +410,7 @@ def main(smoke: bool = False, model_alias: str | None = None,
     - `names_vec_override`: optional path to substitute v_names with a vector
       extracted from a different corpus (e.g., the formal-style v0_minimal
       names corpus for the names pii-specificity study). When set, the
-      override is loaded *after* recipe defaults and replaces V_NAMES_L12 for
+      override is loaded *after* profile defaults and replaces V_NAMES_L12 for
       the rest of the run; a banner is logged so the report header reflects
       the swap.
 
@@ -448,7 +448,7 @@ def main(smoke: bool = False, model_alias: str | None = None,
             bootstrap_n = args.bootstrap_n
             names_vec_override = args.names_vec
 
-    # Resolve model + recipe per alias (or stay at 1B defaults).
+    # Resolve model + steering profile per alias (or stay at 1B defaults).
     from config_io import resolve as _resolve
     spec = _resolve(model_alias)
     MODEL_ALIAS = spec["alias"]
@@ -462,11 +462,11 @@ def main(smoke: bool = False, model_alias: str | None = None,
         TONE_LAYER = (3 * n_layers) // 4
 
     # Look up the deployed addresses + names hooks for the alias from its
-    # recipe TOML so layer choices stay in sync with hybrid_steer.
-    from pipelines.hybrid_steer import load_recipe
+    # steering-profile TOML so layer choices stay in sync with hybrid_steer.
+    from pipelines.hybrid_steer import load_profile
     try:
-        recipe = load_recipe(MODEL_ALIAS)
-        for hk in recipe["hooks"]:
+        profile = load_profile(MODEL_ALIAS)
+        for hk in profile["hooks"]:
             if hk["kind"] != "dense_caa":
                 continue
             if hk["pii_type"] == "addresses":
@@ -479,11 +479,11 @@ def main(smoke: bool = False, model_alias: str | None = None,
                     "names", hk["method"], hk["variant"], NAMES_LAYER, MODEL_ALIAS)
         L12_LAYER_IDX = NAMES_LAYER - 1  # historical name; index of names hook block
     except (FileNotFoundError, ValueError):
-        # No recipe for this alias — keep 1B-default layer constants and
-        # warn. Direct callers (1B path) skip this branch entirely.
+        # No steering profile for this alias — keep 1B-default layer constants
+        # and warn. Direct callers (1B path) skip this branch entirely.
         pass
 
-    # Sync PRIV_TARGETS with the recipe-resolved per-alias paths + layers.
+    # Sync PRIV_TARGETS with the profile-resolved per-alias paths + layers.
     # Without this, the orth save loop writes to the un-suffixed 1B path
     # using the 1B layer (12) regardless of `--model`, which silently
     # overwrites the 1B orth artefacts when 8B/Qwen3 runs (and mislabels
@@ -509,10 +509,10 @@ def main(smoke: bool = False, model_alias: str | None = None,
     FIGS = ROOT / "results" / "figs" / MODEL_ALIAS / f"orthogonalization{_name_tag}"
 
     # Tier 4.2: if a names-vec override path was passed, swap V_NAMES_L12.
-    # We do NOT touch the recipe-resolved NAMES_LAYER — the override must come
+    # We do NOT touch the profile-resolved NAMES_LAYER — the override must come
     # from the same layer as the deployed names hook (the pii-specificity
     # variable is *corpus style*, not depth). The runner script enforces this
-    # by constructing the path with the recipe-deployed layer.
+    # by constructing the path with the profile-deployed layer.
     if names_vec_override is not None:
         override_path = Path(names_vec_override)
         if not override_path.is_absolute():

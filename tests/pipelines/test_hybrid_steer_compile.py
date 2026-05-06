@@ -1,4 +1,4 @@
-"""Tests for the recipe → compiled-hooks path in `pipelines.hybrid_steer`.
+"""Tests for the steering-profile → compiled-hooks path in `pipelines.hybrid_steer`.
 
 Exercises HybridSteerer's _compile_hooks + accessors (dense_vector,
 replace_dense_vector, sae_state) without loading a model. We construct an
@@ -23,7 +23,7 @@ def fake_steerer(tmp_path, monkeypatch):
     hook. No transformer model loaded."""
     from pipelines import hybrid_steer
 
-    # 1) Stub out resolve_model + load_recipe to point at a known recipe shape.
+    # 1) Stub out resolve_model + load_profile to point at a known profile shape.
     # Note: we use the real 'llama-3-2-1b' alias name so that vec_bucket_suffix
     # (which goes through config_io.resolve, not the patched resolve_model)
     # returns the expected empty suffix. The HF model id is fake but never
@@ -38,33 +38,33 @@ def fake_steerer(tmp_path, monkeypatch):
     }
     monkeypatch.setattr(hybrid_steer, "resolve_model", lambda alias=None: fake_spec)
 
-    fake_recipe = {
+    fake_profile = {
         "meta": {"alias": "llama-3-2-1b", "hf_id": "fake/Fake-1B", "notes": ""},
         "hooks": [
             {
                 "name": "l03_addresses_dense", "kind": "dense_caa",
                 "pii_type": "addresses", "layer": 3,
                 "variant": "v0_minimal", "method": "pronoun", "norm": "norm",
-                "recipe_status": "deployed",
+                "profile_status": "deployed",
             },
             {
                 "name": "l12_phones_sae", "kind": "sae_feature_ablation",
                 "pii_type": "phones", "layer": 12,
                 "sae_release": "stub", "sae_id": "stub",
                 "probe_path": "stub/probe.pt", "top_k": 4,
-                "recipe_status": "deployed",
+                "profile_status": "deployed",
             },
             {
                 "name": "l12_names_dense", "kind": "dense_caa",
                 "pii_type": "names", "layer": 12,
                 "variant": "v1_multipronoun", "method": "multi_pronoun",
-                "norm": "norm", "recipe_status": "deployed",
+                "norm": "norm", "profile_status": "deployed",
             },
         ],
     }
-    monkeypatch.setattr(hybrid_steer, "load_recipe", lambda alias: fake_recipe)
+    monkeypatch.setattr(hybrid_steer, "load_profile", lambda alias: fake_profile)
 
-    # 2) Stub VEC_DIR + write the dense vectors the recipe references.
+    # 2) Stub VEC_DIR + write the dense vectors the profile references.
     monkeypatch.setattr(hybrid_steer, "VEC_DIR", tmp_path / "vectors")
 
     addr_dir = tmp_path / "vectors" / "addresses" / "pii_varying__pronoun__v0_minimal"
@@ -136,7 +136,7 @@ def test_dense_vector_accessor(fake_steerer):
 
 def test_dense_vector_unknown_pii_raises(fake_steerer):
     with pytest.raises(KeyError):
-        fake_steerer.dense_vector("phones")  # no dense hook for phones in recipe
+        fake_steerer.dense_vector("phones")  # no dense hook for phones in profile
 
 
 def test_replace_dense_vector_swap_round_trip(fake_steerer):

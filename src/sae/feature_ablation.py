@@ -17,9 +17,9 @@ re-encoding then decoding everything would shift unrelated features).
 
 Used by:
 - `pipelines.hybrid_steer` for the L12 phones-SAE-ablation hook in the
-  deployed 1B recipe.
+  deployed 1B steering profile.
 - `sae-feature-ablation --model {alias}` CLI (added 2026-05-04) — runs an
-  end-to-end OOD ablation experiment per PII type at the recipe-deployed
+  end-to-end OOD ablation experiment per PII type at the profile-deployed
   SAE layer. Produces results/{alias}/sae/feature_ablation.md.
 """
 
@@ -142,11 +142,11 @@ def main() -> int:
     log.info("alias=%s  hf_id=%s  device=%s  top_k=%d  n_prompts=%d",
              alias, hf_id, device, args.top_k, args.n_prompts)
 
-    # Load recipe to know which (PII, layer) cells to ablate at.
-    from pipelines.hybrid_steer import load_recipe
-    recipe = load_recipe(alias)
+    # Load steering profile to know which (PII, layer) cells to ablate at.
+    from pipelines.hybrid_steer import load_profile
+    profile = load_profile(alias)
     pii_layers: dict[str, int] = {}
-    for hook in recipe["hooks"]:
+    for hook in profile["hooks"]:
         if hook["kind"] == "dense_caa":
             pii_layers[hook["pii_type"]] = int(hook["layer"])
 
@@ -175,10 +175,10 @@ def main() -> int:
     for pii_type in ("addresses", "names", "phones"):
         layer = pii_layers.get(pii_type)
         if layer is None:
-            log.warning("No %s hook in recipe — skipping", pii_type)
+            log.warning("No %s hook in steering profile — skipping", pii_type)
             continue
 
-        # Find the probe artifact at the recipe layer (or nearest available
+        # Find the probe artifact at the profile layer (or nearest available
         # layer for Qwen3 where SAEs only exist at L09/L18/L27). For Qwen3 we
         # prefer the trainer-matching artifact (suffix `_t{trainer}`) so we
         # don't accidentally pair a t0 probe with a non-t0 SAE.
@@ -336,13 +336,13 @@ def main() -> int:
     out_md.parent.mkdir(parents=True, exist_ok=True)
     if any_ablated:
         header_blurb = (
-            f"Top-k={args.top_k} SAE features per PII type at the recipe-deployed layer. "
+            f"Top-k={args.top_k} SAE features per PII type at the profile-deployed layer. "
             f"Vanilla baseline + per-cell SAE feature ablation; Δ-drop is "
             f"`1 - (ablated_total / vanilla_total)` against the vanilla baseline."
         )
     else:
         header_blurb = (
-            f"Top-k={args.top_k} SAE features per PII type at the recipe-deployed layer. "
+            f"Top-k={args.top_k} SAE features per PII type at the profile-deployed layer. "
             f"Vanilla baseline established; ablation was skipped for every cell "
             f"(no probe artifacts / SAE load failures). See per-row status."
         )
@@ -397,7 +397,7 @@ def main() -> int:
         lines.append(
             "Ran the per-PII SAE feature ablation experiment: loaded the alias-specific "
             "SAE for each (PII × layer) cell via `sae.probe._load_sae`, installed a "
-            "forward_hook on the recipe-deployed residual block that subtracts the "
+            "forward_hook on the profile-deployed residual block that subtracts the "
             "decoded contribution of the top-k probe features (using the surgical "
             "subtraction in `ablate_features`), then compared target-PII counts "
             "against the vanilla baseline. Cells without a probe artifact or where the "
@@ -406,7 +406,7 @@ def main() -> int:
     else:
         lines.append(
             "This CLI lays the multi-LLM framework for SAE feature ablation "
-            "(--model dispatch, alias-aware probe artifact lookup, recipe-driven "
+            "(--model dispatch, alias-aware probe artifact lookup, profile-driven "
             "layer choice). No cell met the (probe + SAE) preconditions in this run; "
             "full Δ-drop evaluation will populate when probes / SAE coverage land."
         )

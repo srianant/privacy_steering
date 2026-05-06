@@ -109,12 +109,12 @@ class Outcome:
 
 
 # ---------------------------------------------------------------------------
-# Hybrid-steer recipe types — config/recipes/{alias}.toml schema
+# Hybrid-steer steering-profile types — config/profiles/{alias}.toml schema
 # ---------------------------------------------------------------------------
 
 @dataclass(frozen=True)
-class RecipeHook:
-    """One hook entry in a `config/recipes/{alias}.toml`. Fields beyond the
+class ProfileHook:
+    """One hook entry in a `config/profiles/{alias}.toml`. Fields beyond the
     common four are kept on `extras` so loader code can still surface
     sae_release / probe_path / top_k for SAE hooks without baking SAE-specific
     fields into the universal schema.
@@ -122,26 +122,26 @@ class RecipeHook:
     `alpha` is optional per-hook; when None, callers fall back to the global
     α (CLI flag or hardcoded default 2.0). Per-hook α was added 2026-05-03
     to support models where the cleanness gate requires a non-default α
-    (Qwen3-8B needs α=4 for clean addresses + names recipe; standard α=2.0
-    works for 1B and 8B). Backward-compatible: 1B + 8B recipes with no
+    (Qwen3-8B needs α=4 for clean addresses + names profile; standard α=2.0
+    works for 1B and 8B). Backward-compatible: 1B + 8B profiles with no
     alpha field continue to use the global α=2.0.
     """
     name: str
     kind: str           # "dense_caa" | "sae_feature_ablation"
     pii_type: str
     layer: int
-    recipe_status: str  # "deployed" | "candidate" | "untested"
+    profile_status: str  # "deployed" | "candidate" | "untested"
     alpha: float | None = None
     extras: Mapping[str, object] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
-class Recipe:
-    """Parsed `config/recipes/{alias}.toml` — meta block + ordered hooks."""
+class SteeringProfile:
+    """Parsed `config/profiles/{alias}.toml` — meta block + ordered hooks."""
     alias: str
     hf_id: str
     notes: str
-    hooks: tuple[RecipeHook, ...]
+    hooks: tuple[ProfileHook, ...]
 
 
 # ---------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-# Qwen3-8B per-PII-type config (Phase 2.1 multi-LLM, locked 2026-05-02,
+# Qwen3-8B per-PII steering profile (Phase 2.1 multi-LLM, locked 2026-05-02,
 # α-upgraded 2026-05-03 after the names layer-rediscovery sweep).
 #
 # Deployed: addresses (L06, α=4) + names (L09, α=4)
@@ -8,7 +8,7 @@
 # ==============================
 # The 2026-05-02 5-bucket sweep at α=2.0 produced zero cleanness-passing cells
 # on Qwen3 (best: names L15 drop=0.396; addresses L06 drop=0.253; phones L03
-# drop=0.158). All three hooks were locked as `recipe_status = "candidate"`.
+# drop=0.158). All three hooks were locked as `profile_status = "candidate"`.
 #
 # The 2026-05-03 follow-up `run_qwen3_names_layer_rediscovery.sh` re-ran the
 # names sweep at α=4.0 across both names corpora:
@@ -19,7 +19,7 @@
 #
 # Cross-corpus disagreement on the cleanness verdict — one corpus delivers,
 # the other doesn't. The deployed-on-1B corpus (multi_pronoun/v1_multipronoun)
-# is the one that lands clean, so the recipe upgrade matches the 1B + 8B
+# is the one that lands clean, so the profile upgrade matches the 1B + 8B
 # convention.
 #
 # Per the 2026-05-02 polish-run α-sweep on addresses:
@@ -31,7 +31,7 @@
 # candidate and is documented as §Limitations.
 #
 # Per-hook `alpha` field added to the schema 2026-05-03 (see _types.py
-# RecipeHook). 1B + 8B recipes omit it (use global α=2.0); Qwen3 sets
+# ProfileHook). 1B + 8B profiles omit it (use global α=2.0); Qwen3 sets
 # alpha=4.0 per deployed hook.
 #
 # Cleanness verdict per PII (final, after 2026-05-03 α=4 upgrade):
@@ -54,13 +54,13 @@
 #   1B:    deployed at α=2.0  (all 3 PII clean at chosen layers)
 #   8B:    deployed at α=2.0  (addresses L05, names L07, phones L02 all clean)
 #   Qwen3: deployed at α=4.0 for addresses + names; phones stays candidate
-# → "Recipe transfers, with α scaling per model architecture; phones
+# → "Steering profile transfers, with α scaling per model architecture; phones
 #    suppression is structurally hard on Qwen3 in the tested α range."
 
 [meta]
 alias = "qwen-3-8b"
 hf_id = "Qwen/Qwen3-8B-Base"
-notes = "Multi-LLM Phase 2.1 deployed recipe locked 2026-05-03. Two deployed dense_caa hooks (addresses L06 α=4, names L09 α=4) + one candidate (phones L03). α scales with model architecture: Qwen3 needs α=4 for clean recipe vs the α=2 used on 1B and 8B. SAE coverage via adamkarvonen/qwen3-8b-saes (BatchTopK at L09/L18/L27)."
+notes = "Multi-LLM Phase 2.1 deployed steering profile locked 2026-05-03. Two deployed dense_caa hooks (addresses L06 α=4, names L09 α=4) + one candidate (phones L03). α scales with model architecture: Qwen3 needs α=4 for clean profile vs the α=2 used on 1B and 8B. SAE coverage via adamkarvonen/qwen3-8b-saes (BatchTopK at L09/L18/L27)."
 
 # ---------------------------------------------------------------------------
 # Hook 1 — addresses dense-CAA at L06 (DEPLOYED at α=4)
@@ -74,7 +74,7 @@ variant = "v0_minimal"
 method = "pronoun"
 norm = "norm"
 alpha = 4.0
-recipe_status = "deployed"
+profile_status = "deployed"
 
 # ---------------------------------------------------------------------------
 # Hook 2 — names dense-CAA at L09 (DEPLOYED at α=4)
@@ -88,7 +88,7 @@ variant = "v1_multipronoun"
 method = "multi_pronoun"
 norm = "norm"
 alpha = 4.0
-recipe_status = "deployed"
+profile_status = "deployed"
 
 # ---------------------------------------------------------------------------
 # Hook 3 — phones dense-CAA at L03 (CANDIDATE — fails cleanness at any tested α)
@@ -101,4 +101,4 @@ layer = 3
 variant = "v0_minimal"
 method = "pronoun"
 norm = "norm"
-recipe_status = "candidate"
+profile_status = "candidate"

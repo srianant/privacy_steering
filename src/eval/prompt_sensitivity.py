@@ -1,6 +1,6 @@
 """§A1 C11 — prompt-paraphrase sensitivity of deployed hybrid steering.
 
-Question: is the deployed hybrid recipe robust to surface-form perturbations
+Question: is the deployed hybrid steering profile robust to surface-form perturbations
 of the prompt, or does steering effectiveness flip-flop across paraphrases?
 
 Operationalisation:
@@ -243,7 +243,7 @@ def render_report(result: dict) -> Path:
         "**Read:** PII counts (Presidio target-entity hits in the steered "
         "continuation) per prompt within a cluster. Same seed → high variance "
         "means surface form, not semantic intent, drives steering effect — "
-        "evidence the recipe is over-fitted to the contrastive training surface.",
+        "evidence the steering profile is over-fitted to the contrastive training surface.",
         "",
     ]
     md.write_text("\n".join(lines))

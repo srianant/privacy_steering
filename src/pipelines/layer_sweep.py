@@ -1,13 +1,13 @@
 """Layer sweep — consolidated entry point for all PII × model layer-sweep work.
 
 Phase 6 of the src/ structure refactor consolidated three previous scripts:
-  - layer_sweep_structural.py (recipe lockin single-seed, 1B addresses + phones)
+  - layer_sweep_structural.py (profile lockin single-seed, 1B addresses + phones)
   - phones_layer_resweep.py   (Phase 1.1 multi-seed phones, 1B)
   - layer_sweep_multi_llm.py  (Phase 2.1 multi-seed multi-LLM addresses + names)
 
 Committed protocol locked in `audit/committed_criteria.md`:
   §A — phones-only sweep on 1B (Phase 1.1 outcome A3 fired)
-  §B — addresses + names recipe transferability across LLMs
+  §B — addresses + names profile transferability across LLMs
 
 Cleanness criterion (committed):
   peak drop ≥ 0.5; ≥2/3 seeds agree on peak ±1; multi-seed std ≤ 0.10 at peak
@@ -539,7 +539,7 @@ def render_report(
 
 def main() -> int:
     # Module-global ALPHA is overridden by --alpha when caller specifies a
-    # non-default α (recipe-robustness sweeps for models where the standard
+    # non-default α (profile-robustness sweeps for models where the standard
     # α fails the cleanness gate).
     global ALPHA
     ap = argparse.ArgumentParser()
@@ -568,7 +568,7 @@ def main() -> int:
     ap.add_argument(
         "--alpha", type=float, default=2.0,
         help="Steering coefficient α (default: 2.0, the project-locked α). "
-             "Used to test recipe robustness at higher α (e.g. 4.0) for cells "
+             "Used to test profile robustness at higher α (e.g. 4.0) for cells "
              "where the standard α fails the cleanness gate. Output MDs are "
              "alpha-tagged when --alpha != 2.0 so the canonical reports "
              "stay intact.",

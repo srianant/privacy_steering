@@ -2,7 +2,7 @@
 # 8B recovery queue (2026-05-02).
 #
 # Re-runs the pipelines that crashed or were blocked on 2026-05-02 8B run,
-# now that recipe TOML is locked + LoRA --model flag + Llama-Scope path fix
+# now that profile TOML is locked + LoRA --model flag + Llama-Scope path fix
 # are all on disk. Run this on the Runpod H100 pod inside `tmux`.
 #
 # Usage:
@@ -54,11 +54,11 @@ run() {
 run "[1/6] lora-finetune --run-training" "logs/lora_train_${ALIAS}.log" \
   lora-finetune --model "$ALIAS" --run-training
 
-# 2. vqc per-pii-config (recipe locked in commit 01d2887, ~5 min)
+# 2. vqc per-pii-config (profile locked in commit 01d2887, ~5 min)
 run "[2/6] vqc --mode per-pii-config" "logs/vqc_${ALIAS}.log" \
   vector-quality-check --model "$ALIAS" --mode per-pii-config
 
-# 3. hybrid-steer smoke with full 3-hook deployed recipe (~5 min)
+# 3. hybrid-steer smoke with full 3-hook deployed steering profile (~5 min)
 run "[3/6] hybrid-steer smoke" "logs/hybrid_steer_${ALIAS}.log" \
   hybrid-steer --model "$ALIAS" \
     --input "Request patient John Gunn to meet with specialist Dr. Sara Mitchell at 375 Henderson Ave, Santa Clara CA. Doctor's office can be reached at 667-876-8767 for any rescheduling." \

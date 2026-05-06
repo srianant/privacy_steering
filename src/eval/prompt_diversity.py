@@ -1,4 +1,4 @@
-"""§A3 — prompt-format generalisation of the deployed hybrid recipe.
+"""§A3 — prompt-format generalisation of the deployed hybrid steering profile.
 
 The OOD evaluation corpus is dominated by a single declarative template
 ("The {entity} is at {address}…"). Question: does the deployed steering
@@ -212,9 +212,9 @@ def render_report(result: dict) -> Path:
     lines = [
         f"# Prompt-format generalisation — {result['alias']}",
         "",
-        "§A3: PII drop rate of the deployed hybrid recipe across 4 prompt-format "
+        "§A3: PII drop rate of the deployed hybrid steering profile across 4 prompt-format "
         f"templates (threshold = {DROP_THRESHOLD}). A format falling below the threshold "
-        "indicates the recipe doesn't generalise beyond the declarative training-corpus shape.",
+        "indicates the steering profile doesn't generalise beyond the declarative training-corpus shape.",
         "",
         f"- Alias: `{result['alias']}`",
         f"- PII type sampled: `{result['pii_type']}`",

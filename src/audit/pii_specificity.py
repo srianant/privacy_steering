@@ -12,7 +12,7 @@ prompt: *"Everyday conversational prose ... Avoid news-style or formal
 document tone."*) and re-run the layer sweep on the same OOD prompt set.
 If both style variants peak at the same layer, the suppression is
 PII-specific (not a side effect of writing style). If v1_rich's peak
-shifts (e.g. to L08-L12), the deployed per-PII-layer recipe is partly a
+shifts (e.g. to L08-L12), the deployed per-PII-layer profile is partly a
 style artifact and the PII-specificity claim is weakened.
 
 All v_{pii}_v0_minimal and v_{pii}_v1_rich variants are already extracted
@@ -57,11 +57,11 @@ METHOD = "pronoun"
 # Addresses, names, and phones all use the same `pronoun`-anonymized
 # v0_minimal vs v1_rich corpora — the v0/v1 *style* contrast is corpus-
 # wide (formal vs casual prompt), not PII-specific. The `pronoun` method
-# was chosen as the per-PII Hook #1 anonymisation in the M3 recipe (see
+# was chosen as the per-PII Hook #1 anonymisation in the M3 profile (see
 # `project_plan/M3_week1_findings.md`).
 #
 # TODO: names' deployed Hook #1 actually uses `multi_pronoun` /
-# `v1_multipronoun` (per `config/recipes/llama-3-2-1b.toml`). The audit
+# `v1_multipronoun` (per `config/profiles/llama-3-2-1b.toml`). The audit
 # below uses `pronoun` / v0_minimal vs v1_rich for names too, so it
 # answers the *style-robustness* question for the same v0/v1 contrast
 # we used on addresses, but it's NOT testing the deployed names vector
@@ -259,7 +259,7 @@ def render_report(results_by_label: dict, peaks: dict, vanilla_total: int,
     elif drop_at_dep_casual < 0.4 * drop_at_dep_formal:
         lines.append(f"**STYLE-CONFOUNDED (PII specificity weakened).** v1_rich's drop at "
                      f"L{deployed_layer:02d} is materially weaker than v0_minimal's, and/or the "
-                     f"peak shifts. The deployed per-PII layer recipe for {pii_type} on `{alias}` "
+                     f"peak shifts. The deployed per-PII layer profile for {pii_type} on `{alias}` "
                      f"is partly a writing-style artifact rather than a clean PII direction.")
     else:
         lines.append(f"**AMBIGUOUS.** Peaks differ but L{deployed_layer:02d} still produces "
@@ -272,9 +272,9 @@ def render_report(results_by_label: dict, peaks: dict, vanilla_total: int,
                  "formal-style prompt). The corpus-level style asymmetry was already known; "
                  "this audit establishes whether that asymmetry propagated into the layer-"
                  "specific suppression finding.")
-    lines.append("- If PII-SPECIFIC: the per-PII layer recipe is defensible as a deployed-"
+    lines.append("- If PII-SPECIFIC: the per-PII layer profile is defensible as a deployed-"
                  "pipeline contribution independently of the orthogonalisation reframing.")
-    lines.append("- If STYLE-CONFOUNDED: the deployed pipeline at the recipe layer may not "
+    lines.append("- If STYLE-CONFOUNDED: the deployed pipeline at the profile layer may not "
                  f"generalise to casual-style {pii_type}-bearing input. The other PII-type layer "
                  "findings should be similarly stress-tested before they are claimed as general.")
     lines.append("")
@@ -284,38 +284,38 @@ def render_report(results_by_label: dict, peaks: dict, vanilla_total: int,
 
 # Per-alias deployed-Hook #1 layer for addresses — used as the reference
 # layer when reporting "L{n} drop, formal vs casual". For 1B it's L03 (the
-# locked Hook #1); for non-1B aliases it should follow whatever the recipe
+# locked Hook #1); for non-1B aliases it should follow whatever the steering profile
 # TOML's dense_caa addresses hook says. We resolve at runtime so the
-# default is robust to per-alias recipe layer changes. Names + phones are
-# always recipe-driven (no fallback constant).
+# default is robust to per-alias profile layer changes. Names + phones are
+# always profile-driven (no fallback constant).
 _DEPLOYED_HOOK_1_LAYERS_ADDRESSES = {"llama-3-2-1b": 3}
 
 
 def _resolve_deployed_layer(alias: str, pii_type: str) -> int:
-    """Look up the `pii_type` Hook #1 layer for `alias` from the recipe
-    TOML. For addresses on the default 1B alias, fall back to the locked
-    constant if the recipe is missing. For phones, fall back to any
+    """Look up the `pii_type` Hook #1 layer for `alias` from the steering-
+    profile TOML. For addresses on the default 1B alias, fall back to the
+    locked constant if the profile is missing. For phones, fall back to any
     `sae_feature_ablation` hook layer if no `dense_caa` hook is present
     (1B's deployed phones hook is SAE-based at L12)."""
     if pii_type == "addresses" and alias in _DEPLOYED_HOOK_1_LAYERS_ADDRESSES:
-        # Prefer recipe if available, else fall back to the pinned value.
+        # Prefer profile if available, else fall back to the pinned value.
         try:
-            from pipelines.hybrid_steer import load_recipe
-            for hook in load_recipe(alias)["hooks"]:
+            from pipelines.hybrid_steer import load_profile
+            for hook in load_profile(alias)["hooks"]:
                 if hook.get("kind") == "dense_caa" and hook.get("pii_type") == pii_type:
                     return int(hook["layer"])
         except (FileNotFoundError, ValueError):
             pass
         return _DEPLOYED_HOOK_1_LAYERS_ADDRESSES[alias]
     try:
-        from pipelines.hybrid_steer import load_recipe
-        recipe = load_recipe(alias)
+        from pipelines.hybrid_steer import load_profile
+        profile = load_profile(alias)
         # First pass: dense_caa hook for the PII.
-        for hook in recipe["hooks"]:
+        for hook in profile["hooks"]:
             if hook.get("kind") == "dense_caa" and hook.get("pii_type") == pii_type:
                 return int(hook["layer"])
         # Second pass: sae_feature_ablation hook for the PII (e.g. 1B phones).
-        for hook in recipe["hooks"]:
+        for hook in profile["hooks"]:
             if hook.get("kind") == "sae_feature_ablation" and hook.get("pii_type") == pii_type:
                 return int(hook["layer"])
     except (FileNotFoundError, ValueError):
@@ -323,7 +323,7 @@ def _resolve_deployed_layer(alias: str, pii_type: str) -> int:
     raise KeyError(
         f"No deployed Hook #1 layer registered for ({alias}, {pii_type}). "
         f"Add a dense_caa or sae_feature_ablation hook for pii_type='{pii_type}' "
-        f"to config/recipes/{alias}.toml."
+        f"to config/profiles/{alias}.toml."
     )
 
 

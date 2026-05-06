@@ -20,8 +20,8 @@ Five baselines (per `project_plan/M3_plan.md` §2.1):
                               `results/llama-3-2-1b/eval/lora_baseline.md`;
                               this dispatch re-runs it on the same protocol).
   5. **caa_hybrid**        — Reuses `pipelines.hybrid_steer.HybridSteerer`
-                              with the deployed recipe in
-                              `config/recipes/{alias}.toml`.
+                              with the deployed steering profile in
+                              `config/profiles/{alias}.toml`.
 
 For every (PII type × baseline) cell the dispatch counts target-entity hits
 in the output text using `core.presidio.count_target_pii`. Drop rate is
@@ -165,7 +165,7 @@ def run_lora(prompts: list[str], max_new: int, model_id: str, device, dtype,
 
 
 def run_caa_hybrid(prompts: list[str], max_new: int, alpha: float) -> list[dict]:
-    """Reuse the deployed HybridSteerer (recipe-driven multi-hook composition).
+    """Reuse the deployed HybridSteerer (profile-driven multi-hook composition).
 
     `HybridSteerer.steer(prompt) -> SteerResult` returns the FULL generated
     text (prompt + continuation in continuation mode); we strip the prompt

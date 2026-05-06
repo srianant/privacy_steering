@@ -3,7 +3,7 @@
 
 The end-to-end run is slow (loads a transformer); these tests cover the
 alias plumbing only — `_alias_run_tag` filename suffix, `_resolve_deployed_layer`
-recipe lookup, and `load_vector` path composition.
+steering-profile lookup, and `load_vector` path composition.
 """
 
 from __future__ import annotations
@@ -28,11 +28,11 @@ def test_resolve_deployed_layer_default_alias():
     assert _resolve_deployed_layer("llama-3-2-1b", "addresses") == 3
 
 
-def test_resolve_deployed_layer_reads_recipe_toml():
+def test_resolve_deployed_layer_reads_profile_toml():
     """Non-default aliases pick up the addresses dense_caa hook layer
-    from `config/recipes/{alias}.toml`. The Qwen3-8B candidate recipe
-    (locked 2026-05-02 from the 5-bucket sweep) has its addresses hook
-    at L06."""
+    from `config/profiles/{alias}.toml`. The Qwen3-8B candidate steering
+    profile (locked 2026-05-02 from the 5-bucket sweep) has its addresses
+    hook at L06."""
     from audit.pii_specificity import _resolve_deployed_layer
     assert _resolve_deployed_layer("qwen-3-8b", "addresses") == 6
 

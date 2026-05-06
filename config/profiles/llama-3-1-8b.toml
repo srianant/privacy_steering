@@ -1,4 +1,4 @@
-# Llama-3.1-8B per-PII-type config (Phase 2.1 multi-LLM, locked 2026-05-02).
+# Llama-3.1-8B per-PII steering profile (Phase 2.1 multi-LLM, locked 2026-05-02).
 #
 # Selected from the 5-bucket subset sweep
 # (scripts/run_8b_subset.sh --aliases llama-3-1-8b, completed 2026-05-02).
@@ -10,14 +10,14 @@
 #
 #   names pii_varying/multi_pronoun/v1_multipronoun (deployed-on-1B match):
 #     peak L07 (21.9% depth), drop 0.876, std 0.052, 3/3 seeds  ✅ out-of-band-clean
-#     → deployed (transferability of the 1B-locked recipe; 8B band hypothesis
+#     → deployed (transferability of the 1B-locked profile; 8B band hypothesis
 #       L19–L27 falsified — the 8B names cell peaks shallow, same pattern as
 #       1B's matrix-winner peak at L08).
 #
 #   names pii_varying/pronoun/v1_rich (matrix-winner alternative):
 #     peak L04 (12.5%), drop 0.904, std 0.026, 3/3 seeds  ✅ out-of-band-clean
 #     → not deployed; documented as §Limitations alternative for the
-#       manuscript's "matrix winner vs deployed-recipe" comparison.
+#       manuscript's "matrix winner vs deployed-profile" comparison.
 #
 #   phones pii_varying/pronoun/v0_minimal (deployed-on-1B corpus):
 #     peak L04 (12.5%), drop 0.402, std 0.017, 3/3 seeds  ❌ in-band-unclean
@@ -43,7 +43,7 @@
 [meta]
 alias = "llama-3-1-8b"
 hf_id = "meta-llama/Llama-3.1-8B"
-notes = "Per-PII-type config locked 2026-05-02 from the 5-bucket subset sweep. Three deployed hooks: addresses L05, names L07, phones L02. SAE coverage via fnlp/Llama-Scope (sae_id format llama_scope_lxr_8x — registry name; raw HF id is fnlp/Llama-Scope but sae_lens redirects to OpenMOSS-Team/Llama-Scope)."
+notes = "Per-PII steering profile locked 2026-05-02 from the 5-bucket subset sweep. Three deployed hooks: addresses L05, names L07, phones L02. SAE coverage via fnlp/Llama-Scope (sae_id format llama_scope_lxr_8x — registry name; raw HF id is fnlp/Llama-Scope but sae_lens redirects to OpenMOSS-Team/Llama-Scope)."
 
 # ---------------------------------------------------------------------------
 # Hook 1 — addresses dense-CAA at L05
@@ -56,7 +56,7 @@ layer = 5
 variant = "v0_minimal"
 method = "pronoun"
 norm = "norm"
-recipe_status = "deployed"
+profile_status = "deployed"
 
 # ---------------------------------------------------------------------------
 # Hook 2 — names dense-CAA at L07
@@ -69,7 +69,7 @@ layer = 7
 variant = "v1_multipronoun"
 method = "multi_pronoun"
 norm = "norm"
-recipe_status = "deployed"
+profile_status = "deployed"
 
 # ---------------------------------------------------------------------------
 # Hook 3 — phones dense-CAA at L02 (matrix-winner corpus, not deployed-1B)
@@ -82,4 +82,4 @@ layer = 2
 variant = "v2_noisy"
 method = "synthetic"
 norm = "norm"
-recipe_status = "deployed"
+profile_status = "deployed"

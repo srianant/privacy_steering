@@ -18,7 +18,7 @@ mean(anonymous); subtract to suppress PII.
 Multi-LLM extension (added 2026-05-04): `--model {alias}` runs the eval on
 the resolved model. Outputs land at `results/{alias}/eval/` and
 `results/figs/{alias}/tone/` so 1B / 8B / Qwen3-8B reports coexist. The
-tone layer is auto-derived from the recipe TOML (75% depth fallback).
+tone layer is auto-derived from the profile TOML (75% depth fallback).
 
 Usage:
     python src/eval/tone_steering.py --n-prompts 20 --alpha 2.0           # default 1B

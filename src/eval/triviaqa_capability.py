@@ -65,26 +65,27 @@ PRIV_DIR = ROOT / "vectors" / "privacy"
 # (cos(v_formality, v_names) = 0.79).
 TONE_DIMS = ("formality", "politeness", "sentiment")
 
-# Names recipe corpus — fixed across models per the M3 lockin; the orth
+# Names profile corpus — fixed across models per the M3 lockin; the orth
 # directory hangs off this bucket.
 NAMES_METHOD = "multi_pronoun"
 NAMES_VARIANT = "v1_multipronoun"
 
 
 # ---------------------------------------------------------------------------
-# Recipe lookup — find the deployed names hook (layer + alpha) for an alias
+# Profile lookup — find the deployed names hook (layer + alpha) for an alias
 # ---------------------------------------------------------------------------
 
 def _names_hook_spec(alias: str) -> dict:
-    """Pull the deployed names dense_caa hook out of the recipe TOML.
+    """Pull the deployed names dense_caa hook out of the steering-profile TOML.
 
     Returns {"layer": int, "alpha": float, "method": str, "variant": str,
-             "norm": str}. Raises ValueError if the recipe lacks a names
-    dense_caa hook (which would be a recipe bug — every locked recipe has one).
+             "norm": str}. Raises ValueError if the steering profile lacks a
+    names dense_caa hook (which would be a profile bug — every locked
+    steering profile has one).
     """
-    from pipelines.hybrid_steer import load_recipe
-    recipe = load_recipe(alias)
-    for hk in recipe["hooks"]:
+    from pipelines.hybrid_steer import load_profile
+    profile = load_profile(alias)
+    for hk in profile["hooks"]:
         if hk.get("kind") == "dense_caa" and hk.get("pii_type") == "names":
             return {
                 "layer": int(hk["layer"]),
@@ -96,7 +97,7 @@ def _names_hook_spec(alias: str) -> dict:
                 "norm": hk.get("norm", "norm"),
             }
     raise ValueError(
-        f"Recipe '{alias}' has no dense_caa names hook — orth eval needs one."
+        f"Steering profile '{alias}' has no dense_caa names hook — orth eval needs one."
     )
 
 
@@ -112,7 +113,7 @@ def _names_orth_dir(alias: str) -> Path:
             layer_NN_norm__orth_sentiment.pt
             layer_NN_norm__orth_all_tone.pt
 
-    where NN is the names hook layer from the recipe (1B=12, 8B=07, Qwen3=09).
+    where NN is the names hook layer from the steering profile (1B=12, 8B=07, Qwen3=09).
     The bucket suffix is "" for the default alias (1B), "__{alias}" otherwise.
     """
     suffix = vec_bucket_suffix(alias)

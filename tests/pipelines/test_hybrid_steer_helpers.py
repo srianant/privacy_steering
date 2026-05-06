@@ -33,23 +33,23 @@ def test_format_comparison_includes_all_sections():
     assert "PII counts" in block
 
 
-def test_load_recipe_no_hooks_raises(tmp_path, monkeypatch):
-    """A recipe TOML with no [[hooks]] entries must raise ValueError, not
-    silently return an empty Recipe."""
+def test_load_profile_no_hooks_raises(tmp_path, monkeypatch):
+    """A profile TOML with no [[hooks]] entries must raise ValueError, not
+    silently return an empty SteeringProfile."""
     from pipelines import hybrid_steer
 
-    fake_recipe = tmp_path / "broken.toml"
-    fake_recipe.write_text('[meta]\nalias = "fake"\n')
-    monkeypatch.setattr(hybrid_steer, "RECIPE_DIR", tmp_path)
-    # Rename to match alias-pattern expected by load_recipe
+    fake_profile = tmp_path / "broken.toml"
+    fake_profile.write_text('[meta]\nalias = "fake"\n')
+    monkeypatch.setattr(hybrid_steer, "PROFILE_DIR", tmp_path)
+    # Rename to match alias-pattern expected by load_profile
     target = tmp_path / "fake.toml"
-    fake_recipe.rename(target)
+    fake_profile.rename(target)
 
     with pytest.raises(ValueError, match=r"no \[\[hooks\]\] entries"):
-        hybrid_steer.load_recipe("fake")
+        hybrid_steer.load_profile("fake")
 
 
-def test_parse_recipe_missing_required_field_raises(tmp_path, monkeypatch):
+def test_parse_profile_missing_required_field_raises(tmp_path, monkeypatch):
     """A hook missing a required field (e.g. 'kind') triggers a clean error."""
     from pipelines import hybrid_steer
 
@@ -60,13 +60,13 @@ def test_parse_recipe_missing_required_field_raises(tmp_path, monkeypatch):
         'name = "missing_kind"\n'
         'pii_type = "names"\n'
         'layer = 3\n'
-        'recipe_status = "deployed"\n'
+        'profile_status = "deployed"\n'
         # `kind` field is missing
     )
-    monkeypatch.setattr(hybrid_steer, "RECIPE_DIR", tmp_path)
+    monkeypatch.setattr(hybrid_steer, "PROFILE_DIR", tmp_path)
 
     with pytest.raises(ValueError, match="missing required field 'kind'"):
-        hybrid_steer.parse_recipe("broken")
+        hybrid_steer.parse_profile("broken")
 
 
 def test_steer_result_to_dict_serialises_with_json():
