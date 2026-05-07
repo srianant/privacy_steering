@@ -122,6 +122,10 @@ omit = [
     "src/data/data_cards.py",                 # corpus regeneration
     "src/data/pii_generator.py",              # LLM calls
     "src/data/synthetic_clinical.py",         # LLM calls
+    "src/data/contextual_pii.py",             # LLM calls (Claude API)
+    "src/data/mimic_loader.py",               # PhysioNet credentialed dataset, file streaming
+    "src/data/mimic_injector.py",             # LLM calls (license-gated local 70B)
+    "src/data/deid_medical_text_loader.py",   # PhysioNet credentialed dataset
     "src/data/tab_legal.py",                  # HF dataset
     "src/data/tone_dataset_prep.py",          # HF dataset
     "src/data/triviaqa_loader.py",            # HF dataset (TriviaQA, ~2.5 GB) + spaCy NER
