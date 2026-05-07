@@ -23,7 +23,7 @@ CPU-only — operates on cached vectors + layer_sweep JSON outputs +
 pre-downloaded HF tokenizers. No model load. Runs in ~10–15 min.
 
 Output:
-  results/analyses/names_divergence_analysis.md        (combined report)
+  results/analysis/names_divergence_analysis.md        (combined report)
   results/figs/names_divergence/*.png         (per-section figures)
 """
 from __future__ import annotations

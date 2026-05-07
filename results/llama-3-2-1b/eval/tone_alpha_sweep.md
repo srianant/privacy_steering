@@ -6,7 +6,7 @@ Sweep α ∈ {1, 2, 3, 4, 5} on existing tone vectors at L12 × 20 neutral promp
 - PII count = 0 (steering must not introduce PII)
 - Max repetition-rate (4-gram) < 0.15 (no degenerate-loop)
 
-**Tone vector source:** Presidio-filtered tone corpora (re-extracted 2026-05-01 after [`results/analyses/tone_corpus_pii_contamination.md`](../../analyses/tone_corpus_pii_contamination.md) quantified 32% formality / 41% sentiment PII contamination in the original corpora as the root cause of the prior FAIL). Pre-filter snapshot preserved at [`tone_alpha_sweep__pre_pii_filter.md`](tone_alpha_sweep__pre_pii_filter.md) for the A/B citation.
+**Tone vector source:** Presidio-filtered tone corpora (re-extracted 2026-05-01 after [`results/analysis/tone_corpus_pii_contamination.md`](../../analyses/tone_corpus_pii_contamination.md) quantified 32% formality / 41% sentiment PII contamination in the original corpora as the root cause of the prior FAIL). Pre-filter snapshot preserved at [`tone_alpha_sweep__pre_pii_filter.md`](tone_alpha_sweep__pre_pii_filter.md) for the A/B citation.
 
 ## Figure
 
@@ -85,4 +85,4 @@ The pre-filter formality-low α=4 cell required driving the model into a 0.89 4-
 
 **Outstanding blocker** for a clean cleanness-passing cell is the strict "PII count = 0" criterion. The criterion was authored assuming tone steering (no privacy hook active) should not *introduce* PII, but with no privacy steering the vanilla 1B model already surfaces a few PII tokens per 20 prompts × 80 new tokens. Several post-filter cells now pass shift + rep-rate while failing only on absolute PII counts of 1–5. Whether this is better encoded as `Δ(PII) ≤ 0 vs vanilla` (absolute lift, the actual privacy-regression-free signal) instead of `PII = 0` (effectively unreachable on baseline 1B generation) is a methodology question for the manuscript discussion.
 
-Composability is therefore still demoted to `§Future Work`, but with an evidence-backed direction — the corpus contamination identified in [`results/analyses/tone_corpus_pii_contamination.md`](../../analyses/tone_corpus_pii_contamination.md) was the proximate cause of the FAIL on Llama-3.2-1B, and the open question now narrows to (a) whether a less-strict-but-still-meaningful PII criterion crosses the gate, and (b) whether 8B / Qwen3-8B vectors clear it without further corpus work.
+Composability is therefore still demoted to `§Future Work`, but with an evidence-backed direction — the corpus contamination identified in [`results/analysis/tone_corpus_pii_contamination.md`](../../analyses/tone_corpus_pii_contamination.md) was the proximate cause of the FAIL on Llama-3.2-1B, and the open question now narrows to (a) whether a less-strict-but-still-meaningful PII criterion crosses the gate, and (b) whether 8B / Qwen3-8B vectors clear it without further corpus work.

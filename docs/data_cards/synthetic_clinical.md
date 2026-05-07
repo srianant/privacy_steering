@@ -30,7 +30,7 @@
 ## Splits
 - All rows are OOD by construction (not used for vector extraction).
 
-## Quality checks (per results/analyses/eda_report.md)
+## Quality checks (per results/analysis/eda_report.md)
 - Span validation: offsets computed server-side from exact-string search (not LLM-reported).
 - 853 spans located; 0 span_warnings on final corpus.
 - Phone numbers constrained to NANP 555-0100/0199 range via prompt instruction (verify sample in audit).

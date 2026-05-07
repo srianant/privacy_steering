@@ -125,17 +125,52 @@ class LocalMLXClient(LLMClient):
         return ChatResponse(text=text, usage=Usage(n_in, n_out), model=self._model_id)
 
 
-def load_config(path: Path | None = None) -> dict:
+def load_config(path: Path | str | None = None) -> dict:
     """Read config/llm.toml (or a caller-supplied path) via stdlib tomllib."""
-    with (path or CONFIG_PATH).open("rb") as f:
+    p = Path(path) if isinstance(path, str) else (path or CONFIG_PATH)
+    with p.open("rb") as f:
         return tomllib.load(f)
 
 
-def get_client(config_path: Path | None = None) -> LLMClient:
-    """Factory: return the client for the provider named in `provider` field of llm.toml."""
+class LicenseViolationError(RuntimeError):
+    """Raised when a caller asks for a local-only client and the configured
+    provider is non-local. Used by datasets whose license forbids sending
+    raw text to external API providers (e.g. PhysioNet Credentialed Health
+    Data License v1.5 covers MIMIC-IV-Note and Deidentified Medical Text).
+    """
+
+
+def get_client(config_path: Path | None = None,
+               *, require_local: bool = False,
+               license_context: str | None = None) -> LLMClient:
+    """Factory: return the client for the provider named in `provider` field of llm.toml.
+
+    Args:
+        config_path: Optional override for the llm.toml path.
+        require_local: If True, raise LicenseViolationError when the
+            configured provider is anything other than `"local"`. Used by
+            data pipelines whose source license forbids external API
+            providers — caller MUST pass True when processing
+            PhysioNet-credentialed text (MIMIC-IV-Note, Deidentified
+            Medical Text), per [docs/LICENSES.md].
+        license_context: Optional human-readable name for the license being
+            enforced (e.g. "PhysioNet MIMIC-IV-Note v2.2"). Surfaces in the
+            error message so the violation is self-documenting in logs.
+    """
     cfg = load_config(config_path)
     provider = cfg.get("provider", "anthropic")
     pcfg = cfg.get(provider, {})
+
+    if require_local and provider != "local":
+        ctx = f" ({license_context})" if license_context else ""
+        raise LicenseViolationError(
+            f"Caller required a local LLM provider{ctx}, but config/llm.toml "
+            f"specifies provider='{provider}'. The dataset's license forbids "
+            f"sending raw text to external providers. Set "
+            f"`provider = \"local\"` in config/llm.toml (mlx-lm with a local "
+            f"model) before re-running. See docs/LICENSES.md for the policy."
+        )
+
     if provider == "anthropic":
         return AnthropicClient(model=pcfg["model"], api_key_env=pcfg.get("api_key_env", "ANTHROPIC_API_KEY"))
     if provider == "openai":

@@ -16,8 +16,8 @@ Scoring (per PII per cell):
 Within each tier, rank by peak_mean_drop (higher = better).
 
 Output:
-  results/analyses/1b_matrix_triage.md       — combined report
-  results/analyses/1b_matrix_triage.json     — raw scored cells (machine-readable)
+  results/analysis/1b_matrix_triage.md       — combined report
+  results/analysis/1b_matrix_triage.json     — raw scored cells (machine-readable)
 
 CPU-only; runs in <1 min on cached JSONs.
 """

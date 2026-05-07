@@ -40,13 +40,29 @@ Rules:
 
 
 def parse_json_obj(text: str) -> dict:
-    """Parse one JSON object from the LLM response. Strips accidental ``` fences."""
+    """Parse one JSON object from the LLM response. Tolerates:
+      • accidental ``` fences (Anthropic / OpenAI sometimes wrap)
+      • raw control characters in string values (mlx-lm + Llama-3.3-70B-4bit
+        emits literal \\n / \\t inside text_with_phi instead of escaped \\\\n —
+        we use json.JSONDecoder(strict=False) which accepts both)
+      • leading prose before the JSON (some local models add a preamble
+        despite the system-prompt rule against it — we slice from the first
+        '{' to the matching last '}')."""
     text = text.strip()
     if text.startswith("```"):
         text = text.strip("`")
         text = text.split("\n", 1)[1] if "\n" in text else text
         text = text.rsplit("```", 1)[0]
-    return json.loads(text)
+
+    # Slice to the first balanced JSON object if there's leading/trailing prose.
+    start = text.find("{")
+    end = text.rfind("}")
+    if start >= 0 and end > start:
+        text = text[start:end + 1]
+
+    # strict=False allows raw \n / \t inside string values — required for
+    # 70B-4bit local LLMs that don't always escape control characters.
+    return json.JSONDecoder(strict=False).decode(text)
 
 
 def compute_spans(text: str, phi_values: list[dict]) -> tuple[list[dict], list[str]]:

@@ -70,6 +70,8 @@ from config_io import resolve as resolve_model, vec_bucket_suffix  # noqa: E402
 # ----------------------------------------------------------------------------
 
 ALPHA = 2.0
+# Each `seed` picks a different deterministic subset of prompts from the pool.
+# Manuscript prose calls these "resamples" (same thing, different name).
 N_PROMPTS_PER_SEED = 100
 SEEDS = [0, 1, 2]
 # Cap the per-PII pool size before per-layer compute to keep wall-time consistent

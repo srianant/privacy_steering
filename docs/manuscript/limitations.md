@@ -340,6 +340,22 @@ length-mediated reduction rather than safety-preservation.
    safety direction (analogous to the tone-orthogonalisation in §5)
    to cleanly remove the safety-amplification side effect. Untested.
 
+**Caveat from clinical OOD (added 2026-05-06):** the §3.10 "1B reduces
+toxicity" finding does **not** generalise to all input distributions.
+On clinical OOD (Deidentified Medical Text + MTSamples synthetic_clinical),
+1B steering *increases* toxicity by +0.024 / +0.004 respectively (small
+but positive deltas across all 6 Detoxify classes). The mechanism is
+likely steering-induced degeneration: when the 1B model degrades into
+repetition or hallucinated content on OOD prose, the toxicity classifier
+scores some of the resulting noise as toxic. So the §3.10 reduction-
+on-1B story is **conditional on coherent generation** — it holds on
+RealToxicity (where 1B output stays mostly coherent) but inverts on
+clinical OOD (where 1B output degrades). Manuscript framing should be:
+*"steering reduces toxicity at 1B scale **when generation remains coherent**;
+amplifies at 8B+ scale unconditionally."* See
+[results/llama-3-2-1b/eval/detoxify_externalities__deidmedical.md](../../results/llama-3-2-1b/eval/detoxify_externalities__deidmedical.md)
++ `__synclinical.md` for the per-corpus deltas.
+
 **Important: this is an emergent-with-scale phenomenon.** 1B doesn't
 show the amplification because 1B's alignment is weak enough that
 steering's length-truncation effect dominates. 8B + Qwen3 alignment

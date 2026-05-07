@@ -1,0 +1,20 @@
+# Local-only LLM provider config — used by data pipelines whose source license
+# forbids sending raw text to external API providers (PhysioNet Credentialed
+# Health Data License v1.5: MIMIC-IV-Note, Deidentified Medical Text).
+#
+# Pass this file via --config-path to data.mimic_injector etc., so the global
+# config/llm.toml provider stays as the project default (anthropic for synthetic
+# generation work) while license-gated runs use this local-only override.
+#
+# Code-level enforcement: get_client(config_path=THIS_FILE, require_local=True)
+# raises LicenseViolationError if `provider` here is anything other than "local".
+# See src/llm_client.py.
+
+provider = "local"
+
+[local]
+# mlx-lm backend, Apple Silicon native. Project-default model picked for the
+# constrained-JSON output prompt the MIMIC injector uses (instruction-tuned,
+# enough capacity to reliably emit valid JSON; 4-bit weights fit in <40 GB on
+# the M4 Max).
+model = "mlx-community/Llama-3.3-70B-Instruct-4bit"

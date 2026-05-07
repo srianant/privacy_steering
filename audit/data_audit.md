@@ -8,7 +8,7 @@ Companion documents:
 
 - [`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md) — analytical writeup with full implications discussion.
 - [`project_plan/M2_manuscript_outline.md`](../project_plan/M2_manuscript_outline.md) — Path B manuscript outline that uses these audit results.
-- [`results/analyses/data_audit.md`](../results/analyses/data_audit.md), [`results/llama-3-2-1b/audit/pavlick_survival.md`](../results/llama-3-2-1b/audit/pavlick_survival.md), [`results/llama-3-2-1b/audit/pii_specificity_addresses.md`](../results/llama-3-2-1b/audit/pii_specificity_addresses.md) — raw audit outputs.
+- [`results/analysis/data_audit.md`](../results/analysis/data_audit.md), [`results/llama-3-2-1b/audit/pavlick_survival.md`](../results/llama-3-2-1b/audit/pavlick_survival.md), [`results/llama-3-2-1b/audit/pii_specificity_addresses.md`](../results/llama-3-2-1b/audit/pii_specificity_addresses.md) — raw audit outputs.
 
 ---
 
@@ -207,7 +207,7 @@ This combines with R1's separate observation about the SAE-based phone hook: the
 
 ### 6.3 P0.5-3 — does the L03 layer finding survive the style confound?
 
-The deployed pipeline puts the addresses hook at L03 because of an empirical layer sweep ([`results/analyses/layer_sweep_structural.md`](../results/analyses/layer_sweep_structural.md)) that showed addresses are best suppressed at L03. But that sweep used the same v0_minimal "formal-style" address corpus that we now know is style-prompted.
+The deployed pipeline puts the addresses hook at L03 because of an empirical layer sweep ([`results/analysis/layer_sweep_structural.md`](../results/analysis/layer_sweep_structural.md)) that showed addresses are best suppressed at L03. But that sweep used the same v0_minimal "formal-style" address corpus that we now know is style-prompted.
 
 If the L03 finding is partly an artifact of the formal-style corpus, the deployed pipeline architecture inherits the same confound. To test this, we extracted v_addr from v1_rich (the *casual-style* corpus, generated under the "Everyday conversational prose ... avoid news-style or formal document tone" prompt) and re-ran the layer sweep on the same OOD prompt set. Both v0_minimal and v1_rich vectors were already extracted to disk at every layer 0–16, so this was pure inference comparison.
 
@@ -341,7 +341,7 @@ One finding becomes a manuscript Limitation:
 
 - Analytical writeup: [`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md).
 - Manuscript outline (Path B): [`project_plan/M2_manuscript_outline.md`](../project_plan/M2_manuscript_outline.md).
-- Raw audit reports: [`results/analyses/data_audit.md`](../results/analyses/data_audit.md), [`results/llama-3-2-1b/audit/pavlick_survival.md`](../results/llama-3-2-1b/audit/pavlick_survival.md), [`results/llama-3-2-1b/audit/pii_specificity_addresses.md`](../results/llama-3-2-1b/audit/pii_specificity_addresses.md).
+- Raw audit reports: [`results/analysis/data_audit.md`](../results/analysis/data_audit.md), [`results/llama-3-2-1b/audit/pavlick_survival.md`](../results/llama-3-2-1b/audit/pavlick_survival.md), [`results/llama-3-2-1b/audit/pii_specificity_addresses.md`](../results/llama-3-2-1b/audit/pii_specificity_addresses.md).
 - Audit figures: [`results/figs/audit/`](../results/figs/audit/), [`results/figs/llama-3-2-1b/audit/`](../results/figs/llama-3-2-1b/audit/).
 - Audit scripts: [`src/audit/corpus_audit.py`](../src/audit/corpus_audit.py), [`src/audit/pavlick_survival.py`](../src/audit/pavlick_survival.py), [`src/audit/pii_specificity.py`](../src/audit/pii_specificity.py).
 - Active runner notebook: [`notebooks/runners.ipynb`](../notebooks/runners.ipynb). Archived per-script paired notebooks: [`notebooks/_archived/audit_corpora.ipynb`](../notebooks/_archived/audit_corpora.ipynb), [`notebooks/_archived/check_pavlick_survival.ipynb`](../notebooks/_archived/check_pavlick_survival.ipynb), [`notebooks/_archived/pii_specificity_layer_sweep.ipynb`](../notebooks/_archived/pii_specificity_layer_sweep.ipynb).

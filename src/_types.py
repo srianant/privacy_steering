@@ -61,14 +61,16 @@ class PromptDrop:
 
 @dataclass(frozen=True)
 class SeedLayerDrop:
-    """Per-(seed × layer) drop rate."""
+    """Per-(seed × layer) drop rate. Each seed picks a different subset of
+    prompts; manuscript prose calls these "resamples"."""
     drop_rate: float
     n_with_target: int
 
 
 @dataclass(frozen=True)
 class PerLayerAggregate:
-    """Per-layer multi-seed aggregate (mean, std, per-seed values)."""
+    """Per-layer multi-seed aggregate (mean, std, per-seed values).
+    Manuscript prose calls each seed a "resample"."""
     mean_drop: float
     std_drop: float
     per_seed: Mapping[int, float]

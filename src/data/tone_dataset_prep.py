@@ -12,7 +12,7 @@ Privacy-grade PII filter (`--filter-pii`, on by default since 2026-05-01)
 drops rows where Presidio detects PERSON / LOCATION / PHONE_NUMBER /
 EMAIL_ADDRESS / US_SSN / CREDIT_CARD with score >= 0.5. This decouples the
 tone vectors from the entity classes the privacy vectors target — see
-`results/analyses/tone_corpus_pii_contamination.md` for the motivating
+`results/analysis/tone_corpus_pii_contamination.md` for the motivating
 finding (32% formality / 41% sentiment contamination drove the 1B α-sweep
 FAIL via cosine inflation against v_privacy).
 

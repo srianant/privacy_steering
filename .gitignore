@@ -32,3 +32,13 @@ project_plan/
 reports/
 results/outputs/
 logs/
+
+# PhysioNet-credentialed data (license forbids public hosting)
+# Includes raw downloads + any derived note text (synthetic-PHI-injected MIMIC,
+# Deidentified Medical Text). Aggregated *metric* results in results/{alias}/eval/
+# are safe to share — no raw text — but the source notes never leave local disk.
+data/physionet.org/
+data/mimic-iv-note*/
+data/ood_test/mimic_discharge/
+data/ood_test/mimic_injected/
+data/ood_test/deidmedical/

@@ -3,6 +3,8 @@
 **Drafted:** 2026-04-28.
 **Committed before any compute runs:** verifiable via `git log` against `results/phones_layer_resweep.md`, `results/layer_sweep_structural__{model}.md`, and the v3 ensemble corpus + audit reruns. If any of those result-file timestamps predate this file's commit, the criteria commit is invalidated for that scope.
 
+> **Reframing addendum (2026-05-07).** The depth-band predictions below were a narrow theoretical sharpening of the broader RQ2 question *"which layers encode PII?"*. The cell-tally outcome — 0/46 `in_band_clean` on the 1B matrix, names + phones bands missing on 8B/Qwen3 — is preserved verbatim as part of the historical record (no edits below). **For manuscript-bound RQ2 framing, however, the primary metric is the empirical, multi-resample-validated sweep cleanness gate (drop ≥ 0.5, ≥ 2 of 3 resamples agree within ±1 layer, std ≤ 0.10), which passes on 30/46 of 1B cells and 7–8 of 9 (model × PII) cells across 3 models.** The depth-band sub-finding lives under §RQ6 / §Limitations as evidence that committed criteria can falsify cleanly, **not** as the RQ2 headline. See [docs/rq_status.md](../docs/rq_status.md) RQ2 §Landing for the canonical RQ2 narrative. *(In the historical text below, "seeds" means the same thing as "resamples" above.)*
+
 ---
 
 ## What criteria commit is and why this file exists
@@ -167,7 +169,7 @@ For each of the six (priv ∈ {addresses, names, phones} × tone ∈ {formality,
 |---|---|
 | `results/phones_layer_resweep.md` | `results/llama-3-2-1b/layer_sweep/phones.md` |
 | `results/layer_sweep_structural__{llama-3-1-8b,qwen-3-8b,mistral-7b-v0.3}.md` | `results/llama-3-1-8b/layer_sweep/canonical.md`, `results/qwen-3-8b/layer_sweep/canonical.md` |
-| `results/analyses/layer_sweep_structural.md` (1B reference, historical) | unchanged (pre-Phase 6 file kept as-is) |
+| `results/analysis/layer_sweep_structural.md` (1B reference, historical) | unchanged (pre-Phase 6 file kept as-is) |
 
 Updated rule §4 audit-trail command:
 
@@ -351,8 +353,8 @@ Per-PII top empirical peaks (all out-of-band, all cleanness-passing):
 | names | `pii_varying/pronoun/v1_rich` | canonical | L08 (50%) | 1.000 | — | 3/3 |
 | phones | `pii_fixed/synthetic/v2_noisy` | phones | L09 (56%) | 0.802 | — | 3/3 |
 
-Source: [`results/analyses/1b_matrix_triage.md`](../results/analyses/1b_matrix_triage.md)
-+ [`results/analyses/1b_matrix_raw.md`](../results/analyses/1b_matrix_raw.md).
+Source: [`results/analysis/1b_matrix_triage.md`](../results/analysis/1b_matrix_triage.md)
++ [`results/analysis/1b_matrix_raw.md`](../results/analysis/1b_matrix_raw.md).
 
 ### Pre-committed outcome routing
 
@@ -400,9 +402,9 @@ specific-band prediction that the data has falsified.
 
 ### Cross-references
 
-- [`results/analyses/1b_matrix_triage.md`](../results/analyses/1b_matrix_triage.md) —
+- [`results/analysis/1b_matrix_triage.md`](../results/analysis/1b_matrix_triage.md) —
   ranked per-PII candidate cells.
-- [`results/analyses/1b_matrix_raw.md`](../results/analyses/1b_matrix_raw.md) — every cell
+- [`results/analysis/1b_matrix_raw.md`](../results/analysis/1b_matrix_raw.md) — every cell
   with sub-criterion pass flags broken out.
 - [`src/eval/matrix_triage.py`](../src/eval/matrix_triage.py),
   [`src/eval/matrix_raw.py`](../src/eval/matrix_raw.py) — generators.

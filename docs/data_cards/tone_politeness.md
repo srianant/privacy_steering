@@ -37,7 +37,7 @@
 - in_domain 80% / ood 20% — random split with fixed seed (see src/data/tone_dataset_prep.py).
 
 ## Quality checks
-- Length-balance between polarities varies by dim (formality: high=135c / low=43c — intrinsic asymmetry; sentiment: balanced). See results/analyses/eda_report.md.
+- Length-balance between polarities varies by dim (formality: high=135c / low=43c — intrinsic asymmetry; sentiment: balanced). See results/analysis/eda_report.md.
 - No explicit de-duplication applied beyond source dataset's own.
 
 ## Known biases & limitations

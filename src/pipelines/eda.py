@@ -184,7 +184,7 @@ def plot_presidio_leaks(leaks: dict, out_path: Path) -> None:
 
 
 def main() -> int:
-    """Build the EDA report (results/analyses/eda_report.md) and two PNG plots."""
+    """Build the EDA report (results/analysis/eda_report.md) and two PNG plots."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--presidio-sample", type=int, default=50, help="rows per anon-bucket to run through Presidio")
     args = ap.parse_args()

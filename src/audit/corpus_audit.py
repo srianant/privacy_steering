@@ -28,7 +28,7 @@ Three audits in one pass:
   in the report so it is not lost.
 
 Outputs:
-    results/analyses/data_audit.md
+    results/analysis/data_audit.md
     results/outputs/data_audit.json
     results/figs/audit/{tone_pii_density,length_distributions,vocab_jaccard}.png
 
