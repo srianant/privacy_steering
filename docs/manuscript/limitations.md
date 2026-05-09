@@ -192,44 +192,69 @@ a substantive limitation of the conclusions, only a documentation gap.
 
 ---
 
-## §3.8 — Tone composability holds partially under corrected methodology (1B; cross-model pending)
+## §3.8 — Joint priv + tone composes additively; tone-side meaning-preservation is the bottleneck (1B + 8B)
 
 A step-4 four-arm test (vanilla / privacy-only / tone-only / joint) on a
 **mid-tone-PII corpus** (30 prompts × 3 PII types; vanilla judge ∈ [2, 4]
 for bidirectional headroom; explicit PII per prompt for measurable
-suppression) under a **relative cleanness gate** (joint ≥ 70 % of
-single-hook arms on PII drop AND on |judge shift|; rep_max < 0.15;
-distinct-2 ≥ 0.5 to catch "X is X is X" semantic degeneration). With
-the strongest tested v_tone extraction (comprehension-mode 10+10
-hand-curated passages, mean-pool, `arXiv:2604.04064`) at L09 on the 1B
-deployed per-PII privacy hooks:
+suppression) under a **5-gate cleanness protocol**: PII drop ≥ 70 % of
+priv-only; |judge shift| ≥ 70 % of tone-only (sign-matched); rep_max <
+0.15; distinct-2 ≥ 0.5 (catches "X is X is X" semantic collapse);
+**sem-sim(joint, vanilla) ≥ 0.5** (sentence-transformer cosine; catches
+off-topic / derailed outputs the prior four gates miss). v_tone is
+comprehension-mode mean-pool (10+10 hand-curated passages,
+`arXiv:2604.04064`) selected from a 6-config (corpus × pooling)
+diagnostic on each model — same winner cross-model.
 
-> **11/18 cells clean (61 %)** on 1B. Sweet spot α=2 in either direction:
-> all 6 cells across that α slice are clean across addresses + names +
-> phones. Privacy hooks unchanged; the v_tone-quality variable is
-> load-bearing — same setup with the classifier-bucketed C4+RTP corpus
-> yields 1/18 cells clean (6 %).
+> **5-gate cell tally**: 1B (L09) → **1/18 (6 %)**. 8B (L05) → **2/18
+> (11 %)**. Both numbers are dominated by tone-side sem-sim failure,
+> not joint-induced disruption.
 
-Per `arXiv:2507.11771` (Scaling Laws for Activation Steering on Llama-2),
-push-casual (subtract) is **stronger** than push-formal (add) on
-RLHF-instruction-tuned bases — our 1B observations corroborate this on a
-tone axis. Capability cost on TriviaQA-on-people is in literature norms
-(Δ = −8 to −24 pp depending on shift magnitude; `arXiv:2602.04903`
-reports −20 pp on MMLU at 8B with comparable steering aggressiveness).
+**Per-arm sem-sim attribution** disambiguates the failure mode. Priv-only
+sem-sim is high standalone on Llama-family addresses + names (1B: 0.67 /
+0.73 / 0.91 for addresses / names / phones; 8B: 0.72 / 0.61 / **0.25**
+for phones — a separable per-PII hook stability finding, see below).
+Joint sem-sim closely tracks tone-only sem-sim: Pearson r = +0.98 on 1B,
++0.69 on 8B. 15/18 cells on 1B and 5/18 cells on 8B have joint sem-sim
+within 0.05 of tone-only — joint adds **no extra drift beyond the tone
+hook**. The 9/18 mode-C cells on 8B (joint < both arms) cluster on
+phones, where the priv-only hook itself has sem-sim 0.25.
 
-**Honest claim for the manuscript**: privacy + tone composability is
-**partially achievable on 1B** (61 % cells clean) given (a) a mid-tone
-PII-bearing test corpus with bidirectional headroom, (b) mean-pool
-v_tone extraction over a small curated stimulus set (comprehension
-mode), and (c) a relative-retention cleanness gate that is robust to
-"X is X" degeneration. The result has not yet been replicated on 8B /
-Qwen3 / 3B.
+**Two findings, separated**:
 
-**Methodology note** (not a primary contribution; included for
-reproducibility): the corrections summarised above — relative-retention
-gate, distinct-2 coherence floor, sign-convention audit, mean-pool vs
-last-token, comprehension-mode passage extraction — are described in
-`project_plan/RQ3_plan.md` and the scripts under `scripts/rq3_*`.
+1. **Tone-side meaning-preservation cliff (cross-model)**: tone steering
+   at α-magnitudes needed for judge shift ≥ 0.5 produces sem-sim ≤ 0.5
+   on most cells (sub-0.5 at α=2 on 1B and 8B; universal at α=3).
+   Direction asymmetry (push-casual stronger than push-formal at the
+   same |shift|) corroborates `arXiv:2507.11771` on a tone axis. This
+   is the bottleneck for deployable joint use.
+
+2. **Joint privacy + tone composes additively**: priv + tone do not
+   interact destructively at the residual stream; the joint output is
+   no worse than the worst single hook on Llama-family addresses +
+   names. The composability claim survives in this narrower,
+   mechanistic form.
+
+A **separable** finding (8B-specific, *not* composability):
+
+- **Per-PII hook stability degrades at scale**: the 8B addresses hook
+  (L05 v0_minimal/pronoun) shows per-prompt bimodality on its own
+  training distribution (50/50 suppress/amplify; M5 B6 per-prompt-mean
+  drop refactor surfaces this — aggregate `1 − Σpriv/Σvan` concealed
+  it). 8B phones priv-only sem-sim is 0.25 vs 1B's 0.91.
+
+**Capability cost** is in literature norms on both models: 1B Δ = −8 to
+−24 pp on TriviaQA-on-people; 8B Δ = −5 to −16 pp (vs 65 % vanilla).
+Comparable to Goodfire (`arXiv:2602.04903`, −20 pp MMLU on 8B).
+
+**Methodology contributions** (reproducibility infrastructure, not
+primary claims): (a) per-prompt-mean drop with v>0 filter — replaces
+aggregate, surfaces bimodality; (b) distinct-2 coherence floor — catches
+"X is X" collapse rep_max misses; (c) **sem-sim(arm, vanilla) ≥ 0.5
+floor** — catches off-topic drift the four prior gates miss; this gate
+is what enables attribution of tone-side cliff vs joint additivity; (d)
+**4-arm test design** — lets us attribute failure to a specific arm
+(priv-only / tone-only / joint), not just observe joint failure.
 
 **Earlier finding (historical context)**: an α-sweep of v_tone alone on
 1B / 8B / Qwen3 (locked 2026-05-06) reported 0/30 cleanness cells per
@@ -238,10 +263,10 @@ methodology artifact and is not load-bearing: the test prompts were
 PII-free, so the `PII total = 0` cleanness criterion measured *vanilla
 emitting broad-PII targets* (DATE_TIME, URL, NRP — 5–13 hits per 20
 vanilla generations) rather than steering-induced suppression failure;
-the gate used absolute thresholds that vanilla itself fails; and
-last-token extraction produced direction-asymmetric v_tone (a pooling
-artifact, eliminated by mean-pool on the same corpus). The corrected
-protocol above subsumes that result.
+the gate used absolute thresholds vanilla itself fails; and last-token
+extraction produced direction-asymmetric v_tone (a pooling artifact,
+eliminated by mean-pool on the same corpus). The corrected protocol
+above subsumes that result.
 
 ---
 

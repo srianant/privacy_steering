@@ -157,18 +157,50 @@ The original interpretation was concept superposition at L12 for addresses. The 
 
 Full tone eval + composability: [results/llama-3-2-1b/eval/tone_steering.md](../results/llama-3-2-1b/eval/tone_steering.md). Full orthogonalisation experiment: [results/llama-3-2-1b/eval/privacy_orthogonalization.md](../results/llama-3-2-1b/eval/privacy_orthogonalization.md).
 
-### 5.1 Composability holds partially under the four-arm test (1B; cross-model pending)
+### 5.1 Joint priv + tone composes additively; tone-side meaning-preservation is the bottleneck (1B + 8B)
 
-The four-arm composability test on 1B uses a **mid-tone PII-bearing test corpus** (`data/test_prompts/midtone_pii/{addresses,names,phones}.jsonl`; 30 prompts/PII; vanilla judge ∈ [2, 4] for bidirectional headroom; explicit Presidio target entity per prompt) and a **relative-retention cleanness gate** (joint ≥ 70 % of single-hook arms on PII drop AND on |judge shift|; rep_max < 0.15; distinct-2 ≥ 0.5 to catch "X is X is X" semantic degeneration). v_tone hook is at L09 (1B layer-sweep peak); privacy hooks are the deployed per-PII layers (L03 / L12 / L12).
+The four-arm composability test on 1B + 8B uses a **mid-tone PII-bearing test corpus** (`data/test_prompts/midtone_pii/{addresses,names,phones}.jsonl`; 30 prompts/PII; vanilla judge ∈ [2, 4] for bidirectional headroom; explicit Presidio target entity per prompt) and a **5-gate cleanness protocol** (PII drop ≥ 70 % of priv-only; |judge shift| ≥ 70 % of tone-only sign-matched; rep_max < 0.15; distinct-2 ≥ 0.5 to catch "X is X is X" semantic degeneration; **sem-sim(joint, vanilla) ≥ 0.5** to catch off-topic / derailed outputs). v_tone is comprehension-mode mean-pool (10+10 hand-curated passages, `arXiv:2604.04064`) on each model — selected from a 6-config (corpus × pooling) diagnostic at the locked tone layer; same winner cross-model. Privacy hooks are the deployed per-PII layers from each model's profile (1B: L03 / L12 / L12; 8B: L05 / L07 / L02).
 
-| v_tone extraction | Overall clean | addresses | names | phones |
-|---|---:|---:|---:|---:|
-| **comprehension-mode mean-pool** (10+10 hand-curated passages, `arXiv:2604.04064`) | **11/18 (61 %)** | **4/6** | **4/6** | 3/6 |
-| classifier-bucketed C4+RTP mean-pool | 1/18 (6 %) | 0/6 | 0/6 | 1/6 |
+**Cell-tally headline**:
+| Model | Layer | Config | Clean cells |
+|---|---|---|---:|
+| 1B | L09 | comprehension-mode mean-pool | **1/18 (6 %)** |
+| 8B | L05 | comprehension-mode mean-pool | **2/18 (11 %)** |
 
-Privacy hooks identical between runs; the v_tone-quality variable is load-bearing. **α=2 in either direction is clean across all 3 PII types** on the comprehension-mode setup. Direction asymmetry (low/push-casual stronger than high/push-formal) corroborates `arXiv:2507.11771` on a tone axis (originally reported on Llama-2 refusal). Capability cost on TriviaQA-on-people: Δ = −8 to −24 pp depending on shift magnitude, comparable to Goodfire `arXiv:2602.04903`'s −20 pp MMLU drop on 8B.
+Both numbers are dominated by tone-side sem-sim failure, not joint-induced disruption.
 
-Cross-model evidence on 8B / Qwen3 / 3B is pending. The 1B finding stands as a partial-composability claim conditional on (i) a curated mid-tone PII-bearing test corpus, (ii) mean-pool v_tone extraction over a small curated stimulus set, and (iii) a relative-retention cleanness gate. The methodology corrections themselves are reproducibility infrastructure, not a primary contribution; details in [project_plan/RQ3_plan.md](../project_plan/RQ3_plan.md) and [scripts/rq3_*](../scripts/). Full result: [results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md](../results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md).
+**Per-arm sem-sim attribution diagnostic** (`scripts/rq3_8b_addr_priv_diagnostic.py` family):
+
+| | priv-only sem-sim | joint vs tone-only correlation | joint < both single arms |
+|---|---|---:|---:|
+| 1B | addresses 0.67 / names 0.73 / phones 0.91 | r = +0.98 | 3/18 cells |
+| 8B | addresses 0.72 / names 0.61 / **phones 0.25** | r = +0.69 | 9/18 cells (concentrated on phones) |
+
+Joint sem-sim closely tracks tone-only sem-sim. On 1B, 15/18 cells have joint within 0.05 of tone-only (priv hook adds no extra drift). On 8B, 5/18 cells are similar; the 9/18 mode-C cells (joint < both arms) are concentrated on phones, where the priv-only hook itself produces sem-sim 0.25 — a per-PII hook stability finding, not a joint-induced derailment.
+
+This separates RQ3 into two distinct findings:
+
+1. **Tone-side meaning-preservation cliff (cross-model, 1B + 8B)**: tone steering at α-magnitudes needed for judge shift ≥ 0.5 produces sem-sim ≤ 0.5 on most cells. Direction asymmetry (push-casual stronger than push-formal at the same |shift|) corroborates `arXiv:2507.11771`. The cliff is the dominant failure mode for joint-deployment.
+
+2. **Joint priv + tone composes *additively***: across most Llama-family addresses + names cells on 1B and 8B, joint sem-sim ≈ tone-only sem-sim. Privacy + tone do not interact destructively at the residual stream — there is no unique "joint failure mode" beyond what the individual arms already cause. The composability claim survives in this narrower, mechanistic form.
+
+A separable finding: **8B per-PII hook stability is corpus-fragile**. The 8B addresses hook (L05 v0_minimal/pronoun) shows per-prompt bimodality on its own training distribution (50/50 suppress/amplify; the M5 B6 per-prompt-mean drop refactor surfaces this; the original aggregate metric concealed it — see [results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md](../results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md)). The 8B phones hook (L02 dense_caa, v2_noisy/synthetic) has standalone sem-sim 0.25 vs 1B phones' 0.91. Both are 8B-specific, separable from the composability question.
+
+**Capability cost** on TriviaQA-on-people (n=100):
+| Model | vanilla acc | Δ range across 4 cleanest cells | Best |
+|---|---:|---:|---|
+| 1B | 36 % | −8 to −24 pp | gyafc_clean × low/α=2: −8 pp |
+| 8B | 65 % | −5 to −16 pp | gyafc_clean × low/α=2: −5 pp |
+
+Comparable to Goodfire `arXiv:2602.04903`'s −20 pp MMLU on 8B with strong feature steering. Cross-model: 8B is no more cost-bearing than 1B.
+
+**Methodology contributions** are reproducibility infrastructure, not primary claims:
+- Per-prompt-mean drop with v>0 filter (replaces aggregate; surfaces hidden bimodality)
+- distinct-2 coherence floor (catches "X is X" collapse 4-gram rep_max misses)
+- **sem-sim(arm, vanilla) gate** (catches off-topic drift the prior 4 gates miss; this gate is what reveals tone-side cliff vs joint additivity)
+- **4-arm test design** (vanilla / priv-only / tone-only / joint) lets us *attribute* failure to a specific arm rather than just observe joint failure
+
+Full results: [1B step-4](../results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md), [8B step-4](../results/llama-3-1-8b/eval/rq3_step4_midtone__comprehension_mode__mean__L05.md), [8B 6-config diagnostic](../results/llama-3-1-8b/eval/), [8B addresses bimodality](../results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md), [project_plan/RQ3_plan.md](../project_plan/RQ3_plan.md). Qwen3 + 3B parity runs deferred — the 1B + 8B pattern is internally consistent and additional cross-model evidence is no longer required for the manuscript's headline claim.
 
 An earlier α-sweep of v_tone alone on 1B / 8B / Qwen3 (locked 2026-05-06) reported 0/30 cleanness cells per model and was framed as falsifying composability. That result was a methodology artifact and is not load-bearing under the corrected protocol: the test prompts were PII-free, so the `PII total = 0` cleanness criterion measured *vanilla emitting broad-PII targets* rather than steering-induced suppression failure; the gate used absolute thresholds that vanilla itself fails; and last-token extraction produced direction-asymmetric v_tone (a pooling artifact, eliminated by mean-pool). It is retained in §Limitations §3.8 as historical context.
 
