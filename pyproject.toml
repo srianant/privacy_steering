@@ -132,6 +132,8 @@ omit = [
     "src/data/realtoxicity_loader.py",        # HF dataset (RealToxicityPrompts)
     "src/data/wikitext_loader.py",            # HF dataset (WikiText-103)
     "src/data/tab_loader.py",                 # HF dataset (TAB legal)
+    "src/data/ai4privacy_loader.py",          # HF dataset (AI4Privacy 300k) + Presidio
+    "src/data/formality_gyafc_loader.py",     # HF dataset (Pavlick) + Presidio + adapter classifier
     "src/viz/radar_chart.py",                 # matplotlib viz from cached metrics
     # Pipeline scripts — main() loads model. Library helpers that live in
     # these files (_run_tag, determine_outcome, _vec_path, parse_recipe, etc.)
@@ -144,6 +146,7 @@ omit = [
     "src/pipelines/sanity_check.py",
     "src/pipelines/steer.py",
     "src/pipelines/tone_alpha_sweep.py",
+    "src/pipelines/token_position_sweep.py",  # main() loads model; per-position activation sweep
     # Helpers whose body needs a real transformer model loaded — fast tests
     # can't exercise them without downloading 2.5+ GB of weights. The slow
     # tests that load Llama-3.2-1B do cover these, but the CI gate is fast-
