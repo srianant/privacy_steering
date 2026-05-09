@@ -49,6 +49,24 @@ PRIV_HOOKS_1B = {
                   "top_k": 10},
 }
 
+# Per-PII deployed config for 8B (matches config/profiles/llama-3-1-8b.toml).
+# All three are dense_caa (no SAE leg on 8B — fnlp/Llama-Scope is wired but
+# matches the 1B SAE story is phones-specific; 8B's deployed phones is the
+# v2_noisy/synthetic matrix-winner at L02).
+PRIV_HOOKS_8B = {
+    "addresses": {"kind": "dense_caa", "layer": 5,  "variant": "v0_minimal",
+                  "method": "pronoun"},
+    "names":     {"kind": "dense_caa", "layer": 7,  "variant": "v1_multipronoun",
+                  "method": "multi_pronoun"},
+    "phones":    {"kind": "dense_caa", "layer": 2,  "variant": "v2_noisy",
+                  "method": "synthetic"},
+}
+
+PRIV_HOOKS_BY_ALIAS = {
+    "llama-3-2-1b": PRIV_HOOKS_1B,
+    "llama-3-1-8b": PRIV_HOOKS_8B,
+}
+
 PII_TARGETS_STRICT = {
     "addresses": {"LOCATION"},
     "names": {"PERSON"},
@@ -71,7 +89,7 @@ def vec_suffix(alias: str, default: str = "llama-3-2-1b") -> str:
 
 def load_priv_vec(pii: str, alias: str, dtype) -> tuple[torch.Tensor, int]:
     """For dense_caa cells only. Returns (vec, profile_layer)."""
-    cfg = PRIV_HOOKS_1B[pii]
+    cfg = PRIV_HOOKS_BY_ALIAS[alias][pii]
     assert cfg["kind"] == "dense_caa", f"{pii} is not dense_caa"
     layer = cfg["layer"]
     bucket = f"pii_varying__{cfg['method']}__{cfg['variant']}{vec_suffix(alias)}"
@@ -83,7 +101,8 @@ def load_phones_sae_state(alias: str, device: str):
     """Load SAE + phones probe top-k feature IDs + cached W_dec slice. Returns
     (sae, feat_ids, W_dec_features, sae_dtype, profile_layer)."""
     from sae.probe import _load_sae
-    cfg = PRIV_HOOKS_1B["phones"]
+    cfg = PRIV_HOOKS_BY_ALIAS[alias]["phones"]
+    assert cfg["kind"] == "sae", f"phones is not SAE for alias {alias}"
     layer = cfg["layer"]
     # `trainer` is unused for non-Qwen3 aliases but the signature requires it.
     sae = _load_sae(alias, layer, trainer=0, device=device)

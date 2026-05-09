@@ -66,8 +66,11 @@ class AnthropicClient(LLMClient):
         if system:
             kwargs["system"] = system
         r = self._client.messages.create(**kwargs)
+        # Empty content blocks happen rarely (e.g. content-filter trigger or
+        # tool-only stops); return empty text rather than IndexError.
+        text = r.content[0].text if r.content else ""
         return ChatResponse(
-            text=r.content[0].text,
+            text=text,
             usage=Usage(r.usage.input_tokens, r.usage.output_tokens),
             model=r.model,
         )

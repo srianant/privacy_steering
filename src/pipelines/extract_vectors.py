@@ -178,7 +178,11 @@ def extract_tone(model, tok, token_pos: str) -> int:
         p_acts = get_activations_cached(tag_high, data["high"], model, tok, token_pos)
         n_acts = get_activations_cached(tag_low, data["low"], model, tok, token_pos)
         variants = mean_diff_variants(p_acts, n_acts)
-        bucket_name = f"{dim}{model_suffix}{pos_suffix}" if model_suffix else f"{dim}{pos_suffix}"
+        # Order: dim → pos_suffix → model_suffix. This matches load_tone_vector's
+        # `f"{dim}{alias_suffix}"` where the caller passes `dim` already containing
+        # the pos suffix (e.g. `dim="comprehension_mode__mean", alias="llama-3-1-8b"`
+        # → `vectors/tone/comprehension_mode__mean__llama-3-1-8b/`).
+        bucket_name = f"{dim}{pos_suffix}{model_suffix}"
         out_dir = VEC_DIR / "tone" / bucket_name
         save_per_layer(variants, out_dir)
         n_written += 3 * variants["raw"].size(0)

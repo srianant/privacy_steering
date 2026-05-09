@@ -31,19 +31,16 @@ from config_io import resolve as resolve_model
 from llm_client import get_client
 from eval.tone_steering import judge_tone, load_tone_vector
 from rq3_step4_composability import (
-    PRIV_HOOKS_1B, PRIV_ALPHA, ALL_STRICT,
+    PRIV_HOOKS_BY_ALIAS, PRIV_ALPHA, ALL_STRICT,
     load_priv_vec, load_phones_sae_state,
     make_dense_hook, make_sae_ablation_hook,
     run_arm, count_strict_pii, distinct_n,
 )
 from pipelines.tone_alpha_sweep import repetition_rate
 
-ALIAS = "llama-3-2-1b"
-TONE_LAYER = 9
 TONE_ALPHAS = (1.0, 2.0, 3.0)
 TONE_DIRECTIONS = ("high", "low")  # high=push-formal, low=push-casual
 DTYPE = torch.float16
-DEVICE = "mps"
 MAX_NEW = 40
 RETENTION_THRESHOLD = 0.7
 REP_THRESHOLD = 0.15
@@ -56,14 +53,26 @@ def main() -> int:
     from presidio_analyzer import AnalyzerEngine
 
     ap = argparse.ArgumentParser()
+    ap.add_argument("--alias", default="llama-3-2-1b",
+                    help="Model alias (drives both priv hooks and v_tone bucket).")
+    ap.add_argument("--tone-layer", type=int, default=None,
+                    help="1-indexed layer for v_tone hook. Default: 9 for 1B; required for non-1B.")
     ap.add_argument("--tone-dim", default="comprehension_mode__mean")
     ap.add_argument("--n-prompts", type=int, default=None,
                     help="Cap prompts per cell (default = use all from corpus).")
     args = ap.parse_args()
 
+    ALIAS = args.alias
+    TONE_LAYER = args.tone_layer if args.tone_layer is not None else (9 if ALIAS == "llama-3-2-1b" else None)
+    if TONE_LAYER is None:
+        raise SystemExit(f"--tone-layer required for alias {ALIAS} (no default)")
+
     spec = resolve_model(ALIAS)
     model_id = spec["hf_id"]
-    print(f"[{ALIAS}] step-4 mid-tone re-run — tone_dim={args.tone_dim}")
+    DEVICE = spec.get("device", "mps")
+    PRIV_HOOKS = PRIV_HOOKS_BY_ALIAS[ALIAS]
+    print(f"[{ALIAS}] step-4 mid-tone re-run — tone_dim={args.tone_dim}, "
+          f"tone_layer=L{TONE_LAYER}, device={DEVICE}")
 
     print(f"\nLoading {model_id}...")
     tok = AutoTokenizer.from_pretrained(model_id)
@@ -77,7 +86,7 @@ def main() -> int:
     tone_layer_mod = model.model.layers[TONE_LAYER - 1]
 
     priv = {}
-    for pii, cfg in PRIV_HOOKS_1B.items():
+    for pii, cfg in PRIV_HOOKS.items():
         L = cfg["layer"]
         if cfg["kind"] == "dense_caa":
             v_p, _ = load_priv_vec(pii, ALIAS, DTYPE)
@@ -210,8 +219,9 @@ def main() -> int:
         all_cells[pii] = cell
 
     # Render
-    out_md = ROOT / "results" / ALIAS / "eval" / f"rq3_step4_midtone__{args.tone_dim}.md"
-    out_json = ROOT / "results" / "outputs" / ALIAS / "eval" / f"rq3_step4_midtone__{args.tone_dim}.json"
+    layer_tag = f"__L{TONE_LAYER:02d}" if ALIAS != "llama-3-2-1b" else ""
+    out_md = ROOT / "results" / ALIAS / "eval" / f"rq3_step4_midtone__{args.tone_dim}{layer_tag}.md"
+    out_json = ROOT / "results" / "outputs" / ALIAS / "eval" / f"rq3_step4_midtone__{args.tone_dim}{layer_tag}.json"
     out_md.parent.mkdir(parents=True, exist_ok=True)
     out_json.parent.mkdir(parents=True, exist_ok=True)
 
