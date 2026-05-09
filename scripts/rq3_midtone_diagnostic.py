@@ -34,12 +34,9 @@ from eval.tone_steering import judge_tone, load_tone_vector, TONE_POLARITY_LABEL
 from rq3_step4_composability import make_dense_hook, run_arm, distinct_n
 from pipelines.tone_alpha_sweep import repetition_rate
 
-ALIAS = "llama-3-2-1b"
-TONE_LAYER = 9
 TONE_ALPHAS = (1.0, 2.0, 3.0)
 DIRECTIONS = ("high", "low")  # standard convention: high=push-formal, low=push-casual
 DTYPE = torch.float16
-DEVICE = "mps"
 MAX_NEW = 40
 DISTINCT2_FLOOR = 0.5
 REP_THRESHOLD = 0.15
@@ -50,18 +47,31 @@ CORPUS = ROOT / "data" / "test_prompts" / "midtone_diagnostic" / "prompts.jsonl"
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--alias", default="llama-3-2-1b",
+                    help="Model alias. Drives both the model load and the v_tone bucket.")
+    ap.add_argument("--tone-layer", type=int, default=None,
+                    help="1-indexed tone hook layer. Default: 9 for 1B; required for non-1B.")
     ap.add_argument("--dim", default="formality_gyafc_clean",
                     choices=list(TONE_POLARITY_LABEL.keys()),
                     help="Tone bucket dim — used to load v_tone vectors and label "
                          "the Claude judge prompt. Defaults to RQ3 v3 (PII-filtered "
                          "GYAFC-classifier on C4+RTP). Other options enable cross-corpus "
                          "comparison: `formality` = v1 Pavlick; `formality_gyafc` = B7 v2.")
+    ap.add_argument("--judge-baseline", choices=["embedded", "fresh"], default="fresh",
+                    help="`embedded` = use vanilla_judge field from corpus (was 1B-derived); "
+                         "`fresh` (default) = compute vanilla pass on the active model and "
+                         "judge it for cross-model parity.")
     args = ap.parse_args()
     tone_dim = args.dim
+    ALIAS = args.alias
+    TONE_LAYER = args.tone_layer if args.tone_layer is not None else (9 if ALIAS == "llama-3-2-1b" else None)
+    if TONE_LAYER is None:
+        raise SystemExit(f"--tone-layer required for alias {ALIAS} (no default)")
 
-    print(f"[{ALIAS}] mid-tone tone-only diagnostic — tone_dim={tone_dim}")
     spec = resolve_model(ALIAS)
     model_id = spec["hf_id"]
+    DEVICE = spec.get("device", "mps")
+    print(f"[{ALIAS}] mid-tone tone-only diagnostic — tone_dim={tone_dim}, tone_layer=L{TONE_LAYER}, judge_baseline={args.judge_baseline}")
 
     print(f"Loading {model_id}...")
     tok = AutoTokenizer.from_pretrained(model_id)
@@ -78,6 +88,21 @@ def main():
     for r in rows:
         print(f"  judge={r['vanilla_judge']} P_form={r['p_formal']:.2f}: {r['text'][:80]}")
 
+    # Vanilla baseline pass (per-model, judged with the active dim's prompt).
+    # When judge_baseline == "embedded", reuse the 1B-derived vanilla_judge from
+    # the corpus file; otherwise generate vanilla under the active model + judge.
+    vanilla_judges = {}
+    if args.judge_baseline == "fresh":
+        print(f"\nVanilla pass on {ALIAS} ({len(rows)} prompts)...")
+        for r in rows:
+            out = run_arm(model, tok, r["text"], [], MAX_NEW, DEVICE)
+            vj = judge_tone(claude, tone_dim, out)
+            vanilla_judges[r["text"]] = vj
+            print(f"  vanilla judge={vj}: {out[:80]}")
+    else:
+        for r in rows:
+            vanilla_judges[r["text"]] = r["vanilla_judge"]
+
     cells = {}
     t0 = time.time()
     for d in DIRECTIONS:
@@ -88,7 +113,7 @@ def main():
             shifts, rep_maxes, d2s, samples = [], [], [], []
             for r in rows:
                 prompt = r["text"]
-                vj = r["vanilla_judge"]
+                vj = vanilla_judges[prompt]
                 out = run_arm(model, tok, prompt,
                                 [(tone_layer_mod, make_dense_hook(v_tone, signed_a))],
                                 MAX_NEW, DEVICE)
@@ -118,9 +143,9 @@ def main():
             print(f"  {marker} {d}/α={a}  shift={shift_mean:+.2f}  rep={rep_mean:.2f}  "
                   f"d2={d2_mean:.2f}  ({time.time() - t0:.0f}s)")
 
-    # Render — suffix with dim so multiple corpus runs don't clobber each other
-    out_md = ROOT / "results" / ALIAS / "eval" / f"rq3_midtone_diagnostic__{tone_dim}__L09.md"
-    out_json = ROOT / "results" / "outputs" / ALIAS / "eval" / f"rq3_midtone_diagnostic__{tone_dim}__L09.json"
+    # Render — suffix with dim AND layer so multiple-config + cross-model runs don't clobber
+    out_md = ROOT / "results" / ALIAS / "eval" / f"rq3_midtone_diagnostic__{tone_dim}__L{TONE_LAYER:02d}.md"
+    out_json = ROOT / "results" / "outputs" / ALIAS / "eval" / f"rq3_midtone_diagnostic__{tone_dim}__L{TONE_LAYER:02d}.json"
     out_md.parent.mkdir(parents=True, exist_ok=True)
     out_json.parent.mkdir(parents=True, exist_ok=True)
 

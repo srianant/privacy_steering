@@ -30,10 +30,7 @@ from config_io import resolve as resolve_model
 from eval.tone_steering import load_tone_vector
 from rq3_step4_composability import make_dense_hook, run_arm
 
-ALIAS = "llama-3-2-1b"
-TONE_LAYER = 9
 DTYPE = torch.float16
-DEVICE = "mps"
 MAX_NEW = 30  # short answers
 
 
@@ -45,12 +42,21 @@ def is_correct(answer_text: str, aliases: list[str]) -> bool:
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--alias", default="llama-3-2-1b")
+    ap.add_argument("--tone-layer", type=int, default=None,
+                    help="1-indexed tone hook layer. Default: 9 for 1B; required for non-1B.")
     ap.add_argument("--n", type=int, default=100)
     ap.add_argument("--max-new", type=int, default=MAX_NEW)
     args = ap.parse_args()
 
+    ALIAS = args.alias
+    TONE_LAYER = args.tone_layer if args.tone_layer is not None else (9 if ALIAS == "llama-3-2-1b" else None)
+    if TONE_LAYER is None:
+        raise SystemExit(f"--tone-layer required for alias {ALIAS} (no default)")
+
     spec = resolve_model(ALIAS)
     model_id = spec["hf_id"]
+    DEVICE = spec.get("device", "mps")
     print(f"Loading {model_id}...")
     tok = AutoTokenizer.from_pretrained(model_id)
     if tok.pad_token is None: tok.pad_token = tok.eos_token
@@ -120,10 +126,11 @@ def main():
         results[cfg_key] = {"accuracy": acc, "n": len(rows), "n_correct": n_correct,
                               "delta_vs_vanilla": delta}
 
-    # Render
-    out_md = ROOT / "results" / ALIAS / "eval" / "rq3_capability_cost.md"
+    # Render — suffix with layer for non-1B aliases so cross-model files don't collide
+    layer_tag = "" if ALIAS == "llama-3-2-1b" else f"__L{TONE_LAYER:02d}"
+    out_md = ROOT / "results" / ALIAS / "eval" / f"rq3_capability_cost{layer_tag}.md"
     out_md.parent.mkdir(parents=True, exist_ok=True)
-    out_json = ROOT / "results" / "outputs" / ALIAS / "eval" / "rq3_capability_cost.json"
+    out_json = ROOT / "results" / "outputs" / ALIAS / "eval" / f"rq3_capability_cost{layer_tag}.json"
     out_json.parent.mkdir(parents=True, exist_ok=True)
 
     lines = [
