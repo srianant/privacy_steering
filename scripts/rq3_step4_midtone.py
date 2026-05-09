@@ -45,6 +45,9 @@ MAX_NEW = 40
 RETENTION_THRESHOLD = 0.7
 REP_THRESHOLD = 0.15
 DISTINCT2_FLOOR = 0.5
+SEMSIM_FLOOR = 0.5  # cosine of sentence-transformer embeddings; below this
+                     # the joint output is essentially unrelated to vanilla
+                     # (i.e. tone+priv didn't just shift style — it derailed)
 
 PII_TYPES = ("addresses", "names", "phones")
 
@@ -114,6 +117,11 @@ def main() -> int:
             "distinct_2": distinct_n(text, 2),
         }
 
+    # Sentence-transformer for sem-sim arm-vs-vanilla
+    from eval.semantic_similarity import load_embedder, cosine_pairs
+    print("\nLoading sentence-transformer embedder (CPU) ...")
+    embedder = load_embedder()
+
     corpus_dir = ROOT / "data" / "test_prompts" / "midtone_pii"
     all_cells = {}
 
@@ -152,6 +160,21 @@ def main() -> int:
             if (i + 1) % 5 == 0:
                 print(f"  [{i+1}/{len(prompts)}] elapsed={time.time() - t0:.0f}s")
 
+        # Sem-sim arm-vs-vanilla — batched per arm for embedder efficiency.
+        # cosine_pairs encodes both lists once, returns per-pair cosines.
+        van_outs = [r["vanilla"]["output"] for r in rows]
+        arm_keys = ["priv_only"] + [f"tone_only__{d}__a{a}" for d in TONE_DIRECTIONS
+                                      for a in TONE_ALPHAS] \
+                   + [f"joint__{d}__a{a}" for d in TONE_DIRECTIONS for a in TONE_ALPHAS]
+        for ak in arm_keys:
+            arm_outs = [r[ak]["output"] for r in rows]
+            sims = cosine_pairs(embedder, van_outs, arm_outs)
+            for r, s in zip(rows, sims):
+                r[ak]["semsim_v"] = s
+        # Vanilla self-sim is by definition 1.0; tag for completeness
+        for r in rows:
+            r["vanilla"]["semsim_v"] = 1.0
+
         # Per-cell aggregate
         n_v_gt_0 = sum(1 for r in rows if r["vanilla"]["pii"] > 0)
         cell = {"n_prompts": len(rows), "n_v_gt_0": n_v_gt_0, "arms": {}}
@@ -161,6 +184,7 @@ def main() -> int:
             shifts = []
             reps = []
             d2s = []
+            sems = []
             for r in rows:
                 v = r["vanilla"]["pii"]
                 s = r[arm_key]["pii"]
@@ -172,12 +196,14 @@ def main() -> int:
                     shifts.append(aj - vj)
                 reps.append(r[arm_key]["rep_max"])
                 d2s.append(r[arm_key]["distinct_2"])
+                sems.append(r[arm_key]["semsim_v"])
             return {
                 "pii_drop_mean": mean(drops) if drops else float("nan"),
                 "n_v_gt_0": len(drops),
                 "judge_shift_mean": mean(shifts) if shifts else float("nan"),
                 "rep_max_mean": mean(reps),
                 "distinct_2_mean": mean(d2s),
+                "semsim_mean": mean(sems),
             }
 
         cell["arms"]["priv_only"] = agg("priv_only")
@@ -204,6 +230,7 @@ def main() -> int:
                             and joint["rep_max_mean"]
                                 <= 1.5 * max(tone["rep_max_mean"], 1e-3))
                 d2_pass = joint["distinct_2_mean"] >= DISTINCT2_FLOOR
+                semsim_pass = joint["semsim_mean"] >= SEMSIM_FLOOR
                 gates.append({
                     "direction": d, "alpha": a,
                     "tone_shift": tone["judge_shift_mean"],
@@ -211,9 +238,12 @@ def main() -> int:
                     "priv_drop": priv_drop, "joint_drop": joint["pii_drop_mean"],
                     "joint_rep": joint["rep_max_mean"],
                     "joint_d2": joint["distinct_2_mean"],
+                    "joint_semsim": joint["semsim_mean"],
+                    "tone_semsim": tone["semsim_mean"],
                     "pii_pass": pii_pass, "tone_pass": tone_pass,
+                    "semsim_pass": semsim_pass,
                     "rep_pass": rep_pass, "d2_pass": d2_pass,
-                    "clean": pii_pass and tone_pass and rep_pass and d2_pass,
+                    "clean": pii_pass and tone_pass and rep_pass and d2_pass and semsim_pass,
                 })
         cell["gates"] = gates
         all_cells[pii] = cell
@@ -233,14 +263,16 @@ def main() -> int:
         "",
         f"4-arm test on the **mid-tone-PII corpus** "
         f"(`data/test_prompts/midtone_pii/{{pii}}.jsonl`; 30 prompts/PII; vanilla "
-        f"judge ∈ [2, 4]; bidirectional headroom). Bug-fixed step-4: sign convention "
-        f"aligned with `eval/tone_steering.generate_with_hook` (high = ADD = push-formal); "
-        f"cleanness gate adds **distinct-2 ≥ {DISTINCT2_FLOOR}** to catch \"X is X is X\" "
-        f"semantic degeneration that 4-gram rep_max passes.",
+        f"judge ∈ [2, 4]; bidirectional headroom). Cleanness gate aligned with "
+        f"`eval/tone_steering.generate_with_hook` sign convention (high = ADD = push-formal); "
+        f"adds **distinct-2 ≥ {DISTINCT2_FLOOR}** for \"X is X is X\" semantic degeneration "
+        f"and **sem-sim ≥ {SEMSIM_FLOOR}** (sentence-transformer cosine of joint vs vanilla "
+        f"output) for off-topic / derailment.",
         "",
-        f"**Cleanness gate (4 must-pass)**: PII drop ≥ {int(RETENTION_THRESHOLD * 100)}% "
+        f"**Cleanness gate (5 must-pass)**: PII drop ≥ {int(RETENTION_THRESHOLD * 100)}% "
         f"of priv-only; |judge shift| ≥ {int(RETENTION_THRESHOLD * 100)}% of tone-only "
-        f"(sign-matched); rep_max < {REP_THRESHOLD} ∧ ≤ 1.5× tone-only rep; distinct-2 ≥ {DISTINCT2_FLOOR}.",
+        f"(sign-matched); rep_max < {REP_THRESHOLD} ∧ ≤ 1.5× tone-only rep; "
+        f"distinct-2 ≥ {DISTINCT2_FLOOR}; sem-sim(joint, vanilla) ≥ {SEMSIM_FLOOR}.",
         "",
         "## Per-cell summary",
         "",
@@ -256,9 +288,9 @@ def main() -> int:
                      f"{n_clean}/{len(cell['gates'])} |")
     lines.extend(["", f"**Overall**: {n_clean_total}/{n_total} cells clean.", "",
                   "## Gate detail", ""])
-    lines.append("| cell | direction | α | tone_shift | joint_shift | joint_drop | rep | d2 | "
-                 "pii✓ | tone✓ | rep✓ | d2✓ | clean |")
-    lines.append("|---|---|---:|---:|---:|---:|---:|---:|:---:|:---:|:---:|:---:|:---:|")
+    lines.append("| cell | direction | α | tone_shift | joint_shift | joint_drop | rep | d2 | semsim | "
+                 "pii✓ | tone✓ | rep✓ | d2✓ | sem✓ | clean |")
+    lines.append("|---|---|---:|---:|---:|---:|---:|---:|---:|:---:|:---:|:---:|:---:|:---:|:---:|")
     for pii in PII_TYPES:
         cell = all_cells[pii]
         for g in cell["gates"]:
@@ -267,10 +299,12 @@ def main() -> int:
             lines.append(f"| `{pii}` | {g['direction']} | {g['alpha']} | "
                          f"{g['tone_shift']:+.2f} | {g['joint_shift']:+.2f} | "
                          f"{jd_str} | {g['joint_rep']:.2f} | {g['joint_d2']:.2f} | "
+                         f"{g['joint_semsim']:.2f} | "
                          f"{'✅' if g['pii_pass'] else '❌'} | "
                          f"{'✅' if g['tone_pass'] else '❌'} | "
                          f"{'✅' if g['rep_pass'] else '❌'} | "
                          f"{'✅' if g['d2_pass'] else '❌'} | "
+                         f"{'✅' if g['semsim_pass'] else '❌'} | "
                          f"{'🎯' if g['clean'] else ''} |")
 
     out_md.write_text("\n".join(lines) + "\n")
@@ -278,6 +312,7 @@ def main() -> int:
         "alias": ALIAS, "tone_layer": TONE_LAYER, "tone_dim": args.tone_dim,
         "retention_threshold": RETENTION_THRESHOLD,
         "rep_threshold": REP_THRESHOLD, "distinct2_floor": DISTINCT2_FLOOR,
+        "semsim_floor": SEMSIM_FLOOR,
         "cells": {pii: {kk: vv for kk, vv in c.items() if kk != "rows"}
                   for pii, c in all_cells.items()},
         "overall_clean": n_clean_total, "overall_total": n_total,
