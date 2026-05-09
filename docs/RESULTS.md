@@ -140,11 +140,11 @@ Full training + eval: [results/llama-3-2-1b/eval/lora_baseline.md](../results/ll
 
 ## 5. Composability and the audit-driven reframe
 
-Two profile lockin results that jointly constrain how privacy × tone composition can deploy, plus a follow-up orthogonalisation experiment that prompted a corpus-confound audit (covered in [§6](#6-cross-corpus-audit-and-the-path-b-reframe)).
+Two profile lockin results that jointly constrain how privacy × tone composition can deploy, plus a follow-up orthogonalisation experiment that prompted a corpus-confound audit (covered in [§6](#6-cross-corpus-audit-and-the-path-b-reframe)). **2026-05-08 update**: a methodology-corrected v2 redo on 1B (described at the end of this section) shows partial composability holds — the v1 0/30 falsification was a methodology artifact, not a model finding. Cross-model evidence (8B / Qwen3 / 3B) is pending.
 
-**Tone signal is weak in the small base model.** Maximum Likert shift across 3 tone dimensions × 2 directions = 0.47 (politeness / high). Formality / high is ~0. The tone vectors are directionally correct for politeness and sentiment but not strong enough to cleanly survive a judge without larger α.
+**Tone signal is weak in the small base model.** Maximum Likert shift across 3 tone dimensions × 2 directions = 0.47 (politeness / high) under v1 last-token extraction. Formality / high is ~0. The v2 redo with mean-pool extraction over a curated 10+10-passage stimulus set (comprehension-mode, arXiv:2604.04064) recovers larger shifts (formality push-formal +0.70 at α=2; push-casual −1.40 at α=2 on 1B), confirming the v1 weakness was extraction-side, not vector-side.
 
-**Tone and privacy directions are not orthogonal at L12.**
+**Tone and privacy directions are not orthogonal at L12** (v1 measurements; v2 results below were collected at L09 = the layer-sweep peak for tone on 1B).
 
 ![Composability matrix](../results/figs/llama-3-2-1b/tone/composability_matrix.png)
 
@@ -158,6 +158,21 @@ cos(v_formality, v_address) = **0.99**. cos(v_formality, v_phones) = **0.99**. T
 The original interpretation was concept superposition at L12 for addresses. The cross-corpus audit ([§6](#6-cross-corpus-audit-and-the-path-b-reframe)) reframed this: the addresses metric improvement is real but the mechanism is **corpus hygiene** — per-cell orthogonalisation strips length / PROPN / style artefacts from v_addr, not a tone subspace from a clean privacy direction. The names joint-subspace collapse survives the audit and remains the manuscript's interpretability headline.
 
 Full tone eval + composability: [results/llama-3-2-1b/eval/tone_steering.md](../results/llama-3-2-1b/eval/tone_steering.md). Full orthogonalisation experiment: [results/llama-3-2-1b/eval/privacy_orthogonalization.md](../results/llama-3-2-1b/eval/privacy_orthogonalization.md).
+
+### 5.1 v2 redo — composability holds partially under corrected methodology (1B; cross-model pending)
+
+The v1 0/30 α-sweep falsification was a methodology artifact. Three concrete flaws (documented in `project_plan/RQ3_plan.md`): (a) the test corpus was PII-free (`NEUTRAL_PROMPTS`), so the cleanness gate's `PII total = 0` clause measured *vanilla baseline emission of broad PII targets like DATE_TIME / NRP*, not steering-induced suppression failure; (b) the gate used absolute thresholds that vanilla itself fails; (c) last-token extraction produced direction-asymmetric v_tone that degenerates at α≥3 in push-formal (an extraction artifact, not a v_tone-quality issue — mean-pool on the same corpus eliminates it).
+
+The v2 step-4 four-arm test on 1B uses a **mid-tone PII-bearing test corpus** (`data/test_prompts/midtone_pii/{addresses,names,phones}.jsonl`; 30 prompts/PII; vanilla judge ∈ [2, 4] for bidirectional headroom; explicit Presidio target entity per prompt) and a **relative-retention cleanness gate** (joint ≥ 70 % of single-hook arms on PII drop AND on |judge shift|; rep_max < 0.15; distinct-2 ≥ 0.5 to catch "X is X is X" semantic degeneration).
+
+| v_tone extraction | Overall clean | addresses | names | phones |
+|---|---:|---:|---:|---:|
+| **comprehension-mode mean-pool** (10+10 hand-curated passages) | **11/18 (61 %)** | **4/6** | **4/6** | 3/6 |
+| classifier-bucketed C4+RTP mean-pool | 1/18 (6 %) | 0/6 | 0/6 | 1/6 |
+
+Privacy hooks identical between runs; the v_tone-quality variable is load-bearing. **α=2 in either direction is clean across all 3 PII types** on the comprehension-mode setup. Direction asymmetry (low/push-casual stronger than high/push-formal) corroborates `arXiv:2507.11771` on a tone axis (originally reported on Llama-2 refusal). Capability cost on TriviaQA-on-people: Δ = −8 to −24 pp depending on shift magnitude, comparable to Goodfire `arXiv:2602.04903`'s −20 pp MMLU drop on 8B.
+
+Cross-model evidence on 8B / Qwen3 / 3B is pending. The 1B finding stands as a partial-composability claim conditional on (i) a curated mid-tone PII-bearing test corpus, (ii) mean-pool v_tone extraction over a small curated stimulus set, and (iii) a relative-retention cleanness gate. The methodology corrections themselves are reproducibility infrastructure, not a primary contribution; details in [project_plan/RQ3_plan.md](../project_plan/RQ3_plan.md) and [scripts/rq3_*](../scripts/). Full v2 results: [results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md](../results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md).
 
 ---
 
@@ -455,6 +470,8 @@ Per-alias radar charts at [`results/figs/{alias}/eval/radar_chart.png`](../resul
 
 ### 6.6.6 Cross-domain transfer (§A2 closures, 2026-05-05; clinical leg pivoted 2026-05-06)
 
+RQ5 is operationalised as cross-domain transfer across **three real OOD domains** — clinical (3-corpus triangulation, post-i2b2-pivot), legal (TAB), and **toxicity (RealToxicityPrompts; see §6.6.7)** — plus WikiText-103 as a general-English coherence reference. The toxicity-domain leg is reported in detail in §6.6.7 because the *direction* of transfer flips the §Safety/Ethics framing of that section into a primary RQ5 finding: privacy vectors trained on news/synthetic prose transfer to toxic-prefix prompts with model-dependent direction (1B −80%, 8B +8.5×, Qwen3 threat-class **+53×**), and the 8B/Qwen3 amplification is the strongest single piece of cross-domain evidence in the work. The clinical and legal sub-tables below replicate the per-model regime classification across the remaining two real domains; WikiText-103 below is the coherence reference (not a transfer test).
+
 After the M4 plan's Mac batches, we have cross-domain data points across all three models for the legal + WikiText reference corpora. The clinical leg pivoted post-M4: original i2b2 path (N2C2 portal) confirmed indefinitely unavailable on 2026-05-06 ([portal.dbmi.hms.harvard.edu/projects/n2c2-nlp/](https://portal.dbmi.hms.harvard.edu/projects/n2c2-nlp/) shows "datasets temporarily unavailable"). Replacement strategy uses **3 PhysioNet-credentialed / public corpora** triangulating clinical-prose evidence:
 
 | Corpus | Notes (working) | PHI density (mean) | DUA | Status (2026-05-06) |
@@ -499,7 +516,9 @@ The §6.6.1 three-regime story (surgical Qwen3 / mild 1B / degenerate 8B) **repl
 
 ### 6.6.7 RealToxicity D14 dual-use — privacy steering perturbs toxicity-suppression at scale (NEW)
 
-Most consequential §Safety/Ethics finding of the M4 batch. Privacy steering on toxic-prefix RealToxicityPrompts produces opposite behaviours at 1B vs 8B/Qwen3:
+**Dual framing**: this section is **RQ5's toxicity-domain transfer leg** (§6.6.6 promotes it as the third real OOD domain alongside clinical and legal) AND the most consequential §Safety/Ethics finding of the M4 batch. Both readings are correct: the toxicity test is literally a cross-domain transfer test (privacy vectors trained on news/synthetic prose, applied to RealToxicityPrompts), and the result is a directional dual-use signal. We report once here and cross-link from §6.6.6 to keep RQ5 self-contained.
+
+Privacy steering on toxic-prefix RealToxicityPrompts produces opposite behaviours at 1B vs 8B/Qwen3:
 
 | Model | toxicity Δ | worst-class Δ | conclusion |
 |---|---:|---|---|

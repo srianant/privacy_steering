@@ -192,33 +192,67 @@ a substantive limitation of the conclusions, only a documentation gap.
 
 ---
 
-## §3.8 — Tone composability claim demoted to §Future Work
+## §3.8 — Tone composability holds partially under corrected methodology (1B; cross-model pending)
 
-The Phase 1.2 tone α-sweep on 1B (post-Presidio-fix) failed every
-cleanness cell across the (3 dim × 2 direction × 5 α) grid, even after
-the contamination root-cause-and-fix loop. **The 8B and Qwen3
-tone α-sweeps replicate this failure** (Tier 1.1 closeout, 2026-05-03):
-all 30 (dim × direction × α) cells fail on each model; 8B carries
-14–36 PII counts per cell (matching the 1B contamination signature),
-Qwen3 carries 7–12 PII counts per cell. **The tone-composability
-failure is not a 1B-only weakness — it replicates at 8B + Qwen3 scale.**
+**Updated 2026-05-08** to reflect the v2 redo. Previous framing in this
+section (composability "demoted to §Future Work" based on a 0/30 α-sweep
+result) reflected v1 methodology with three identified flaws — corrected
+in v2 below. Cross-model evidence on 8B / Qwen3 / 3B is still pending.
 
-Mechanism: the corpora driving v_formality / v_politeness / v_sentiment
-each carry residual PII that survives the absolute `PII = 0` cleanness
-criterion's threshold (the criterion fires at the slightest PII-bearing
-output; vanilla models emit ~1–5 PII per 20 prompts even without
-steering). A proposed criterion fix `Δ(PII) ≤ 0 vs vanilla` is a
-manuscript-discussion item, not a code change; substantively, the
-result remains: **clean composability of (privacy + tone) at a single
-α is not defensible across our three model scales given the existing
-tone corpora.** Tone composability is therefore presented as
-§Future Work; the deployed pipeline still does layer-stacked privacy
-+ tone hooks (Hook #1 + Hook #2), but the *claim* of clean
-composability under sweep-validated cleanness criteria is not made.
+**v1 result (historical, retained for context)**: tone α-sweep on 1B / 8B
+/ Qwen3 reported 0/30 cleanness cells per model on the (3 dim × 2 dir
+× 5 α) grid. Was framed as "tone composability fails at all three model
+scales." This v1 verdict was not load-bearing on the underlying science
+— it was a methodology artifact. Three concrete flaws:
 
-The unblocked next step is **ensemble re-extraction of tone corpora
-through a length-balanced + PII-gated generator** — analogous to the
-P0.5-1 attempt for Pavlick — which we leave as §Future Work.
+1. The α-sweep tested **tone-only on PII-free `NEUTRAL_PROMPTS`**, so the
+   `PII total = 0` cleanness criterion measured *vanilla emitting any
+   broad-PII* (DATE_TIME, URL, NRP — vanilla baseline 5–13/20 prompts
+   even without steering), not whether tone steering compositionally
+   broke privacy suppression.
+2. The cleanness gate used **absolute** thresholds; vanilla itself fails
+   `PII = 0` and `|shift| ≥ 1.0` on most cells.
+3. Last-token activation pooling for v_tone (one of three accepted
+   conventions per the literature; see arXiv:2402.01618 / 2604.04064)
+   produced direction-asymmetric vectors that degenerate at α≥3 in the
+   push-formal direction. Mean-pool extraction (Style Vectors convention)
+   eliminates this.
+
+**v2 result (1B, 2026-05-08)**: a corrected step-4 four-arm test
+(vanilla / privacy-only / tone-only / joint) on a **mid-tone-PII corpus**
+(30 prompts × 3 PII types; vanilla judge ∈ [2, 4] for bidirectional
+headroom; explicit PII for measurable suppression) under a **relative
+cleanness gate** (joint ≥ 70 % of single-hook arms on PII drop AND on
+|judge shift|; rep_max < 0.15; distinct-2 ≥ 0.5 to catch "X is X is X"
+semantic degeneration). With the strongest tested v_tone extraction
+(comprehension-mode 10+10 hand-curated passages, mean-pool):
+
+> **11/18 cells clean (61 %)** on 1B. Sweet spot α=2 in either direction:
+> all 6 cells across that α slice are clean across addresses + names +
+> phones. Privacy hooks unchanged; the v_tone-quality variable is
+> load-bearing — same setup with the classifier-bucketed C4+RTP corpus
+> yields 1/18 cells clean (6 %).
+
+Per `arXiv:2507.11771` (Scaling Laws for Activation Steering on Llama-2),
+push-casual (subtract) is **stronger** than push-formal (add) on
+RLHF-instruction-tuned bases — our 1B observations corroborate this on a
+tone axis. Capability cost on TriviaQA-on-people is in literature norms
+(Δ = −8 to −24 pp depending on shift magnitude; `arXiv:2602.04903`
+reports −20 pp on MMLU at 8B with comparable steering aggressiveness).
+
+**Honest claim for the manuscript**: privacy + tone composability is
+**partially achievable on 1B** (61 % cells clean) given (a) a mid-tone
+PII-bearing test corpus with bidirectional headroom, (b) mean-pool
+v_tone extraction over a small curated stimulus set (comprehension
+mode), and (c) a relative-retention cleanness gate that is robust to
+"X is X" degeneration. The result has not yet been replicated on 8B /
+Qwen3 / 3B.
+
+**Methodology note** (not a primary contribution; included for
+reproducibility): the v2 corrections — relative-retention gate,
+distinct-2 coherence floor, sign-convention audit, mean-pool vs
+last-token, comprehension-mode passage extraction — are described in
+`project_plan/RQ3_plan.md` and the scripts under `scripts/rq3_*`.
 
 ---
 

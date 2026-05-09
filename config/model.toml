@@ -31,6 +31,23 @@ sae_release = "fnlp/Llama-Scope"
 sae_id_pattern = "L{layer}R-8x"  # 32K-feature TopK SAE on hook_resid_post; 32x variant L{layer}R-32x has 128K features
 notes = "Phase 2.1 primary scaling test (Meta-Llama family). fp16 weights ~16 GB. Llama-Scope SAEs are sae_lens-loadable; SAE caveat in committed_criteria.md §B is updated by §F (2026-04-29) — 8B is no longer SAE-locked-out."
 
+[models.llama-3-2-3b]
+# Local HF-format weights converted 2026-05-07 from Meta's signed-URL direct
+# download (`https://llama3-2-lightweight.llamameta.net/Llama-3.2-3B/...`)
+# because the HF mirror at `meta-llama/Llama-3.2-3B` is gated separately from
+# the 3.2-1B grant. Conversion tooling: `transformers/models/llama/
+# convert_llama_weights_to_hf.py` v4.46.0. Source files MD5-verified against
+# Meta's `checklist.chk`. The original Meta-format weights live at
+# `/Users/admin/llama_3_2_3b_meta/` (delete after vector extraction is closed).
+hf_id = "/Users/admin/llama_3_2_3b_hf"
+n_layers = 28
+d_model = 3072
+dtype = "float16"
+device = "mps"
+sae_release = ""  # no public SAE release covering 3B at the deployed-profile layers
+sae_id_pattern = ""
+notes = "M5 §A3 — 4th model for addresses depth-band confirmation (3 → 4 data points). Same Llama family as 1B + 8B for fair within-family comparison; Mac-friendly at ~6 GB fp16. SAE ablation cells unavailable (no 3B SAE release as of 2026-05-07)."
+
 [models.qwen-3-8b]
 hf_id = "Qwen/Qwen3-8B-Base"
 n_layers = 36

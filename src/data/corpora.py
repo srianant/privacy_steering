@@ -31,6 +31,7 @@ _VARIANT_SUFFIXES = {
     "v2_noisy": "_v2_noisy",
     "v0_minimal": "_v0_minimal",
     "v1_multipronoun": "_v1_multipronoun",
+    "v0_ai4privacy": "_v0_ai4privacy",  # M5 B7: real-prose PII (AI4Privacy 300k)
 }
 
 

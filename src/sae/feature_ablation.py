@@ -332,7 +332,10 @@ def main() -> int:
     # columns so the table stays alignable.
     any_ablated = any(r.get("status") == "ablated" for r in rows)
 
-    out_md = ROOT / "results" / alias / "sae" / "feature_ablation.md"
+    # Suffix the filename with the top-k value so multiple k-values can be
+    # compared side-by-side (M5 §A4 — widen 10 → 30/100). Legacy default
+    # `feature_ablation.md` is preserved (k=10 historical rendering).
+    out_md = ROOT / "results" / alias / "sae" / f"feature_ablation__k{args.top_k}.md"
     out_md.parent.mkdir(parents=True, exist_ok=True)
     if any_ablated:
         header_blurb = (

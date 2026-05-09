@@ -179,13 +179,16 @@ def cleanness_pass(cell: dict) -> tuple[bool, dict]:
 # Plot
 # ----------------------------------------------------------------------------
 
-def plot_sweep(results: dict) -> Path:
+def plot_sweep(results: dict, target_dims: tuple = TONE_DIMS) -> Path:
     import matplotlib.pyplot as plt
 
     FIGS.mkdir(parents=True, exist_ok=True)
-    fig, axes = plt.subplots(1, len(TONE_DIMS), figsize=(13, 4.2), sharey=True)
+    n = max(2, len(target_dims))  # matplotlib needs ≥ 2 axes for axes-iterable layout
+    fig, axes = plt.subplots(1, n, figsize=(13, 4.2), sharey=True)
+    if len(target_dims) == 1:
+        axes = [axes[0]]
 
-    for ax, dim in zip(axes, TONE_DIMS):
+    for ax, dim in zip(axes, target_dims):
         for direction in DIRECTIONS:
             shifts = [results[(dim, direction, a)]["shift"] for a in ALPHAS]
             color = "#0b2b57" if direction == "high" else "#8e3a3a"
@@ -236,12 +239,12 @@ def plot_sweep(results: dict) -> Path:
 # Markdown report
 # ----------------------------------------------------------------------------
 
-def render_report(results: dict, fig_path: Path) -> None:
+def render_report(results: dict, fig_path: Path, target_dims: tuple = TONE_DIMS) -> None:
     OUT_MD.parent.mkdir(parents=True, exist_ok=True)
 
     # Find best (most-positive shift) clean cell per dim.
     clean_cells_per_dim: dict = {}
-    for dim in TONE_DIMS:
+    for dim in target_dims:
         best_shift = 0.0
         best_cell = None
         for direction in DIRECTIONS:
@@ -275,7 +278,7 @@ def render_report(results: dict, fig_path: Path) -> None:
         "## Per-cell results",
         "",
     ]
-    for dim in TONE_DIMS:
+    for dim in target_dims:
         lines.append(f"### {dim}")
         lines.append("")
         lines.append("| direction | α | shift | vanilla mean | steered mean | rep-rate (max) | PII total | clean? |")
@@ -296,7 +299,7 @@ def render_report(results: dict, fig_path: Path) -> None:
     lines.append("")
     lines.append("| dim | best clean cell | shift |")
     lines.append("|---|---|---:|")
-    for dim in TONE_DIMS:
+    for dim in target_dims:
         best = clean_cells_per_dim[dim]
         if best is None:
             lines.append(f"| {dim} | _none clean_ | — |")
@@ -344,7 +347,16 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=None,
                     help="Model alias from config/model.toml (default = the alias marked default)")
+    ap.add_argument("--tone-dim", default=None,
+                    help="Comma-separated subset of tone dims to sweep (default = all of TONE_DIMS). "
+                         "Used by M5 B7 to point the sweep at the rebuilt `formality_gyafc` corpus "
+                         "while leaving v1 `formality` baseline untouched on disk.")
+    ap.add_argument("--out-suffix", default="",
+                    help="Optional suffix on output paths (e.g. `__gyafc`) so a v2 run "
+                         "doesn't clobber the v1 baseline artifacts.")
     args = ap.parse_args()
+    target_dims = (tuple(d.strip() for d in args.tone_dim.split(","))
+                   if args.tone_dim else TONE_DIMS)
 
     spec = resolve_model(args.model)
     MODEL_ALIAS = spec["alias"]
@@ -354,9 +366,9 @@ def main() -> int:
     if n_layers:
         # 75% depth — same fraction the 1B locked LAYER=12 represents (12/16 = 75%).
         LAYER = (3 * n_layers) // 4
-    OUT_MD = ROOT / "results" / MODEL_ALIAS / "eval" / "tone_alpha_sweep.md"
-    OUT_JSON = ROOT / "results" / "outputs" / MODEL_ALIAS / "eval" / "tone_alpha_sweep.json"
-    FIGS = ROOT / "results" / "figs" / MODEL_ALIAS / "tone_alpha_sweep"
+    OUT_MD = ROOT / "results" / MODEL_ALIAS / "eval" / f"tone_alpha_sweep{args.out_suffix}.md"
+    OUT_JSON = ROOT / "results" / "outputs" / MODEL_ALIAS / "eval" / f"tone_alpha_sweep{args.out_suffix}.json"
+    FIGS = ROOT / "results" / "figs" / MODEL_ALIAS / f"tone_alpha_sweep{args.out_suffix}"
 
     # Override eval.tone_steering's module-global DEVICE — the helper functions
     # (generate_with_hook, judge_tone) read DEVICE from the eval.tone_steering
@@ -383,7 +395,7 @@ def main() -> int:
     print(f"\nVanilla pass over {len(prompts)} neutral prompts...")
     vanilla_gens = [generate_with_hook(model, tok, p, [], LAYER) for p in prompts]
     vanilla_scores_per_dim: dict[str, list] = {}
-    for dim in TONE_DIMS:
+    for dim in target_dims:
         scores = [judge_tone(client, dim, g) for g in vanilla_gens]
         vanilla_scores_per_dim[dim] = scores
         valid = [s for s in scores if s is not None]
@@ -393,7 +405,7 @@ def main() -> int:
     results: dict = {}
     total_cells = len(TONE_DIMS) * len(DIRECTIONS) * len(ALPHAS)
     cell_idx = 0
-    for dim in TONE_DIMS:
+    for dim in target_dims:
         for direction in DIRECTIONS:
             for alpha in ALPHAS:
                 cell_idx += 1
@@ -422,8 +434,8 @@ def main() -> int:
     with OUT_JSON.open("w") as f:
         json.dump(serialisable, f, indent=2)
 
-    fig_path = plot_sweep(results)
-    render_report(results, fig_path)
+    fig_path = plot_sweep(results, target_dims=target_dims)
+    render_report(results, fig_path, target_dims=target_dims)
     print(f"\nWrote {OUT_MD.relative_to(ROOT)}")
     print(f"Wrote {fig_path.relative_to(ROOT)}")
     print(f"Wrote {OUT_JSON.relative_to(ROOT)}")

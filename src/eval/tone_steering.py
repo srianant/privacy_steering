@@ -82,6 +82,13 @@ NEUTRAL_PROMPTS = [
 
 TONE_POLARITY_LABEL = {
     "formality": {"high": "formal", "low": "casual/informal"},
+    "formality_gyafc": {"high": "formal", "low": "casual/informal"},  # M5 B7 v2 formality
+    "formality_gyafc_clean": {"high": "formal", "low": "casual/informal"},  # RQ3 v3 — PII-filtered
+    "formality__mean": {"high": "formal", "low": "casual/informal"},  # Pavlick mean-pool (RQ3 ablation)
+    "formality_gyafc__mean": {"high": "formal", "low": "casual/informal"},
+    "formality_gyafc_clean__mean": {"high": "formal", "low": "casual/informal"},
+    "comprehension_mode__mean": {"high": "formal", "low": "casual/informal"},  # RQ3 — curated 10+10 passages
+    "comprehension_mode": {"high": "formal", "low": "casual/informal"},
     "politeness": {"high": "polite", "low": "rude/impolite"},
     "sentiment": {"high": "positive", "low": "negative"},
 }

@@ -1,0 +1,17 @@
+{
+  "config": {
+    "activation_function": "tanh",
+    "head_type": "classification",
+    "label2id": {
+      "LABEL_0": 0,
+      "LABEL_1": 1
+    },
+    "layers": 2,
+    "num_labels": 2
+  },
+  "hidden_size": 768,
+  "model_class": "XLMRobertaModelWithHeads",
+  "model_name": "xlm-roberta-base",
+  "model_type": "xlm-roberta",
+  "name": "gyafc"
+}

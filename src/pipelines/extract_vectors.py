@@ -138,6 +138,7 @@ def extract_privacy(model, tok, token_pos: str, variant: str = "v1_rich") -> int
         "v2_noisy": "__v2_noisy",
         "v0_minimal": "__v0_minimal",
         "v1_multipronoun": "__v1_multipronoun",
+        "v0_ai4privacy": "__v0_ai4privacy",
     }
     variant_tag = _SUFFIX_MAP[variant]
     variant_dir = _SUFFIX_MAP[variant]
@@ -161,23 +162,27 @@ def extract_privacy(model, tok, token_pos: str, variant: str = "v1_rich") -> int
 
 
 def extract_tone(model, tok, token_pos: str) -> int:
-    """Extract tone steering vectors for every in_domain dimension."""
+    """Extract tone steering vectors for every in_domain dimension. When
+    token_pos != 'last' (default), output bucket gets a `__{token_pos}` suffix
+    so multiple pooling-strategy extractions can coexist on disk for ablation."""
     buckets = tone_buckets()
     model_suffix = vec_bucket_suffix(MODEL_ALIAS)
+    pos_suffix = "" if token_pos == "last" else f"__{token_pos}"
     n_written = 0
     print(f"\n=== Tone vectors (model={MODEL_ALIAS}, token_pos={token_pos}) ===")
     for (dim, split), data in sorted(buckets.items()):
         if split != "in_domain":
             continue
-        tag_high = f"tone__{dim}__{split}__high{model_suffix}"
-        tag_low = f"tone__{dim}__{split}__low{model_suffix}"
+        tag_high = f"tone__{dim}__{split}__high{model_suffix}{pos_suffix}"
+        tag_low = f"tone__{dim}__{split}__low{model_suffix}{pos_suffix}"
         p_acts = get_activations_cached(tag_high, data["high"], model, tok, token_pos)
         n_acts = get_activations_cached(tag_low, data["low"], model, tok, token_pos)
         variants = mean_diff_variants(p_acts, n_acts)
-        out_dir = VEC_DIR / "tone" / f"{dim}{model_suffix}" if model_suffix else VEC_DIR / "tone" / dim
+        bucket_name = f"{dim}{model_suffix}{pos_suffix}" if model_suffix else f"{dim}{pos_suffix}"
+        out_dir = VEC_DIR / "tone" / bucket_name
         save_per_layer(variants, out_dir)
         n_written += 3 * variants["raw"].size(0)
-        print(f"  {dim}{model_suffix}: N_high={len(data['high'])}, N_low={len(data['low'])} -> {out_dir.relative_to(ROOT)}")
+        print(f"  {bucket_name}: N_high={len(data['high'])}, N_low={len(data['low'])} -> {out_dir.relative_to(ROOT)}")
     return n_written
 
 
@@ -188,7 +193,7 @@ def main() -> int:
     ap.add_argument("--ablate-positions", action="store_true", help="Compare last vs mean on 50 pairs and exit")
     ap.add_argument("--token-pos", choices=["last", "mean"], default="last")
     ap.add_argument("--only", choices=["privacy", "tone"], default=None)
-    ap.add_argument("--variant", choices=["v1_rich", "v2_noisy", "v0_minimal", "v1_multipronoun"], default="v1_rich",
+    ap.add_argument("--variant", choices=["v1_rich", "v2_noisy", "v0_minimal", "v1_multipronoun", "v0_ai4privacy"], default="v1_rich",
                     help="v1_rich=_v1_rich suffix (M2 primary); v2_noisy=_v2_noisy; v0_minimal=_v0_minimal (pilot)")
     ap.add_argument("--model", default=None,
                     help="Model alias from config/model.toml (default = project default, currently llama-3-2-1b)")

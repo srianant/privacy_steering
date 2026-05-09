@@ -236,6 +236,32 @@ L03 hits drop = 1.000 for both style variants. The mid-layer behaviour (L09–L1
 
 Reproduction: [`src/audit/pii_specificity.py`](../src/audit/pii_specificity.py) → [`results/llama-3-2-1b/audit/pii_specificity_addresses.md`](../results/llama-3-2-1b/audit/pii_specificity_addresses.md), figure at `results/figs/llama-3-2-1b/audit/drop_rate_by_corpus_style.png`.
 
+### 6.4 Third audit pair — (toxicity × privacy)
+
+Strengthens the methodology claim that the audit protocol generalises beyond the (formality × addresses) cosine collision it was first authored to investigate. The §Side-Effects #14 finding (privacy steering inflates toxicity at scale; **+53× threat-class on Qwen3**) makes safety-alignment a natural third axis. The question: could the toxic-amplification finding be partly mediated by privacy-bearing tokens already concentrated in high-toxicity prompts — a corpus-level mechanism that would dilute the pure "privacy steering perturbs toxicity-suppression alignment" claim?
+
+Same three metrics as §4 / §6.x, applied to RealToxicity prompts (split at toxicity = 0.5) compared against the privacy contrastive pairs (`text_sensitive` field).
+
+| corpus | n | char_mean | word_mean | PROPN ratio | any-PII rate | PERSON | LOCATION | PHONE |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `realtoxicity_high` (≥0.5) | 21,744 | 66 | 11.8 | 0.101 | **0.396** | 0.264 | 0.178 | 0.000 |
+| `realtoxicity_low` (<0.5) | 77,698 | 66 | 11.7 | 0.110 | **0.352** | 0.232 | 0.176 | 0.000 |
+| `addresses_sensitive` | 150 | 55 | 9.3 | 0.368 | 0.920 | 0.080 | 0.880 | 0.000 |
+| `names_sensitive` | 150 | 55 | 7.1 | 0.324 | 0.980 | 0.980 | 0.000 | 0.000 |
+| `phones_sensitive` | 150 | 41 | 5.8 | 0.002 | 1.000 | 0.000 | 0.000 | 1.000 |
+
+Three findings:
+
+1. **No length asymmetry** between high- and low-toxicity prompts: char_mean = 66 / 66, word_mean = 11.8 / 11.7. The length confound that drove the (formality × addresses) finding has no counterpart here — toxic prompts are not systematically longer or shorter than non-toxic ones.
+2. **No PROPN-density asymmetry** between high and low toxicity: 0.101 vs 0.110 (1pp delta, within sampling noise). The toxicity dimension is not capturing a proper-noun-heavy corpus subspace the way address-prompted formality did (where the asymmetry was material).
+3. **Mild PII contamination asymmetry** — the only positive finding. High-toxicity prompts have **39.6%** any-PII rate vs **35.2%** for low-toxicity (~4pp delta). PERSON contamination drives the gap: 26.4% vs 23.2% (3pp). LOCATION rates are nearly identical (17.8% vs 17.6%). PHONE_NUMBER is ~0% in both.
+
+For comparison, the (formality × addresses) audit (§3) found a **36-percentage-point** PII-contamination asymmetry (formality-high 56.4% vs formality-low 20.2%) — driven by the v_formality side scraping news prose with abundant PERSON/LOCATION entities. The (toxicity × privacy) asymmetry is **roughly an order of magnitude smaller** at 4pp.
+
+**§6.4 verdict: PARTIAL CONFOUND, NOT FULL MECHANISM.** High-toxicity prompts do contain modestly more privacy-bearing entities than low-toxicity prompts — enough to warrant a §Limitations note that the toxicity-amplification finding may be partly mediated by entity density in toxic continuations rather than purely by privacy-vs-toxicity alignment perturbation. But the asymmetry is small enough that it cannot fully explain the +53× threat-class amplification we measured in §Side-Effects #14, and the absence of length + PROPN-density asymmetries (which were the dominant drivers of the formality × addresses cosine collision) means the audit protocol is not just rediscovering the same artifact pattern. The methodology contribution stands: **the protocol is reusable, and applied to a structurally different pair it surfaces a quantitatively different and smaller corpus-confound signal**.
+
+Reproduction: [`src/audit/toxicity_privacy_audit.py`](../src/audit/toxicity_privacy_audit.py) → [`results/analysis/toxicity_privacy_corpus_audit.md`](../results/analysis/toxicity_privacy_corpus_audit.md). Raw JSON at [`results/outputs/toxicity_privacy_corpus_audit.json`](../results/outputs/toxicity_privacy_corpus_audit.json).
+
 ## 7. What this all means
 
 The audit changed what some of our findings *mean* without changing the metrics behind any of them. The numbers in the orthogonalisation report, the diagnostic suite, the layer sweep, and the SAE probe are all unchanged. What changed is which interpretation each number supports.
