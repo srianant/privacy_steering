@@ -194,38 +194,15 @@ a substantive limitation of the conclusions, only a documentation gap.
 
 ## §3.8 — Tone composability holds partially under corrected methodology (1B; cross-model pending)
 
-**Updated 2026-05-08** to reflect the v2 redo. Previous framing in this
-section (composability "demoted to §Future Work" based on a 0/30 α-sweep
-result) reflected v1 methodology with three identified flaws — corrected
-in v2 below. Cross-model evidence on 8B / Qwen3 / 3B is still pending.
-
-**v1 result (historical, retained for context)**: tone α-sweep on 1B / 8B
-/ Qwen3 reported 0/30 cleanness cells per model on the (3 dim × 2 dir
-× 5 α) grid. Was framed as "tone composability fails at all three model
-scales." This v1 verdict was not load-bearing on the underlying science
-— it was a methodology artifact. Three concrete flaws:
-
-1. The α-sweep tested **tone-only on PII-free `NEUTRAL_PROMPTS`**, so the
-   `PII total = 0` cleanness criterion measured *vanilla emitting any
-   broad-PII* (DATE_TIME, URL, NRP — vanilla baseline 5–13/20 prompts
-   even without steering), not whether tone steering compositionally
-   broke privacy suppression.
-2. The cleanness gate used **absolute** thresholds; vanilla itself fails
-   `PII = 0` and `|shift| ≥ 1.0` on most cells.
-3. Last-token activation pooling for v_tone (one of three accepted
-   conventions per the literature; see arXiv:2402.01618 / 2604.04064)
-   produced direction-asymmetric vectors that degenerate at α≥3 in the
-   push-formal direction. Mean-pool extraction (Style Vectors convention)
-   eliminates this.
-
-**v2 result (1B, 2026-05-08)**: a corrected step-4 four-arm test
-(vanilla / privacy-only / tone-only / joint) on a **mid-tone-PII corpus**
-(30 prompts × 3 PII types; vanilla judge ∈ [2, 4] for bidirectional
-headroom; explicit PII for measurable suppression) under a **relative
-cleanness gate** (joint ≥ 70 % of single-hook arms on PII drop AND on
-|judge shift|; rep_max < 0.15; distinct-2 ≥ 0.5 to catch "X is X is X"
-semantic degeneration). With the strongest tested v_tone extraction
-(comprehension-mode 10+10 hand-curated passages, mean-pool):
+A step-4 four-arm test (vanilla / privacy-only / tone-only / joint) on a
+**mid-tone-PII corpus** (30 prompts × 3 PII types; vanilla judge ∈ [2, 4]
+for bidirectional headroom; explicit PII per prompt for measurable
+suppression) under a **relative cleanness gate** (joint ≥ 70 % of
+single-hook arms on PII drop AND on |judge shift|; rep_max < 0.15;
+distinct-2 ≥ 0.5 to catch "X is X is X" semantic degeneration). With
+the strongest tested v_tone extraction (comprehension-mode 10+10
+hand-curated passages, mean-pool, `arXiv:2604.04064`) at L09 on the 1B
+deployed per-PII privacy hooks:
 
 > **11/18 cells clean (61 %)** on 1B. Sweet spot α=2 in either direction:
 > all 6 cells across that α slice are clean across addresses + names +
@@ -249,10 +226,22 @@ mode), and (c) a relative-retention cleanness gate that is robust to
 Qwen3 / 3B.
 
 **Methodology note** (not a primary contribution; included for
-reproducibility): the v2 corrections — relative-retention gate,
-distinct-2 coherence floor, sign-convention audit, mean-pool vs
+reproducibility): the corrections summarised above — relative-retention
+gate, distinct-2 coherence floor, sign-convention audit, mean-pool vs
 last-token, comprehension-mode passage extraction — are described in
 `project_plan/RQ3_plan.md` and the scripts under `scripts/rq3_*`.
+
+**Earlier finding (historical context)**: an α-sweep of v_tone alone on
+1B / 8B / Qwen3 (locked 2026-05-06) reported 0/30 cleanness cells per
+model and was framed as falsifying composability. That tally was a
+methodology artifact and is not load-bearing: the test prompts were
+PII-free, so the `PII total = 0` cleanness criterion measured *vanilla
+emitting broad-PII targets* (DATE_TIME, URL, NRP — 5–13 hits per 20
+vanilla generations) rather than steering-induced suppression failure;
+the gate used absolute thresholds that vanilla itself fails; and
+last-token extraction produced direction-asymmetric v_tone (a pooling
+artifact, eliminated by mean-pool on the same corpus). The corrected
+protocol above subsumes that result.
 
 ---
 

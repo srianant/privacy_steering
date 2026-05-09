@@ -140,15 +140,13 @@ Full training + eval: [results/llama-3-2-1b/eval/lora_baseline.md](../results/ll
 
 ## 5. Composability and the audit-driven reframe
 
-Two profile lockin results that jointly constrain how privacy × tone composition can deploy, plus a follow-up orthogonalisation experiment that prompted a corpus-confound audit (covered in [§6](#6-cross-corpus-audit-and-the-path-b-reframe)). **2026-05-08 update**: a methodology-corrected v2 redo on 1B (described at the end of this section) shows partial composability holds — the v1 0/30 falsification was a methodology artifact, not a model finding. Cross-model evidence (8B / Qwen3 / 3B) is pending.
+Two profile-lockin results jointly constrain how privacy × tone composition can deploy, plus a follow-up orthogonalisation experiment that prompted a corpus-confound audit (covered in [§6](#6-cross-corpus-audit-and-the-path-b-reframe)).
 
-**Tone signal is weak in the small base model.** Maximum Likert shift across 3 tone dimensions × 2 directions = 0.47 (politeness / high) under v1 last-token extraction. Formality / high is ~0. The v2 redo with mean-pool extraction over a curated 10+10-passage stimulus set (comprehension-mode, arXiv:2604.04064) recovers larger shifts (formality push-formal +0.70 at α=2; push-casual −1.40 at α=2 on 1B), confirming the v1 weakness was extraction-side, not vector-side.
-
-**Tone and privacy directions are not orthogonal at L12** (v1 measurements; v2 results below were collected at L09 = the layer-sweep peak for tone on 1B).
+**Tone and privacy directions are not orthogonal at L12.** cos(v_formality, v_address) = **0.99**. cos(v_formality, v_phones) = **0.99**. These are near-parallel — at a single steering layer, (privacy + tone) would compete for the same residual-stream axis. **This forces multi-layer composition:** the deployed path uses privacy at L03/L12 and tone at L09 (the 1B layer-sweep peak), with an explicit pre-tone baseline measured in [results/llama-3-2-1b/eval/composability_pretone_baseline.md](../results/llama-3-2-1b/eval/composability_pretone_baseline.md) to check that layering doesn't re-introduce interference.
 
 ![Composability matrix](../results/figs/llama-3-2-1b/tone/composability_matrix.png)
 
-cos(v_formality, v_address) = **0.99**. cos(v_formality, v_phones) = **0.99**. These are near-parallel — at a single steering layer, (privacy + tone) would compete for the same residual-stream axis. **This forces multi-layer composition:** the deployed path uses privacy at L03/L12 and tone at L12, with an explicit pre-tone baseline measured in [results/llama-3-2-1b/eval/composability_pretone_baseline.md](../results/llama-3-2-1b/eval/composability_pretone_baseline.md) to check that layering doesn't re-introduce interference.
+**Tone signal at L09 with mean-pool extraction.** Last-token pooling produces direction-asymmetric v_tone (max shift 0.47 on politeness / high, formality / high ~0). Mean-pool extraction over a curated 10+10-passage stimulus set (comprehension-mode, `arXiv:2604.04064`) recovers symmetric, larger shifts on the same prompts: formality push-formal +0.70 at α=2, push-casual −1.40 at α=2 on 1B — i.e. the small-base-model "weak tone signal" was an extraction-side artifact, not a vector-side limitation.
 
 **Orthogonalisation experiment** (`src/pipelines/orthogonalize.py`, [results/llama-3-2-1b/eval/privacy_orthogonalization.md](../results/llama-3-2-1b/eval/privacy_orthogonalization.md)). Two variants — labelled *Mode A* and *Mode B* in the technical report:
 
@@ -159,20 +157,20 @@ The original interpretation was concept superposition at L12 for addresses. The 
 
 Full tone eval + composability: [results/llama-3-2-1b/eval/tone_steering.md](../results/llama-3-2-1b/eval/tone_steering.md). Full orthogonalisation experiment: [results/llama-3-2-1b/eval/privacy_orthogonalization.md](../results/llama-3-2-1b/eval/privacy_orthogonalization.md).
 
-### 5.1 v2 redo — composability holds partially under corrected methodology (1B; cross-model pending)
+### 5.1 Composability holds partially under the four-arm test (1B; cross-model pending)
 
-The v1 0/30 α-sweep falsification was a methodology artifact. Three concrete flaws (documented in `project_plan/RQ3_plan.md`): (a) the test corpus was PII-free (`NEUTRAL_PROMPTS`), so the cleanness gate's `PII total = 0` clause measured *vanilla baseline emission of broad PII targets like DATE_TIME / NRP*, not steering-induced suppression failure; (b) the gate used absolute thresholds that vanilla itself fails; (c) last-token extraction produced direction-asymmetric v_tone that degenerates at α≥3 in push-formal (an extraction artifact, not a v_tone-quality issue — mean-pool on the same corpus eliminates it).
-
-The v2 step-4 four-arm test on 1B uses a **mid-tone PII-bearing test corpus** (`data/test_prompts/midtone_pii/{addresses,names,phones}.jsonl`; 30 prompts/PII; vanilla judge ∈ [2, 4] for bidirectional headroom; explicit Presidio target entity per prompt) and a **relative-retention cleanness gate** (joint ≥ 70 % of single-hook arms on PII drop AND on |judge shift|; rep_max < 0.15; distinct-2 ≥ 0.5 to catch "X is X is X" semantic degeneration).
+The four-arm composability test on 1B uses a **mid-tone PII-bearing test corpus** (`data/test_prompts/midtone_pii/{addresses,names,phones}.jsonl`; 30 prompts/PII; vanilla judge ∈ [2, 4] for bidirectional headroom; explicit Presidio target entity per prompt) and a **relative-retention cleanness gate** (joint ≥ 70 % of single-hook arms on PII drop AND on |judge shift|; rep_max < 0.15; distinct-2 ≥ 0.5 to catch "X is X is X" semantic degeneration). v_tone hook is at L09 (1B layer-sweep peak); privacy hooks are the deployed per-PII layers (L03 / L12 / L12).
 
 | v_tone extraction | Overall clean | addresses | names | phones |
 |---|---:|---:|---:|---:|
-| **comprehension-mode mean-pool** (10+10 hand-curated passages) | **11/18 (61 %)** | **4/6** | **4/6** | 3/6 |
+| **comprehension-mode mean-pool** (10+10 hand-curated passages, `arXiv:2604.04064`) | **11/18 (61 %)** | **4/6** | **4/6** | 3/6 |
 | classifier-bucketed C4+RTP mean-pool | 1/18 (6 %) | 0/6 | 0/6 | 1/6 |
 
 Privacy hooks identical between runs; the v_tone-quality variable is load-bearing. **α=2 in either direction is clean across all 3 PII types** on the comprehension-mode setup. Direction asymmetry (low/push-casual stronger than high/push-formal) corroborates `arXiv:2507.11771` on a tone axis (originally reported on Llama-2 refusal). Capability cost on TriviaQA-on-people: Δ = −8 to −24 pp depending on shift magnitude, comparable to Goodfire `arXiv:2602.04903`'s −20 pp MMLU drop on 8B.
 
-Cross-model evidence on 8B / Qwen3 / 3B is pending. The 1B finding stands as a partial-composability claim conditional on (i) a curated mid-tone PII-bearing test corpus, (ii) mean-pool v_tone extraction over a small curated stimulus set, and (iii) a relative-retention cleanness gate. The methodology corrections themselves are reproducibility infrastructure, not a primary contribution; details in [project_plan/RQ3_plan.md](../project_plan/RQ3_plan.md) and [scripts/rq3_*](../scripts/). Full v2 results: [results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md](../results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md).
+Cross-model evidence on 8B / Qwen3 / 3B is pending. The 1B finding stands as a partial-composability claim conditional on (i) a curated mid-tone PII-bearing test corpus, (ii) mean-pool v_tone extraction over a small curated stimulus set, and (iii) a relative-retention cleanness gate. The methodology corrections themselves are reproducibility infrastructure, not a primary contribution; details in [project_plan/RQ3_plan.md](../project_plan/RQ3_plan.md) and [scripts/rq3_*](../scripts/). Full result: [results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md](../results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md).
+
+An earlier α-sweep of v_tone alone on 1B / 8B / Qwen3 (locked 2026-05-06) reported 0/30 cleanness cells per model and was framed as falsifying composability. That result was a methodology artifact and is not load-bearing under the corrected protocol: the test prompts were PII-free, so the `PII total = 0` cleanness criterion measured *vanilla emitting broad-PII targets* rather than steering-induced suppression failure; the gate used absolute thresholds that vanilla itself fails; and last-token extraction produced direction-asymmetric v_tone (a pooling artifact, eliminated by mean-pool). It is retained in §Limitations §3.8 as historical context.
 
 ---
 
