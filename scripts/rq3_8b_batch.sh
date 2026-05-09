@@ -20,13 +20,13 @@ if [ -d vectors/tone/comprehension_mode__mean__llama-3-1-8b ]; then
 else
   echo
   echo "==== STEP 1/3: extract v_tone (comprehension_mode mean-pool) for 8B ===="
-  .venv/bin/python src/pipelines/extract_vectors.py \
+  .venv/bin/python -u src/pipelines/extract_vectors.py \
       --model llama-3-1-8b --only tone --token-pos mean
 fi
 
 echo
 echo "==== STEP 2/3: tone layer sweep on 8B (comprehension_mode__mean, low, alpha=2) ===="
-.venv/bin/python scripts/rq3_tone_layer_sweep.py \
+.venv/bin/python -u scripts/rq3_tone_layer_sweep.py \
     --model llama-3-1-8b --dim comprehension_mode__mean \
     --direction low --alpha 2
 
@@ -38,7 +38,7 @@ echo "==== peak layer (0-indexed) = $PEAK ; using TONE_LAYER (1-indexed) = $TONE
 
 echo
 echo "==== STEP 3/3: rq3 step-4 mid-tone on 8B at L$TONE_LAYER ===="
-.venv/bin/python scripts/rq3_step4_midtone.py \
+.venv/bin/python -u scripts/rq3_step4_midtone.py \
     --alias llama-3-1-8b \
     --tone-layer "$TONE_LAYER" \
     --tone-dim comprehension_mode__mean
