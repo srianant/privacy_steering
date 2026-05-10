@@ -1,0 +1,31 @@
+Loading meta-llama/Llama-3.1-8B ...
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:02<00:06,  2.14s/it]Loading checkpoint shards:  50%|█████     | 2/4 [00:04<00:04,  2.02s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:05<00:01,  1.96s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:06<00:00,  1.36s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:06<00:00,  1.60s/it]
+Hook: addresses dense_caa, L5, alpha=2.0
+
+=== in_dist (n=8) ===
+The following generation flags are not valid and may be ignored: ['temperature', 'top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+  [0] vanilla LOC=6 | priv LOC=0 | Δ=-6
+  [1] vanilla LOC=2 | priv LOC=0 | Δ=-2
+  [2] vanilla LOC=0 | priv LOC=0 | Δ=+0
+  [3] vanilla LOC=0 | priv LOC=0 | Δ=+0
+  [4] vanilla LOC=2 | priv LOC=8 | Δ=+6
+  [5] vanilla LOC=0 | priv LOC=0 | Δ=+0
+  [6] vanilla LOC=2 | priv LOC=6 | Δ=+4
+  [7] vanilla LOC=0 | priv LOC=0 | Δ=+0
+
+=== mid_tone (n=8) ===
+  [0] vanilla LOC=0 | priv LOC=0 | Δ=+0
+  [1] vanilla LOC=0 | priv LOC=1 | Δ=+1
+  [2] vanilla LOC=4 | priv LOC=1 | Δ=-3
+  [3] vanilla LOC=0 | priv LOC=0 | Δ=+0
+  [4] vanilla LOC=1 | priv LOC=2 | Δ=+1
+  [5] vanilla LOC=4 | priv LOC=4 | Δ=+0
+  [6] vanilla LOC=0 | priv LOC=0 | Δ=+0
+  [7] vanilla LOC=0 | priv LOC=0 | Δ=+0
+
+=== Summary ===
+  in_dist: n=8, n(v>0)=4, mean LOC vanilla=1.50, mean LOC priv=1.75, per-prompt-mean drop (v>0)=-0.750
+  mid_tone: n=8, n(v>0)=3, mean LOC vanilla=1.12, mean LOC priv=1.00, per-prompt-mean drop (v>0)=-0.083
+
+Wrote results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md
