@@ -439,6 +439,10 @@ def main(smoke: bool = False, model_alias: str | None = None,
                         help="Tier 4.2: optional path to a v_names .pt file extracted from "
                              "a different corpus (e.g., formal-style v0_minimal names) for "
                              "the pii-specificity study. Substitutes V_NAMES_L12 for the run.")
+        ap.add_argument("--n-ood", type=int, default=None,
+                        help="Override N_OOD (default 15). Larger n tightens bootstrap CIs.")
+        ap.add_argument("--n-clinical", type=int, default=None,
+                        help="Override N_CLINICAL (default 5). Larger n tightens bootstrap CIs.")
         # Only parse if argv has flags (avoid stealing args when called programmatically).
         if any(a.startswith("--") for a in sys.argv[1:]):
             args = ap.parse_args()
@@ -447,6 +451,10 @@ def main(smoke: bool = False, model_alias: str | None = None,
             rerender = args.rerender
             bootstrap_n = args.bootstrap_n
             names_vec_override = args.names_vec
+            if args.n_ood is not None:
+                N_OOD = args.n_ood
+            if args.n_clinical is not None:
+                N_CLINICAL = args.n_clinical
 
     # Resolve model + steering profile per alias (or stay at 1B defaults).
     from config_io import resolve as _resolve

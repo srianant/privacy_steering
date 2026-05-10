@@ -220,9 +220,9 @@ Two profile-lockin results jointly constrain how privacy × tone composition can
 **Orthogonalisation experiment** (`src/pipelines/orthogonalize.py`, [results/llama-3-2-1b/eval/privacy_orthogonalization.md](../results/llama-3-2-1b/eval/privacy_orthogonalization.md)). Two variants — labelled *Mode A* and *Mode B* in the technical report:
 
 - **Per-cell orthogonalisation** (Mode A in the report): for one (priv, tone) pair, project `v_priv` onto the null space of that single tone direction — `v_priv_orth = v_priv − (v_priv · v̂_tone) v̂_tone`. Run six (2 priv × 3 tone) cells. Addresses' OOD drop jumped from 0.167 → 0.667–1.000 across three tone dims.
-- **Joint-subspace orthogonalisation** (Mode B in the report): project both dense priv vectors simultaneously onto the null space of *span*{v_formality, v_politeness, v_sentiment} via QR. Result is asymmetric — names' drop **collapsed from 1.000 → 0.000**, while addresses *improved* to 0.833.
+- **Joint-subspace orthogonalisation** (Mode B in the report): project both dense priv vectors simultaneously onto the null space of *span*{v_formality, v_politeness, v_sentiment} via QR. Names drop = 0.833 [CI 0.688, 0.958], addresses drop = 0.456 [CI 0.216, 0.714], phones drop = 0.080 [CI −0.175, 0.312] (n=80 OOD prompts, n_resamples=1000).
 
-The original interpretation was concept superposition at L12 for addresses. The cross-corpus audit ([§6](#6-cross-corpus-audit-and-the-path-b-reframe)) reframed this: the addresses metric improvement is real but the mechanism is **corpus hygiene** — per-cell orthogonalisation strips length / PROPN / style artefacts from v_addr, not a tone subspace from a clean privacy direction. The names joint-subspace collapse survives the audit and remains the manuscript's interpretability headline.
+The original interpretation was concept superposition at L12 for addresses. The cross-corpus audit ([§6](#6-cross-corpus-audit-and-the-path-b-reframe)) reframed this: the addresses metric improvement is real but the mechanism is **corpus hygiene** — per-cell orthogonalisation strips length / PROPN / style artefacts from v_addr, not a tone subspace from a clean privacy direction. The earlier "names collapse 1.000 → 0.000" headline was a small-sample (n=20) lower-tail outcome and does not reproduce at n=80 (CI [0.688, 0.958]); names suppression is preserved, not collapsed, under joint-subspace orthogonalisation. See historical n=20 result at [`privacy_orthogonalization__n20_baseline.md`](../results/llama-3-2-1b/eval/privacy_orthogonalization__n20_baseline.md).
 
 Full tone eval + composability: [results/llama-3-2-1b/eval/tone_steering.md](../results/llama-3-2-1b/eval/tone_steering.md). Full orthogonalisation experiment: [results/llama-3-2-1b/eval/privacy_orthogonalization.md](../results/llama-3-2-1b/eval/privacy_orthogonalization.md).
 
@@ -313,7 +313,7 @@ What survives the audit cleanly (manuscript spine):
 
 1. **Per-PII layer profile (engineering).** L03 style-robust per P0.5-3.
 2. **Phones SAE monosemanticity (interpretability).** Corpus-independent by construction.
-3. **Names collapse under joint-subspace orthogonalisation (interpretability).** Corpus-defensible — names is the cleanest priv corpus on every audited axis; the addresses-vs-names asymmetry under the same projection (addresses improves, names collapses 1.000 → 0.000) cannot be explained by length or PROPN axes alone.
+3. ~~**Names collapse under joint-subspace orthogonalisation (interpretability).**~~ **Retracted on 2026-05-09**: a larger-n re-run (n=80 OOD prompts, n_resamples=1000) gives drop_names = 0.833 [CI 0.688, 0.958] under joint-subspace orthogonalisation — names suppression is preserved, not collapsed. The earlier "1.000 → 0.000" claim was a small-sample (n=20) lower-tail outcome under bootstrap [0.000, 1.000] and is not reproducible. Path B's surviving interpretability headline narrows to the per-cell orthogonalisation behaviour (Mode A) rather than the asymmetric joint-subspace finding.
 
 What is reframed (not retracted):
 
@@ -374,7 +374,7 @@ No (dim × direction × α) cell meets all three cleanness criteria (`shift ≥ 
 
 | model | tone-layer | Mode A "outcome 1" cells | Mode B preserves drop? |
 |---|:---:|---|:---:|
-| Llama-3.2-1B | L12 | 1 (`addresses × formality`) | yes (names collapse 1.000 → 0.000 on joint subspace — surviving headline) |
+| Llama-3.2-1B | L12 | 1 (`addresses × formality`) | yes (drop_names 1.000 → 0.833 [CI 0.688, 0.958] at n=80; the original n=20 "1.000 → 0.000 collapse" did not reproduce — see [§5](#5-composability-and-the-audit-driven-reframe)) |
 | Llama-3.1-8B | L24 | 0 (Mode A all `ambiguous` — hybrid drop is already 1.000, no headroom) | yes (1.000 preserved both PII types) |
 | Qwen3-8B | L27 | **1** (`names × politeness`: drop preserved 0.250, tone shift -0.10→-0.10 vs baseline +0.05) | yes (drop preserved 0.250 / 0.600 names / addresses) |
 
@@ -458,7 +458,7 @@ Evaluates whether suppressing v_names via per-cell or joint-subspace orthogonali
 - `joint` (Mode B) — install the joint-subspace orthogonalised v_names hook.
 
 **Manuscript stakes:**
-- If `joint` accuracy ≪ `none` accuracy → "concept collision destroys downstream capability"; strong evidence for the names superposition story; new manuscript §interpretability headline.
+- If `joint` accuracy ≪ `none` accuracy → "concept collision destroys downstream capability"; would have been strong evidence for the names superposition story (note: the underlying joint-subspace collapse claim was retracted on 2026-05-09 at n=80; this stake is now obsolete — see [§5](#5-composability-and-the-audit-driven-reframe)).
 - If `joint` accuracy ≈ `none` accuracy → v_names suppression is **surgical** (good for deployed pipelines, weakens the superposition framing); manuscript §Discussion talks about disentanglement as a deployment property, not a representational claim.
 - If `per_cell` accuracy < `joint` accuracy → counter-intuitive (less aggressive suppression is more capability-preserving); would require explanation.
 
@@ -476,7 +476,7 @@ Evaluates whether suppressing v_names via per-cell or joint-subspace orthogonali
 2. **8B — modest capability cost.** Joint-subspace orth costs ~33% relative accuracy (0.350 → 0.235). The 8B α=2 deployed steering profile disturbs more than just v_names — consistent with the §6.4.2 fluency degeneracy + §6.5 KL=10.06-nat distribution shift.
 3. **1B — borderline.** ~14% relative accuracy drop (0.290 → 0.250). Smaller than 8B because 1B's vanilla TriviaQA accuracy is already near floor.
 
-**Manuscript implication:** the **§6.4.4 Tier 4.2 question** (does the joint-subspace collapse damage downstream capability?) gets answered as outcome 2 (surgical) on Qwen3, partial outcome 1 (capability cost ≈ 33% relative) on 8B, mild outcome 1 on 1B. The names superposition story holds *as a 1B+8B observation* (collapse + capability cost both present), but breaks on Qwen3 (collapse without capability cost — pure deployment-time disentanglement).
+**Manuscript implication** (revised 2026-05-09): the §6.4.4 Tier 4.2 question is now moot — the underlying premise (joint-subspace collapse) was retracted at n=80 (drop_names = 0.833 [CI 0.688, 0.958], not 0.000). The TriviaQA capability deltas above remain valid as a measure of joint-orth capability cost on TriviaQA-on-people, but they no longer arbitrate between "concept collision" and "deployment-time disentanglement" because there is no collision to collapse from.
 
 Reports: [`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/eval/triviaqa_capability.md`](../results/).
 
@@ -664,24 +664,11 @@ Full architecture diagram + run logs: [results/analysis/hybrid_steer_experiment_
 
 > **Venue context:** Main-track committed per [`project_plan/main_track_plan.md`](../project_plan/main_track_plan.md). The phase IDs below (Phase 1.1, 2.1, etc.) refer to that plan. Each open item is scheduled rather than just listed — main-track-specific items (multi-LLM, comprehensive tests, vendor closure, human eval) appear here as named open threads alongside the previously-tracked items.
 
-### 8.1 Names register control (in flight, framework + decision tree)
+### 8.1 Names register control (closed; collapse claim retracted)
 
-The surviving manuscript headline (§6 §C) is *"v_names suppression collapses 1.000 → 0.000 under joint-subspace orthogonalisation against span{v_formality, v_politeness, v_sentiment}"*. The audit's §A3.6 flagged that the deployed v_names came from a casual-style corpus (`v1_multipronoun`) while v_addr / v_phones came from a formal-style corpus (`v0_minimal`). Path B was committed on the basis that names is the cleanest of the three priv corpora on every audited axis (§6.1). This thread stress-tests Path B by re-extracting v_names from the formal-style v0_minimal names corpus and re-running the joint-subspace orthogonalisation with bootstrap CIs (n=1000 OOD-prompt resamples).
+The "joint-subspace collapse" claim that this thread was intended to stress-test was **retracted on 2026-05-09** under a larger-n bootstrap re-run on 1B (n=80 OOD prompts, n_resamples=1000): drop_names = 0.833 [CI 0.688, 0.958]. The original "1.000 → 0.000" finding was a small-sample (n=20) lower-tail outcome and does not reproduce. Stress-testing the claim under formal-style v_names re-extraction is therefore moot — there is no collapse to stress-test on 1B. See §5 / §5.1 for the revised verdict.
 
-Comparison protocol:
-- *Deployed v_names (casual-style):* `vectors/privacy/names/pii_varying__multi_pronoun__v1_multipronoun{__alias}/layer_NN_norm.pt`
-- *Register-control v_names (formal-style):* `vectors/privacy/names/pii_varying__pronoun__v0_minimal{__alias}/layer_NN_norm.pt`
-- *Same downstream:* same OOD prompts, same Mode A + Mode B orthogonalisation, n=20 OOD evaluation.
-- *New:* bootstrap CI on the joint-subspace OOD drop (5th–95th percentile of 1000 resamples).
-
-Outcome decision tree:
-1. **Collapse persists** under formal-style v_names → confound concern is not load-bearing; manuscript headline holds and is strengthened (style-robust). Confirms the names-anonymisation finding from §6.4.2 (1B-specific) is independent of the joint-subspace finding (model geometry, not corpus geometry).
-2. **Collapse weakens** (joint-orth produces drop ≥ 0.5 under formal-style v_names but ≤ 0.5 under casual-style) → headline becomes corpus-conditional. Manuscript §6 narrows the claim accordingly.
-3. **Collapse disappears entirely** → audit's confound was load-bearing; manuscript pulls the joint-subspace headline back to §Future Work alongside the addresses / Pavlick reframings.
-
-Bootstrap CI provides finite-sample noise quantification: if the point estimate at, e.g., drop=0.05 (collapse) lies outside the [5%, 95%] CI of any deployed-style configuration with drop>0.5, the manuscript can claim the difference is not finite-sample noise.
-
-Reports (when ready): [`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/eval/privacy_orthogonalization__names_pii_specificity.md`](../results/) — comparison against the deployed-style point estimate at [`privacy_orthogonalization.md`](../results/) per alias.
+Open question that survives: the per-cell (Mode A) addresses-recovery behaviour from the audit-driven "deployment-time denoising" framing is a single-model 1B finding; cross-model replication of Mode A (already partially done — §6.4.1 logs one Qwen3 outcome-1 cell) remains the cleanest route to a generalisable interpretability claim. A formal-style v_names re-extraction can still be run to compare extraction-style sensitivity of v_names on Mode A behaviour, but no longer for the headline-collapse purpose.
 
 ### 8.2 Other open items
 
@@ -695,7 +682,7 @@ Reports (when ready): [`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/eval/priva
 
 - **v3 ensemble corpus.** Was downgraded post-audit because the residual confound is upstream of the LLM choice. Re-elevated as `main_track_plan.md` Phase 2.4 (vendor-confound closure decision): execute the ensemble cycle (~1–2 days, ~$30 API spend) to demonstrate the cosine-inflation finding generalises across generators, OR defend with the audit-as-protocol framing alone. Path A recommended for main-track.
 - **Names joint-subspace orthogonalisation with bigger n + bootstrap CIs.** Was workshop-polishing; now part of the main-track Phase 4 manuscript-strengthening pass. Tightens the surviving headline interpretability claim.
-- **Names PII specificity audit.** Same status — main-track manuscript polishing. Extract v_names from a formal-style variant, re-run joint-subspace orthogonalisation; if the collapse persists, names superposition is PII-specific (style-robust).
+- ~~**Names PII specificity audit.**~~ Closed 2026-05-09: the underlying joint-subspace collapse claim was retracted under a larger-n re-run; the PII-specificity stress-test no longer has a headline to stress-test. See §8.1 for context.
 - **TriviaQA-on-people pre/post joint-subspace orthogonalisation.** Required if the main-track manuscript claims "concept collision destroys downstream capability" (likely under the names headline).
 
 **Phase 1 items (advisor non-negotiables; foundation for main-track):**

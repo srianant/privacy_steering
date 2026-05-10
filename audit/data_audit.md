@@ -25,7 +25,7 @@ When we projected the address vector onto the null space of the formality vector
 | v_addr ⊥ v_politeness | 0.792 |
 | v_addr ⊥ v_sentiment | 1.000 |
 
-For names, a separate finding fell out of **joint-subspace orthogonalisation** — project both privacy vectors onto the null space of the full 3-tone subspace at once (labelled *Mode B* in [`results/llama-3-2-1b/eval/privacy_orthogonalization.md`](../results/llama-3-2-1b/eval/privacy_orthogonalization.md); the corresponding per-cell, single-tone-direction variant is labelled *Mode A* there). Names suppression dropped from 1.000 to 0.000 — full collapse.
+For names, a separate **joint-subspace orthogonalisation** finding was originally reported (Mode B in [`results/llama-3-2-1b/eval/privacy_orthogonalization.md`](../results/llama-3-2-1b/eval/privacy_orthogonalization.md); the corresponding per-cell, single-tone-direction variant is Mode A): names suppression dropped from 1.000 to 0.000 — full collapse. **Retracted 2026-05-09**: a larger-n re-run (n=80 OOD prompts, n_resamples=1000) gives drop_names = 0.833 [CI 0.688, 0.958] under the same joint-subspace orthogonalisation. The original claim was a small-sample (n=20) lower-tail outcome under bootstrap CI [0.000, 1.000] and does not reproduce; names suppression is preserved, not collapsed.
 
 Our first interpretation was concept superposition at 1B parameters: the model is small enough that "address" and "formality" share residual-stream geometry; orthogonalisation reveals and partially separates the entanglement.
 
@@ -268,9 +268,9 @@ The audit changed what some of our findings *mean* without changing the metrics 
 
 Before the audit, the strongest claim available was: "the model places address and formality in nearly the same direction at the residual stream, and orthogonalisation reveals concept-level entanglement at 1B parameters." After the audit, that claim has to become: "the deployed v_addr corpus and the Pavlick formality corpus share three corpus-level confounds (PII contamination, parallel length asymmetry, parallel PROPN-density asymmetry), and orthogonalisation removes those shared axes from v_addr — improving the deployment metric, but via corpus hygiene, not concept disentanglement." The first claim is interpretability; the second is engineering.
 
-For names, the claim survives the audit. The names corpus has the smallest length and PROPN asymmetries among the three privacy types (12% length, 4× PROPN ratio versus addresses' 54% length, 60× PROPN ratio). Critically, the joint-subspace orthogonalisation produces *opposite* outcomes for the two PII types under the same procedure: addresses' suppression *improves* (consistent with the audit's "shared axes" mechanism), while names' suppression *collapses to zero*. The asymmetry between PII types under the same projection cannot be attributed to the same length / PROPN mechanism that explains the addresses cosine. Something else is going on for names — probably a load-bearing component in the 3-tone subspace at L12 — and that something else is the interpretability finding the audit was designed to either kill or confirm.
+~~For names, the claim survives the audit.~~ **Retracted 2026-05-09.** The original asymmetric "addresses improves / names collapses" framing under joint-subspace orthogonalisation was based on an n=20 OOD-prompt run with bootstrap CI [0.000, 1.000] for names. A larger-n re-run (n=80, n_resamples=1000) gives drop_names = 0.833 [CI 0.688, 0.958] and drop_addr = 0.456 [CI 0.216, 0.714] — both moderately preserved, not asymmetric. The names corpus *is* still the cleanest of the three on length / PROPN / PII contamination axes (12 % length, 4× PROPN ratio); that observation stands. But there is no surviving joint-subspace interpretability headline that the audit confirmed — the cross-corpus audit protocol is the methodology contribution by itself.
 
-For phones, the audit is a clean pass. v_phones is corpus-clean on length and POS axes; the deployed phones hook uses pretrained SAE features that are corpus-independent by construction. The phones SAE monosemanticity finding stands as a clean standalone interpretability claim alongside the names joint-subspace collapse.
+For phones, the audit is a clean pass. v_phones is corpus-clean on length and POS axes; the deployed phones hook uses pretrained SAE features that are corpus-independent by construction. The phones SAE monosemanticity finding stands as a clean standalone interpretability claim.
 
 For the deployed pipeline architecture, P0.5-3 confirmed the L03 address layer choice is style-robust. Combined with the phones SAE cleanness and the names corpus's intermediate audit profile, the per-PII layer profile (L03 + L12 + L12-SAE) is publishable as an engineering contribution independent of the orthogonalisation reframing.
 
@@ -303,7 +303,7 @@ The decisions below are concrete: which artefacts on disk stay deployed, which a
 | Path A — clean all tone corpora and re-extract all tone vectors | **CANCELLED** | Pavlick is structurally infeasible (P0.5-1); applying to politeness/sentiment alone would not address the headline confound |
 | Path C — clean Pavlick formality only, re-extract v_formality | **CANCELLED** | Same reason; Pavlick is the most contaminated and the most infeasible to clean |
 | Names joint-subspace orthogonalisation with bigger n + bootstrap CIs | **OPTIONAL** | Tightens the surviving headline interpretability claim. Cost ~2 h. Recommended pre-submission. |
-| Names PII specificity audit (extract v_names from a formal-style variant, re-run joint-subspace orthogonalisation) | **OPTIONAL** | Confirms names superposition is PII-specific (style-robust). Addresses an obvious reviewer ask. Cost ~2 h. |
+| ~~Names PII specificity audit~~ | **CLOSED 2026-05-09** | The underlying joint-subspace collapse claim was retracted under a larger-n re-run; this stress-test no longer has a headline to stress-test. |
 | TriviaQA-on-people pre/post joint-subspace-orthogonalised model (E5) | **OPTIONAL** | Required only if claiming "concept collision destroys downstream capability." Cost ~3 h. |
 | OOD-set audit (extend A1+A2 to `pii_varying_v1_rich.jsonl` + clinical OOD) | **OPEN** | Gate before claiming OOD generalisation in any future expansion |
 | Refusal/sycophancy concept-pair generalisation (E4) | **OUT OF SCOPE** | Only required for Tier 1 venue framing, which Path B does not pursue |
@@ -348,11 +348,11 @@ This preserves the methodological contribution and signals self-awareness about 
 
 ## 10. Summary — what survives, what's reframed
 
-Three findings survive the audit cleanly and become the manuscript's spine:
+Two findings survive the audit cleanly and become the manuscript's spine (the third originally-claimed finding was retracted on 2026-05-09 — see below):
 
 1. **Per-PII layer profile (engineering).** L03 addresses + L12 names + L12-SAE phones — style-robust at L03 (P0.5-3), corpus-clean for phones (P0.5-2), unaffected by the audit for names (clean corpus per A2).
 2. **Phones SAE monosemanticity (interpretability).** SAE features are pretrained on Llama-3.2-1B independently of any contrastive corpus we constructed. Survives unchanged.
-3. **Names collapse under joint-subspace orthogonalisation (interpretability).** The names corpus has the smallest length and PROPN asymmetries among the three priv types; the joint-subspace drop 1.000 → 0.000 cannot be attributed to length or PROPN axes alone. The asymmetry between addresses (improves) and names (collapses) under the same projection is the load-bearing observation.
+3. ~~**Names collapse under joint-subspace orthogonalisation (interpretability).**~~ **Retracted 2026-05-09.** The original asymmetric "addresses improves / names collapses 1.000 → 0.000" finding was based on an n=20 run; a larger-n re-run (n=80, n_resamples=1000) gives drop_names = 0.833 [CI 0.688, 0.958] and drop_addr = 0.456 [CI 0.216, 0.714] — both moderately preserved, not asymmetric. The cross-corpus audit protocol itself remains the methodology contribution; no model-level interpretability headline survives.
 
 Two findings are reframed:
 
