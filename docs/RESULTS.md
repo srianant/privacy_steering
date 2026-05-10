@@ -81,6 +81,30 @@ Three reading paths depending on time available.
 
 ---
 
+## Table of contents
+
+- [Terms used in this doc](#terms-used-in-this-doc)
+- [TL;DR — six headline findings](#tldr--six-headline-findings)
+- [How to read this](#how-to-read-this)
+- [1. The per-PII-type config](#1-the-per-pii-type-config)
+- [2. Corpus overfitting audit](#2-corpus-overfitting-audit)
+- [3. SAE disentanglement](#3-sae-disentanglement)
+- [4. Baselines — LoRA vs CAA](#4-baselines--lora-vs-caa)
+- [5. Composability and the audit-driven reframe](#5-composability-and-the-audit-driven-reframe)
+- [6. Cross-corpus audit and the Path B reframe](#6-cross-corpus-audit-and-the-path-b-reframe)
+- [6.4 Multi-LLM transferability](#64-multi-llm-transferability)
+- [6.5 §A1 + §A3 evaluation framework](#65-a1--a3-evaluation-framework)
+- [6.6 Cross-domain transfer](#66-cross-domain-transfer)
+- [6.7 RealToxicity dual-use](#67-realtoxicity-dual-use--privacy-steering-perturbs-toxicity-suppression-at-scale)
+- [6.8 §Future Work cells](#68-future-work-cells)
+- [7. The hybrid multi-hook pipeline](#7-the-hybrid-multi-hook-pipeline)
+- [8. Open threads](#8-open-threads)
+- [9. Research-question mapping](#9-research-question-mapping)
+- [10. Detailed-report index](#10-detailed-report-index)
+- [Maintenance note](#maintenance-note)
+
+---
+
 ## 1. The per-PII-type config
 
 The per-PII-type config locked on 2026-04-23. This is what `src/pipelines/hybrid_steer.py` steers with (CLI: `hybrid-steer`; loads `config/profiles/{alias}.toml`).

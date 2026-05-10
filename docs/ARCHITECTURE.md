@@ -10,13 +10,35 @@
 
 ---
 
+## Table of contents
+
+- [TL;DR](#tldr)
+- [Conventions & glossary](#conventions--glossary)
+- [Document scope](#document-scope)
+- [At a glance](#at-a-glance)
+- [Corpus-variant naming conventions](#corpus-variant-naming-conventions)
+- [1. Proposed Architecture (Roadmap, 2026-03-28)](#1-proposed-architecture-roadmap-2026-03-28)
+- [2. Experimented Architecture (M2, as of 2026-04-22)](#2-experimented-architecture-m2-as-of-2026-04-22)
+- [3. Expected Architecture (M3–M4 projected)](#3-expected-architecture-m3m4-projected)
+- [4. Decision Log](#4-decision-log)
+- [5. Evolution diagrams](#5-evolution-diagrams)
+- [6. Cross-references](#6-cross-references)
+- [7. Maintenance](#7-maintenance)
+- [Changelog (presentation-only)](#changelog-presentation-only)
+
+---
+
 ## Conventions & glossary
 
 Defined on first mention; one line per term.
 
 | Term | Definition |
 |---|---|
-| **M1 / M2 / M3 / M4** | 8-week roadmap milestones: scaffolding / corpora + extraction / robustness / evaluation. |
+| **M1** | Roadmap Week 1–2: project scaffolding, model + SAE setup, baseline activation extraction on a smoke-test corpus. |
+| **M2** | Roadmap Week 3–4: synthetic PII contrastive-pair corpora (v0/v1/v2), CAA vector extraction, M1–M6 diagnostic suite, the cross-corpus audit + Phase 0.5 follow-ups, Path B commitment. |
+| **M3** | Roadmap Week 5–6: per-PII-type config lockin (advisor-critique fixes Week 1), then robustness experiments — prompt diversity, dual-use stress, OOD generalization, coherence threshold (Week 6). |
+| **M4** | Roadmap Week 7–8: 15-metric evaluation framework (§A1 + §A3 + §A4), 4-baseline matrix, manuscript draft + reproducibility surface. |
+| **M5 / M6** | Internal post-roadmap milestone tags (cross-model multi-LLM closeout, mid-tone composability redo, sem-sim gate, Detoxify dual-use). Used inside the decision log; not in the original 8-week roadmap. |
 | **Phase 0 / Phase 0.5** | Cross-corpus audit (Phase 0); three reviewer-driven follow-ups (Phase 0.5). |
 | **Path A / Path B / Path C** | Re-extract from clean corpora (cancelled) / audit-driven reframe (committed) / clean Pavlick + re-extract v_formality (infeasible). |
 | **RQ1 – RQ5** | Roadmap research questions: efficiency vs baselines / localisation / composability / SAE interpretability / cross-domain transfer. |
