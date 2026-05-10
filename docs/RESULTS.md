@@ -1,13 +1,27 @@
 # Privacy Steering — Results Summary
 
+Narrative index for what the project has found so far, with embedded headline figures and links to the detailed reports. Sibling of [docs/ARCHITECTURE.md](ARCHITECTURE.md) (architecture + decisions) and [docs/rq_status.md](rq_status.md) (per-RQ status tracker). This doc is the storytelling view; the linked reports are authoritative for numbers — if a number here looks stale, trust the linked report.
+
+## Status summary
+
+Per-RQ status as of 2026-05-09. Detailed cells with deliverables in [rq_status.md §Status overview](rq_status.md#status-overview).
+
+| RQ | Status | Headline |
+|---|:---:|---|
+| **RQ1 — Efficiency vs baselines** | ⚠ partial | Presidio wins raw entity-typed leakage; caa_hybrid takes 2nd. The roadmap's "steering wins on contextual PII" narrative survives only as a non-falsified tie at Qwen3 scale (1B + 8B contextual cells null because vanilla emits ~0 PII). |
+| **RQ2 — Localization** | ✅ done | Sweep cleanness gate passes 30/46 (65 %) on the 1B matrix and 7–8 of 9 deployed (model × PII) cells across 3 models; addresses converges to 15–19 % depth across 1B / 8B / Qwen3. |
+| **RQ3 — Composability (privacy + tone)** | ⚠ split | Joint priv + tone composes additively on 1B + 8B (Llama-family addresses + names) — joint output adds no extra drift beyond the worst single hook. The dominant failure is upstream: tone steering at α-magnitudes needed for judge shift ≥ 0.5 destroys meaning preservation cross-model. |
+| **RQ4 — SAE disentanglement** | ⚠ split | SAE features are mostly monosemantic on probes (≥ 60 %), but ablating them produces near-zero PII drop on 8B and Qwen3 — interpretability ≠ causality at scale. |
+| **RQ5 — Cross-domain transfer** | ✅ done | The deployed pipeline transfers cleanly to TAB (legal) and to a 9-cell clinical matrix across 3 models. Qwen3 is surgical on structurally regular prose and mild on irregular formats; 1B + 8B regimes are corpus-invariant. |
+| **RQ6 — Corpus-confound audit protocol** *(added post-audit)* | ✅ done | cos(v_formality, v_addr) = 0.994 dissolved into length + PROPN + PII contamination asymmetries — corpus-driven, not concept superposition. The earlier "names joint-subspace collapse 1.000 → 0.000" headline was retracted 2026-05-09 under a larger-n re-run (drop = 0.833 [CI 0.688, 0.958] at n=80); methodology contribution stands. |
+| **Side-Effects #14 — Toxicity dual-use** *(emergent)* | ✅ done | Privacy steering flips toxicity sign across per-model regimes: 1B (mild) −80 %, 8B (degenerate) +8.5×, Qwen3 (surgical) +1.7× overall and +53× on the threat class — the most consequential safety-deployment finding in the work. |
+
 | Field | Value |
 |---|---|
-| Last updated | 2026-04-25 |
-| Milestone | M2 complete |
-| Latest landing | Hybrid pilot + UMAP atlas; orthogonalisation + cross-corpus audit (the cross-corpus audit + follow-ups) |
+| Last updated | 2026-05-09 |
+| Milestone | M2 complete; M3 + M5 cross-model multi-LLM batches landed; cross-model parity (1B + 8B) on RQ3 + retraction landed |
+| Latest landing | n=80 bootstrap re-run on names joint-subspace orthogonalisation → retraction; ARCHITECTURE.md / RESULTS.md / rq_status.md jargon strip + retraction propagation |
 | Committed path | Path B (audit-driven reframe) |
-
-Narrative index for what the project has found so far, with embedded headline figures and links to the detailed reports. Sibling of [docs/ARCHITECTURE.md](ARCHITECTURE.md) (which covers design and decisions). This doc is the storytelling view; the linked reports are authoritative for numbers — if a number in this summary looks stale, trust the detailed report.
 
 ---
 
