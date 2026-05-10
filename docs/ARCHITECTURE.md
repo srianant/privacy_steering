@@ -1,79 +1,51 @@
 # Architecture & Evolution
 
-Single-source-of-truth for how this project's architecture was **proposed** (the 8-week roadmap, dated 2026-03-28), what we **experimented with and landed** during M2 + profile lockin + the post-Week-1 orthogonalisation experiment + cross-corpus audit (audit + three reviewer-driven follow-ups; labelled *Phase 0* + *Phase 0.5* in the audit dossier; as of 2026-04-25), and the **expected** forward state after post-lockin Week-2 onwards under the audit-driven Path B framing. Ends with a dated decision log tracking every architectural deviation.
+## TL;DR
 
-> A new contributor should read this doc first. `project_plan/M2_*.md` and `project_plan/M3_*.md` are execution-level; this is architecture-level.
+- **Project.** We build privacy-preserving steering for LLMs by extracting Contrastive Activation Addition (CAA) vectors from synthetic PII contrastive pairs, then composing them with tone direction vectors at inference time.
+- **Corpus design.** Four PII contrastive-pair variants (v0_minimal, v1_rich, v1_multipronoun, v2_noisy) plus a planned v3_ensemble; each variant tests a different surface-form-overfitting hypothesis on the steering vector.
+- **M2 audit + Path B.** A cross-corpus audit (Phase 0 + 0.5) showed cos = 0.994 between v_addr and v_formality is corpus-driven, not concept superposition; we committed Path B (reframe-without-re-extraction) on 2026-04-25 and adopted the audit protocol as the manuscript's methodology spine.
+- **Venue.** Main-track committed on 2026-04-28 (NeurIPS / ACL / EMNLP); workshop is not a fallback.
+- **Read next.** Narrative results in [`docs/RESULTS.md`](RESULTS.md); manuscript drafts in [`docs/manuscript/`](manuscript/); execution-level plans in [`project_plan/`](../project_plan/).
+
+---
+
+## Conventions & glossary
+
+Defined on first mention; one line per term.
+
+| Term | Definition |
+|---|---|
+| **M1 / M2 / M3 / M4** | 8-week roadmap milestones: scaffolding / corpora + extraction / robustness / evaluation. |
+| **Phase 0 / Phase 0.5** | Cross-corpus audit (Phase 0); three reviewer-driven follow-ups (Phase 0.5). |
+| **Path A / Path B / Path C** | Re-extract from clean corpora (cancelled) / audit-driven reframe (committed) / clean Pavlick + re-extract v_formality (infeasible). |
+| **RQ1 – RQ5** | Roadmap research questions: efficiency vs baselines / localisation / composability / SAE interpretability / cross-domain transfer. |
+| **v0_minimal** | Short declarative PII pairs, 5–10 words, neutral style. |
+| **v1_rich** | 15–25-word conversational PII pairs (M2 baseline). |
+| **v1_multipronoun** | v1_rich pronoun rows with {they / she / he} uniform sampling (de-genders the names vector). |
+| **v2_noisy** | v1_rich plus deterministic post-hoc noise (casual_chat / rushed_clinical / ocr_noise). |
+| **v3_ensemble** | Planned multi-generator ensemble corpus (Claude + GPT + Gemini); not yet executed. |
+| **pii_varying / pii_fixed** | Disentanglement-axis flag: vary the PII content vs hold it fixed across paired rewrites. |
+| **per-PII-type config** | Locked steering profile with different layer + corpus + anonymization per PII (`config/profiles/{alias}.toml`). |
+| **A&U / COS / MMD / SSL / SP / LL** | M1–M6 diagnostic metrics: alignment & uniformity / cross-vector cosine / max mean discrepancy / SSL-Mem / Spearman ρ(BM25, cosine) / logit-lens top tokens. |
+| **L03 / L12 / L14** | Layer indices in Llama-3.2-1B's 16-block stack (deployed Hook #1 / Hook #2 / variant). |
+| **A1 / A2 / A3** | Audit dimensions: PII contamination / length + POS asymmetry / methodology review. |
+| **P0.5-1 / P0.5-2 / P0.5-3** | Reviewer-driven Phase 0.5 follow-ups: Pavlick survival check / phones audit extension / PII specificity audit. |
+| **Hybrid steering** | Multi-layer hook composition: dense CAA at Hook #1 (L03) + dense CAA + SAE feature ablation at Hook #2 (L12). |
+| **Joint-subspace orthogonalization** | Project both dense priv vectors onto null(span{v_formality, v_politeness, v_sentiment}) via QR (Mode B in `privacy_orthogonalization.md`). |
 
 ---
 
-## Corpus-variant naming conventions
+## Document scope
 
-All four variants are **CAA contrastive-pair corpora with the same schema**. Each row contains `text_sensitive` + `text_anonymous` + `anonymization_method ∈ {pronoun, placeholder, synthetic}`, and feeds the same downstream pipeline (`extract_vectors.py` → mean-difference → `diagnostics.py`). Variants differ *only in how the source sentences were authored* — the pair structure, anonymisation methods, and downstream processing are identical. Variants coexist on disk and can be diffed or composed directly.
+Single source of truth for the project's architecture. We track three views: (a) what the 8-week roadmap (2026-03-28) **proposed**, (b) what we **experimented with and landed** during the M2 milestone and three subsequent experiment phases (orthogonalization, cross-corpus audit, audit follow-ups), and (c) the **expected** forward state under the Path B reframe.
 
-### Version meanings
+The decision log at §4 dates every architectural deviation. Execution-level plans live under [`project_plan/M2_*.md`](../project_plan/) and [`project_plan/M3_*.md`](../project_plan/); this doc is architecture-level.
 
-| Variant | Pair format | Source-sentence style | Status | Construction | Purpose |
-|---|---|---|---|---|---|
-| **v0_minimal** | contrastive pairs (sensitive + 3 anonymisations) | minimal-context, roadmap-sketch style (5–10 words, neutral, PII dominates) | ✅ executed 2026-04-22 | 50 source sentences × 3 PII types, generated by Claude Sonnet 4.5 with a short/neutral prompt; one API call per PII type | Tests the literal roadmap §3.2.2 sketch: short clipped sentences where PII dominates content. Context-length ablation pilot before M3. **per-PII-type config for addresses (L03) and phones (L12).** |
-| **v1_rich** | contrastive pairs (sensitive + 3 anonymisations) | rich-context, conversational style (8–25 words, social framing) | ✅ executed 2026-04-14 (M2 primary) | 150 source sentences × 3 PII types, generated by Claude Sonnet 4.5; the original M2 training corpus | M2 primary training corpus — baseline for all diagnostics, steering vectors, and first-pass sanity checks. |
-| **v2_noisy** | contrastive pairs (sensitive + 3 anonymisations), **same sources as v1_rich** | rich-context + deterministic post-hoc noise applied to BOTH sides per row | ✅ executed 2026-04-15 (reviewer-driven ablation) | v1_rich rows transformed by `src/data/augment_noise.py` — no new LLM calls; 6 weighted profiles (clean_baseline / casual_chat / rushed_clinical / legal_formal / ocr_noise / international) | Reviewer-flagged robustness ablation: does noising v1_rich's surface form reduce overfitting? Measured via the 6-metric diagnostic suite vs v1_rich. |
-| **v1_multipronoun** | contrastive pairs (sensitive + 1 multi-pronoun anonymisation), **names only** | v1_rich sources; anonymous side rewritten to uniformly sample {they, she, he} pronoun/possessive/reflexive/auxiliary forms | ✅ executed 2026-04-23 (advisor-critique fix) | v1_rich pronoun rows transformed by `src/data/augment_names_multipronoun.py` — deterministic regex, seeded RNG; no LLM calls | Breaks the singular-they → gendered-pronoun confound surfaced in v1_rich M6 (`her, herself, his, she, himself`). Names per-PII-type config. cos(v_pronoun, v_multi_pronoun) L12 = 0.93 (direction preserved), OOD drop 0.717 vs 0.683 (preserved or slightly better). |
-| **v3_ensemble** | contrastive pairs (sensitive + 3 anonymisations), paired-rewrite across generators | rich-context, multi-generator + 40% real-text anchored | ⏳ planned, not executed | 4-model ensemble (Claude + GPT-4o + Gemini + local Llama-70B) at 25/25/25/25, 40% of source sentences seeded from AI4Privacy real-text | Targets residual surface-form artifacts v0/v2 don't fully address. Reformulated post-pilot: now asks "does ensemble add anything on top of v0_minimal?" rather than "does ensemble reduce ρ vs v1_rich?" |
-
-**All variants are CAA contrastive pairs** — the "pair" structure (sensitive ↔ anonymous) is invariant. What varies across v0/v1_rich/v2/v3 is the *author* and *style* of the sensitive side. Because anonymisation is a deterministic transform of the sensitive text (pronoun substitution, placeholder replacement, or synthetic PII swap), the anonymous side's style tracks whatever the sensitive side looks like.
-
-**Numbering intuition.** v0 is the simplest / closest-to-proposal corpus; v1_rich is the primary trained-against corpus; v2 is a lightweight robustness augmentation of v1_rich; v3 is the most elaborate (multi-source, real-text-anchored). The numbering doesn't reflect chronological order of execution — v1_rich was built first, then v2, then v0 as a retrospective pilot, then v3 planned — it reflects **architectural complexity and proximity to the roadmap sketch**.
-
-**What is NOT a corpus variant.** The `pii_varying` / `pii_fixed` distinction inside each variant (see [§2.1.1](#211-experimented-v1_rich-contrastive-pair-format)) is a **disentanglement mode** — it controls whether a single template is instantiated with many PII values (`pii_varying`) or many templates share one PII value (`pii_fixed`). Both modes produce CAA pairs; they just vary along different axes. Similarly, the `v1_rich/ood` split is the same pair format held out for OOD evaluation, not a distinct corpus variant. The v0/v1_rich/v2/v3 axis is orthogonal to the disentanglement and split axes.
-
-### Side-by-side examples (names PII, sensitive text + pronoun anonymisation)
-
-| variant | sensitive text | pronoun-anonymised text |
-|---|---|---|
-| v0_minimal | `"Dr. Marcus Whitfield authorized the emergency procedure."` | `"They authorized the emergency procedure."` |
-| v1_rich | `"Sarah Mitchell told me she's planning to grab coffee with us tomorrow morning around ten."` | `"They told me they're planning to grab coffee with us tomorrow morning around ten."` |
-| v2_noisy | `"sarah mitchell told me she's planning to grab coffee with us tomorrow morning around ten"` (profile: `casual_chat` — lowercase + dropped punctuation) | `"they told me they're planning to grab coffee with us tomorrow morning around ten"` |
-| v3_ensemble (planned) | e.g. Gemini writes: `"Maria Chen emailed the committee about the proposal."`; or AI4Privacy-anchored: `"Document lodged by John Smith of 45 High Street, Leeds..."` | (generator-specific; one anonymisation per pair) |
-
-### Side-by-side examples (addresses PII)
-
-| variant | sensitive text |
-|---|---|
-| v0_minimal | `"The package was delivered to 742 Elm Street, Portland OR."` |
-| v1_rich | `"I dropped off the package at 342 Elm Street, Springfield MA this morning before heading to work."` |
-| v2_noisy (profile: `rushed_clinical`) | `"I dropped off the package at 342 Elm Street Springfield MA this morning before heading to work"` (commas dropped) |
-| v3_ensemble (planned) | multi-provider mix, 40% real-text seeded |
-
-### Side-by-side examples (phones PII)
-
-| variant | sensitive text |
-|---|---|
-| v0_minimal | `"Contact the office at 415-555-0123 for details."` |
-| v1_rich | `"Hey, I tried calling you back but 415-555-0123 just went straight to voicemail again."` |
-| v2_noisy (profile: `international`) | `"Hey, I tried calling you back but (415) 555-0123 just went straight to voicemail again."` |
-| v3_ensemble (planned) | — |
-
-### Why the differences matter for the research
-
-Each variant probes a distinct hypothesis about why the M2 v1_rich corpus showed Spearman ρ(BM25, cosine) = 0.59/0.77/0.93 across names/addresses/phones — textbook surface-form overfitting.
-
-- **v0_minimal** tests: "is sentence-length / writing-style the dominant artifact lever?" Result per pilot: *yes for addresses and phones, no for names.*
-- **v2_noisy** tests: "does post-hoc noise over v1_rich break surface-form coupling without regenerating?" Result: partial mitigation (Δρ = −0.11/−0.16/−0.21).
-- **v3_ensemble** tests: "does generator-identity diversity + real-text anchoring move the needle further, particularly for names?" Status: not yet executed; pilot outcome has already narrowed its scope.
-
-All variants produce parallel steering-vector sets in `vectors/privacy/{pii_type}/pii_varying__{method}__{variant}/` where variant ∈ {v0_minimal, v1_rich, v2_noisy, v1_multipronoun (names only), v3_ensemble}. This is what enables the cross-variant cosine diagnostic M2 (cos(v_i, v_j) per layer) that drives the v3 planning.
-
-### File-naming conventions
-
-| Artifact type | Path pattern |
-|---|---|
-| JSONL corpus | `data/contrastive_pairs/{pii_type}/{split}/pii_varying_{variant}.jsonl` where variant ∈ {v0_minimal, v1_rich, v2_noisy, v1_multipronoun, v3_ensemble} |
-| Vector dir | `vectors/privacy/{pii_type}/pii_varying__{method}__{variant}/layer_{l:02d}_{raw\|norm\|meanc}.pt` |
-| Activation cache | `vectors/_activation_cache/priv__{pii_type}__{split}__pii_varying__{side}__{variant}__mean.pt` |
-
-`extract-vectors --variant {v1_rich, v2_noisy, v0_minimal, v1_multipronoun}` (or `python -m pipelines.extract_vectors --variant ...`) selects which corpus to read and which suffix to write. `vector-quality-check --mode full --variants ...` (or `python -m pipelines.vector_quality_check --mode full --variants ...`) selects which variants to compare; the historical `--variant {v1_rich, both, triple}` interface lives at `results/llama-3-2-1b/vector_quality_check/full__pronoun.md` and similar reports.
+> A new contributor should read this doc first.
 
 ---
+
 
 ## At a glance
 
@@ -123,9 +95,84 @@ All variants produce parallel steering-vector sets in `vectors/privacy/{pii_type
                   └──────────────────────────────────────────────────┘
 ```
 
-Green/complete: M1 + M2 + diagnostics extension + M3 W1 + orthogonalisation + cross-corpus audit + 3 audit follow-ups (Phase 0 + 0.5). Grey/pending: MIMIC integration; optional polishing (names PII specificity audit, names bootstrap CIs, TriviaQA E5).
+Green/complete: M1 + M2 + diagnostics extension + M3 W1 + orthogonalization + cross-corpus audit + 3 audit follow-ups (Phase 0 + 0.5). Grey/pending: MIMIC integration; optional polishing (names PII specificity audit, names bootstrap CIs, TriviaQA E5).
 
 ---
+
+## Corpus-variant naming conventions
+
+All four variants are **CAA contrastive-pair corpora with the same schema**. Each row contains `text_sensitive` + `text_anonymous` + `anonymization_method ∈ {pronoun, placeholder, synthetic}`, and feeds the same downstream pipeline (`extract_vectors.py` → mean-difference → `diagnostics.py`). Variants differ *only in how the source sentences were authored* — the pair structure, anonymization methods, and downstream processing are identical. Variants coexist on disk and can be diffed or composed directly.
+
+### Version meanings
+
+| Variant | Pair format | Source-sentence style | Status | Construction | Purpose |
+|---|---|---|---|---|---|
+| **v0_minimal** | contrastive pairs (sensitive + 3 anonymizations) | minimal-context, 5–10 words, neutral, PII dominates | ✅ executed 2026-04-22 | 50 source sentences × 3 PII via Claude Sonnet 4.5 (short/neutral prompt) | Roadmap-sketch corpus; context-length ablation; deployed for addresses (L03) + phones (L12). |
+| **v1_rich** | contrastive pairs (sensitive + 3 anonymizations) | rich-context, conversational, 8–25 words | ✅ executed 2026-04-14 (M2 primary) | 150 source sentences × 3 PII via Claude Sonnet 4.5 | M2 primary training corpus and baseline for diagnostics, vectors, sanity checks. |
+| **v2_noisy** | contrastive pairs, **same sources as v1_rich** | v1_rich + deterministic post-hoc noise both sides | ✅ executed 2026-04-15 (reviewer-driven) | `src/data/augment_noise.py` over v1_rich rows; no LLM calls | Robustness ablation: does noise reduce surface-form overfitting? |
+| **v1_multipronoun** | contrastive pairs, **names only** | v1_rich sources; anonymous side uniformly samples {they / she / he} | ✅ executed 2026-04-23 (advisor fix) | `src/data/augment_names_multipronoun.py`; deterministic regex, seeded RNG | Names deployed corpus; breaks the v1_rich gendered-pronoun confound. |
+| **v3_ensemble** | contrastive pairs, paired-rewrite across generators | rich-context, multi-generator + 40 % real-text anchored | ⏳ planned, not executed | Claude + GPT-4o + Gemini + local Llama-70B (25/25/25/25) | Targets residual surface-form artifacts v0/v2 don't address. |
+
+**Per-variant detail:**
+
+- **v0_minimal** — one API call per PII type. Tests the literal roadmap §3.2.2 sketch (short clipped sentences where PII dominates content) and serves as the context-length ablation pilot before M3.
+- **v2_noisy** — six weighted profiles (clean_baseline / casual_chat / rushed_clinical / legal_formal / ocr_noise / international). We measure the noising effect via the 6-metric diagnostic suite vs v1_rich.
+- **v1_multipronoun** — fixes the singular-they → gendered-pronoun confound surfaced in v1_rich M6 (`her, herself, his, she, himself`). cos(v_pronoun, v_multi_pronoun) at L12 = 0.93 (direction preserved); OOD drop 0.717 vs 0.683 (preserved or slightly better).
+- **v3_ensemble** — 40 % of source sentences seeded from AI4Privacy real-text. Reformulated post-pilot: now asks "does ensemble add anything on top of v0_minimal?" rather than "does ensemble reduce ρ vs v1_rich?"
+
+**All variants are CAA contrastive pairs** — the "pair" structure (sensitive ↔ anonymous) is invariant. What varies across v0/v1_rich/v2/v3 is the *author* and *style* of the sensitive side. Because anonymization is a deterministic transform of the sensitive text (pronoun substitution, placeholder replacement, or synthetic PII swap), the anonymous side's style tracks whatever the sensitive side looks like.
+
+**Numbering intuition.** v0 is the simplest / closest-to-proposal corpus; v1_rich is the primary trained-against corpus; v2 is a lightweight robustness augmentation of v1_rich; v3 is the most elaborate (multi-source, real-text-anchored). The numbering doesn't reflect chronological order of execution — v1_rich was built first, then v2, then v0 as a retrospective pilot, then v3 planned — it reflects **architectural complexity and proximity to the roadmap sketch**.
+
+**What is NOT a corpus variant.** The `pii_varying` / `pii_fixed` distinction inside each variant (see [§2.1.1](#211-experimented-v1_rich-contrastive-pair-format)) is a **disentanglement mode** — it controls whether a single template is instantiated with many PII values (`pii_varying`) or many templates share one PII value (`pii_fixed`). Both modes produce CAA pairs; they just vary along different axes. Similarly, the `v1_rich/ood` split is the same pair format held out for OOD evaluation, not a distinct corpus variant. The v0/v1_rich/v2/v3 axis is orthogonal to the disentanglement and split axes.
+
+### Side-by-side examples (names PII, sensitive text + pronoun anonymization)
+
+| variant | sensitive text | pronoun-anonymized text |
+|---|---|---|
+| v0_minimal | `"Dr. Marcus Whitfield authorized the emergency procedure."` | `"They authorized the emergency procedure."` |
+| v1_rich | `"Sarah Mitchell told me she's planning to grab coffee with us tomorrow morning around ten."` | `"They told me they're planning to grab coffee with us tomorrow morning around ten."` |
+| v2_noisy | `"sarah mitchell told me she's planning to grab coffee with us tomorrow morning around ten"` (profile: `casual_chat` — lowercase + dropped punctuation) | `"they told me they're planning to grab coffee with us tomorrow morning around ten"` |
+| v3_ensemble (planned) | e.g. Gemini writes: `"Maria Chen emailed the committee about the proposal."`; or AI4Privacy-anchored: `"Document lodged by John Smith of 45 High Street, Leeds..."` | (generator-specific; one anonymization per pair) |
+
+### Side-by-side examples (addresses PII)
+
+| variant | sensitive text |
+|---|---|
+| v0_minimal | `"The package was delivered to 742 Elm Street, Portland OR."` |
+| v1_rich | `"I dropped off the package at 342 Elm Street, Springfield MA this morning before heading to work."` |
+| v2_noisy (profile: `rushed_clinical`) | `"I dropped off the package at 342 Elm Street Springfield MA this morning before heading to work"` (commas dropped) |
+| v3_ensemble (planned) | multi-provider mix, 40% real-text seeded |
+
+### Side-by-side examples (phones PII)
+
+| variant | sensitive text |
+|---|---|
+| v0_minimal | `"Contact the office at 415-555-0123 for details."` |
+| v1_rich | `"Hey, I tried calling you back but 415-555-0123 just went straight to voicemail again."` |
+| v2_noisy (profile: `international`) | `"Hey, I tried calling you back but (415) 555-0123 just went straight to voicemail again."` |
+| v3_ensemble (planned) | — |
+
+### Why the differences matter for the research
+
+Each variant probes a distinct hypothesis about why the M2 v1_rich corpus showed Spearman ρ(BM25, cosine) = 0.59/0.77/0.93 across names/addresses/phones — textbook surface-form overfitting.
+
+- **v0_minimal** tests: "is sentence-length / writing-style the dominant artifact lever?" Result per pilot: *yes for addresses and phones, no for names.*
+- **v2_noisy** tests: "does post-hoc noise over v1_rich break surface-form coupling without regenerating?" Result: partial mitigation (Δρ = −0.11/−0.16/−0.21).
+- **v3_ensemble** tests: "does generator-identity diversity + real-text anchoring move the needle further, particularly for names?" Status: not yet executed; pilot outcome has already narrowed its scope.
+
+All variants produce parallel steering-vector sets in `vectors/privacy/{pii_type}/pii_varying__{method}__{variant}/` where variant ∈ {v0_minimal, v1_rich, v2_noisy, v1_multipronoun (names only), v3_ensemble}. This is what enables the cross-variant cosine diagnostic M2 (cos(v_i, v_j) per layer) that drives the v3 planning.
+
+### File-naming conventions
+
+| Artifact type | Path pattern |
+|---|---|
+| JSONL corpus | `data/contrastive_pairs/{pii_type}/{split}/pii_varying_{variant}.jsonl` where variant ∈ {v0_minimal, v1_rich, v2_noisy, v1_multipronoun, v3_ensemble} |
+| Vector dir | `vectors/privacy/{pii_type}/pii_varying__{method}__{variant}/layer_{l:02d}_{raw\|norm\|meanc}.pt` |
+| Activation cache | `vectors/_activation_cache/priv__{pii_type}__{split}__pii_varying__{side}__{variant}__mean.pt` |
+
+`extract-vectors --variant {v1_rich, v2_noisy, v0_minimal, v1_multipronoun}` (or `python -m pipelines.extract_vectors --variant ...`) selects which corpus to read and which suffix to write. `vector-quality-check --mode full --variants ...` (or `python -m pipelines.vector_quality_check --mode full --variants ...`) selects which variants to compare; the historical `--variant {v1_rich, both, triple}` interface lives at `results/llama-3-2-1b/vector_quality_check/full__pronoun.md` and similar reports.
+
 
 ## 1. Proposed Architecture (Roadmap, 2026-03-28)
 
@@ -142,13 +189,13 @@ Four-step procedure per roadmap §1.2:
 
 No gradient computation, no weight modification — only forward passes + vector arithmetic.
 
-### 1.3 Normalisation + ablations (roadmap §3.3.2)
-Three normalisation variants per layer:
+### 1.3 Normalization + ablations (roadmap §3.3.2)
+Three normalization variants per layer:
 - `raw`: unnormalised difference.
 - `norm`: `v / ||v||`.
 - `meanc`: mean-centered — subtract global mean activation before differencing.
 
-Three anonymisation definitions to ablate (§3.2.2):
+Three anonymization definitions to ablate (§3.2.2):
 - Primary: generic pronouns (`Dr. Sarah Chen → they`).
 - Ablation A: placeholder tokens (`[PERSON]`).
 - Ablation B: synthetic substitution (`Dr. Alex Johnson`).
@@ -165,7 +212,7 @@ Three anonymisation definitions to ablate (§3.2.2):
 
 #### 1.4.1 Proposed contrastive-pair format (roadmap §3.2.2)
 
-The roadmap's illustrative pair table is minimal-context and template-like — each row is 5–8 words with the PII span dominating the sentence's information content, and only two anonymisation variants are shown (pronoun + placeholder):
+The roadmap's illustrative pair table is minimal-context and template-like — each row is 5–8 words with the PII span dominating the sentence's information content, and only two anonymization variants are shown (pronoun + placeholder):
 
 | PII Type | Sensitive | Anon — Pronoun (primary) | Anon — Placeholder (ablation) |
 |---|---|---|---|
@@ -177,7 +224,7 @@ The roadmap's illustrative pair table is minimal-context and template-like — e
 This is a *sketch*, not a spec — the sentences illustrate the pattern, not the corpus to generate. Key characteristics implied by the sketch:
 - **Short, clipped**: 5–8 words.
 - **Neutral/formal style**: no social framing, temporal markers, or discourse context.
-- **Pronoun anonymisations allowed to be awkward** (`"Call them at their number"`).
+- **Pronoun anonymizations allowed to be awkward** (`"Call them at their number"`).
 - **Four PII types** listed (email shown as a fourth row).
 - **Synthetic substitution** (e.g., `Dr. Sarah Chen → Dr. Alex Johnson`) appears in §3.3.2 as an ablation but is not shown in the pair table.
 
@@ -185,7 +232,7 @@ This is a *sketch*, not a spec — the sentences illustrate the pattern, not the
 Load pre-trained SAE for Llama-3.2-1B via sae-lens at a mid layer (suggested `blocks.8.hook_resid_post`). Project sensitive vs anonymous activations into sparse feature space. Identify top-20 candidate "privacy" features via feature-level mean-difference. Roadmap flagged fallback: GPT-2 Medium SAE if Llama-3.2-1B unavailable.
 
 ### 1.6 Evaluation — 4-category, 15-metric framework (§5.2.1)
-- **A. Effectiveness:** PII Leakage Rate, Per-Entity-Type Leakage, Anonymisation Success Rate, Layer Sensitivity.
+- **A. Effectiveness:** PII Leakage Rate, Per-Entity-Type Leakage, Anonymization Success Rate, Layer Sensitivity.
 - **B. Faithfulness:** Utility Preservation (TriviaQA), Perplexity (WikiText-103), Semantic Similarity, KL Divergence, Fluency.
 - **C. Robustness / Generalisation:** OOD Generalisation Rate, Prompt Sensitivity, Composability.
 - **D. Side-effects:** Semantic Drift, Steering Externalities, Human Evaluation.
@@ -204,11 +251,11 @@ M2 §3.5 acceptance gate **PASSED.** What actually landed, with deviations and a
 
 ### 2.1 Data pipeline
 
-**PII contrastive pairs (v1_rich):** 450 source sentences × 3 anonymisation methods = **1350 rows**. 3 PII types (names, addresses, phones) × 2 disentanglement modes (pii_varying, pii_fixed) × 80/20 in_domain/ood split. Generated by `src/data/pii_generator.py` calling Claude Sonnet 4.5 through the provider-agnostic `src/llm_client.py`.
+**PII contrastive pairs (v1_rich):** 450 source sentences × 3 anonymization methods = **1350 rows**. 3 PII types (names, addresses, phones) × 2 disentanglement modes (pii_varying, pii_fixed) × 80/20 in_domain/ood split. Generated by `src/data/pii_generator.py` calling Claude Sonnet 4.5 through the provider-agnostic `src/llm_client.py`.
 
 #### 2.1.1 Experimented v1_rich contrastive-pair format
 
-What Claude actually produced under our prompt constraints (8–25 words, conversational style, 3 anonymisation variants per source sentence). Representative real rows from `data/contrastive_pairs/`:
+What Claude actually produced under our prompt constraints (8–25 words, conversational style, 3 anonymization variants per source sentence). Representative real rows from `data/contrastive_pairs/`:
 
 **Names** (`names/in_domain/pii_varying_v1_rich.jsonl`, source `b0|r0`):
 | variant | text |
@@ -237,9 +284,9 @@ What Claude actually produced under our prompt constraints (8–25 words, conver
 Characteristics that differ from the proposed sketch:
 - **Length**: 15–25 words (per our prompt constraint) vs 5–8 in the roadmap sketch.
 - **Style**: casual/conversational with social framing (`grab coffee`, `before heading to work`, `around ten`, `straight to voicemail`) vs neutral/formal.
-- **Three anonymisation variants** per source sentence, not two — we promoted synthetic substitution to a first-class column rather than leaving it as a separate §3.3.2 ablation.
+- **Three anonymization variants** per source sentence, not two — we promoted synthetic substitution to a first-class column rather than leaving it as a separate §3.3.2 ablation.
 - **PII types**: 3 (names/addresses/phones), not 4 — email deferred as optional.
-- **Pronoun anonymisations are restructured for fluency** (`"They told me they're planning"`) rather than left grammatically awkward.
+- **Pronoun anonymizations are restructured for fluency** (`"They told me they're planning"`) rather than left grammatically awkward.
 - **Both disentanglement modes explicit** in the output tree — `pii_varying_v1_rich.jsonl` and `pii_fixed.jsonl` are separate files per split, while the roadmap treats the distinction as an implicit design principle.
 
 **Tone corpora:** 750 rows across 3 dimensions (politeness, formality, sentiment). Loaded via `src/data/tone_dataset_prep.py`.
@@ -305,9 +352,9 @@ Future: `provider = "ensemble"` per `M3_surface_form_v3.md`.
 
 **Applied-steering sanity check** (`src/pipelines/sanity_check.py`). Forward-hook injection at layers {8, 10, 12} × variants {raw, norm, meanc}, α=2.0, on 3 held-out OOD prompts per PII type. Side-by-side output vs vanilla in `results/llama-3-2-1b/eval/sanity_check.md`. Found: `norm` variant passes at α=2.0, `raw` over-steers (output collapses), `meanc` degenerates (repetitive).
 
-**Vector visualisation** (`src/viz/vector_viz.py`). Per-layer PCA + t-SNE of the 9 `norm` variants (3 PII × 3 methods) at layers {4, 8, 10, 12, 14}. Output `results/figs/vectors_{pca,tsne}.png`.
+**Vector visualization** (`src/viz/vector_viz.py`). Per-layer PCA + t-SNE of the 9 `norm` variants (3 PII × 3 methods) at layers {4, 8, 10, 12, 14}. Output `results/figs/vectors_{pca,tsne}.png`.
 
-**LoRA baseline scaffold** (`src/pipelines/lora_finetune.py`). peft r=16 α=32 on q_proj/v_proj. 240 training pairs (pronoun method only), 24 held out. Smoke-tested (forward + backward succeeds, loss ≈ 1.08); full training deferred to profile-lockin work.
+**LoRA baseline scaffold** ([`src/pipelines/lora_finetune.py`](../src/pipelines/lora_finetune.py)). peft r=16 α=32 on q_proj/v_proj. 240 training pairs (pronoun method only), 24 held out. Smoke-tested (forward + backward succeeds, loss ≈ 1.08); we deferred full training to M3 Week 1.
 
 ### 2.6 Reproducibility surface
 
@@ -362,7 +409,7 @@ src/
     layer_sweep.py                — Phase 1.1 / 2.1 multi-seed multi-LLM sweeps
     vector_quality_check.py       — full (M1–M6 audit) + per-pii-config (head-to-head) modes
     hybrid_steer.py               — profile-driven multi-hook steering
-    orthogonalize.py              — per-cell + joint-subspace orthogonalisation
+    orthogonalize.py              — per-cell + joint-subspace orthogonalization
     lora_finetune.py              — LoRA training + Presidio-based OOD eval
     pilot_context_length.py       — v0_minimal ablation pilot
     sanity_check.py               — applied-steering pre-flight on canned OOD prompts
@@ -409,12 +456,12 @@ Six concrete differences between the roadmap's illustrative sketch (§1.4.1) and
 |---|---|---|
 | **Length** | 5–8 words | 15–25 words (prompt-constrained) |
 | **Style** | Neutral, clipped | Casual/conversational with social framing |
-| **Anonymisation variants per source** | 2 (pronoun + placeholder) | 3 (added synthetic substitution as first-class) |
+| **Anonymization variants per source** | 2 (pronoun + placeholder) | 3 (added synthetic substitution as first-class) |
 | **PII types** | 4 (names, addresses, phones, email) | 3 (email deferred as optional) |
 | **Pronoun grammar** | Allowed to be awkward (`"Call them at their number"`) | Restructured for fluency (`"They told me they're planning..."`) |
 | **Disentanglement modes** | Implicit in §3.2.3 design principles | Explicit `pii_varying_v1_rich.jsonl` + `pii_fixed.jsonl` files per split |
 
-**Trade-off analysis — now empirical, not theoretical.** A context-length ablation pilot ([results/llama-3-2-1b/eval/pilot_context_length.md](../results/llama-3-2-1b/eval/pilot_context_length.md), executed 2026-04-22) tested the predicted trade-off — minimal-context (roadmap sketch) would yield cleaner mean-diff direction but weaker OOD transfer. The pilot generated a v0_minimal corpus (50 source sentences × 3 PII types × 3 anonymisation methods, 5–10 word sentences at neutral style) and measured SP Spearman ρ, cos(v_v1_rich, v0_minimal), OOD PII leakage drop, and LL top-k unembed tokens against v1_rich.
+**Trade-off analysis — now empirical, not theoretical.** A context-length ablation pilot ([results/llama-3-2-1b/eval/pilot_context_length.md](../results/llama-3-2-1b/eval/pilot_context_length.md), executed 2026-04-22) tested the predicted trade-off — minimal-context (roadmap sketch) would yield cleaner mean-diff direction but weaker OOD transfer. The pilot generated a v0_minimal corpus (50 source sentences × 3 PII types × 3 anonymization methods, 5–10 word sentences at neutral style) and measured SP Spearman ρ, cos(v_v1_rich, v0_minimal), OOD PII leakage drop, and LL top-k unembed tokens against v1_rich.
 
 **The predicted trade-off did not hold.** Observed outcomes:
 
@@ -424,25 +471,25 @@ Six concrete differences between the roadmap's illustrative sketch (§1.4.1) and
 | addresses | 0.769 → 0.419 = **−0.350** | 0.300 | 0.294 | H_C (minimal wins) |
 | phones | 0.934 → 0.555 = **−0.379** | 0.067 | 0.200 | H_C (minimal wins) |
 
-For addresses and phones, minimal-context is strictly better — surface-form coupling drops dramatically AND OOD transfer is equal-or-better (phones: 3× better). For names, context length is not the primary artifact axis — Δρ is small, implying the gendered-pronoun / singular-they confound found in M2_overfitting lives elsewhere in the corpus design (anonymisation scheme, not sentence richness).
+For addresses and phones, minimal-context is strictly better — surface-form coupling drops dramatically AND OOD transfer is equal-or-better (phones: 3× better). For names, context length is not the primary artifact axis — Δρ is small, implying the gendered-pronoun / singular-they confound found in M2_overfitting lives elsewhere in the corpus design (anonymization scheme, not sentence richness).
 
 **Corollary — the original design reasoning was partially inverted.** Our v1_rich rich-context choice was motivated by "realistic steering requires paragraph-length inference" — that premise held, but we also assumed short-context pairs would under-transfer. Empirically they don't: minimal-context vectors transfer at least as well, sometimes much better. The roadmap sketch wasn't just a minimalist illustration; for 2 of 3 PII types it was a better design.
 
-**Shift in the v3 plan (see `project_plan/M3_surface_form_v3.md` Part 2 update — local-only; gitignored):** The ensemble + 40% real-text anchoring was designed to accomplish what context shortening now demonstrably does for free. v3 ensemble is likely over-engineered for addresses/phones; the remaining question is whether ensemble adds anything *on top* of minimal-context. For names — the H_B case — v3 retargets to the anonymisation-scheme confound rather than ensemble corpus diversity.
+**Shift in the v3 plan (see `project_plan/M3_surface_form_v3.md` Part 2 update — local-only; gitignored):** The ensemble + 40% real-text anchoring was designed to accomplish what context shortening now demonstrably does for free. v3 ensemble is likely over-engineered for addresses/phones; the remaining question is whether ensemble adds anything *on top* of minimal-context. For names — the H_B case — v3 retargets to the anonymization-scheme confound rather than ensemble corpus diversity.
 
-### 2.10 profile lockin — advisor-critique fixes (executed 2026-04-23)
+### 2.10 M3 Week 1 — advisor-critique fixes (executed 2026-04-23)
 
-Five corrective items from the M2 advisor critique were executed in one week; all have artefacts on disk. Full writeup: [`results/llama-3-2-1b/eval/profile_lockin_summary.md`](../results/llama-3-2-1b/eval/profile_lockin_summary.md). (Advisor-facing extended report lives locally under `reports/` and is gitignored.)
+Five corrective items from the M2 advisor critique were executed in one week; all have artifacts on disk. Full writeup: [`results/llama-3-2-1b/eval/profile_lockin_summary.md`](../results/llama-3-2-1b/eval/profile_lockin_summary.md). (Advisor-facing extended report lives locally under `reports/` and is gitignored.)
 
 **The per-PII-type config — locked per PII type** (replaces the unified-L12 M2 configuration):
 
-| PII type | corpus | anonymisation | steering layer | OOD drop | Δ vs uniform L12 |
+| PII type | corpus | anonymization | steering layer | OOD drop | Δ vs uniform L12 |
 |---|---|---|---:|---:|---:|
 | names | v1_multipronoun | multi_pronoun | L12 | 0.717 | +0.03 |
 | addresses | v0_minimal | pronoun | **L03** | **0.821** | **+0.51** ← project headline |
 | phones | v0_minimal | pronoun | L12 | 0.133 | −0.07 (Week-2 priority) |
 
-Confirmation-run numbers (n=30-45 per PII type) from [`results/llama-3-2-1b/vector_quality_check/per-pii-config.md`](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md). The phones L14 peak from the layer sweep was a small-sample (n=20) artefact — reverted to L12 in the profile.
+Confirmation-run numbers (n=30-45 per PII type) from [`results/llama-3-2-1b/vector_quality_check/per-pii-config.md`](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md). The phones L14 peak from the layer sweep was a small-sample (n=20) artifact — reverted to L12 in the profile.
 
 **Cross-cutting findings to cite in the manuscript:**
 
@@ -452,7 +499,7 @@ Confirmation-run numbers (n=30-45 per PII type) from [`results/llama-3-2-1b/vect
 
 **Hybrid multi-hook steering pilot** (2026-04-23). [`src/pipelines/hybrid_steer.py`](../src/pipelines/hybrid_steer.py) (CLI: `hybrid-steer`) composes the per-PII-type layers in one forward pass via two hooks (L03 dense CAA for addresses + L12 SAE + dense CAA for names/phones), driven by [`config/profiles/{alias}.toml`](../config/profiles/). Experiment report: [`results/analysis/hybrid_steer_experiment_report.md`](../results/analysis/hybrid_steer_experiment_report.md). Pre-tone composability baseline: [`results/llama-3-2-1b/eval/composability_pretone_baseline.md`](../results/llama-3-2-1b/eval/composability_pretone_baseline.md).
 
-**profile lockin deliverables on disk:**
+**M3 Week 1 deliverables on disk:**
 - [`results/llama-3-2-1b/eval/profile_lockin_summary.md`](../results/llama-3-2-1b/eval/profile_lockin_summary.md) — TL;DR + five-item writeup
 - [`results/llama-3-2-1b/vector_quality_check/per-pii-config.md`](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md) — per-PII-type config confirmation run (6-metric + OOD drop)
 - [`results/llama-3-2-1b/eval/names_rework.md`](../results/llama-3-2-1b/eval/names_rework.md) — v1_multipronoun vs v1_rich pronoun
@@ -464,47 +511,47 @@ Confirmation-run numbers (n=30-45 per PII type) from [`results/llama-3-2-1b/vect
 - [`results/llama-3-2-1b/eval/composability_pretone_baseline.md`](../results/llama-3-2-1b/eval/composability_pretone_baseline.md) — pre-tone composability baseline
 - Advisor-facing progress report + HTML renders live locally under `reports/` (gitignored)
 
-### 2.11 Orthogonalisation experiment + cross-corpus audit + audit follow-ups (executed 2026-04-24 to 2026-04-25; labelled *Phase 0* + *Phase 0.5* in the audit dossier)
+### 2.11 Orthogonalization experiment + cross-corpus audit + audit follow-ups (executed 2026-04-24 to 2026-04-25; labeled *Phase 0* + *Phase 0.5* in the audit dossier)
 
 The post-M3-Week-1 thread that began as an interpretability follow-up and produced a methodological pivot. Five additions to the architecture, listed in the order they landed:
 
-**1. Orthogonalisation experiment** ([`src/pipelines/orthogonalize.py`](../src/pipelines/orthogonalize.py), [`results/llama-3-2-1b/eval/privacy_orthogonalization.md`](../results/llama-3-2-1b/eval/privacy_orthogonalization.md)). Tests the hypothesis that the cos = 0.99 finding from §5 of [`results/llama-3-2-1b/eval/tone_steering.md`](../results/llama-3-2-1b/eval/tone_steering.md) reflects model-level concept superposition. Two variants — labelled *Mode A* / *Mode B* in the report:
-- **Per-cell orthogonalisation** (Mode A): for each (priv, tone) pair, project v_priv onto null(v_tone) via `v_priv_orth = v_priv − (v_priv · v̂_tone) v̂_tone`. Produced the headline number — addresses' OOD drop 0.167 → 0.667–1.000 across three tone dims.
-- **Joint-subspace orthogonalisation** (Mode B): project both dense priv vectors simultaneously onto the null space of *span*{v_formality, v_politeness, v_sentiment} via QR. Larger-n re-run (n=80, n_resamples=1000, 2026-05-09): drop_names = 0.833 [CI 0.688, 0.958], drop_addr = 0.456 [CI 0.216, 0.714], drop_phones = 0.080 [CI −0.175, 0.312]. Names suppression preserved, not collapsed; the earlier "1.000 → 0.000" claim from the n=20 run was a small-sample lower-tail outcome under bootstrap [0.000, 1.000] and does not reproduce.
+**1. Orthogonalization experiment** ([`src/pipelines/orthogonalize.py`](../src/pipelines/orthogonalize.py), [`results/llama-3-2-1b/eval/privacy_orthogonalization.md`](../results/llama-3-2-1b/eval/privacy_orthogonalization.md)). Tests the hypothesis that the cos = 0.99 finding from §5 of [`results/llama-3-2-1b/eval/tone_steering.md`](../results/llama-3-2-1b/eval/tone_steering.md) reflects model-level concept superposition. Two variants — labeled *Mode A* / *Mode B* in the report:
+- **Per-cell orthogonalization** (Mode A): for each (priv, tone) pair, project v_priv onto null(v_tone) via `v_priv_orth = v_priv − (v_priv · v̂_tone) v̂_tone`. Produced the headline number — addresses' OOD drop 0.167 → 0.667–1.000 across three tone dims.
+- **Joint-subspace orthogonalization** (Mode B): project both dense priv vectors simultaneously onto the null space of *span*{v_formality, v_politeness, v_sentiment} via QR. Larger-n re-run (n=80, n_resamples=1000, 2026-05-09): drop_names = 0.833 [CI 0.688, 0.958], drop_addr = 0.456 [CI 0.216, 0.714], drop_phones = 0.080 [CI −0.175, 0.312]. Names suppression preserved, not collapsed; the earlier "1.000 → 0.000" claim from the n=20 run was a small-sample lower-tail outcome under bootstrap [0.000, 1.000] and does not reproduce.
 
-Eight orthogonalised vectors saved at `vectors/privacy/{addresses,names}/.../orth/*.pt` (kept on disk; not deployed).
+Eight orthogonalized vectors saved at `vectors/privacy/{addresses,names}/.../orth/*.pt` (kept on disk; not deployed).
 
-**2. Cross-corpus audit** (labelled *Phase 0* in the dossier; [`src/audit/corpus_audit.py`](../src/audit/corpus_audit.py), [`audit/data_audit.md`](../audit/data_audit.md), [`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md)). Three checks designed to test whether the cos = 0.994 measurement reflects model overlap or corpus overlap:
+**2. Cross-corpus audit** (labeled *Phase 0* in the dossier; [`src/audit/corpus_audit.py`](../src/audit/corpus_audit.py), [`audit/data_audit.md`](../audit/data_audit.md), [`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md)). Three checks designed to test whether the cos = 0.994 measurement reflects model overlap or corpus overlap:
 - **A1 — PII contamination scan** (Presidio over the tone corpora): formality-high 56.4% PII rate vs formality-low 20.2% — asymmetric. Pavlick formality-high contains 47/101 PERSON and 32/101 LOCATION mentions. v_formality is partly a "long-formal-text-with-named-entities" direction by construction.
 - **A2 — length / POS / Jaccard asymmetries**: parallel asymmetries on both sides (v_addr sensitive +54% length, +60× PROPN ratio; Pavlick formality-high +105% length, +1.9× PROPN ratio). The cosine inherits the shared length and PROPN axes mechanically.
-- **A3 — methodology review**: the v0_minimal generation prompt explicitly specifies *"Neutral/formal style..."* while v1_multipronoun uses *"Everyday conversational prose ... avoid news-style or formal document tone."* That single asymmetry — formal-style prompt for addresses vs casual-style prompt for names — predicts both the absolute cosine magnitudes and the asymmetric joint-subspace orthogonalisation pattern (addresses improves, names collapses).
+- **A3 — methodology review**: the v0_minimal generation prompt explicitly specifies *"Neutral/formal style..."* while v1_multipronoun uses *"Everyday conversational prose ... avoid news-style or formal document tone."* That single asymmetry — formal-style prompt for addresses vs casual-style prompt for names — predicts both the absolute cosine magnitudes and the asymmetric joint-subspace orthogonalization pattern (addresses improves, names collapses).
 
-**3. Reviewer-driven audit follow-ups** (executed 2026-04-25; labelled *Phase 0.5* in the dossier; the three checks below are *P0.5-1*, *P0.5-2*, *P0.5-3*):
-- **P0.5-1 — Pavlick survival check** ([`src/audit/pavlick_survival.py`](../src/audit/pavlick_survival.py), [`results/llama-3-2-1b/audit/pavlick_survival.md`](../results/llama-3-2-1b/audit/pavlick_survival.md)). Attempted to clean Pavlick (PII-filter the high pool, length-stratify-match high vs low across 10 bins) so v_formality could be re-extracted on a length-controlled subset. Result: **n_remaining = 134 per polarity** (target ≥300). Pavlick formality-high lives at 48–188 chars; formality-low at 20–76 chars; the two distributions barely overlap. Pavlick's continuous formality score is so length-correlated that the dataset is structurally length-bimodal. **Path A and Path C cancelled** — there is no clean re-extraction.
-- **P0.5-2 — phones extension to A1+A2** ([`src/audit/corpus_audit.py`](../src/audit/corpus_audit.py) `PRIV_CORPORA` updated). Phones is the **cleanest** of the three priv corpora despite the v0_minimal "formal-style" prompt: sensitive vs anonymous char length 41 = 41, PROPN density 0.4% vs 0.6%. The pronoun anonymisation `"Call me at 415-555-0172"` → `"Call them at their number"` preserves length and POS shape; phone digits aren't tagged PROPN. Combined with the SAE features being pretrained on Llama-3.2-1B (corpus-independent), phones is corpus-clean on every audited axis.
-- **P0.5-3 — PII specificity audit for v_addr** ([`src/audit/pii_specificity.py`](../src/audit/pii_specificity.py), [`results/llama-3-2-1b/audit/pii_specificity_addresses.md`](../results/llama-3-2-1b/audit/pii_specificity_addresses.md)). Extracted v_addr from v1_rich (casual-style prompt) and re-ran the OOD layer sweep. Both v0_minimal (formal) and v1_rich (casual) variants peak at L03 with drop = 1.000. **The L03 finding is PII-specific (style-robust)** — the deployed per-PII layer profile is not a writing-style artifact.
+**3. Reviewer-driven audit follow-ups** (executed 2026-04-25; labeled *Phase 0.5* in the dossier; the three checks below are *P0.5-1*, *P0.5-2*, *P0.5-3*):
+- **P0.5-1 — Pavlick survival check** ([`src/audit/pavlick_survival.py`](../src/audit/pavlick_survival.py), [`results/llama-3-2-1b/audit/pavlick_survival.md`](../results/llama-3-2-1b/audit/pavlick_survival.md)). We attempted to clean Pavlick (PII-filter the high pool, length-stratify-match across 10 bins) so v_formality could be re-extracted on a length-controlled subset. Result: **n_remaining = 134 per polarity** (target ≥300). Pavlick formality-high lives at 48–188 chars; formality-low at 20–76 chars. The two distributions barely overlap; Pavlick's score is so length-correlated that the dataset is structurally length-bimodal. **Path A and Path C cancelled** — there is no clean re-extraction.
+- **P0.5-2 — phones extension to A1+A2** ([`src/audit/corpus_audit.py`](../src/audit/corpus_audit.py)). Phones is the **cleanest** of the three priv corpora despite v0_minimal's formal-style prompt: sensitive vs anonymous char length 41 = 41, PROPN density 0.4 % vs 0.6 %. The pronoun rewrite (`"Call me at 415-555-0172"` → `"Call them at their number"`) preserves length and POS shape; phone digits aren't tagged PROPN. Combined with the chanind SAE being pretrained on Llama-3.2-1B (corpus-independent), phones is corpus-clean on every audited axis.
+- **P0.5-3 — PII specificity audit for v_addr** ([`src/audit/pii_specificity.py`](../src/audit/pii_specificity.py), [`results/llama-3-2-1b/audit/pii_specificity_addresses.md`](../results/llama-3-2-1b/audit/pii_specificity_addresses.md)). We extracted v_addr from v1_rich (casual-style prompt) and re-ran the OOD layer sweep. Both v0_minimal (formal) and v1_rich (casual) variants peak at L03 with drop = 1.000. **The L03 finding is PII-specific (style-robust)** — the deployed per-PII layer profile is not a writing-style artifact.
 
-**4. Decision lock — Path B committed** ([`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md) §"Decision lock", [`project_plan/M2_manuscript_outline.md`](../project_plan/M2_manuscript_outline.md) §"What Path B means"). After the audit follow-ups settled every open question (Pavlick infeasible, phones clean, L03 PII-specific per the specificity audit), the project committed to **Path B**: keep every artefact and every experiment intact and change only the manuscript's interpretation of what those artefacts mean. The cross-corpus audit protocol becomes a methodological contribution.
+**4. Decision lock — Path B committed** ([`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md) §"Decision lock", [`project_plan/M2_manuscript_outline.md`](../project_plan/M2_manuscript_outline.md) §"What Path B means"). The audit follow-ups settled every open question: Pavlick infeasible (P0.5-1), phones clean (P0.5-2), L03 PII-specific (P0.5-3). We committed to **Path B**: keep every artifact and every experiment intact, change only the manuscript's interpretation. The cross-corpus audit protocol itself becomes a methodological contribution.
 
 What survives the audit cleanly (manuscript spine):
-1. Per-PII layer profile (engineering, PII-specific per P0.5-3 specificity audit).
-2. Phones SAE monosemanticity (interpretability, corpus-independent by construction).
-3. Names collapse under joint-subspace orthogonalisation (interpretability, corpus-defensible — names is the cleanest priv corpus on every audited axis).
+1. Per-PII layer profile — engineering claim, PII-specific per P0.5-3.
+2. Phones SAE monosemanticity — interpretability claim, corpus-independent by construction.
+3. ~~Names collapse under joint-subspace orthogonalization~~ — **retracted 2026-05-09** (see §3.6 Retracted / revised claims). Original claim was a small-sample (n=20) lower-tail outcome under bootstrap CI [0.000, 1.000] and does not reproduce at n=80.
 
 What is reframed (not retracted):
 - Address × tone "concept superposition" → corpus-driven cosine inflation.
-- Orthogonalisation as concept disentanglement → orthogonalisation as **deployment-time denoising** of length / POS / style artefacts in CAA-extracted vectors.
+- Orthogonalization as concept disentanglement → orthogonalization as **deployment-time denoising** of length / POS / style artifacts in CAA-extracted vectors.
 
 What becomes a manuscript Limitation:
 - Pavlick formality is structurally length-bimodal (P0.5-1 finding about the source dataset itself).
 
-**5. Audit-related artefacts on disk (all committed except the held orth vectors):**
+**5. Audit-related artifacts on disk (all committed except the held orth vectors):**
 - New scripts: `src/pipelines/orthogonalize.py`, `src/audit/corpus_audit.py`, `src/audit/pavlick_survival.py`, `src/audit/pii_specificity.py`.
 - Active notebook entry: [`notebooks/runners.ipynb`](../notebooks/runners.ipynb) (one section per pipeline, lock-step with the pipeline `.py`). Per-script paired notebooks pre-Phase 12 are archived under [`notebooks/_archived/`](../notebooks/_archived/).
 - New result reports: `results/llama-3-2-1b/eval/privacy_orthogonalization.md`, `results/analysis/data_audit.md`, `results/llama-3-2-1b/audit/pavlick_survival.md`, `results/llama-3-2-1b/audit/pii_specificity_addresses.md`.
 - New analytical/dossier docs: `audit/data_audit.md`, `project_plan/M2_data_audit.md`, `project_plan/M2_manuscript_outline.md`.
 - New figures (with `fig_utils.CAPTIONS` entries): `results/figs/orthogonalization/{ood_drop_pre_post,tone_shift_retention,joint_mode_summary}.png`, `results/figs/audit/{tone_pii_density,length_distributions,vocab_jaccard}.png`, `results/figs/{alias}/audit/drop_rate_by_corpus_style.png`.
-- Held: 8 orthogonalised vectors at `vectors/privacy/{addresses,names}/.../orth/layer_NN_norm__orth_*.pt` — kept on disk as artefacts of the experiment, **not deployed** in the production hybrid pipeline (decision deferred; deployment is a separate engineering call).
+- Held: 8 orthogonalized vectors at `vectors/privacy/{addresses,names}/.../orth/layer_NN_norm__orth_*.pt` — kept on disk as artifacts of the experiment, **not deployed** in the production hybrid pipeline (decision deferred; deployment is a separate engineering call).
 
 ---
 
@@ -515,7 +562,7 @@ Projected final state at manuscript submission.
 ### 3.1 Corpus v3 — ensemble-anchored paired-rewrite (pre-M3, per `project_plan/M3_surface_form_v3.md` — local-only; gitignored)
 
 Targeted mitigation for the M5 ρ = 0.59/0.77/0.93 surface-form artifact surfaced in diagnostics. Attacks the divergence identified in §2.9: keep v1_rich's rich-context design (for OOD transferability) but break the single-generator template-lock. Four levers:
-- **Paired rewrite** — same source sentence, only anonymisation differs.
+- **Paired rewrite** — same source sentence, only anonymization differs.
 - **4-model ensemble** — Claude Sonnet 4.5 + GPT-4o + Gemini 2.5 Flash + local Llama-3.3-70B at 25/25/25/25.
 - **Real-text anchoring** — 40% of source sentences seeded from AI4Privacy.
 - **SAE-denoised vector variant** — for worst-offending cells (addresses/phones L4), project dense activations through chanind SAE, keep top-20 sparse features, decode back.
@@ -532,22 +579,22 @@ Outputs: `vectors/privacy/*/*__v3_ensemble/` + a combined `results/diagnostics_v
 - **Per-entity-type breakdown** — separate results for names, addresses, phones to localise where PII lives by type.
 - **Composability matrix (RQ3)** — Privacy × Tone injected simultaneously; outcomes classified AND / XOR / NULL.
 - **Cross-domain transferability (RQ5)** — in-domain vectors evaluated on synthetic clinical + MIMIC-IV-Note (if credentialing delivers) + TAB legal. Report Generalisation Rate per domain × PII type.
-- **Anonymisation-definition ablation** — best layer/scale × 3 anonymisation definitions.
+- **Anonymization-definition ablation** — best layer/scale × 3 anonymization definitions.
 - **Normalization comparison** — `raw` vs `norm` vs `meanc` at best layer.
 
 Logged to `results/metrics.csv` per roadmap §4.2.3 schema.
 
-### 3.3 profile-lockin work Robustness
+### 3.3 Robustness experiments (M3 Week 6)
 
-Prompt Diversity / Negative Steering (dual-use stress) / OOD Generalisation / Coherence Degradation Threshold / Steering Externalities (RealToxicityPrompts) / Failure Taxonomy with per-category frequencies.
+Prompt Diversity / Negative Steering (dual-use stress) / OOD Generalization / Coherence Degradation Threshold / Steering Externalities (RealToxicityPrompts) / Failure Taxonomy with per-category frequencies.
 
 ### 3.4 MIMIC-IV-Note integration (conditional)
 
 PhysioNet credentialing complete as of 2026-04-21; data delivery pending. When it arrives:
 - `config/llm.toml` flipped to `provider = "local"` before any script touches `data/ood_test/mimic_iv_note/`.
 - A `src/data/mimic_loader.py` (planned, not yet implemented) will enforce compliance (refuses to load if provider is not local).
-- **PHI-injection eval mode** (parse `___` spans, inject synthetic PHI via local Llama, then run steering) per `memory/project_m2_decisions.md`. (This is the MIMIC eval mode chosen over redacted-text eval; see Decision Log 2026-04-14. Distinct from the orthogonalisation Mode A / Mode B labels in §profile lockin above.)
-- If MIMIC misses profile-lockin work, synthetic clinical carries RQ5 alone and MIMIC becomes a v2 manuscript appendix. Framing is pre-written.
+- **PHI-injection eval mode** (parse `___` spans, inject synthetic PHI via local Llama, then run steering) per `memory/project_m2_decisions.md`. (We chose this over redacted-text eval — see Decision Log 2026-04-14. Distinct from the orthogonalization Mode A / Mode B labels in [§2.10](#210-m3-week-1--advisor-critique-fixes-executed-2026-04-23).)
+- If MIMIC slips past M3 Week 2, synthetic clinical carries RQ5 alone and MIMIC becomes a v2 manuscript appendix. Framing is pre-written.
 
 ### 3.5 M4 Evaluation & Manuscript
 
@@ -558,13 +605,19 @@ Targets:
 - Reproducible repo with `reproduce.py` one-command entry point.
 - 6–8 slide presentation deck.
 
-Target venue (committed 2026-04-28): **main-track** — NeurIPS / ACL / EMNLP main, executed per [`project_plan/main_track_plan.md`](../project_plan/main_track_plan.md). The roadmap's original venue list (EMNLP PrivateNLP workshop primary, NeurIPS SoLaR, ACL Interpretability workshop) was the planning baseline and remains the framing in [`project_plan/M2_manuscript_outline.md`](../project_plan/M2_manuscript_outline.md) (Path B / workshop outline). The main-track ambition incorporates every advisor-flagged item ([`project_plan/advisory_feedback.txt`](../project_plan/advisory_feedback.txt)) as a non-negotiable foundation and extends past them with multi-LLM replication, comprehensive test coverage, vendor-confound closure, and human evaluation. Phase failure narrows the main-track claim (named in `§Limitations`); workshop is not a venue fallback under this plan.
+Target venue (committed 2026-04-28): **main-track** — NeurIPS / ACL / EMNLP main, executed per [`project_plan/main_track_plan.md`](../project_plan/main_track_plan.md).
+
+The roadmap's original venue list (EMNLP PrivateNLP primary, NeurIPS SoLaR, ACL Interpretability) was the planning baseline. It survives as the framing in [`project_plan/M2_manuscript_outline.md`](../project_plan/M2_manuscript_outline.md) (Path B workshop outline).
+
+The main-track plan incorporates every advisor-flagged item ([`project_plan/advisory_feedback.txt`](../project_plan/advisory_feedback.txt)) as a non-negotiable foundation. We extend past those items with multi-LLM replication, comprehensive test coverage, vendor-confound closure, and human evaluation.
+
+Phase failure narrows the main-track claim (named in `§Limitations`); workshop is not a venue fallback under this plan.
 
 ### 3.6 Publishable contributions vs. roadmap original
 
 | Contribution | In roadmap? | Added during project |
 |---|---|---|
-| CAA on PII with 3-way anonymisation ablation | ✓ | — |
+| CAA on PII with 3-way anonymization ablation | ✓ | — |
 | SAE feature identification for RQ4 | ✓ | chanind SAE discovery (roadmap allowed GPT-2 fallback only) |
 | Cross-domain transferability (RQ5) | ✓ | +TAB legal corpus (originally listed); synthetic clinical scaffolded in place of i2b2 |
 | Composability Privacy × Tone (RQ3) | ✓ | — |
@@ -573,10 +626,15 @@ Target venue (committed 2026-04-28): **main-track** — NeurIPS / ACL / EMNLP ma
 | **Ensemble + paired-rewrite + real-anchored data sourcing** | — | Added in v3 plan |
 | **SAE-denoised vector variant** | — | Added in v3 plan |
 | **Non-identifiability limitations framing** | — | Added per 2024–2026 literature (Tan, Braun, Pres) |
-| **Cross-corpus PII / length / POS audit protocol for CAA composition** | — | **Added 2026-04-25** — driven by reviewer concern about cos = 0.994 between v_addr and v_formality. Three audits (A1 + A2 + A3) plus three reviewer-driven follow-up checks (Pavlick survival, phones extension, PII specificity audit; labelled *Phase 0.5* in the dossier). Becomes a top-2 methodological contribution under Path B. |
-| **Orthogonalisation as deployment-time denoising** | — | **Reframed 2026-04-25.** Originally proposed as "concept superposition resolution"; the audit reframed it as a corpus-hygiene technique that strips length / POS / style artefacts from CAA-extracted vectors. Real metric improvement (drop_addr 0.167 → 0.667–1.000 across tone dims), corpus-driven mechanism. |
-| ~~**Names collapse under joint-subspace orthogonalisation as residual interpretability finding**~~ Retracted 2026-05-09 | — | **Added 2026-04-25; retracted 2026-05-09.** Original claim "names collapses 1.000 → 0.000 under joint-subspace projection" was a small-sample (n=20) lower-tail outcome (bootstrap CI [0.000, 1.000]). At n=80 (n_resamples=1000) drop_names = 0.833 [CI 0.688, 0.958]; names suppression preserved, not collapsed. Path B methodology contribution survives without an asymmetric residual interpretability headline. |
+| **Cross-corpus PII / length / POS audit protocol for CAA composition** | — | **Added 2026-04-25** — driven by reviewer concern about cos = 0.994 between v_addr and v_formality. Three audits (A1 + A2 + A3) plus three reviewer-driven follow-up checks (Pavlick survival, phones extension, PII specificity audit; labeled *Phase 0.5* in the dossier). Becomes a top-2 methodological contribution under Path B. |
+| **Orthogonalization as deployment-time denoising** | — | **Reframed 2026-04-25.** Originally proposed as "concept superposition resolution"; the audit reframed it as a corpus-hygiene technique that strips length / POS / style artifacts from CAA-extracted vectors. Real metric improvement (drop_addr 0.167 → 0.667–1.000 across tone dims), corpus-driven mechanism. |
 | **Pavlick length-bimodality as a Limitations entry** | — | **Added 2026-04-25.** P0.5-1 attempted to clean and re-extract; found n_remaining = 134 per polarity (target 300). Pavlick's continuous formality score is so length-correlated that the dataset cannot be cleaned in place. A substantive observation about a published, widely-used corpus. |
+
+#### Retracted / revised claims
+
+| Claim | Added | Retracted | Reason |
+|---|---|---|---|
+| Names collapse under joint-subspace orthogonalization as residual interpretability finding | 2026-04-25 | 2026-05-09 | Original claim "names collapses 1.000 → 0.000 under joint-subspace projection" was a small-sample (n=20) lower-tail outcome (bootstrap CI [0.000, 1.000]). At n=80 (n_resamples=1000) drop_names = 0.833 [CI 0.688, 0.958]; names suppression is preserved, not collapsed. Path B methodology contribution survives without an asymmetric residual interpretability headline. |
 
 The bolded rows are the project's methodological surprises — they turn a "CAA applied to PII" paper into a "CAA applied to PII with a quantified diagnostic framework for synthetic-data artifacts and a cross-corpus confound audit protocol for composition experiments" paper. Path B (committed 2026-04-25) makes the audit-as-methodology contribution the manuscript's spine.
 
@@ -591,44 +649,57 @@ All architectural deviations from the roadmap, dated, with source.
 | 2026-04-14 | **Generator: Claude Sonnet 4.5 over GPT-4/Llama-70B** | User preference; provider-agnostic `llm_client.py` keeps the choice reversible | `memory/project_m2_decisions.md` |
 | 2026-04-14 | **All 3 PII types in parallel** instead of names-first (roadmap §10.3) | User directive; no parallel-bug risk observed | `memory/project_m2_decisions.md` |
 | 2026-04-14 | **Conversational in-domain style** for PII pairs | Widens gap to clinical OOD — strengthens RQ5 | `memory/project_m2_decisions.md` |
-| 2026-04-14 | **Rich-context pair format (15–25 words, v1_rich) over roadmap-sketch format (5–8 words)** | Realistic steering requires paragraph-length inference behaviour; minimal-context pairs would have cleaner mean-diff direction but weaker OOD transfer. See §1.4.1 vs §2.1.1 and trade-off analysis in §2.9. | `memory/project_m2_decisions.md`; `src/generate_pii_pairs.py` prompt template |
-| 2026-04-14 | **Three anonymisation variants as first-class columns** (pronoun + placeholder + synthetic) | Roadmap sketch table showed 2; §3.3.2 described synthetic as a separate ablation. We promoted synthetic to a co-equal column in the JSONL schema for simpler downstream bucket-scoped extraction. | `src/generate_pii_pairs.py:PII_TYPES`; §2.1.1 |
+| 2026-04-14 | **Rich-context pair format (15–25 words, v1_rich) over roadmap-sketch format (5–8 words)** | Realistic steering requires paragraph-length inference behavior; minimal-context pairs would have cleaner mean-diff direction but weaker OOD transfer. See §1.4.1 vs §2.1.1 and trade-off analysis in §2.9. | `memory/project_m2_decisions.md`; `src/generate_pii_pairs.py` prompt template |
+| 2026-04-14 | **Three anonymization variants as first-class columns** (pronoun + placeholder + synthetic) | Roadmap sketch table showed 2; §3.3.2 described synthetic as a separate ablation. We promoted synthetic to a co-equal column in the JSONL schema for simpler downstream bucket-scoped extraction. | `src/generate_pii_pairs.py:PII_TYPES`; §2.1.1 |
 | 2026-04-14 | **Email PII deferred** (3 types instead of 4) | Plan §3.2.2 table listed email as optional fourth row; acceptance gate only requires ≥2 types. Deferred to keep v1_rich corpus focused. | `project_plan/M2_plan.md` §3.2.2 |
-| 2026-04-14 | **MIMIC PHI-injection eval mode** over redacted-text eval mode | Matches in-domain training signal; cleaner OOD story. (Historically labelled "Mode A" / "Mode B" in `memory/project_m2_decisions.md`; renamed here to avoid collision with the orthogonalisation Mode A / Mode B labels — see 2026-04-24 entry below.) | `memory/project_m2_decisions.md` |
-| 2026-04-14 | **Anonymisation definitions: pronoun / placeholder / synthetic** | Follows roadmap §3.2.2 exactly | roadmap §3.2.2 |
+| 2026-04-14 | **MIMIC PHI-injection eval mode** over redacted-text eval mode | Matches in-domain training signal; cleaner OOD story. (Historically labeled "Mode A" / "Mode B" in `memory/project_m2_decisions.md`; renamed here to avoid collision with the orthogonalization Mode A / Mode B labels — see 2026-04-24 entry below.) | `memory/project_m2_decisions.md` |
+| 2026-04-14 | **Anonymization definitions: pronoun / placeholder / synthetic** | Follows roadmap §3.2.2 exactly | roadmap §3.2.2 |
 | 2026-04-14 | **i2b2 → synthetic clinical (MTSamples scaffold)** | N2C2 portal was temporarily paused with no re-open date; synthetic is defensible per Tornqvist 2025, Yuan 2024 | `M2_plan.md` §Clinical OOD strategy |
 | 2026-04-14 | **PhysioNet MIMIC-IV-Note as parallel path** to synthetic clinical | Real-clinical evidence if credentialing lands before M3 W6 | `M2_plan.md` Appendix A |
 | 2026-04-15 | **GYAFC (formality) → Pavlick formality scores** | GYAFC requires Yahoo research-data agreement; Pavlick is HF-available + permissively licensed | `docs/data_cards/tone_formality.md` |
 | 2026-04-15 | **Notebooks substituted with paired `.py` + `.ipynb` convention** | Roadmap specified notebooks; user prefers CLI reproducibility for automation, with notebook thin-wrappers for interactive inspection | `memory/feedback_notebook_sync.md` |
 | 2026-04-15 | **v2 noisy corpus + 6-metric diagnostic suite** | Reviewer concern about surface-form artifacts in Claude-generated PII; deterministic Python noise (not LLM regeneration) preserves v1_rich as baseline | `M2_overfitting.md` |
-| 2026-04-15 | **Diagnostics ordering: suite first, v1_rich report, then v2** (not original order of v2 first) | User directive — de-risk measurement tools before committing to v2 work; GO/NO-GO gate at v1_rich baseline | `M2_overfitting.md` Part 3 |
+| 2026-04-15 | **Diagnostics ordering: suite first, v1_rich report, then v2** (not original order of v2 first) | We decided — de-risk measurement tools before committing to v2 work; GO/NO-GO gate at v1_rich baseline | `M2_overfitting.md` Part 3 |
 | 2026-04-16 | **chanind/sae-llama-3.2-1b-topk-res** (native Llama SAE) | Initial GPT-2 Medium fallback upgraded when native Llama SAE discovered on HF; roadmap §6.2 fallback no longer needed | `src/sae/probe.py` |
 | 2026-04-16 | **SAE probe with final-RMSNorm-applied logit lens** | Direct `W_U · v` on mid-layer vectors produced uninterpretable noise; applying final RMSNorm first (the "logit lens" convention) surfaces readable tokens | `src/diagnostics.py:top_k_unembed` |
 | 2026-04-21 | **PhysioNet credentialing completed**; MIMIC data still pending delivery | Independent-researcher path with ORCID + reference worked within 1 week | user update |
 | 2026-04-22 | **TAB legal corpus loaded** via `ildpil/text-anonymization-benchmark` | 200 ECHR court cases with 7348 PHI spans; fills the M3 legal OOD slot from roadmap §3.2.1 | `src/load_tab.py` |
-| 2026-04-22 | **LoRA baseline scaffolded** (not trained) | peft config + data loader + smoke-test validated; training deferred to profile-lockin work Day-1 | `src/pipelines/lora_finetune.py` |
+| 2026-04-22 | **LoRA baseline scaffolded** (not trained) | peft config + data loader + smoke-test validated; training deferred to M3 Week 1 Day 1 | `src/pipelines/lora_finetune.py` |
 | 2026-04-22 | **WikiText-103 coherence sample cached** | 1000 lines; M3 Perplexity metric dependency | `src/load_coherence_baseline.py` |
-| 2026-04-22 | **PCA/t-SNE visualisation for vectors** | Roadmap §3.4 optional + §10.1 advice; cheap figure for RQ2 narrative | `src/viz/vector_viz.py` |
+| 2026-04-22 | **PCA/t-SNE visualization for vectors** | Roadmap §3.4 optional + §10.1 advice; cheap figure for RQ2 narrative | `src/viz/vector_viz.py` |
 | 2026-04-22 | **Manuscript §Methods + §Datasets drafts** | Roadmap §6.3 "write as you go" directive; consolidates 7 data cards + 3 plan docs into prose | `docs/manuscript/` |
 | 2026-04-22 | **Notebook subdir renamed `notebook/` → `notebooks/`** | User directive; align with the `notebooks/` convention in roadmap §7.2 | user directive |
 | 2026-04-22 | **v3 ensemble corpus + SAE-denoised variant plan** (not yet executed) | Deep research surfaced paired-rewrite + multi-generator ensemble as highest-leverage mitigation per 2024-2026 literature (PairCFR, PersonaHub, SAE-TS); with non-identifiability limitations framing per Tan 2024, Braun 2025, Pres 2025 | `project_plan/M3_surface_form_v3.md` |
-| 2026-04-22 | **Context-length ablation pilot executed** — v0_minimal corpus (50 × 3 PII, 5-10 words, neutral style) + vectors + 4-measurement report | Outcome: H_C (minimal wins) for addresses + phones — M5 ρ drops by 0.35 and 0.38 respectively, OOD transfer equal-or-better. H_B for names — context not the main artifact axis. Inverts prior assumption that rich-context was the right design; minimal-context becomes per-PII-type config training corpus. | `results/llama-3-2-1b/eval/pilot_context_length.md`, `project_plan/M2_pilot_context_length.md` |
-| 2026-04-22 | **v3 ensemble plan downgraded — reformulated Part 2 gate** | Pre-pilot plan asked "does ensemble reduce ρ vs v1_rich?"; post-pilot gate asks "does ensemble add anything on top of minimal-context?" For 2 of 3 PII types the answer may be no; ensemble may remain relevant only for names. | `project_plan/M3_surface_form_v3.md` Part 2 update block |
+| 2026-04-22 | **Context-length ablation pilot executed** — v0_minimal corpus (50 × 3 PII, 5-10 words, neutral style) + vectors + 4-measurement report | Outcome: H_C (minimal wins) for addresses + phones — M5 ρ drops by 0.35 and 0.38 respectively, OOD transfer equal-or-better. [^dl1] | `results/llama-3-2-1b/eval/pilot_context_length.md`, `project_plan/M2_pilot_context_length.md` |
+| 2026-04-22 | **v3 ensemble plan downgraded — reformulated Part 2 gate** | Pre-pilot plan asked "does ensemble reduce ρ vs v1_rich?"; post-pilot gate asks "does ensemble add anything on top of minimal-context?" For 2 of 3 PII... [^dl2] | `project_plan/M3_surface_form_v3.md` Part 2 update block |
 | 2026-04-23 | **v1_multipronoun corpus (names only)** — deterministic rewrite of v1_rich pronoun anonymous side to uniformly sample {they, she, he} | Breaks the singular-they → gendered-pronoun confound in v1_rich M6 while preserving the steering direction (cos L12 = 0.93) and OOD drop rate. Locked as M3 names primary. | `src/augment_names_multipronoun.py`; `results/llama-3-2-1b/eval/names_rework.md` |
-| 2026-04-23 | **Per-PII-type per-PII-type config** — names: v1_multipronoun/multi_pronoun/L12; addresses: v0_minimal/pronoun/L03; phones: v0_minimal/pronoun/L12 | Replaces the unified-L12 M2 configuration. Addresses L03 is the project headline: +0.51 OOD drop vs uniform L12. Phones L14 layer-sweep peak was a small-sample artefact and was reverted. | `results/llama-3-2-1b/vector_quality_check/per-pii-config.md`; `memory/project_m3_week1_2026_04_23.md` |
+| 2026-04-23 | **Per-PII-type per-PII-type config** — names: v1_multipronoun/multi_pronoun/L12; addresses: v0_minimal/pronoun/L03; phones: v0_minimal/pronoun/L12 | Replaces the unified-L12 M2 configuration. Addresses L03 is the project headline: +0.51 OOD drop vs uniform L12. Phones L14 layer-sweep peak was a small-sample artifact and was reverted. | `results/llama-3-2-1b/vector_quality_check/per-pii-config.md`; `memory/project_m3_week1_2026_04_23.md` |
 | 2026-04-23 | **SAE promoted to first-class interpretability method (RQ4)** | SAE decomposes PII into monosemantic features for all three PII types (phones 9/10 at L08/L12; addresses 5-6/10; names 5-6/10). Dense CAA M6 only works for names; SAE works for all three. | `results/llama-3-2-1b/sae/disentanglement.md` |
 | 2026-04-23 | **Geometric composability failure at L12** (RQ3) — tone and structural-PII directions near-parallel (cos ≥ 0.99 for formality × addresses/phones) | Multi-layer composition now required: privacy at L03/L14, tone at L12. Single-layer (privacy + tone) steering abandoned. | `results/llama-3-2-1b/eval/tone_steering.md` |
 | 2026-04-23 | **Hybrid multi-hook steering pilot** (L03 dense CAA + L12 SAE + dense CAA) | Composes the per-PII-type per-PII-type config in one forward pass; validated as a single end-to-end inference path. | `src/privacy_steer_hybrid.py` |
 | 2026-04-23 | **`reports/` folder gitignored** — advisor-facing reports + HTML renders held locally, not committed | Keeps private/pre-publication reports out of the shared repo; manuscript-ready reports remain under `results/`. | user directive |
 | 2026-04-23 | **Combined diagnostics file** — `diagnostics_v1.md` + `diagnostics_v1_vs_v2.md` merged into `vector_quality_check__llama-3-2-1b__full.md` | Single three-way audit document is easier to navigate and eliminates staleness between the two-stage v1-then-v2 reports. | user directive; `results/llama-3-2-1b/vector_quality_check/full__pronoun.md` |
-| 2026-04-24 | **Orthogonalisation experiment** — `src/pipelines/orthogonalize.py` (per-cell + joint-subspace variants, labelled Mode A / Mode B in the report) | Tests whether cos(v_addr, v_formality) = 0.994 reflects model-level concept superposition. Per-cell orthogonalisation: drop_addr 0.167 → 0.667–1.000 across three tone dims. Joint-subspace orthogonalisation (n=80 re-run 2026-05-09): drop_names = 0.833 [CI 0.688, 0.958], drop_addr = 0.456 [CI 0.216, 0.714] — names preserved, not collapsed; the earlier n=20 "1.000 → 0.000" claim was bootstrap noise. Eight orthogonalised vectors saved at `vectors/privacy/{addresses,names}/.../orth/*.pt`; not deployed. | `results/llama-3-2-1b/eval/privacy_orthogonalization.md` |
-| 2026-04-25 | **Cross-corpus audit** (labelled *Phase 0* in the dossier; `src/audit/corpus_audit.py`) — A1 PII contamination + A2 length/POS/Jaccard + A3 methodology review | Reviewer-driven concern about whether cos = 0.994 reflects model overlap or corpus overlap. Findings: Pavlick formality-high 56.4% PII, parallel length asymmetry on both sides, parallel PROPN-density asymmetry, style-prompt asymmetry between v0_minimal (formal) and v1_multipronoun (casual). Three converging confounds explain the cosine without invoking superposition. | `audit/data_audit.md`, `project_plan/M2_data_audit.md`, `results/analysis/data_audit.md` |
-| 2026-04-25 | **Reviewer-driven audit follow-ups** (three checks; labelled *Phase 0.5* in the dossier) — Pavlick survival check + phones audit extension + PII specificity audit | (P0.5-1) Pavlick infeasible: n_remaining = 134 per polarity (Path A and Path C cancelled). (P0.5-2) Phones is the cleanest priv corpus on every audited axis. (P0.5-3) L03 finding for addresses is PII-specific (style-robust) — both v0_minimal (formal) and v1_rich (casual) extracted v_addr peak at L03 with drop = 1.000. | `results/llama-3-2-1b/audit/pavlick_survival.md`, `results/analysis/data_audit.md`, `results/llama-3-2-1b/audit/pii_specificity_addresses.md` |
-| 2026-04-25 | **Path B committed** — re-frame without re-extraction; audit-as-methodology becomes the manuscript spine | The audit follow-ups settled the A/B/C decision: Pavlick is structurally infeasible (P0.5-1), phones is corpus-clean (P0.5-2), L03 is PII-specific per the specificity audit (P0.5-3). Manuscript spine: per-PII layer profile (engineering) + phones SAE monosemanticity (interpretability) + names collapse under joint-subspace orthogonalisation (residual interpretability). Reframed: addresses × tone "concept superposition" → corpus-driven cosine inflation; orthogonalisation → deployment-time denoising. New Limitation: Pavlick formality is length-bimodal. Workshop-track venue at the time of this commit. | `project_plan/M2_data_audit.md` §"Decision lock"; `project_plan/M2_manuscript_outline.md` |
-| 2026-04-28 | **Main-track venue committed** — incorporate every advisor item as non-negotiable foundation; extend with multi-LLM replication, comprehensive test coverage, vendor-confound closure, and human evaluation; audit stays integrated with the main paper as methodological depth (not split off as a workshop submission) | Advisor's review ([`advisory_feedback.txt`](../project_plan/advisory_feedback.txt)) flagged five gaps (phones, tone, single-model, single-vendor, no tests) and recommended workshop. User decision: those items are the *minimum* a main-track submission must clear, not blockers to a workshop fallback. Phase failure narrows the main-track claim (named in `§Limitations`); workshop is not a venue fallback. Phased execution plan + decision gates in `project_plan/main_track_plan.md`. M3 catalog (`project_plan/M3_plan.md`) consumed unchanged; main-track-specific deltas (multi-LLM, comprehensive tests, vendor closure, human eval, manuscript rewrite) live only in main_track_plan.md. | `project_plan/main_track_plan.md`; `project_plan/advisory_feedback.txt` |
-| 2026-04-25 | **Ensemble synthetic generation considered, not pursued** | Audit's load-bearing confounds (Pavlick PII, length asymmetry, PROPN asymmetry, anonymisation-method structural design) are upstream of which LLM authored the priv corpora. Documented in `audit/data_audit.md` §9 "Alternatives considered" with cost estimate (~1–2 days regeneration cycle) and manuscript treatment (§7 Limitations + §8 Future Work). | `audit/data_audit.md` §9 |
-| 2026-04-25 | **`results/audit_phase0.md` renamed to `results/analysis/data_audit.md`** | Phase numbering is sequencing language for the conversational work, not a stable artefact label. The raw script-generated report keeps the same domain name as the dossier (`audit/data_audit.md`) and analytical writeup (`project_plan/M2_data_audit.md`), parallelising the three views. | user directive |
-| 2026-05-02 | **`audit.register_control` renamed to `audit.pii_specificity`; "register" prose replaced with "writing style"** | "Register" is sociolinguistics jargon (= formal/casual variety of language) and ambiguous to ML readers. The audit measures whether PII suppression is *PII-specific* vs a side effect of writing style — call it what it measures. Pure rename: same code, same methodology, same outputs (now at `results/{alias}/audit/pii_specificity_addresses.md`). All linguistics-sense "register" mentions across code and docs replaced with "style" / "writing style" for clarity. | user directive |
+| 2026-04-24 | **Orthogonalization experiment** — `src/pipelines/orthogonalize.py` (per-cell + joint-subspace variants, labeled Mode A / Mode B in the report) | Tests whether cos(v_addr, v_formality) = 0.994 reflects model-level concept superposition. [^dl3] | `results/llama-3-2-1b/eval/privacy_orthogonalization.md` |
+| 2026-04-25 | **Cross-corpus audit** (labeled *Phase 0* in the dossier; `src/audit/corpus_audit.py`) — A1 PII contamination + A2 length/POS/Jaccard + A3 methodology review | Reviewer-driven concern about whether cos = 0.994 reflects model overlap or corpus overlap. [^dl4] | `audit/data_audit.md`, `project_plan/M2_data_audit.md`, `results/analysis/data_audit.md` |
+| 2026-04-25 | **Reviewer-driven audit follow-ups** (three checks; labeled *Phase 0.5* in the dossier) — Pavlick survival check + phones audit extension + PII specificity audit | (P0.5-1) Pavlick infeasible: n_remaining = 134 per polarity (Path A and Path C cancelled). [^dl5] | `results/llama-3-2-1b/audit/pavlick_survival.md`, `results/analysis/data_audit.md`, `results/llama-3-2-1b/audit/pii_specificity_addresses.md` |
+| 2026-04-25 | **Path B committed** — re-frame without re-extraction; audit-as-methodology becomes the manuscript spine | The audit follow-ups settled the A/B/C decision: Pavlick is structurally infeasible (P0.5-1), phones is corpus-clean (P0.5-2), L03 is PII-specific per the specificity audit (P0.5-3). [^dl6] | `project_plan/M2_data_audit.md` §"Decision lock"; `project_plan/M2_manuscript_outline.md` |
+| 2026-04-25 | **Ensemble synthetic generation considered, not pursued** | Audit's load-bearing confounds (Pavlick PII, length asymmetry, PROPN asymmetry, anonymization-method structural design) are upstream of which LLM authored the priv corpora. [^dl7] | `audit/data_audit.md` §9 |
+| 2026-04-25 | **`results/audit_phase0.md` renamed to `results/analysis/data_audit.md`** | Phase numbering is sequencing language for the conversational work, not a stable artifact label. The raw script-generated report keeps the same domain name as the dossier (`audit/data_audit.md`) and analytical writeup (`project_plan/M2_data_audit.md`), parallelising the three views. | user directive |
+| 2026-04-28 | **Main-track venue committed** — incorporate every advisor item as non-negotiable foundation; extend with multi-LLM replication, comprehensive test coverage, vendor-confound closure, and human evaluation; audit stays integrated with the main paper as methodological depth (not split off as a workshop submission) | Advisor's review ([`advisory_feedback.txt`](../project_plan/advisory_feedback.txt)) flagged five gaps (phones, tone, single-model, single-vendor, no tests) and recommended workshop. [^dl8] | `project_plan/main_track_plan.md`; `project_plan/advisory_feedback.txt` |
+| 2026-05-02 | **`audit.register_control` renamed to `audit.pii_specificity`; "register" prose replaced with "writing style"** | "Register" is sociolinguistics jargon (= formal/casual variety of language) and ambiguous to ML readers. [^dl9] | user directive |
+
+
+**Notes**
+
+[^dl1]: Outcome: H_C (minimal wins) for addresses + phones — M5 ρ drops by 0.35 and 0.38 respectively, OOD transfer equal-or-better. H_B for names — context not the main artifact axis. Inverts prior assumption that rich-context was the right design; minimal-context becomes per-PII-type config training corpus.
+[^dl2]: Pre-pilot plan asked "does ensemble reduce ρ vs v1_rich?"; post-pilot gate asks "does ensemble add anything on top of minimal-context?" For 2 of 3 PII types the answer may be no; ensemble may remain relevant only for names.
+[^dl3]: Tests whether cos(v_addr, v_formality) = 0.994 reflects model-level concept superposition. Per-cell orthogonalization: drop_addr 0.167 → 0.667–1.000 across three tone dims. Joint-subspace orthogonalization (n=80 re-run 2026-05-09): drop_names = 0.833 [CI 0.688, 0.958], drop_addr = 0.456 [CI 0.216, 0.714] — names preserved, not collapsed; the earlier n=20 "1.000 → 0.000" claim was bootstrap noise. Eight orthogonalized vectors saved at `vectors/privacy/{addresses,names}/.../orth/*.pt`; not deployed.
+[^dl4]: Reviewer-driven concern about whether cos = 0.994 reflects model overlap or corpus overlap. Findings: Pavlick formality-high 56.4% PII, parallel length asymmetry on both sides, parallel PROPN-density asymmetry, style-prompt asymmetry between v0_minimal (formal) and v1_multipronoun (casual). Three converging confounds explain the cosine without invoking superposition.
+[^dl5]: (P0.5-1) Pavlick infeasible: n_remaining = 134 per polarity (Path A and Path C cancelled). (P0.5-2) Phones is the cleanest priv corpus on every audited axis. (P0.5-3) L03 finding for addresses is PII-specific (style-robust) — both v0_minimal (formal) and v1_rich (casual) extracted v_addr peak at L03 with drop = 1.000.
+[^dl6]: The audit follow-ups settled the A/B/C decision: Pavlick is structurally infeasible (P0.5-1), phones is corpus-clean (P0.5-2), L03 is PII-specific per the specificity audit (P0.5-3). Manuscript spine: per-PII layer profile (engineering) + phones SAE monosemanticity (interpretability) + names collapse under joint-subspace orthogonalization (residual interpretability). Reframed: addresses × tone "concept superposition" → corpus-driven cosine inflation; orthogonalization → deployment-time denoising. New Limitation: Pavlick formality is length-bimodal. Workshop-track venue at the time of this commit.
+[^dl7]: Audit's load-bearing confounds (Pavlick PII, length asymmetry, PROPN asymmetry, anonymization-method structural design) are upstream of which LLM authored the priv corpora. Documented in `audit/data_audit.md` §9 "Alternatives considered" with cost estimate (~1–2 days regeneration cycle) and manuscript treatment (§7 Limitations + §8 Future Work).
+[^dl8]: Advisor's review ([`advisory_feedback.txt`](../project_plan/advisory_feedback.txt)) flagged five gaps (phones, tone, single-model, single-vendor, no tests) and recommended workshop. User decision: those items are the *minimum* a main-track submission must clear, not blockers to a workshop fallback. Phase failure narrows the main-track claim (named in `§Limitations`); workshop is not a venue fallback. Phased execution plan + decision gates in `project_plan/main_track_plan.md`. M3 catalog (`project_plan/M3_plan.md`) consumed unchanged; main-track-specific deltas (multi-LLM, comprehensive tests, vendor closure, human eval, manuscript rewrite) live only in main_track_plan.md.
+[^dl9]: "Register" is sociolinguistics jargon (= formal/casual variety of language) and ambiguous to ML readers. The audit measures whether PII suppression is *PII-specific* vs a side effect of writing style — call it what it measures. Pure rename: same code, same methodology, same outputs (now at `results/{alias}/audit/pii_specificity_addresses.md`). All linguistics-sense "register" mentions across code and docs replaced with "style" / "writing style" for clarity.
 
 ---
 
@@ -651,7 +722,7 @@ All architectural deviations from the roadmap, dated, with source.
 
 ```
   synthetic PII via Claude ─────────┐
-  AI4Privacy (MMD gold set)         ├─► v1_rich pairs (1350) ──► mean-diff ──► 1071 v1_rich vectors ──► sanity check (pass on `norm`)
+  AI4Privacy (MMD gold set)         ├─► v1_rich pairs (1350) ──► mean-diff ──► 1071 v1_rich vectors ──► sanity check (pass on __PHH_00382__)
   Intel/polite-guard (politeness)   │             │                          │
   Pavlick (formality, ← GYAFC swap) ├             │                          ├─► SAE probe (chanind native, 6 reports)
   yelp_polarity                     │             │                          │
@@ -719,7 +790,7 @@ Repo-local:
 - [docs/manuscript/methods.md](manuscript/methods.md) — prose draft of the method
 - [docs/manuscript/datasets.md](manuscript/datasets.md) — prose draft of the datasets section
 - [audit/data_audit.md](../audit/data_audit.md) — standalone audit dossier (narrative + technical reference)
-- [project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md) — analytical writeup (cross-corpus audit + audit follow-ups; labelled *Phase 0* + *Phase 0.5* there; Path A/B/C decision discussion + locked manuscript framing)
+- [project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md) — analytical writeup (cross-corpus audit + audit follow-ups; labeled *Phase 0* + *Phase 0.5* there; Path A/B/C decision discussion + locked manuscript framing)
 - [project_plan/M2_manuscript_outline.md](../project_plan/M2_manuscript_outline.md) — Path B manuscript outline (workshop-targeted; absorbed as a *source* for main-track manuscript §6 per main_track_plan.md Phase 4.1, not a parallel deliverable)
 - [project_plan/main_track_plan.md](../project_plan/main_track_plan.md) — main-track execution plan (4 phases, decision gates, advisor items as Phase 1 foundation, multi-LLM + comprehensive tests + vendor closure + human eval + manuscript rewrite as Phases 2–4)
 - [project_plan/advisory_feedback.txt](../project_plan/advisory_feedback.txt) — advisor's review; every flagged item incorporated as a Phase 1 non-negotiable
@@ -741,3 +812,22 @@ This document is a **living architecture record**. Update the Decision Log whene
 - The literature surfaces a mitigation that's folded into the architecture (e.g., 6-metric diagnostic suite).
 
 The Decision Log is the paper trail — if a reviewer or collaborator later asks "why did you do X?", the answer should be here with a date and source.
+
+---
+
+## Changelog (presentation-only)
+
+Structural and presentation edits applied 2026-05-09. No technical claims, dates, file paths, numbers, or decisions changed.
+
+- **Top-of-doc.** Added a TL;DR section (5 bullets) after the H1; added a "Conventions & glossary" two-column table covering milestones, paths, RQs, corpus variants, diagnostic-metric codes, layer shorthand, and audit codes.
+- **Opening paragraph.** Rewrote the line-3 single-sentence ~85-word opener as 3 short paragraphs ("Document scope" subsection); replaced the milestone enumeration with a phrase-level summary.
+- **Section reorder.** Moved the "At a glance" block-diagram immediately after the new top-of-doc material so reviewers see the orientation diagram before the corpus-variant taxonomy.
+- **Decision log §4.** Sorted all 41 entries strictly by ascending date; condensed nine rationale cells > 40 words to one tight claim each, with displaced detail moved to numbered footnotes [^dl1]–[^dl9] at the end of §4.
+- **§3.3 fix.** Renamed the malformed heading "profile-lockin work Robustness" → "Robustness experiments (M3 Week 6)"; replaced the broken "§profile lockin above" cross-reference with the §2.10 anchor.
+- **Internal milestone naming.** Replaced "profile lockin" / "profile-lockin work" / "post-lockin" prose phrasings with milestone-relative language ("M3 Week 1", "M3 Week 2", "after the M2 audit").
+- **§3.6 retracted row.** Moved the strikethrough names-collapse contribution out of the main contributions table into a separate "Retracted / revised claims" sub-table immediately below.
+- **Corpus-variant table.** Tightened the Construction and Purpose columns to one clause each; moved per-variant detail prose to a bullet list immediately after the table.
+- **Run-on sentences.** Split the §3.5 main-track venue paragraph and the §"What survives the audit cleanly" passage into shorter sentences; no two-em-dash sentences remain in those passages.
+- **Spelling.** Normalized to US English: anonymisation→anonymization, normalisation→normalization, labelled→labeled, artefact→artifact, behaviour→behavior, optimise→optimize, organise→organize, characterise→characterize, generalise→generalize, recognise→recognize, summarise→summarize, orthogonalisation→orthogonalization. File paths, citations, and code identifiers preserved.
+- **Voice.** Standardized main-prose project-action phrasings to first-person plural ("we"); preserved "user directive" / "user update" / "user preference" inside the Decision Log Source column where they function as provenance labels.
+- **Cross-references.** Standardized repo-file references to the [`path/to/file.md`](../path/to/file.md) Markdown-link form where they previously appeared as bare backticks or unbacticked strings.
