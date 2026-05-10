@@ -16,13 +16,6 @@ Per-RQ status as of 2026-05-09. Detailed cells with deliverables in [rq_status.m
 | **RQ6 — Corpus-confound audit protocol** *(added post-audit)* | ✅ done | cos(v_formality, v_addr) = 0.994 dissolved into length + PROPN + PII contamination asymmetries — corpus-driven, not concept superposition. The earlier "names joint-subspace collapse 1.000 → 0.000" headline was retracted 2026-05-09 under a larger-n re-run (drop = 0.833 [CI 0.688, 0.958] at n=80); methodology contribution stands. |
 | **Side-Effects #14 — Toxicity dual-use** *(emergent)* | ✅ done | Privacy steering flips toxicity sign across per-model regimes: 1B (mild) −80 %, 8B (degenerate) +8.5×, Qwen3 (surgical) +1.7× overall and +53× on the threat class — the most consequential safety-deployment finding in the work. |
 
-| Field | Value |
-|---|---|
-| Last updated | 2026-05-09 |
-| Milestone | M2 complete; M3 + M5 cross-model multi-LLM batches landed; cross-model parity (1B + 8B) on RQ3 + retraction landed |
-| Latest landing | n=80 bootstrap re-run on names joint-subspace orthogonalisation → retraction; ARCHITECTURE.md / RESULTS.md / rq_status.md jargon strip + retraction propagation |
-| Committed path | Path B (audit-driven reframe) |
-
 ---
 
 ## Terms used in this doc
