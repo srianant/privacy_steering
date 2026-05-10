@@ -28,7 +28,8 @@ This document is a working WIP — currently under `docs/` for browsing convenie
 | Symbol | Meaning |
 |---|---|
 | ✅ | Done — result matches or exceeds the stated expectation |
-| ⚠ | Partial — done but with caveats, methodology gaps, or unanswered sub-questions |
+| ⚠ partial | Done but with caveats, methodology gaps, or unanswered sub-questions; the legs of the answer are under-determined or mixed but not in tension |
+| ⚠ split | Bifurcated — part of the answer is positive, part is negative, and the two sub-findings are in tension. Used when an RQ's hypothesis bundles two claims that need to be reported separately (e.g. "interpretability survives, causality doesn't" for RQ4) |
 | ⏳ | Pending — not started, in progress, or blocked on an external dependency |
 | ❌ | Falsified — experiment ran and the result is negative against the hypothesis |
 
