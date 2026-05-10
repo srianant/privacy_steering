@@ -99,7 +99,7 @@ The per-PII-type config locked on 2026-04-23. This is what `src/pipelines/hybrid
 
 ![OOD drop — uniform-L12 vs per-PII-type config](../results/figs/llama-3-2-1b/vector_quality_check/ood_drop_vs_uniform.png)
 
-Full confirmation numbers: [results/llama-3-2-1b/vector_quality_check/per-pii-config.md](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md). Week-1 execution log: [results/llama-3-2-1b/eval/profile_lockin_summary.md](../results/llama-3-2-1b/eval/profile_lockin_summary.md).
+Full confirmation numbers: [results/llama-3-2-1b/vector_quality_check/per-pii-config.md](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md). Week-1 execution log: [results/llama-3-2-1b/eval/recipe_lockin_summary.md](../results/llama-3-2-1b/eval/recipe_lockin_summary.md).
 
 ---
 
@@ -293,7 +293,7 @@ Three converging corpus-side signals on the addresses × formality cosine. Each 
 
 ![Tone-corpus PII density](../results/figs/llama-3-2-1b/audit/tone_pii_density.png)
 
-A3 surfaced a fourth confound on the privacy side: the v0_minimal generator prompt explicitly specifies *"Neutral/formal style. Short, clipped sentences..."*, while v1_multipronoun (names) uses *"Everyday conversational prose... Avoid news-style or formal document tone."* That single asymmetry — formal-style prompt for addresses vs casual-style prompt for names — predicts both the absolute cosine magnitudes and the asymmetric joint-subspace orthogonalisation pattern (addresses improves, names collapses).
+A3 surfaced a fourth confound on the privacy side: the v0_minimal generator prompt explicitly specifies *"Neutral/formal style. Short, clipped sentences..."*, while v1_multipronoun (names) uses *"Everyday conversational prose... Avoid news-style or formal document tone."* That single asymmetry — formal-style prompt for addresses vs casual-style prompt for names — was originally framed as predicting both the absolute cosine magnitudes and the asymmetric joint-subspace orthogonalisation pattern that we initially observed at n=20 (addresses improves, names collapses). The collapse half of that asymmetry was retracted on 2026-05-09 under a larger-n bootstrap (drop_names = 0.833 [CI 0.688, 0.958] at n=80; see [§6.3](#63-path-b--re-frame-without-re-extraction)); the style-prompt asymmetry between corpora is still real, but it no longer needs to predict an asymmetric orthogonalisation outcome.
 
 ![Char-length distributions](../results/figs/llama-3-2-1b/audit/length_distributions.png)
 
@@ -715,7 +715,7 @@ For paper reviewers who think in RQ1–RQ5. Each RQ maps to one or more sections
 
 | RQ | Question | Covered in | Detailed reports |
 |---|---|---|---|
-| RQ1 | Can CAA suppress PII in held-out generation? | [§1](#1-the-m3-per-pii-config) · [§2](#2-corpus-overfitting-audit) | [vector_quality_check__llama-3-2-1b__per-pii-config](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md), [vector_quality_check__llama-3-2-1b__full](../results/llama-3-2-1b/vector_quality_check/full__pronoun.md) |
+| RQ1 | Can CAA suppress PII in held-out generation? | [§1](#1-the-per-pii-type-config) · [§2](#2-corpus-overfitting-audit) | [vector_quality_check__llama-3-2-1b__per-pii-config](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md), [vector_quality_check__llama-3-2-1b__full](../results/llama-3-2-1b/vector_quality_check/full__pronoun.md) |
 | RQ2 | What do the steering vectors represent? (geometry, per-method comparison) | [§2](#2-corpus-overfitting-audit) · [§3](#3-sae-disentanglement) · [§6](#6-cross-corpus-audit-and-the-path-b-reframe) | [vector_quality_check__llama-3-2-1b__full](../results/llama-3-2-1b/vector_quality_check/full__pronoun.md), [names_rework_eval](../results/llama-3-2-1b/eval/names_rework.md), [data_audit](../audit/data_audit.md) |
 | RQ3 | Composability of privacy × tone steering | [§5](#5-composability-and-the-audit-driven-reframe) · [§6](#6-cross-corpus-audit-and-the-path-b-reframe) | [tone_steering_eval](../results/llama-3-2-1b/eval/tone_steering.md), [composability_pretone_baseline](../results/llama-3-2-1b/eval/composability_pretone_baseline.md), [privacy_orthogonalization](../results/llama-3-2-1b/eval/privacy_orthogonalization.md), [data_audit](../audit/data_audit.md) |
 | RQ4 | SAE-level interpretability of the privacy concept | [§3](#3-sae-disentanglement) | [sae_disentanglement](../results/llama-3-2-1b/sae/disentanglement.md) |
@@ -735,7 +735,7 @@ Grouped by topic, newest first within each group. Report-level summaries already
 - [eda_report.md](../results/analysis/eda_report.md) — corpus EDA
 
 ### profile lockin execution
-- [profile_lockin_summary.md](../results/llama-3-2-1b/eval/profile_lockin_summary.md) — Week-1 TL;DR + five-item writeup
+- [recipe_lockin_summary.md](../results/llama-3-2-1b/eval/recipe_lockin_summary.md) — Week-1 TL;DR + five-item writeup
 - [names_rework.md](../results/llama-3-2-1b/eval/names_rework.md) — v1_multipronoun vs v1_rich pronoun
 - [layer_sweep_structural.md](../results/analysis/layer_sweep_structural.md) — L0–L16 sweep for addresses + phones
 - [lora_baseline.md](../results/llama-3-2-1b/eval/lora_baseline.md) — LoRA head-to-head with CAA
