@@ -4,7 +4,7 @@
 
 - **Project.** We build privacy-preserving steering for LLMs by extracting Contrastive Activation Addition (CAA) vectors from synthetic PII contrastive pairs, then composing them with tone direction vectors at inference time.
 - **Corpus design.** Four PII contrastive-pair variants (v0_minimal, v1_rich, v1_multipronoun, v2_noisy) plus a planned v3_ensemble; each variant tests a different surface-form-overfitting hypothesis on the steering vector.
-- **M2 audit + Path B.** Our M2-milestone cross-corpus audit showed that cos = 0.994 between v_addr and v_formality is corpus-driven (length, proper-noun density, PII contamination asymmetries), not model-level concept superposition. We committed **Path B** on 2026-04-25 — keep every artefact, revise only the manuscript's interpretation — and adopted the audit protocol itself as the manuscript's methodology spine.
+- **Audit-driven reframe (2026-04-25).** Our M2-milestone cross-corpus audit showed that cos = 0.994 between v_addr and v_formality is corpus-driven (length, proper-noun density, PII contamination asymmetries), not model-level concept superposition. We committed to **Path B** — keep every artefact, revise only the manuscript's interpretation — and adopted the audit protocol itself as the manuscript's methodology spine.
 - **Venue.** Main-track committed on 2026-04-28 (NeurIPS / ACL / EMNLP); workshop is not a fallback.
 - **Read next.** Narrative results in [`docs/RESULTS.md`](RESULTS.md); manuscript drafts in [`docs/manuscript/`](manuscript/); execution-level plans in [`project_plan/`](../project_plan/).
 
