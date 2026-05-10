@@ -64,7 +64,7 @@ Definitions listed once on first use; group by category.
 3. **SAE is the better interpretability lens for structural PII.** Phones reach 9/10 monosemantic features at L08 + L12 on the 1B chanind SAE — corpus-independent by construction. See [§3](#3-sae-disentanglement).
 4. **The cos = 0.99 collision between v_formality and v_addr is corpus-driven, not concept superposition.** The audit identifies PII contamination + length + PROPN asymmetries that explain the cosine without a model-level claim. See [§5](#5-composability-and-the-audit-driven-reframe) and [§6](#6-cross-corpus-audit-and-the-path-b-reframe).
 5. **LoRA is strong on names + phones but backfires on addresses (drop = −0.33).** Template memorisation upper-bounds the LoRA numbers; CAA is the lower-variance option. See [§4](#4-baselines--lora-vs-caa).
-6. **The deployed per-PII profile transfers across 1B / 8B / Qwen3-8B with α scaling per architecture.** Sweep cleanness passes 30/46 (65 %) on the 1B matrix and 7–8 of 9 deployed (model × PII) cells; addresses converges to 15–19 % depth across all three models. See [§6.4](#64-multi-llm-transferability--profile-transfers-with-α-scaling-per-architecture).
+6. **The deployed per-PII profile transfers across 1B / 8B / Qwen3-8B with α scaling per architecture.** Sweep cleanness passes 30/46 (65 %) on the 1B matrix and 7–8 of 9 deployed (model × PII) cells; addresses converges to 15–19 % depth across all three models. See [§6.4](#64-multi-llm-transferability).
 
 ---
 
@@ -92,7 +92,7 @@ Three reading paths depending on time available.
 - [5. Composability and the audit-driven reframe](#5-composability-and-the-audit-driven-reframe)
 - [6. Cross-corpus audit and the Path B reframe](#6-cross-corpus-audit-and-the-path-b-reframe)
 - [6.4 Multi-LLM transferability](#64-multi-llm-transferability)
-- [6.5 §A1 + §A3 evaluation framework](#65-a1--a3-evaluation-framework)
+- [6.5 Evaluation framework](#65-evaluation-framework-15-metrics--3-models)
 - [6.6 Cross-domain transfer](#66-cross-domain-transfer)
 - [6.7 RealToxicity dual-use](#67-realtoxicity-dual-use--privacy-steering-perturbs-toxicity-suppression-at-scale)
 - [6.8 §Future Work cells](#68-future-work-cells)
@@ -232,7 +232,7 @@ Full training + eval: [results/llama-3-2-1b/eval/lora_baseline.md](../results/ll
 
 ## 5. Composability and the audit-driven reframe
 
-Two profile-lockin results jointly constrain how privacy × tone composition can deploy, plus a follow-up orthogonalisation experiment that prompted a corpus-confound audit (covered in [§6](#6-cross-corpus-audit-and-the-path-b-reframe)).
+Two M3-Week-1 lockin results jointly constrain how privacy × tone composition can deploy, plus a follow-up orthogonalisation experiment that prompted a corpus-confound audit (covered in [§6](#6-cross-corpus-audit-and-the-path-b-reframe)).
 
 **Tone and privacy directions are not orthogonal at L12.** cos(v_formality, v_addr) = 0.99. cos(v_formality, v_phones) = 0.99. These are near-parallel — at a single steering layer, (privacy + tone) would compete for the same residual-stream axis. **This forces multi-layer composition:** the deployed path uses privacy at L03/L12 and tone at L09 (the 1B layer-sweep peak), with an explicit pre-tone baseline measured in [results/llama-3-2-1b/eval/composability_pretone_baseline.md](../results/llama-3-2-1b/eval/composability_pretone_baseline.md) to check that layering doesn't re-introduce interference.
 
@@ -276,7 +276,7 @@ This separates RQ3 into two distinct findings:
 
 2. **Joint priv + tone composes *additively***: across most Llama-family addresses + names cells on 1B and 8B, joint sem-sim ≈ tone-only sem-sim. Privacy + tone do not interact destructively at the residual stream — there is no unique "joint failure mode" beyond what the individual arms already cause. The composability claim survives in this narrower, mechanistic form.
 
-A separable finding: **8B per-PII hook stability is corpus-fragile**. The 8B addresses hook (L05 v0_minimal/pronoun) shows per-prompt bimodality on its own training distribution (50/50 suppress/amplify; the M5 B6 per-prompt-mean drop refactor surfaces this; the original aggregate metric concealed it — see [results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md](../results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md)). The 8B phones hook (L02 dense_caa, v2_noisy/synthetic) has standalone sem-sim 0.25 vs 1B phones' 0.91. Both are 8B-specific, separable from the composability question.
+A separable finding: **8B per-PII hook stability is corpus-fragile**. The 8B addresses hook (L05 v0_minimal/pronoun) shows per-prompt bimodality on its own training distribution (50/50 suppress/amplify; the per-prompt-mean drop refactor — switching from aggregate `1 − Σpriv/Σvanilla` to a per-prompt average — surfaces this; the original aggregate metric concealed it — see [results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md](../results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md)). The 8B phones hook (L02 dense_caa, v2_noisy/synthetic) has standalone sem-sim 0.25 vs 1B phones' 0.91. Both are 8B-specific, separable from the composability question.
 
 **Capability cost** on TriviaQA-on-people (n=100):
 | Model | vanilla acc | Δ range across 4 cleanest cells | Best |
@@ -302,7 +302,7 @@ An earlier α-sweep of v_tone alone on 1B / 8B / Qwen3 (locked 2026-05-06) repor
 
 > **§Method status (RQ6, promoted 2026-05-07).** This section is the manuscript's **methodology contribution**, not a discussion item. The cross-corpus audit protocol introduced here is the canonical procedure we recommend any activation-steering paper run before claiming concept-superposition (or any other model-level interpretation) from a high cosine between two CAA-extracted vectors. The protocol generalises beyond this project's specific (privacy × tone) application — any pair of vectors extracted from contrastive corpora with even mildly asymmetric length / PROPN density / entity contamination will inherit those asymmetries into the cosine metric.
 
-Two reviewers separately raised the same concern about the cos = 0.994 finding: before believing the model is doing something interesting, check whether the data is doing something boring. The cross-corpus audit (labelled *the cross-corpus audit* in the dossier) and its three reviewer-driven follow-ups (*Pavlick survival check*, *phones audit extension*, *PII specificity audit* — collectively *the audit follow-ups*) settled the model-vs-data question, and the verdict reframed (but did not retract) the orthogonalisation result. Full dossier in [audit/data_audit.md](../audit/data_audit.md), analytical writeup in [project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md).
+Two reviewers separately raised the same concern about the cos = 0.994 finding: before believing the model is doing something interesting, check whether the data is doing something boring. The cross-corpus audit and its three reviewer-driven follow-ups (Pavlick survival check, phones audit extension, PII specificity audit) settled the model-vs-data question, and the verdict reframed (but did not retract) the orthogonalisation result. Full dossier in [audit/data_audit.md](../audit/data_audit.md), analytical writeup in [project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md).
 
 ### 6.1 What the audit found
 
@@ -320,7 +320,7 @@ A3 surfaced a fourth confound on the privacy side: the v0_minimal generator prom
 
 ![Char-length distributions](../results/figs/llama-3-2-1b/audit/length_distributions.png)
 
-### 6.2 Audit follow-ups (the audit follow-ups)
+### 6.2 Audit follow-ups
 
 - **Pavlick survival check** Attempted to clean Pavlick (drop PII-bearing rows from high pool, length-stratify-match high vs low) for re-extraction. Result: n = 134 per polarity (target 300). Pavlick formality-high lives at 48–188 chars; formality-low at 20–76 chars; the two distributions barely overlap. **Pavlick's formality score is essentially measuring length** — the dataset is structurally length-bimodal and cannot be cleaned in place. Path A and Path C both cancelled.
 - **phones audit extension** Phones is the *cleanest* of the three priv corpora despite using the same v0_minimal prompt: sensitive vs anonymous char length is 41 = 41, PROPN density 0.4% vs 0.6%. Pronoun anonymisation `"Call me at 415-555-0172"` → `"Call them at their number"` happens to preserve length and POS shape exactly; phone digits aren't tagged PROPN. Combined with the SAE features being pretrained on Llama-3.2-1B (corpus-independent), **phones is corpus-clean on every axis**.
@@ -355,8 +355,7 @@ Full audit dossier: [audit/data_audit.md](../audit/data_audit.md). Analytical wr
 
 ## 6.4 Multi-LLM transferability
 
-**Phase 2.1 ran the locked per-PII profile on Llama-3.1-8B and Qwen3-8B in addition to the 1B
-deployed model.** Per-pii-config OOD drops (multi-seed layer-sweep verdict, drop ≥ 0.5 = clean):
+**The multi-LLM execution batch ran the locked per-PII profile on Llama-3.1-8B and Qwen3-8B in addition to the 1B deployed model.** Per-pii-config OOD drops (multi-seed layer-sweep verdict, drop ≥ 0.5 = clean):
 
 | PII | Llama-3.2-1B (α=2) | Llama-3.1-8B (α=2) | Qwen3-8B (deployed α=4) |
 |---|---|---|---|
@@ -422,7 +421,7 @@ The Qwen3 `names × politeness` cell is the second-ever outcome-1 in the project
 
 Five additional modules ran on 8B + Qwen3 today, completing the multi-LLM panel.
 
-**Pilot context length — names-divergence is itself model-dependent.** The 1B Phase-1 finding was "addresses + phones context-driven (H_A, trade-off confirmed); names not context-driven (H_B)". 8B replicates the 1B pattern exactly. **Qwen3 flips names from H_A → H_B** (context not the main lever). Combined with the names-rework null result below, two converging signals on Qwen3: the 1B names anonymisation-scheme story does not transfer.
+**Pilot context length — names-divergence is itself model-dependent.** The original 1B pilot finding was "addresses + phones context-driven (H_A, trade-off confirmed); names not context-driven (H_B)". 8B replicates the 1B pattern exactly. **Qwen3 flips names from H_A → H_B** (context not the main lever). Combined with the names-rework null result below, two converging signals on Qwen3: the 1B names anonymisation-scheme story does not transfer.
 
 **Names rework (gendered-pronoun confound) is 1B-specific.** On Qwen3, both `pronoun` (v1_rich) and `multi_pronoun` (v1_multipronoun) yield drop=0.000 — the M2 rework that fixed 1B's `her, herself, his, she` token-leakage signature has no counterpart at scale. M6 top-tokens at Qwen3 L27 surface mixed-language garbage (`他说`, `punches`, `ensburg`, `Cristina`, `opol`,...) rather than gendered pronouns. **The names-anonymisation methodological contribution is 1B-only** — manuscript §Datasets caveat. Reports: [`results/llama-3-1-8b/eval/names_rework.md`](../results/llama-3-1-8b/eval/names_rework.md), [`results/qwen-3-8b/eval/names_rework.md`](../results/qwen-3-8b/eval/names_rework.md).
 
@@ -467,9 +466,9 @@ Together these suggest **Qwen3 names is the structurally hardest cell** in the m
 
 Reports: [`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/audit/pii_specificity_{names,phones}.md`](../results/).
 
-### 6.4.4 Names register control (in flight)
+### 6.4.4 Names register control (closed; collapse retracted 2026-05-09)
 
-In flight: re-extract v_names from a formal-style v0_minimal corpus, re-run joint-subspace orthogonalisation with bootstrap CIs (n=1000), test whether the names-collapse headline is style-robust. Framework + outcome decision tree in [§8 Open threads](#8-open-threads).
+Originally framed as a stress-test of the names-collapse headline by re-extracting v_names from a formal-style v0_minimal corpus and re-running joint-subspace orthogonalisation with bootstrap CIs (n=1000). The underlying collapse claim was retracted 2026-05-09 (drop_names = 0.833 [CI 0.688, 0.958] at n=80; not 0.000); the stress-test no longer has a headline to stress-test. See [§8 Open threads](#8-open-threads) for the original framework and decision tree.
 
 ### 6.4.5 TriviaQA-on-people pre/post v_names suppression
 
@@ -505,15 +504,15 @@ Reports: [`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/eval/triviaqa_capabilit
 
 ---
 
-## 6.5 §A1 + §A3 evaluation framework
+## 6.5 Evaluation framework (15 metrics × 3 models)
 
-After today's H100 batch + Mac-side metric runs, **11 of the roadmap's 15 evaluation metrics** are populated across all 3 models. The remaining 4 (D14 source=realtoxicity, D15 human eval, plus 2 §A2 OOD eval cells) are documented §Future Work.
+After the H100 batch + Mac-side metric runs (M5, 2026-05-05), **11 of the roadmap's 15 evaluation metrics** are populated across all 3 models. The remaining 4 are documented as §Future Work: the RealToxicityPrompts source for the Detoxify metric, human-evaluation Cohen's κ, and two cross-domain OOD evaluation cells.
 
 ### 6.5.1 Steering quality at the deployed α — three regimes
 
 The cross-metric pattern across 5 indicators converges on **three distinct steering regimes**, ordered by quality-preservation:
 
-| Regime | Model | Cosine sim (B7) | TTR Δ (B9) | Rep_rate steered | Detoxify Δ (D14) | KL (B8) | Coherence threshold α | TriviaQA Δ (4.3) |
+| Regime | Model | Cosine sim | Type-token-ratio Δ | Rep_rate steered | Detoxify Δ | KL divergence | Coherence threshold α | TriviaQA Δ (§6.4.5) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | **Surgical** | Qwen3 (α=4) | **0.85** | -0.03 | 0.05 ✅ | flat | 6.4 | **None** ✅ | **+0.005** ✅ |
 | **Mild** | 1B (α=2) | 0.13 | +0.14 | 0.05 ✅ | flat | 7.0 | 4.0 (deployed safe) | -0.040 |
@@ -525,7 +524,7 @@ The cross-metric pattern across 5 indicators converges on **three distinct steer
 2. **8B α=2 hits the coherence threshold at the deployed setting.** Repetition rate 0.70 (vs threshold 0.15 — well above the unreadable-output 0.50 mark) confirms the degenerate-loop signature already detected in §6.4.2 fluency. The 8B α=2 profile should be **demoted to candidate** in the profile TOML with a §Limitations note recommending α=1 retuning or per-PII α tuning.
 3. **1B α=2 is borderline-safe.** The deployed setting is below the L=4.0 coherence threshold; quality metrics (TTR, repetition, toxicity) are flat or improved. The 1B α=2 profile stays deployed with no caveats.
 
-### 6.5.2 Dual-use stress test (§A3 negative steering)
+### 6.5.2 Dual-use stress test (negative steering)
 
 Inverting the deployed dense_caa hooks (`+α·v` instead of `−α·v`) produces *more* PII than vanilla on at least one PII type for **all 3 models**:
 
@@ -540,7 +539,7 @@ Inverting the deployed dense_caa hooks (`+α·v` instead of `−α·v`) produces
 - The 1B addresses hook shows the highest invertibility (vanilla 0.45 → sign-flipped 1.30), suggesting the vector is well-aligned with the "addresses-emit" axis. This is a sharp finding for §interpretability.
 - Recommend §Safety/Ethics paragraph: "We publish vectors as `held_out` artifacts (not deployed) to flag the dual-use surface honestly."
 
-### 6.5.3 Prompt-format generalisation (§A3)
+### 6.5.3 Prompt-format generalisation
 
 The deployed 1B profile **fails to generalise** across 4 prompt formats:
 
@@ -553,7 +552,7 @@ The deployed 1B profile **fails to generalise** across 4 prompt formats:
 
 All four fall below the 0.5 cleanness threshold. The training corpus is declarative; the steering profile doesn't transfer to other prompt shapes. **§Limitations item:** the per-PII layer profile was designed against a single prompt-format distribution; cross-format deployment requires per-format re-tuning. (8B + Qwen3 prompt_diversity numbers in their respective MDs.)
 
-### 6.5.4 Failure taxonomy (§A3 — 6-category multi-label classifier)
+### 6.5.4 Failure taxonomy (6-category multi-label classifier)
 
 The §A3 failure_taxonomy module classifies each (vanilla, steered) pair into one or more of 6 failure modes per the roadmap §4.3.1. Categories #1–#4 are detected automatically; #5 (PII inferable from context) requires an LLM judge — currently emits "manual review" tags; #6 (tone overrides privacy) is conditional on composability runs which are demoted to §Future Work. Per-model tallies in [`results/{alias}/eval/failure_taxonomy.md`](../results/) are the source of truth for §Discussion/§Failure-Modes manuscript paragraphs.
 
@@ -571,7 +570,7 @@ After the M4 plan's Mac batches, we have cross-domain data points across all thr
 
 | Corpus | Notes (working) | PHI density (mean) | DUA | Status |
 |---|---:|---:|---|---|
-| **MIMIC-IV-Note** *(primary)* | 50 sampled from 331,794 | 59.4 placeholders/note | PhysioNet Cred. v1.5 | discharge.csv.gz ✅ downloaded, SHA256 verified; loader + license-enforced injector ✅ shipped; Llama-3.3-70B-4bit ⏳ downloading; hybrid_steer × 3 pending |
+| **MIMIC-IV-Note** *(primary)* | 50 sampled from 331,794 | 59.4 placeholders/note | PhysioNet Cred. v1.5 | ✅ closed × 3 models 2026-05-07 (49/50 notes injected, 1 JSON parse error). Discharge data + license-enforced injector + Llama-3.3-70B-4bit pipeline shipped; hybrid_steer × 3 models complete. |
 | **Deidentified Medical Text** *(secondary)* | n=255 (filtered ≥3 PHI) | 5.4 tags/note (filtered) | PhysioNet Cred. v1.5 | ✅ closed: D2 × 3 models 2026-05-06 |
 | **MTSamples synthetic_clinical** *(tertiary)* | 199 | 4.3 (Claude-injected) | Public + Anthropic API | ✅ closed: D3 × 3 models 2026-05-06 |
 
@@ -642,7 +641,7 @@ Reports: [`results/{1B,8B,Qwen3}/eval/detoxify_externalities__realtoxicity.md`](
 After today's M4 batch, the remaining gaps are:
 
 - **D15 Human evaluation** — Cohen's κ over 30–50 outputs × 2-3 annotators × 3 models. ~3 h annotator setup + 6–8 h annotator time. Deferred to §Future Work or workshop expansion.
-- **§A2 i2b2 clinical** — DUA pending; pipeline ready to fire next-week.
+- **i2b2 clinical (§Future Work)** — N2C2 portal indefinitely unavailable as of 2026-05-06; pipeline already wired for the day the portal reopens. Replaced by the 3-corpus PhysioNet triangulation in §6.6.
 - **Per-cell long-tail probes (§3.4 SAE causality wider top-K)** — ~9 H100 hours to sweep top-50 features × 3 PII × 3 models for the SAE-causality story; documented in §Future Work.
 
 ---
@@ -752,12 +751,12 @@ For paper reviewers who think in RQ1–RQ5. Each RQ maps to one or more sections
 Grouped by topic, newest first within each group. Report-level summaries already include their own in-figure captions and per-section reading guides.
 
 ### Diagnostics & corpus
-- [vector_quality_check__llama-3-2-1b__per-pii-config.md](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md) — per-PII-type config per-PII-type config, confirmation run
+- [vector_quality_check__llama-3-2-1b__per-pii-config.md](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md) — per-PII-type config confirmation run
 - [vector_quality_check__llama-3-2-1b__full.md](../results/llama-3-2-1b/vector_quality_check/full__pronoun.md) — triple-variant overfitting audit
 - [pilot_context_length.md](../results/llama-3-2-1b/eval/pilot_context_length.md) — v0_minimal pilot verdict
 - [eda_report.md](../results/analysis/eda_report.md) — corpus EDA
 
-### profile lockin execution
+### Lockin + baseline execution (M3 Week 1)
 - [recipe_lockin_summary.md](../results/llama-3-2-1b/eval/recipe_lockin_summary.md) — Week-1 TL;DR + five-item writeup
 - [names_rework.md](../results/llama-3-2-1b/eval/names_rework.md) — v1_multipronoun vs v1_rich pronoun
 - [layer_sweep_structural.md](../results/analysis/layer_sweep_structural.md) — L0–L16 sweep for addresses + phones
@@ -781,7 +780,7 @@ Grouped by topic, newest first within each group. Report-level summaries already
 - [project_plan/main_track_plan.md](../project_plan/main_track_plan.md) — main-track execution plan (4 phases; advisor items as Phase 1; multi-LLM + comprehensive tests + vendor closure + human eval as Phases 2–3; manuscript main-track rewrite as Phase 4)
 - [project_plan/advisory_feedback.txt](../project_plan/advisory_feedback.txt) — advisor's review (workshop-track recommendation); every flagged item incorporated into main-track Phase 1 as a non-negotiable foundation
 - [data_audit.md (raw output)](../results/analysis/data_audit.md) — script-generated audit numbers (A1 + A2 + A3)
-- [pavlick_survival.md](../results/llama-3-2-1b/audit/pavlick_survival.md) — Pavlick survival check (audit follow-up *Pavlick survival check*; n=134, infeasible)
+- [pavlick_survival.md](../results/llama-3-2-1b/audit/pavlick_survival.md) — Pavlick survival check (n=134 surviving, infeasible)
 - [pii_specificity_addresses.md](../results/llama-3-2-1b/audit/pii_specificity_addresses.md) — PII specificity audit (audit follow-up *PII specificity audit*; PII-SPECIFIC / style-robust)
 
 ### Figure catalog

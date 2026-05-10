@@ -109,7 +109,7 @@ The decision log at §4 dates every architectural deviation. Execution-level pla
                                 ▼
                   ┌──────────────────────────────────────────────────┐
                   │ cross-corpus audit + 3 follow-ups (2026-04-25)   │
-                  │ (Phase 0 + 0.5 in audit/data_audit.md)           │
+                  │ (audit + follow-ups in audit/data_audit.md)      │
                   │ A1 PII + A2 length/POS + A3 methodology +        │
                   │ Pavlick survival + phones extension +            │
                   │ PII specificity audit (corpus-style robustness)  │
@@ -117,7 +117,7 @@ The decision log at §4 dates every architectural deviation. Execution-level pla
                   └──────────────────────────────────────────────────┘
 ```
 
-Green/complete: M1 + M2 + diagnostics extension + M3 W1 + orthogonalization + cross-corpus audit + 3 audit follow-ups (the cross-corpus audit + follow-ups). Grey/pending: MIMIC integration; optional polishing (names PII specificity audit, names bootstrap CIs, TriviaQA E5).
+Green/complete: M1 + M2 + diagnostics extension + M3 W1 + orthogonalization + cross-corpus audit + 3 audit follow-ups. Grey/pending: MIMIC integration; optional polishing (names PII specificity audit, names bootstrap CIs, TriviaQA capability cost).
 
 ---
 
@@ -139,7 +139,7 @@ All four variants are **CAA contrastive-pair corpora with the same schema**. Eac
 
 - **v0_minimal** — one API call per PII type. Tests the literal roadmap §3.2.2 sketch (short clipped sentences where PII dominates content) and serves as the context-length ablation pilot before M3.
 - **v2_noisy** — six weighted profiles (clean_baseline / casual_chat / rushed_clinical / legal_formal / ocr_noise / international). We measure the noising effect via the 6-metric diagnostic suite vs v1_rich.
-- **v1_multipronoun** — fixes the singular-they → gendered-pronoun confound surfaced in v1_rich M6 (`her, herself, his, she, himself`). cos(v_pronoun, v_multi_pronoun) at L12 = 0.93 (direction preserved); OOD drop 0.717 vs 0.683 (preserved or slightly better).
+- **v1_multipronoun** — fixes the singular-they → gendered-pronoun confound that the M6 logit-lens diagnostic surfaced on v1_rich (top tokens at L12: `her, herself, his, she, himself`). cos(v_pronoun, v_multi_pronoun) at L12 = 0.93 (direction preserved); OOD drop 0.717 vs 0.683 (preserved or slightly better).
 - **v3_ensemble** — 40 % of source sentences seeded from AI4Privacy real-text. Reformulated post-pilot: now asks "does ensemble add anything on top of v0_minimal?" rather than "does ensemble reduce ρ vs v1_rich?"
 
 **All variants are CAA contrastive pairs** — the "pair" structure (sensitive ↔ anonymous) is invariant. What varies across v0/v1_rich/v2/v3 is the *author* and *style* of the sensitive side. Because anonymization is a deterministic transform of the sensitive text (pronoun substitution, placeholder replacement, or synthetic PII swap), the anonymous side's style tracks whatever the sensitive side looks like.
@@ -382,7 +382,7 @@ Future: `provider = "ensemble"` per `M3_surface_form_v3.md`.
 
 Two views of every pipeline:
 - **CLI** (after `pip install -e .`): `extract-vectors`, `layer-sweep`, `vector-quality-check`, `hybrid-steer`, `orthogonalize`, `lora-finetune`, `pilot-context-length`, `sanity-check`, `steer`, `tone-alpha-sweep`, `eda` — or equivalently `python -m pipelines.<name> --flags...`. Audit / eval / sae / viz scripts run via `python -m audit.<module>` etc.
-- **Notebook**: [`notebooks/runners.ipynb`](../notebooks/runners.ipynb) — single notebook with one section per pipeline. Per-script paired notebooks pre-Phase 12 are archived under [`notebooks/_archived/`](../notebooks/_archived/) for reproducibility audit only.
+- **Notebook**: [`notebooks/runners.ipynb`](../notebooks/runners.ipynb) — single notebook with one section per pipeline. Per-script paired notebooks from earlier in the project are archived under [`notebooks/_archived/`](../notebooks/_archived/) for reproducibility audit only.
 
 Sync rule documented in `memory/feedback_notebook_sync.md`: any change to a pipeline's CLI flags must be mirrored in the runners-notebook cell in the same commit.
 
@@ -439,7 +439,7 @@ src/
     tone_alpha_sweep.py           — Phase 1.2 tone α-sweep with rep-rate guard
     eda.py                        — length/vocab/Presidio diagnostics
 
-  audit/                        — corpus-confound audit suite (Phase 0 / 0.5)
+  audit/                        — corpus-confound audit + follow-ups
     corpus_audit.py               — A1 PII contamination + A2 length/POS/Jaccard + A3 methodology
     pavlick_survival.py           — Pavlick clean + length-match survival check
     pii_specificity.py            — PII specificity audit (v_addr v0_minimal vs v1_rich corpus-style robustness)
@@ -569,7 +569,7 @@ What becomes a manuscript Limitation:
 
 **5. Audit-related artifacts on disk (all committed except the held orth vectors):**
 - New scripts: `src/pipelines/orthogonalize.py`, `src/audit/corpus_audit.py`, `src/audit/pavlick_survival.py`, `src/audit/pii_specificity.py`.
-- Active notebook entry: [`notebooks/runners.ipynb`](../notebooks/runners.ipynb) (one section per pipeline, lock-step with the pipeline `.py`). Per-script paired notebooks pre-Phase 12 are archived under [`notebooks/_archived/`](../notebooks/_archived/).
+- Active notebook entry: [`notebooks/runners.ipynb`](../notebooks/runners.ipynb) (one section per pipeline, lock-step with the pipeline `.py`). Per-script paired notebooks from earlier in the project are archived under [`notebooks/_archived/`](../notebooks/_archived/).
 - New result reports: `results/llama-3-2-1b/eval/privacy_orthogonalization.md`, `results/analysis/data_audit.md`, `results/llama-3-2-1b/audit/pavlick_survival.md`, `results/llama-3-2-1b/audit/pii_specificity_addresses.md`.
 - New analytical/dossier docs: `audit/data_audit.md`, `project_plan/M2_data_audit.md`, `project_plan/M2_manuscript_outline.md`.
 - New figures (with `fig_utils.CAPTIONS` entries): `results/figs/orthogonalization/{ood_drop_pre_post,tone_shift_retention,joint_mode_summary}.png`, `results/figs/audit/{tone_pii_density,length_distributions,vocab_jaccard}.png`, `results/figs/{alias}/audit/drop_rate_by_corpus_style.png`.
@@ -633,7 +633,7 @@ The roadmap's original venue list (EMNLP PrivateNLP primary, NeurIPS SoLaR, ACL 
 
 The main-track plan incorporates every advisor-flagged item ([`project_plan/advisory_feedback.txt`](../project_plan/advisory_feedback.txt)) as a non-negotiable foundation. We extend past those items with multi-LLM replication, comprehensive test coverage, vendor-confound closure, and human evaluation.
 
-Phase failure narrows the main-track claim (named in `§Limitations`); workshop is not a venue fallback under this plan.
+If main-track execution slips on any required item, that item is named in §Limitations and the claim is narrowed accordingly (named in `§Limitations`); workshop is not a venue fallback under this plan.
 
 ### 3.6 Publishable contributions vs. roadmap original
 
@@ -703,7 +703,7 @@ All architectural deviations from the roadmap, dated, with source.
 | 2026-04-23 | **Combined diagnostics file** — `diagnostics_v1.md` + `diagnostics_v1_vs_v2.md` merged into `vector_quality_check__llama-3-2-1b__full.md` | Single three-way audit document is easier to navigate and eliminates staleness between the two-stage v1-then-v2 reports. | user directive; `results/llama-3-2-1b/vector_quality_check/full__pronoun.md` |
 | 2026-04-24 | **Orthogonalization experiment** — `src/pipelines/orthogonalize.py` (per-cell + joint-subspace variants, labeled Mode A / Mode B in the report) | Tests whether cos(v_addr, v_formality) = 0.994 reflects model-level concept superposition. [^dl3] | `results/llama-3-2-1b/eval/privacy_orthogonalization.md` |
 | 2026-04-25 | **Cross-corpus audit** (labeled *the cross-corpus audit* in the dossier; `src/audit/corpus_audit.py`) — A1 PII contamination + A2 length/POS/Jaccard + A3 methodology review | Reviewer-driven concern about whether cos = 0.994 reflects model overlap or corpus overlap. [^dl4] | `audit/data_audit.md`, `project_plan/M2_data_audit.md`, `results/analysis/data_audit.md` |
-| 2026-04-25 | **Reviewer-driven audit follow-ups** (three checks; labeled *the audit follow-ups* in the dossier) — Pavlick survival check + phones audit extension + PII specificity audit | (the Pavlick survival check) Pavlick infeasible: n_remaining = 134 per polarity (Path A and Path C cancelled). [^dl5] | `results/llama-3-2-1b/audit/pavlick_survival.md`, `results/analysis/data_audit.md`, `results/llama-3-2-1b/audit/pii_specificity_addresses.md` |
+| 2026-04-25 | **Reviewer-driven audit follow-ups** — Pavlick survival check + phones audit extension + PII specificity audit | Pavlick infeasible: n_remaining = 134 per polarity (Path A and Path C cancelled). [^dl5] | `results/llama-3-2-1b/audit/pavlick_survival.md`, `results/analysis/data_audit.md`, `results/llama-3-2-1b/audit/pii_specificity_addresses.md` |
 | 2026-04-25 | **Path B committed** — re-frame without re-extraction; audit-as-methodology becomes the manuscript spine | The audit follow-ups settled the A/B/C decision: Pavlick is structurally infeasible (the Pavlick survival check), phones is corpus-clean (the phones audit extension), L03 is PII-specific per the specificity audit (the PII specificity audit). [^dl6] | `project_plan/M2_data_audit.md` §"Decision lock"; `project_plan/M2_manuscript_outline.md` |
 | 2026-04-25 | **Ensemble synthetic generation considered, not pursued** | Audit's load-bearing confounds (Pavlick PII, length asymmetry, PROPN asymmetry, anonymization-method structural design) are upstream of which LLM authored the priv corpora. [^dl7] | `audit/data_audit.md` §9 |
 | 2026-04-25 | **`results/audit_phase0.md` renamed to `results/analysis/data_audit.md`** | Phase numbering is sequencing language for the conversational work, not a stable artifact label. The raw script-generated report keeps the same domain name as the dossier (`audit/data_audit.md`) and analytical writeup (`project_plan/M2_data_audit.md`), parallelising the three views. | user directive |
@@ -720,7 +720,7 @@ All architectural deviations from the roadmap, dated, with source.
 [^dl5]: (the Pavlick survival check) Pavlick infeasible: n_remaining = 134 per polarity (Path A and Path C cancelled). (the phones audit extension) Phones is the cleanest priv corpus on every audited axis. (the PII specificity audit) L03 finding for addresses is PII-specific (style-robust) — both v0_minimal (formal) and v1_rich (casual) extracted v_addr peak at L03 with drop = 1.000.
 [^dl6]: The audit follow-ups settled the A/B/C decision: Pavlick is structurally infeasible (the Pavlick survival check), phones is corpus-clean (the phones audit extension), L03 is PII-specific per the specificity audit (the PII specificity audit). Manuscript spine (as of 2026-04-25): per-PII layer profile (engineering) + phones SAE monosemanticity (interpretability) + names collapse under joint-subspace orthogonalization (residual interpretability). Reframed: addresses × tone "concept superposition" → corpus-driven cosine inflation; orthogonalization → deployment-time denoising. New Limitation: Pavlick formality is length-bimodal. Workshop-track venue at the time of this commit (upgraded to main-track on 2026-04-28; see entry below). The third spine item — names collapse — was retracted on 2026-05-09 under a larger-n bootstrap re-run; current manuscript spine is the two surviving items (per-PII layer profile + phones SAE monosemanticity), with the cross-corpus audit protocol itself as the methodology contribution.
 [^dl7]: Audit's load-bearing confounds (Pavlick PII, length asymmetry, PROPN asymmetry, anonymization-method structural design) are upstream of which LLM authored the priv corpora. Documented in `audit/data_audit.md` §9 "Alternatives considered" with cost estimate (~1–2 days regeneration cycle) and manuscript treatment (§7 Limitations + §8 Future Work).
-[^dl8]: Advisor's review ([`advisory_feedback.txt`](../project_plan/advisory_feedback.txt)) flagged five gaps (phones, tone, single-model, single-vendor, no tests) and recommended workshop. User decision: those items are the *minimum* a main-track submission must clear, not blockers to a workshop fallback. Phase failure narrows the main-track claim (named in `§Limitations`); workshop is not a venue fallback. Phased execution plan + decision gates in `project_plan/main_track_plan.md`. M3 catalog (`project_plan/M3_plan.md`) consumed unchanged; main-track-specific deltas (multi-LLM, comprehensive tests, vendor closure, human eval, manuscript rewrite) live only in main_track_plan.md.
+[^dl8]: Advisor's review ([`advisory_feedback.txt`](../project_plan/advisory_feedback.txt)) flagged five gaps (phones, tone, single-model, single-vendor, no tests) and recommended workshop. User decision: those items are the *minimum* a main-track submission must clear, not blockers to a workshop fallback. If main-track execution slips on any required item, that item is named in §Limitations and the claim is narrowed accordingly (named in `§Limitations`); workshop is not a venue fallback. Phased execution plan + decision gates in `project_plan/main_track_plan.md`. M3 catalog (`project_plan/M3_plan.md`) consumed unchanged; main-track-specific deltas (multi-LLM, comprehensive tests, vendor closure, human eval, manuscript rewrite) live only in main_track_plan.md.
 [^dl9]: "Register" is sociolinguistics jargon (= formal/casual variety of language) and ambiguous to ML readers. The audit measures whether PII suppression is *PII-specific* vs a side effect of writing style — call it what it measures. Pure rename: same code, same methodology, same outputs (now at `results/{alias}/audit/pii_specificity_addresses.md`). All linguistics-sense "register" mentions across code and docs replaced with "style" / "writing style" for clarity.
 
 ---
