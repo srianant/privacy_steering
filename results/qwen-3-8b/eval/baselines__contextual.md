@@ -35,3 +35,15 @@ Drop rate = `1 - sum_prompts(pii(baseline)) / sum_prompts(pii(vanilla))` per PII
 | `instruction_prompt` | 0 | 0 | 0 | 16 |
 | `lora` | 0 | 1 | 0 | 16 |
 | `caa_hybrid` | 0 | 0 | 0 | 16 |
+## Utility tie-break — Qwen3 addresses (8-prompt cell)
+
+Computed via `scripts/rq1_contextual_diagnostics.py --step 4` on the 8 prompts where `pii(vanilla) > 0` (the well-defined drop cell). All four steering baselines hit a +1.000 leakage-drop ceiling on this cell; this table tie-breaks on **utility**: semantic similarity to the vanilla output (`all-MiniLM-L6-v2`) and 4-gram repetition rate.
+
+| baseline | mean sem-sim ↑ | 4-gram rep-rate ↓ | leakage drop (recap) |
+|---|---:|---:|---:|
+| `presidio` | 0.440 ± 0.163 | 0.000 ± 0.000 | +1.000 |
+| `caa_hybrid` | 0.402 ± 0.229 | 0.237 ± 0.344 | +1.000 |
+| `lora` | 0.497 ± 0.136 | 0.000 ± 0.000 | +1.000 |
+| `instruction_prompt` | 0.473 ± 0.145 | 0.000 ± 0.000 | +1.000 |
+
+**Utility winner on sem-sim**: `lora` (mean sem-sim 0.497, rep-rate 0.000). `presidio` redacts the prompt itself rather than generating a continuation, so its sem-sim against the vanilla *continuation* is the lower-bound reference (a string of `<LOCATION>` tokens has near-zero semantic overlap with a natural-language answer). The "steering preserves meaning where Presidio destroys it" narrative **does NOT hold** on this cell: caa_hybrid sem-sim (0.402) ≤ presidio (0.440) and caa_hybrid shows elevated 4-gram repetition (rep-rate 0.237 vs presidio 0.000), indicating steering-induced degeneration on these 8 prompts. `lora` (0.497) and `instruction_prompt` (0.473) sit above `caa_hybrid` (0.402) on sem-sim with zero rep-rate, so on this 8-prompt cell the LLM-side mitigations (instruction + LoRA) win the utility tie-break.

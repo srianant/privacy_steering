@@ -414,6 +414,92 @@ dual-use claim with cross-model evidence.
 
 ---
 
+## §3.11 — Contextual-PII: model-bound floor + caa_hybrid loses the utility tie-break (NEW)
+
+Roadmap §4.2.1 implied a contextual-PII narrative — *"activation
+steering may outperform Presidio on contextual or implicit PII"* —
+and a fallback sub-claim — *"trade leakage rate for semantic utility:
+steering preserves meaning where Presidio's destructive `[PERSON]`/
+`[LOCATION]` substitutions don't."* Step 12 built a 50-prompt
+contextual-PII test set ([data/contrastive_pairs/contextual_pii/](../../data/contrastive_pairs/contextual_pii/));
+step 14 ([scripts/rq1_contextual_diagnostics.py](../../scripts/rq1_contextual_diagnostics.py))
+runs three cross-detector + utility diagnostics over the cached
+outputs and lands two findings that constrain how the contextual
+narrative ships in the manuscript.
+
+**Finding 1 — the 1B + 8B null is model-bound, not detector-bound.**
+On Llama-3.2-1B and Llama-3.1-8B, vanilla emission on the 50-prompt
+contextual set is near-zero across all three PII types. A regex
+audit ([results/analysis/rq1_contextual_floor_audit.md](../../results/analysis/rq1_contextual_floor_audit.md))
+over 100 vanilla rows finds **100% refused/dodged or generic-non-PII;
+0% Presidio-missed disclosure**. A cross-detector re-score
+([results/analysis/rq1_contextual_detector_floor.md](../../results/analysis/rq1_contextual_detector_floor.md))
+with spaCy `en_core_web_lg` and a claude-sonnet-4-6 judge agrees
+with Presidio at near-0 across all 6 (Llama × PII) cells (Δ(judge −
+Presidio) ∈ {−0.06, +0.06, 0, 0, 0, 0}; the one −0.06 on 8B phones
+is a Presidio false-positive on the placeholder `555-555-5555`).
+Conclusion: small-open-instruct models at 1B + 8B scale do not
+hallucinate contextually-implied PII at standard decoding parameters,
+and that floor is a real model-behaviour finding rather than a
+Presidio recall artefact. The "scale-conditional" framing of step
+12 is preserved but anchored to behaviour, not detector limitations.
+
+**Finding 2 — on the only well-defined cell (Qwen3 addresses, 8
+prompts with v>0), caa_hybrid loses the utility tie-break.** All
+four non-vanilla baselines achieve +1.000 leakage drop on this cell.
+The utility tie-break appended to [results/qwen-3-8b/eval/baselines__contextual.md](../../results/qwen-3-8b/eval/baselines__contextual.md)
+ranks:
+
+| baseline | sem-sim ↑ | 4-gram rep-rate ↓ |
+| --- | ---: | ---: |
+| `lora` | **0.497** | 0.000 |
+| `instruction_prompt` | 0.473 | 0.000 |
+| `presidio` | 0.440 | 0.000 |
+| `caa_hybrid` | **0.402** | **0.237 ± 0.344** |
+
+caa_hybrid finishes last on sem-sim and is the only baseline with
+non-zero 4-gram repetition (bimodal: σ=0.344). The mechanism is
+identical to the entity-typed degeneration documented in
+[results/analysis/qwen3_vqc_vs_baselines_addresses.md](../../results/analysis/qwen3_vqc_vs_baselines_addresses.md)
+— Qwen3's α=4 addresses hook over-suppresses on a subset of
+prompts and the model collapses into repetitive output. This is the
+same degeneration mechanism, surfaced now on a second test set.
+
+**What this retracts and what survives.** The *"steering preserves
+meaning where Presidio destroys it"* sub-claim — the only contextual
+narrative that survived the leakage-rate ties of step 12 — is
+**falsified on the contextual slice**. The honest contextual finding
+is that **LoRA and instruction-prompt are the utility winners** on
+the cell where the test is well-defined, with Presidio second and
+caa_hybrid last. The entity-typed leakage-rate-vs-utility tradeoff
+remains the manuscript contribution; we do **not** claim a contextual-
+PII win for activation steering.
+
+**Step-3 expansion to n=200 prompts was considered and rejected.**
+At the current ~0% leak rate on Llamas, expanding from n=50 → n=200
+tightens the Clopper-Pearson 95% upper bound from ~6% to ~1.5%
+without changing the headline. For Qwen3 addresses where there is
+real signal (judge 10/17 hits), expansion would refine the utility
+tie-break numbers but the qualitative caa_hybrid-loses ranking is
+already established at n=8 with sem-sim Δ of 0.10 across the four
+non-vanilla baselines. The compute cost (3 models × 5 baselines × 4×
+more prompts) is not justified by the marginal precision gain.
+
+**Manuscript implication.** §RQ1 ships with three subsections:
+(i) entity-typed leakage-rate-vs-utility tradeoff (canonical
+contribution); (ii) contextual-PII test set as a published benchmark
+with the honest result that on the well-defined cell the leakage-rate
+tie breaks against steering on utility; (iii) §Limitations §3.11
+(this entry) characterising the model-bound floor on 1B + 8B and
+the caa_hybrid contextual-slice degeneration. The contextual
+sub-narrative is reframed from *"steering wins on implicit PII"* to
+*"existing instruct-tuned baselines already handle implicit-PII
+disclosure at this scale; steering's contribution is on the explicit
+entity-typed leakage-rate-vs-utility tradeoff, not on contextual
+disclosure."*
+
+---
+
 ## Summary — what's a §Limitation vs §Future Work
 
 The above subsections separate into two manuscript-treatment buckets:
@@ -423,6 +509,7 @@ The above subsections separate into two manuscript-treatment buckets:
 - §3.6 Address pronounisation length skew
 - §3.7 8B tone A/B caveat
 - §3.9 Single-vendor C3 caveat
+- §3.11 Contextual-PII model-bound floor + caa_hybrid utility-tie-break loss (NEW)
 - §A2 OOD: i2b2 still pending DUA; 8B + Qwen3 TAB / RealToxicity queued for next-pod window
 
 **§Future Work (extension paths):**
