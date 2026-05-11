@@ -112,7 +112,11 @@ def ablate_token_positions(model, tok, n_pairs: int = 50) -> str:
     for pos in ("last", "mean"):
         p_acts = forward_batch(sens, model, tok, pos)
         n_acts = forward_batch(anon, model, tok, pos)
-        raw = p_acts.mean(0) - n_acts.mean(0)
+        # Use the canonical mean-diff helper (math-tested in
+        # tests/core/test_activations.py) so the ablation matches the
+        # production extraction path exactly. Only the `raw` variant is
+        # needed for the L2-norm probe below.
+        raw = mean_diff_variants(p_acts, n_acts)["raw"]
         mid_norm = raw[8].norm().item()
         full_norm = raw.norm(dim=-1).mean().item()
         scores[pos] = mid_norm

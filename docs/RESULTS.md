@@ -1,10 +1,10 @@
 # Privacy Steering — Results Summary
 
-Narrative index for what the project has found so far, with embedded headline figures and links to the detailed reports. Sibling of [docs/ARCHITECTURE.md](ARCHITECTURE.md) (architecture + decisions) and [docs/rq_status.md](rq_status.md) (per-RQ status tracker). This doc is the storytelling view; the linked reports are authoritative for numbers — if a number here looks stale, trust the linked report.
+Narrative index for what the project has found so far, with embedded headline figures and links to the detailed reports. Sibling of [docs/ARCHITECTURE.md](ARCHITECTURE.md) (architecture + decisions) and [docs/RQ_STATUS.md](RQ_STATUS.md) (per-RQ status tracker). This doc is the storytelling view; the linked reports are authoritative for numbers — if a number here looks stale, trust the linked report.
 
 ## Status summary
 
-Per-RQ status as of 2026-05-09. Detailed cells with deliverables in [rq_status.md §Status overview](rq_status.md#status-overview).
+Per-RQ status as of 2026-05-09. Detailed cells with deliverables in [RQ_STATUS.md §Status overview](RQ_STATUS.md#status-overview).
 
 | RQ | Status | Headline |
 |---|:---:|---|
