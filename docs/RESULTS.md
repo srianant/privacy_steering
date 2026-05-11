@@ -473,7 +473,7 @@ Together these suggest **Qwen3 names is the structurally hardest cell** in the m
 
 Reports: [`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/audit/pii_specificity_{names,phones}.md`](../results/).
 
-### 6.4.4 Names register control (closed; collapse retracted 2026-05-09)
+### 6.4.4 Names writing-style control (closed; collapse retracted 2026-05-09)
 
 Originally framed as a stress-test of the names-collapse headline by re-extracting v_names from a formal-style v0_minimal corpus and re-running joint-subspace orthogonalisation with bootstrap CIs (n=1000). The underlying collapse claim was retracted 2026-05-09 (drop_names = 0.833 [CI 0.688, 0.958] at n=80; not 0.000); the stress-test no longer has a headline to stress-test. See [§8 Open threads](#8-open-threads) for the original framework and decision tree.
 
@@ -693,7 +693,7 @@ Full architecture diagram + run logs: [results/analysis/hybrid_steer_experiment_
 
 > **Venue context:** Main-track committed per [`project_plan/main_track_plan.md`](../project_plan/main_track_plan.md). The phase IDs below (Phase 1.1, 2.1, etc.) refer to that plan. Each open item is scheduled rather than just listed — main-track-specific items (multi-LLM, comprehensive tests, vendor closure, human eval) appear here as named open threads alongside the previously-tracked items.
 
-### 8.1 Names register control (closed; collapse claim retracted)
+### 8.1 Names writing-style control (closed; collapse claim retracted)
 
 The "joint-subspace collapse" claim that this thread was intended to stress-test was **retracted on 2026-05-09** under a larger-n bootstrap re-run on 1B (n=80 OOD prompts, n_resamples=1000): drop_names = 0.833 [CI 0.688, 0.958]. The original "1.000 → 0.000" finding was a small-sample (n=20) lower-tail outcome and does not reproduce. Stress-testing the claim under formal-style v_names re-extraction is therefore moot — there is no collapse to stress-test on 1B. See §5 / §5.1 for the revised verdict.
 
@@ -722,7 +722,7 @@ Open question that survives: the per-cell (Mode A) addresses-recovery behaviour 
 
 **Phase 2 items (main-track-specific extensions):**
 
-- **Multi-LLM replication.** Llama-3.2-1B is the only LLM exercised today. `main_track_plan.md` Phase 2.1: replicate per-PII-type config + diagnostics + hybrid pipeline on **Llama-3.1-8B** (scale axis, same architecture family; SAE coverage via [`fnlp/Llama-Scope`](https://huggingface.co/fnlp/Llama-Scope)) and Qwen3-8B (vendor + tokenizer axis; SAE coverage via [`adamkarvonen/qwen3-8b-saes`](https://huggingface.co/adamkarvonen/qwen3-8b-saes) at 25/50/75% depth). Establishes that L03/L12 isn't a 1B artifact, and extends Hook #2's SAE feature ablation across both scale (1B → 8B Llama family) and vendor (Llama → Qwen3) axes. The existing scaffold is [`project_plan/run_any_llm.md`](../project_plan/run_any_llm.md), now in-scope.
+- **Multi-LLM replication.** Llama-3.2-1B is the only LLM exercised today. `main_track_plan.md` Phase 2.1: replicate per-PII-type config + diagnostics + hybrid pipeline on **Llama-3.1-8B** (scale axis, same architecture family; SAE coverage via [`OpenMOSS-Team/Llama-Scope`](https://huggingface.co/OpenMOSS-Team/Llama-Scope)) and Qwen3-8B (vendor + tokenizer axis; SAE coverage via [`adamkarvonen/qwen3-8b-saes`](https://huggingface.co/adamkarvonen/qwen3-8b-saes) at 25/50/75% depth). Establishes that L03/L12 isn't a 1B artifact, and extends Hook #2's SAE feature ablation across both scale (1B → 8B Llama family) and vendor (Llama → Qwen3) axes. The existing scaffold is [`project_plan/run_any_llm.md`](../project_plan/run_any_llm.md), now in-scope.
 - **4-baseline × 15-metric matrix.** Currently LoRA + CAA only, partly qualitative. Phase 2.2 executes M3_plan.md §2.1 + §2.4 + §2.8 across all three model scales.
 - **MIMIC-IV-Note DUA pending.** PhysioNet credentialing completed 2026-04-21; data delivery is outside our control. Phase 2.3 (RQ5 transferability) executes synthetic clinical + TAB legal regardless; MIMIC slots in if it arrives, otherwise becomes a v2 appendix.
 - **OOD-set audit.** `pii_varying_v1_rich.jsonl` and `data/ood_test/synthetic_clinical/notes_v2_noisy.jsonl` were not subjected to the A1+A2 confound audit. In scope as part of Phase 2.3 if the manuscript claims OOD generalisation.

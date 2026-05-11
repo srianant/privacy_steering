@@ -13,13 +13,13 @@ Single-source status of every RQ from the [8-week roadmap](8-week-roadmap.pdf) p
 - [Status overview](#status-overview)
 - [Status legend](#status-legend)
 - [Terminology (project-specific)](#terminology-project-specific)
-- [RQ1 — Efficiency vs baselines](#rq1-----efficiency-vs-baselines)
-- [RQ2 — Localization](#rq2-----localization)
-- [RQ3 — Composition (privacy + tone)](#rq3-----composition-privacy--tone)
-- [RQ4 — SAE Disentanglement](#rq4-----sae-disentanglement)
-- [RQ5 — Cross-Domain Transferability](#rq5-----cross-domain-transferability)
-- [RQ6 — Corpus-Confound Audit Protocol](#rq6-----corpus-confound-audit-protocol-added-post-audit)
-- [Side-Effects Metric #14](#side-effects-metric-14-emergent-headline)
+- [RQ1 — Efficiency vs baselines](#rq1---efficiency-vs-baselines)
+- [RQ2 — Localization](#rq2---localization)
+- [RQ3 — Composition (privacy + tone)](#rq3---composition-privacy--tone)
+- [RQ4 — SAE Disentanglement](#rq4---sae-disentanglement)
+- [RQ5 — Cross-Domain Transferability](#rq5---cross-domain-transferability)
+- [RQ6 — Corpus-Confound Audit Protocol](#rq6---corpus-confound-audit-protocol-added-post-audit)
+- [Side-Effects Metric #14](#side-effects-metric-14--emergent-headline)
 
 ---
 
@@ -198,7 +198,7 @@ Roadmap-expected outcome: a **composability matrix** with cells classified as AN
 
 | # | Step | Why | Status | Headline finding | Refs & deliverables |
 | --- | --- | --- | :---: | --- | --- |
-| 1 | Extract tone vectors on 3 dimensions (formality, politeness, sentiment) using Pavlick / Yelp / Stanford Politeness corpora | RQ3 needs tone vectors to compose with privacy vectors; CAA recipe identical to privacy extraction | ✅ | **Tone vectors extracted on 3 dimensions (formality / politeness / sentiment).** | vectors at [vectors/tone/](../vectors/tone/); data cards at [docs/data_cards/tone_formality.md](data_cards/tone_formality.md), [tone_politeness.md](data_cards/tone_politeness.md), [tone_sentiment.md](data_cards/tone_sentiment.md)<br>**Expected:** (tone.pt vectors + tone data cards) [vectors/tone/](../vectors/tone/), [docs/data_cards/tone_*.md](data_cards/) |
+| 1 | Extract tone vectors on 3 dimensions (formality, politeness, sentiment) using Pavlick / Yelp / Stanford Politeness corpora | RQ3 needs tone vectors to compose with privacy vectors; CAA procedure identical to privacy extraction | ✅ | **Tone vectors extracted on 3 dimensions (formality / politeness / sentiment).** | vectors at [vectors/tone/](../vectors/tone/); data cards at [docs/data_cards/tone_formality.md](data_cards/tone_formality.md), [tone_politeness.md](data_cards/tone_politeness.md), [tone_sentiment.md](data_cards/tone_sentiment.md)<br>**Expected:** (tone.pt vectors + tone data cards) [vectors/tone/](../vectors/tone/), [docs/data_cards/tone_*.md](data_cards/) |
 | 2 | Compute geometric collision: cos(v_tone, v_priv) at L12 for all 9 (tone × priv) pairs | First check whether the tone+priv directions are even *separable* before testing simultaneous injection | ❌ | **Geometric collision: cos(v_formality, v_addr) = 0.99 at L12.** | cos(v_formality, v_addr) = **0.99** at L12; cos(v_formality, v_phones) = 0.99 — "near-parallel" at the deployment layer; at [results/llama-3-2-1b/eval/tone_steering.md](../results/llama-3-2-1b/eval/tone_steering.md)<br>**Expected:** (composability matrix — geometric leg) [tone_steering.md](../results/llama-3-2-1b/eval/tone_steering.md) |
 | 3 | Run tone α-sweep: 3 dims × 2 directions × 5 α values = 30 cells per model; check cleanness gate (judge shift ≥ 1.0, PII = 0, rep-rate < 0.15) | Tests whether *any* α calibration produces a clean (privacy + tone) composition cell | ❌ | **0/30 cells clean on 1B in the tone × privacy α-sweep.** | **0/30 cells clean** on 1B; sweep at [results/llama-3-2-1b/eval/tone_alpha_sweep.md](../results/llama-3-2-1b/eval/tone_alpha_sweep.md)<br>**Expected:** (composability matrix — empirical leg, AND/XOR/NULL outcome) [tone_alpha_sweep.md](../results/llama-3-2-1b/eval/tone_alpha_sweep.md) (verdict: all NULL) |
 | 4 | Move addresses to L03 in the hybrid pipeline (different layer from tone) | Hypothesis: if same-layer composition fails due to cosine collision, multi-layer composition (privacy at L03/L12, tone at L12) might work | ❌ | **Move to L03 didn't dissolve collision: cos = 0.994 persists across layers.** | cos(v_formality, v_address_L03) = **0.994** — the collision **persists across layers**; at [results/llama-3-2-1b/eval/composability_pretone_baseline.md](../results/llama-3-2-1b/eval/composability_pretone_baseline.md)<br>**Additional:** (pre-tone composability baseline at hybrid layers, beyond roadmap's single-layer matrix) [composability_pretone_baseline.md](../results/llama-3-2-1b/eval/composability_pretone_baseline.md) |

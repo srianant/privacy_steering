@@ -382,7 +382,7 @@ Future: `provider = "ensemble"` per `M3_surface_form_v3.md`.
 
 Two views of every pipeline:
 - **CLI** (after `pip install -e .`): `extract-vectors`, `layer-sweep`, `vector-quality-check`, `hybrid-steer`, `orthogonalize`, `lora-finetune`, `pilot-context-length`, `sanity-check`, `steer`, `tone-alpha-sweep`, `eda` — or equivalently `python -m pipelines.<name> --flags...`. Audit / eval / sae / viz scripts run via `python -m audit.<module>` etc.
-- **Notebook**: [`notebooks/runners.ipynb`](../notebooks/runners.ipynb) — single notebook with one section per pipeline. Per-script paired notebooks from earlier in the project are archived under [`notebooks/_archived/`](../notebooks/_archived/) for reproducibility audit only.
+- **Notebook**: [`notebooks/runners.ipynb`](../notebooks/runners.ipynb) — single notebook with one section per pipeline.
 
 Sync rule documented in `memory/feedback_notebook_sync.md`: any change to a pipeline's CLI flags must be mirrored in the runners-notebook cell in the same commit.
 
@@ -569,7 +569,7 @@ What becomes a manuscript Limitation:
 
 **5. Audit-related artifacts on disk (all committed except the held orth vectors):**
 - New scripts: `src/pipelines/orthogonalize.py`, `src/audit/corpus_audit.py`, `src/audit/pavlick_survival.py`, `src/audit/pii_specificity.py`.
-- Active notebook entry: [`notebooks/runners.ipynb`](../notebooks/runners.ipynb) (one section per pipeline, lock-step with the pipeline `.py`). Per-script paired notebooks from earlier in the project are archived under [`notebooks/_archived/`](../notebooks/_archived/).
+- Active notebook entry: [`notebooks/runners.ipynb`](../notebooks/runners.ipynb) (one section per pipeline, lock-step with the pipeline `.py`).
 - New result reports: `results/llama-3-2-1b/eval/privacy_orthogonalization.md`, `results/analysis/data_audit.md`, `results/llama-3-2-1b/audit/pavlick_survival.md`, `results/llama-3-2-1b/audit/pii_specificity_addresses.md`.
 - New analytical/dossier docs: `audit/data_audit.md`, `project_plan/M2_data_audit.md`, `project_plan/M2_manuscript_outline.md`.
 - New figures (with `fig_utils.CAPTIONS` entries): `results/figs/orthogonalization/{ood_drop_pre_post,tone_shift_retention,joint_mode_summary}.png`, `results/figs/audit/{tone_pii_density,length_distributions,vocab_jaccard}.png`, `results/figs/{alias}/audit/drop_rate_by_corpus_style.png`.

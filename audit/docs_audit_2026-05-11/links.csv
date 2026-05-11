@@ -1,0 +1,604 @@
+file,line,type,raw,target_resolved
+docs/ARCHITECTURE.md,9,repo_relative_md,[`docs/RESULTS.md`](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/ARCHITECTURE.md,9,repo_relative_md,[`docs/manuscript/`](manuscript/),/Users/admin/Code/privacy_steering/docs/manuscript
+docs/ARCHITECTURE.md,9,audit_plan_link,[`project_plan/`](../project_plan/),/Users/admin/Code/privacy_steering/project_plan
+docs/ARCHITECTURE.md,15,anchor,[TL;DR](#tldr),/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md#tldr
+docs/ARCHITECTURE.md,16,anchor,[Conventions & glossary](#conventions--glossary),/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md#conventions--glossary
+docs/ARCHITECTURE.md,17,anchor,[Document scope](#document-scope),/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md#document-scope
+docs/ARCHITECTURE.md,18,anchor,[At a glance](#at-a-glance),/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md#at-a-glance
+docs/ARCHITECTURE.md,19,anchor,[Corpus-variant naming conventions](#corpus-variant-naming-conventions),/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md#corpus-variant-naming-conventions
+docs/ARCHITECTURE.md,20,anchor,"[1. Proposed Architecture (Roadmap, 2026-03-28)](#1-proposed-architecture-roadmap-2026-03-28)",/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md#1-proposed-architecture-roadmap-2026-03-28
+docs/ARCHITECTURE.md,21,anchor,"[2. Experimented Architecture (M2, as of 2026-04-22)](#2-experimented-architecture-m2-as-of-2026-04-22)",/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md#2-experimented-architecture-m2-as-of-2026-04-22
+docs/ARCHITECTURE.md,22,anchor,[3. Expected Architecture (M3–M4 projected)](#3-expected-architecture-m3m4-projected),/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md#3-expected-architecture-m3m4-projected
+docs/ARCHITECTURE.md,23,anchor,[4. Decision Log](#4-decision-log),/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md#4-decision-log
+docs/ARCHITECTURE.md,24,anchor,[5. Evolution diagrams](#5-evolution-diagrams),/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md#5-evolution-diagrams
+docs/ARCHITECTURE.md,25,anchor,[6. Cross-references](#6-cross-references),/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md#6-cross-references
+docs/ARCHITECTURE.md,26,anchor,[7. Maintenance](#7-maintenance),/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md#7-maintenance
+docs/ARCHITECTURE.md,27,anchor,[Changelog (presentation-only)](#changelog-presentation-only),/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md#changelog-presentation-only
+docs/ARCHITECTURE.md,65,audit_plan_link,[`project_plan/M2_*.md`](../project_plan/),/Users/admin/Code/privacy_steering/project_plan
+docs/ARCHITECTURE.md,65,audit_plan_link,[`project_plan/M3_*.md`](../project_plan/),/Users/admin/Code/privacy_steering/project_plan
+docs/ARCHITECTURE.md,149,anchor,[§2.1.1](#211-experimented-v1_rich-contrastive-pair-format),/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md#211-experimented-v1_rich-contrastive-pair-format
+docs/ARCHITECTURE.md,362,results_link,[`results/llama-3-2-1b/vector_quality_check/full__pronoun.md`](../results/llama-3-2-1b/vector_quality_check/full__pronoun.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/vector_quality_check/full__pronoun.md
+docs/ARCHITECTURE.md,362,results_link,[`results/llama-3-2-1b/vector_quality_check/per-pii-config.md`](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/vector_quality_check/per-pii-config.md
+docs/ARCHITECTURE.md,379,code_ref,[`src/pipelines/lora_finetune.py`](../src/pipelines/lora_finetune.py),/Users/admin/Code/privacy_steering/src/pipelines/lora_finetune.py
+docs/ARCHITECTURE.md,385,repo_relative_md,[`notebooks/runners.ipynb`](../notebooks/runners.ipynb),/Users/admin/Code/privacy_steering/notebooks/runners.ipynb
+docs/ARCHITECTURE.md,385,repo_relative_md,[`notebooks/_archived/`](../notebooks/_archived/),/Users/admin/Code/privacy_steering/notebooks/_archived
+docs/ARCHITECTURE.md,486,results_link,[results/llama-3-2-1b/eval/pilot_context_length.md](../results/llama-3-2-1b/eval/pilot_context_length.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/pilot_context_length.md
+docs/ARCHITECTURE.md,504,results_link,[`results/llama-3-2-1b/eval/recipe_lockin_summary.md`](../results/llama-3-2-1b/eval/recipe_lockin_summary.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/recipe_lockin_summary.md
+docs/ARCHITECTURE.md,514,results_link,[`results/llama-3-2-1b/vector_quality_check/per-pii-config.md`](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/vector_quality_check/per-pii-config.md
+docs/ARCHITECTURE.md,518,results_link,[`results/llama-3-2-1b/sae/disentanglement.md`](../results/llama-3-2-1b/sae/disentanglement.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/sae/disentanglement.md
+docs/ARCHITECTURE.md,519,results_link,[`results/llama-3-2-1b/eval/tone_steering.md`](../results/llama-3-2-1b/eval/tone_steering.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/tone_steering.md
+docs/ARCHITECTURE.md,520,results_link,[`results/llama-3-2-1b/eval/lora_baseline.md`](../results/llama-3-2-1b/eval/lora_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/lora_baseline.md
+docs/ARCHITECTURE.md,522,code_ref,[`src/pipelines/hybrid_steer.py`](../src/pipelines/hybrid_steer.py),/Users/admin/Code/privacy_steering/src/pipelines/hybrid_steer.py
+docs/ARCHITECTURE.md,522,repo_relative_md,[`config/profiles/{alias}.toml`](../config/profiles/),/Users/admin/Code/privacy_steering/config/profiles
+docs/ARCHITECTURE.md,522,results_link,[`results/analysis/hybrid_steer_experiment_report.md`](../results/analysis/hybrid_steer_experiment_report.md),/Users/admin/Code/privacy_steering/results/analysis/hybrid_steer_experiment_report.md
+docs/ARCHITECTURE.md,522,results_link,[`results/llama-3-2-1b/eval/composability_pretone_baseline.md`](../results/llama-3-2-1b/eval/composability_pretone_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/composability_pretone_baseline.md
+docs/ARCHITECTURE.md,525,results_link,[`results/llama-3-2-1b/eval/recipe_lockin_summary.md`](../results/llama-3-2-1b/eval/recipe_lockin_summary.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/recipe_lockin_summary.md
+docs/ARCHITECTURE.md,526,results_link,[`results/llama-3-2-1b/vector_quality_check/per-pii-config.md`](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/vector_quality_check/per-pii-config.md
+docs/ARCHITECTURE.md,527,results_link,[`results/llama-3-2-1b/eval/names_rework.md`](../results/llama-3-2-1b/eval/names_rework.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/names_rework.md
+docs/ARCHITECTURE.md,528,results_link,[`results/analysis/layer_sweep_structural.md`](../results/analysis/layer_sweep_structural.md),/Users/admin/Code/privacy_steering/results/analysis/layer_sweep_structural.md
+docs/ARCHITECTURE.md,529,results_link,[`results/llama-3-2-1b/sae/disentanglement.md`](../results/llama-3-2-1b/sae/disentanglement.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/sae/disentanglement.md
+docs/ARCHITECTURE.md,530,results_link,[`results/llama-3-2-1b/eval/tone_steering.md`](../results/llama-3-2-1b/eval/tone_steering.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/tone_steering.md
+docs/ARCHITECTURE.md,531,results_link,[`results/llama-3-2-1b/eval/lora_baseline.md`](../results/llama-3-2-1b/eval/lora_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/lora_baseline.md
+docs/ARCHITECTURE.md,532,results_link,[`results/analysis/hybrid_steer_experiment_report.md`](../results/analysis/hybrid_steer_experiment_report.md),/Users/admin/Code/privacy_steering/results/analysis/hybrid_steer_experiment_report.md
+docs/ARCHITECTURE.md,533,results_link,[`results/llama-3-2-1b/eval/composability_pretone_baseline.md`](../results/llama-3-2-1b/eval/composability_pretone_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/composability_pretone_baseline.md
+docs/ARCHITECTURE.md,540,code_ref,[`src/pipelines/orthogonalize.py`](../src/pipelines/orthogonalize.py),/Users/admin/Code/privacy_steering/src/pipelines/orthogonalize.py
+docs/ARCHITECTURE.md,540,results_link,[`results/llama-3-2-1b/eval/privacy_orthogonalization.md`](../results/llama-3-2-1b/eval/privacy_orthogonalization.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/privacy_orthogonalization.md
+docs/ARCHITECTURE.md,540,results_link,[`results/llama-3-2-1b/eval/tone_steering.md`](../results/llama-3-2-1b/eval/tone_steering.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/tone_steering.md
+docs/ARCHITECTURE.md,546,code_ref,[`src/audit/corpus_audit.py`](../src/audit/corpus_audit.py),/Users/admin/Code/privacy_steering/src/audit/corpus_audit.py
+docs/ARCHITECTURE.md,546,audit_plan_link,[`audit/data_audit.md`](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/ARCHITECTURE.md,546,audit_plan_link,[`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md),/Users/admin/Code/privacy_steering/project_plan/M2_data_audit.md
+docs/ARCHITECTURE.md,552,code_ref,[`src/audit/pavlick_survival.py`](../src/audit/pavlick_survival.py),/Users/admin/Code/privacy_steering/src/audit/pavlick_survival.py
+docs/ARCHITECTURE.md,552,results_link,[`results/llama-3-2-1b/audit/pavlick_survival.md`](../results/llama-3-2-1b/audit/pavlick_survival.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/audit/pavlick_survival.md
+docs/ARCHITECTURE.md,553,code_ref,[`src/audit/corpus_audit.py`](../src/audit/corpus_audit.py),/Users/admin/Code/privacy_steering/src/audit/corpus_audit.py
+docs/ARCHITECTURE.md,554,code_ref,[`src/audit/pii_specificity.py`](../src/audit/pii_specificity.py),/Users/admin/Code/privacy_steering/src/audit/pii_specificity.py
+docs/ARCHITECTURE.md,554,results_link,[`results/llama-3-2-1b/audit/pii_specificity_addresses.md`](../results/llama-3-2-1b/audit/pii_specificity_addresses.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/audit/pii_specificity_addresses.md
+docs/ARCHITECTURE.md,556,audit_plan_link,[`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md),/Users/admin/Code/privacy_steering/project_plan/M2_data_audit.md
+docs/ARCHITECTURE.md,556,audit_plan_link,[`project_plan/M2_manuscript_outline.md`](../project_plan/M2_manuscript_outline.md),/Users/admin/Code/privacy_steering/project_plan/M2_manuscript_outline.md
+docs/ARCHITECTURE.md,572,repo_relative_md,[`notebooks/runners.ipynb`](../notebooks/runners.ipynb),/Users/admin/Code/privacy_steering/notebooks/runners.ipynb
+docs/ARCHITECTURE.md,572,repo_relative_md,[`notebooks/_archived/`](../notebooks/_archived/),/Users/admin/Code/privacy_steering/notebooks/_archived
+docs/ARCHITECTURE.md,618,anchor,[§2.10](#210-m3-week-1--advisor-critique-fixes-executed-2026-04-23),/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md#210-m3-week-1--advisor-critique-fixes-executed-2026-04-23
+docs/ARCHITECTURE.md,630,audit_plan_link,[`project_plan/main_track_plan.md`](../project_plan/main_track_plan.md),/Users/admin/Code/privacy_steering/project_plan/main_track_plan.md
+docs/ARCHITECTURE.md,632,audit_plan_link,[`project_plan/M2_manuscript_outline.md`](../project_plan/M2_manuscript_outline.md),/Users/admin/Code/privacy_steering/project_plan/M2_manuscript_outline.md
+docs/ARCHITECTURE.md,634,audit_plan_link,[`project_plan/advisory_feedback.txt`](../project_plan/advisory_feedback.txt),/Users/admin/Code/privacy_steering/project_plan/advisory_feedback.txt
+docs/ARCHITECTURE.md,710,audit_plan_link,[`advisory_feedback.txt`](../project_plan/advisory_feedback.txt),/Users/admin/Code/privacy_steering/project_plan/advisory_feedback.txt
+docs/ARCHITECTURE.md,723,audit_plan_link,[`advisory_feedback.txt`](../project_plan/advisory_feedback.txt),/Users/admin/Code/privacy_steering/project_plan/advisory_feedback.txt
+docs/ARCHITECTURE.md,810,repo_relative_md,[docs/RESULTS.md](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/ARCHITECTURE.md,811,repo_relative_md,[docs/8-week-roadmap.pdf](8-week-roadmap.pdf),/Users/admin/Code/privacy_steering/docs/8-week-roadmap.pdf
+docs/ARCHITECTURE.md,812,repo_relative_md,[docs/manuscript/methods.md](manuscript/methods.md),/Users/admin/Code/privacy_steering/docs/manuscript/methods.md
+docs/ARCHITECTURE.md,813,repo_relative_md,[docs/manuscript/datasets.md](manuscript/datasets.md),/Users/admin/Code/privacy_steering/docs/manuscript/datasets.md
+docs/ARCHITECTURE.md,814,audit_plan_link,[audit/data_audit.md](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/ARCHITECTURE.md,815,audit_plan_link,[project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md),/Users/admin/Code/privacy_steering/project_plan/M2_data_audit.md
+docs/ARCHITECTURE.md,816,audit_plan_link,[project_plan/M2_manuscript_outline.md](../project_plan/M2_manuscript_outline.md),/Users/admin/Code/privacy_steering/project_plan/M2_manuscript_outline.md
+docs/ARCHITECTURE.md,817,audit_plan_link,[project_plan/main_track_plan.md](../project_plan/main_track_plan.md),/Users/admin/Code/privacy_steering/project_plan/main_track_plan.md
+docs/ARCHITECTURE.md,818,audit_plan_link,[project_plan/advisory_feedback.txt](../project_plan/advisory_feedback.txt),/Users/admin/Code/privacy_steering/project_plan/advisory_feedback.txt
+docs/ARCHITECTURE.md,855,repo_relative_md,[\`path/to/file.md\`](../path/to/file.md),/Users/admin/Code/privacy_steering/path/to/file.md
+docs/MODULE_MODEL_TRACKER.md,3,audit_plan_link,[`project_plan/`](../project_plan/),/Users/admin/Code/privacy_steering/project_plan
+docs/MODULE_MODEL_TRACKER.md,3,repo_relative_md,[`docs/RQ_STATUS.md`](RQ_STATUS.md),/Users/admin/Code/privacy_steering/docs/RQ_STATUS.md
+docs/MODULE_MODEL_TRACKER.md,3,audit_plan_link,[M6_plan.md step X3](../project_plan/M6_plan.md),/Users/admin/Code/privacy_steering/project_plan/M6_plan.md
+docs/MODULE_MODEL_TRACKER.md,9,repo_relative_md,[config/model.toml](../config/model.toml),/Users/admin/Code/privacy_steering/config/model.toml
+docs/MODULE_MODEL_TRACKER.md,13,audit_plan_link,[committed_criteria.md §E](../audit/committed_criteria.md),/Users/admin/Code/privacy_steering/audit/committed_criteria.md
+docs/MODULE_MODEL_TRACKER.md,24,results_link,[`results/llama-3-1-8b/layer_sweep/`](../results/llama-3-1-8b/layer_sweep/),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/layer_sweep
+docs/MODULE_MODEL_TRACKER.md,24,results_link,[`results/qwen-3-8b/layer_sweep/`](../results/qwen-3-8b/layer_sweep/),/Users/admin/Code/privacy_steering/results/qwen-3-8b/layer_sweep
+docs/MODULE_MODEL_TRACKER.md,26,results_link,[`results/llama-3-1-8b/vector_quality_check/full__pronoun.md`](../results/llama-3-1-8b/vector_quality_check/full__pronoun.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/vector_quality_check/full__pronoun.md
+docs/MODULE_MODEL_TRACKER.md,26,results_link,[`results/qwen-3-8b/vector_quality_check/full__pronoun.md`](../results/qwen-3-8b/vector_quality_check/full__pronoun.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/vector_quality_check/full__pronoun.md
+docs/MODULE_MODEL_TRACKER.md,27,results_link,[`results/qwen-3-8b/layer_sweep/names__*__alpha4.md`](../results/qwen-3-8b/layer_sweep/),/Users/admin/Code/privacy_steering/results/qwen-3-8b/layer_sweep
+docs/MODULE_MODEL_TRACKER.md,27,results_link,[`results/qwen-3-8b/vector_quality_check/per-pii-config.md`](../results/qwen-3-8b/vector_quality_check/per-pii-config.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/vector_quality_check/per-pii-config.md
+docs/MODULE_MODEL_TRACKER.md,28,results_link,[`results/outputs/qwen-3-8b/hybrid_steer_smoketest.json`](../results/outputs/qwen-3-8b/hybrid_steer_smoketest.json),/Users/admin/Code/privacy_steering/results/outputs/qwen-3-8b/hybrid_steer_smoketest.json
+docs/MODULE_MODEL_TRACKER.md,29,results_link,[`results/llama-3-1-8b/eval/privacy_orthogonalization.md`](../results/llama-3-1-8b/eval/privacy_orthogonalization.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/privacy_orthogonalization.md
+docs/MODULE_MODEL_TRACKER.md,29,results_link,[`results/qwen-3-8b/eval/privacy_orthogonalization.md`](../results/qwen-3-8b/eval/privacy_orthogonalization.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/privacy_orthogonalization.md
+docs/MODULE_MODEL_TRACKER.md,30,results_link,[`results/llama-3-1-8b/eval/lora_baseline.md`](../results/llama-3-1-8b/eval/lora_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/lora_baseline.md
+docs/MODULE_MODEL_TRACKER.md,30,results_link,[`results/qwen-3-8b/eval/lora_baseline.md`](../results/qwen-3-8b/eval/lora_baseline.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/lora_baseline.md
+docs/MODULE_MODEL_TRACKER.md,31,results_link,[`results/analysis/tone_corpus_pii_contamination.md`](../results/analysis/tone_corpus_pii_contamination.md),/Users/admin/Code/privacy_steering/results/analysis/tone_corpus_pii_contamination.md
+docs/MODULE_MODEL_TRACKER.md,31,results_link,[`results/llama-3-2-1b/eval/tone_alpha_sweep__pre_pii_filter.md`](../results/llama-3-2-1b/eval/tone_alpha_sweep__pre_pii_filter.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/tone_alpha_sweep__pre_pii_filter.md
+docs/MODULE_MODEL_TRACKER.md,31,results_link,[`results/llama-3-1-8b/eval/tone_alpha_sweep.md`](../results/llama-3-1-8b/eval/tone_alpha_sweep.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/tone_alpha_sweep.md
+docs/MODULE_MODEL_TRACKER.md,31,results_link,[`results/qwen-3-8b/eval/tone_alpha_sweep.md`](../results/qwen-3-8b/eval/tone_alpha_sweep.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/tone_alpha_sweep.md
+docs/MODULE_MODEL_TRACKER.md,32,results_link,[`results/llama-3-1-8b/eval/pilot_context_length.md`](../results/llama-3-1-8b/eval/pilot_context_length.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/pilot_context_length.md
+docs/MODULE_MODEL_TRACKER.md,32,results_link,[`results/qwen-3-8b/eval/pilot_context_length.md`](../results/qwen-3-8b/eval/pilot_context_length.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/pilot_context_length.md
+docs/MODULE_MODEL_TRACKER.md,33,results_link,[`results/llama-3-1-8b/eval/sanity_check.md`](../results/llama-3-1-8b/eval/sanity_check.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/sanity_check.md
+docs/MODULE_MODEL_TRACKER.md,33,results_link,[`results/qwen-3-8b/eval/sanity_check.md`](../results/qwen-3-8b/eval/sanity_check.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/sanity_check.md
+docs/MODULE_MODEL_TRACKER.md,34,repo_relative_md,[`logs/tier2_5_steer_*.log`](../logs/),/Users/admin/Code/privacy_steering/logs
+docs/MODULE_MODEL_TRACKER.md,35,results_link,[`results/llama-3-1-8b/eval/post_steering_eda.md`](../results/llama-3-1-8b/eval/post_steering_eda.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/post_steering_eda.md
+docs/MODULE_MODEL_TRACKER.md,35,results_link,[`results/qwen-3-8b/eval/post_steering_eda.md`](../results/qwen-3-8b/eval/post_steering_eda.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/post_steering_eda.md
+docs/MODULE_MODEL_TRACKER.md,41,results_link,[`results/llama-3-1-8b/sae/probe/`](../results/llama-3-1-8b/sae/probe/),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/sae/probe
+docs/MODULE_MODEL_TRACKER.md,41,code_ref,[`sae.qwen3_adapter`](../src/sae/qwen3_adapter.py),/Users/admin/Code/privacy_steering/src/sae/qwen3_adapter.py
+docs/MODULE_MODEL_TRACKER.md,41,results_link,[`results/qwen-3-8b/sae/probe/`](../results/qwen-3-8b/sae/probe/),/Users/admin/Code/privacy_steering/results/qwen-3-8b/sae/probe
+docs/MODULE_MODEL_TRACKER.md,42,repo_relative_md,[§3.4 limitations](../docs/manuscript/limitations.md),/Users/admin/Code/privacy_steering/docs/manuscript/limitations.md
+docs/MODULE_MODEL_TRACKER.md,42,results_link,"[`results/llama-3-1-8b/sae/feature_ablation{,__k30,__k100}.md`](../results/llama-3-1-8b/sae/)",/Users/admin/Code/privacy_steering/results/llama-3-1-8b/sae
+docs/MODULE_MODEL_TRACKER.md,42,results_link,"[`results/qwen-3-8b/sae/feature_ablation{,__k30,__k100}.md`](../results/qwen-3-8b/sae/)",/Users/admin/Code/privacy_steering/results/qwen-3-8b/sae
+docs/MODULE_MODEL_TRACKER.md,43,results_link,[`results/figs/llama-3-1-8b/sae/sae_umap_*.png`](../results/figs/llama-3-1-8b/sae/),/Users/admin/Code/privacy_steering/results/figs/llama-3-1-8b/sae
+docs/MODULE_MODEL_TRACKER.md,43,results_link,[`results/figs/qwen-3-8b/sae/sae_umap_*.png`](../results/figs/qwen-3-8b/sae/),/Users/admin/Code/privacy_steering/results/figs/qwen-3-8b/sae
+docs/MODULE_MODEL_TRACKER.md,45,results_link,"[`results/{1B,8B,Qwen3}/audit/pii_specificity_{addresses,names,phones}.md`](../results/)",/Users/admin/Code/privacy_steering/results
+docs/MODULE_MODEL_TRACKER.md,46,results_link,[`results/llama-3-1-8b/eval/tone_steering.md`](../results/llama-3-1-8b/eval/tone_steering.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/tone_steering.md
+docs/MODULE_MODEL_TRACKER.md,46,results_link,[`results/qwen-3-8b/eval/tone_steering.md`](../results/qwen-3-8b/eval/tone_steering.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/tone_steering.md
+docs/MODULE_MODEL_TRACKER.md,47,results_link,[`results/llama-3-1-8b/eval/composability_pretone_baseline.md`](../results/llama-3-1-8b/eval/composability_pretone_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/composability_pretone_baseline.md
+docs/MODULE_MODEL_TRACKER.md,47,results_link,[`results/qwen-3-8b/eval/composability_pretone_baseline.md`](../results/qwen-3-8b/eval/composability_pretone_baseline.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/composability_pretone_baseline.md
+docs/MODULE_MODEL_TRACKER.md,48,results_link,[`results/llama-3-1-8b/eval/names_rework.md`](../results/llama-3-1-8b/eval/names_rework.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/names_rework.md
+docs/MODULE_MODEL_TRACKER.md,48,results_link,[`results/qwen-3-8b/eval/names_rework.md`](../results/qwen-3-8b/eval/names_rework.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/names_rework.md
+docs/MODULE_MODEL_TRACKER.md,50,results_link,[`results/llama-3-1-8b/eval/baselines.md`](../results/llama-3-1-8b/eval/baselines.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/baselines.md
+docs/MODULE_MODEL_TRACKER.md,50,results_link,[`results/qwen-3-8b/eval/baselines.md`](../results/qwen-3-8b/eval/baselines.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/baselines.md
+docs/MODULE_MODEL_TRACKER.md,84,audit_plan_link,[advisory_feedback.txt](../project_plan/advisory_feedback.txt),/Users/admin/Code/privacy_steering/project_plan/advisory_feedback.txt
+docs/MODULE_MODEL_TRACKER.md,84,code_ref,[extract_vectors.py:115](../src/pipelines/extract_vectors.py#L115),/Users/admin/Code/privacy_steering/src/pipelines/extract_vectors.py#L115
+docs/MODULE_MODEL_TRACKER.md,88,code_ref,[pipelines/vector_quality_check.py](../src/pipelines/vector_quality_check.py),/Users/admin/Code/privacy_steering/src/pipelines/vector_quality_check.py
+docs/MODULE_MODEL_TRACKER.md,89,code_ref,[audit/pii_specificity.py](../src/audit/pii_specificity.py),/Users/admin/Code/privacy_steering/src/audit/pii_specificity.py
+docs/MODULE_MODEL_TRACKER.md,90,code_ref,[pipelines/steer.py](../src/pipelines/steer.py),/Users/admin/Code/privacy_steering/src/pipelines/steer.py
+docs/MODULE_MODEL_TRACKER.md,91,code_ref,[pipelines/post_steering_eda.py](../src/pipelines/post_steering_eda.py),/Users/admin/Code/privacy_steering/src/pipelines/post_steering_eda.py
+docs/MODULE_MODEL_TRACKER.md,92,repo_relative_md,[docs/RESULTS.md §8](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/MODULE_MODEL_TRACKER.md,96,repo_relative_md,[scripts/run_1b_remaining.sh](../scripts/run_1b_remaining.sh),/Users/admin/Code/privacy_steering/scripts/run_1b_remaining.sh
+docs/MODULE_MODEL_TRACKER.md,103,repo_relative_md,[config/profiles/llama-3-2-1b.toml](../config/profiles/llama-3-2-1b.toml),/Users/admin/Code/privacy_steering/config/profiles/llama-3-2-1b.toml
+docs/MODULE_MODEL_TRACKER.md,104,code_ref,[src/audit/pii_specificity.py](../src/audit/pii_specificity.py),/Users/admin/Code/privacy_steering/src/audit/pii_specificity.py
+docs/MODULE_MODEL_TRACKER.md,105,code_ref,[src/pipelines/sanity_check.py](../src/pipelines/sanity_check.py),/Users/admin/Code/privacy_steering/src/pipelines/sanity_check.py
+docs/MODULE_MODEL_TRACKER.md,106,code_ref,[src/eval/composability.py](../src/eval/composability.py),/Users/admin/Code/privacy_steering/src/eval/composability.py
+docs/MODULE_MODEL_TRACKER.md,110,repo_relative_md,[scripts/run_phase_2_1.sh](../scripts/run_phase_2_1.sh),/Users/admin/Code/privacy_steering/scripts/run_phase_2_1.sh
+docs/MODULE_MODEL_TRACKER.md,116,audit_plan_link,[project_plan/names_divergence_plan.md](../project_plan/names_divergence_plan.md),/Users/admin/Code/privacy_steering/project_plan/names_divergence_plan.md
+docs/MODULE_MODEL_TRACKER.md,123,repo_relative_md,[`scripts/run_qwen3_names_layer_rediscovery.sh`](../scripts/run_qwen3_names_layer_rediscovery.sh),/Users/admin/Code/privacy_steering/scripts/run_qwen3_names_layer_rediscovery.sh
+docs/MODULE_MODEL_TRACKER.md,141,results_link,[`results/llama-3-2-3b/layer_sweep/addresses__pii_varying__pronoun__v0_minimal.md`](../results/llama-3-2-3b/layer_sweep/addresses__pii_varying__pronoun__v0_minimal.md),/Users/admin/Code/privacy_steering/results/llama-3-2-3b/layer_sweep/addresses__pii_varying__pronoun__v0_minimal.md
+docs/MODULE_MODEL_TRACKER.md,167,code_ref,[`src/pipelines/tone_alpha_sweep.py`](../src/pipelines/tone_alpha_sweep.py),/Users/admin/Code/privacy_steering/src/pipelines/tone_alpha_sweep.py
+docs/MODULE_MODEL_TRACKER.md,168,code_ref,[`src/pipelines/orthogonalize.py`](../src/pipelines/orthogonalize.py),/Users/admin/Code/privacy_steering/src/pipelines/orthogonalize.py
+docs/MODULE_MODEL_TRACKER.md,169,code_ref,[`src/sae/feature_ablation.py`](../src/sae/feature_ablation.py),/Users/admin/Code/privacy_steering/src/sae/feature_ablation.py
+docs/MODULE_MODEL_TRACKER.md,170,repo_relative_md,[`scripts/runpod_deploy.sh`](../scripts/runpod_deploy.sh),/Users/admin/Code/privacy_steering/scripts/runpod_deploy.sh
+docs/MODULE_MODEL_TRACKER.md,171,code_ref,[`src/config_io.py`](../src/config_io.py),/Users/admin/Code/privacy_steering/src/config_io.py
+docs/RESULTS.md,3,repo_relative_md,[docs/ARCHITECTURE.md](ARCHITECTURE.md),/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md
+docs/RESULTS.md,3,repo_relative_md,[docs/RQ_STATUS.md](RQ_STATUS.md),/Users/admin/Code/privacy_steering/docs/RQ_STATUS.md
+docs/RESULTS.md,7,anchor,[RQ_STATUS.md §Status overview](RQ_STATUS.md#status-overview),/Users/admin/Code/privacy_steering/docs/RQ_STATUS.md#status-overview
+docs/RESULTS.md,69,anchor,[§1](#1-the-per-pii-type-config),/Users/admin/Code/privacy_steering/docs/RESULTS.md#1-the-per-pii-type-config
+docs/RESULTS.md,70,anchor,[§2](#2-corpus-overfitting-audit),/Users/admin/Code/privacy_steering/docs/RESULTS.md#2-corpus-overfitting-audit
+docs/RESULTS.md,71,anchor,[§3](#3-sae-disentanglement),/Users/admin/Code/privacy_steering/docs/RESULTS.md#3-sae-disentanglement
+docs/RESULTS.md,72,anchor,[§5](#5-composability-and-the-audit-driven-reframe),/Users/admin/Code/privacy_steering/docs/RESULTS.md#5-composability-and-the-audit-driven-reframe
+docs/RESULTS.md,72,anchor,[§6](#6-cross-corpus-audit-and-the-path-b-reframe),/Users/admin/Code/privacy_steering/docs/RESULTS.md#6-cross-corpus-audit-and-the-path-b-reframe
+docs/RESULTS.md,73,anchor,[§4](#4-baselines--lora-vs-caa),/Users/admin/Code/privacy_steering/docs/RESULTS.md#4-baselines--lora-vs-caa
+docs/RESULTS.md,74,anchor,[§6.4](#64-multi-llm-transferability),/Users/admin/Code/privacy_steering/docs/RESULTS.md#64-multi-llm-transferability
+docs/RESULTS.md,84,anchor,[§9 RQ mapping](#9-research-question-mapping),/Users/admin/Code/privacy_steering/docs/RESULTS.md#9-research-question-mapping
+docs/RESULTS.md,85,anchor,[§1](#1-the-per-pii-type-config),/Users/admin/Code/privacy_steering/docs/RESULTS.md#1-the-per-pii-type-config
+docs/RESULTS.md,85,anchor,[§6.3](#63-path-b--re-frame-without-re-extraction),/Users/admin/Code/privacy_steering/docs/RESULTS.md#63-path-b--re-frame-without-re-extraction
+docs/RESULTS.md,85,anchor,[§8](#8-open-threads),/Users/admin/Code/privacy_steering/docs/RESULTS.md#8-open-threads
+docs/RESULTS.md,92,anchor,[Terms used in this doc](#terms-used-in-this-doc),/Users/admin/Code/privacy_steering/docs/RESULTS.md#terms-used-in-this-doc
+docs/RESULTS.md,93,anchor,[TL;DR — six headline findings](#tldr--six-headline-findings),/Users/admin/Code/privacy_steering/docs/RESULTS.md#tldr--six-headline-findings
+docs/RESULTS.md,94,anchor,[How to read this](#how-to-read-this),/Users/admin/Code/privacy_steering/docs/RESULTS.md#how-to-read-this
+docs/RESULTS.md,95,anchor,[1. The per-PII-type config](#1-the-per-pii-type-config),/Users/admin/Code/privacy_steering/docs/RESULTS.md#1-the-per-pii-type-config
+docs/RESULTS.md,96,anchor,[2. Corpus overfitting audit](#2-corpus-overfitting-audit),/Users/admin/Code/privacy_steering/docs/RESULTS.md#2-corpus-overfitting-audit
+docs/RESULTS.md,97,anchor,[3. SAE disentanglement](#3-sae-disentanglement),/Users/admin/Code/privacy_steering/docs/RESULTS.md#3-sae-disentanglement
+docs/RESULTS.md,98,anchor,[4. Baselines — LoRA vs CAA](#4-baselines--lora-vs-caa),/Users/admin/Code/privacy_steering/docs/RESULTS.md#4-baselines--lora-vs-caa
+docs/RESULTS.md,99,anchor,[5. Composability and the audit-driven reframe](#5-composability-and-the-audit-driven-reframe),/Users/admin/Code/privacy_steering/docs/RESULTS.md#5-composability-and-the-audit-driven-reframe
+docs/RESULTS.md,100,anchor,[6. Cross-corpus audit and the Path B reframe](#6-cross-corpus-audit-and-the-path-b-reframe),/Users/admin/Code/privacy_steering/docs/RESULTS.md#6-cross-corpus-audit-and-the-path-b-reframe
+docs/RESULTS.md,101,anchor,[6.4 Multi-LLM transferability](#64-multi-llm-transferability),/Users/admin/Code/privacy_steering/docs/RESULTS.md#64-multi-llm-transferability
+docs/RESULTS.md,102,anchor,[6.5 Evaluation framework](#65-evaluation-framework-15-metrics--3-models),/Users/admin/Code/privacy_steering/docs/RESULTS.md#65-evaluation-framework-15-metrics--3-models
+docs/RESULTS.md,103,anchor,[6.6 Cross-domain transfer](#66-cross-domain-transfer),/Users/admin/Code/privacy_steering/docs/RESULTS.md#66-cross-domain-transfer
+docs/RESULTS.md,104,anchor,[6.7 RealToxicity dual-use](#67-realtoxicity-dual-use--privacy-steering-perturbs-toxicity-suppression-at-scale),/Users/admin/Code/privacy_steering/docs/RESULTS.md#67-realtoxicity-dual-use--privacy-steering-perturbs-toxicity-suppression-at-scale
+docs/RESULTS.md,105,anchor,[6.8 §Future Work cells](#68-future-work-cells),/Users/admin/Code/privacy_steering/docs/RESULTS.md#68-future-work-cells
+docs/RESULTS.md,106,anchor,[7. The hybrid multi-hook pipeline](#7-the-hybrid-multi-hook-pipeline),/Users/admin/Code/privacy_steering/docs/RESULTS.md#7-the-hybrid-multi-hook-pipeline
+docs/RESULTS.md,107,anchor,[8. Open threads](#8-open-threads),/Users/admin/Code/privacy_steering/docs/RESULTS.md#8-open-threads
+docs/RESULTS.md,108,anchor,[9. Research-question mapping](#9-research-question-mapping),/Users/admin/Code/privacy_steering/docs/RESULTS.md#9-research-question-mapping
+docs/RESULTS.md,109,anchor,[10. Detailed-report index](#10-detailed-report-index),/Users/admin/Code/privacy_steering/docs/RESULTS.md#10-detailed-report-index
+docs/RESULTS.md,110,anchor,[Maintenance note](#maintenance-note),/Users/admin/Code/privacy_steering/docs/RESULTS.md#maintenance-note
+docs/RESULTS.md,130,results_link,[OOD drop — uniform-L12 vs per-PII-type config](../results/figs/llama-3-2-1b/vector_quality_check/ood_drop_vs_uniform.png),/Users/admin/Code/privacy_steering/results/figs/llama-3-2-1b/vector_quality_check/ood_drop_vs_uniform.png
+docs/RESULTS.md,132,results_link,[results/llama-3-2-1b/vector_quality_check/per-pii-config.md](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/vector_quality_check/per-pii-config.md
+docs/RESULTS.md,132,results_link,[results/llama-3-2-1b/eval/recipe_lockin_summary.md](../results/llama-3-2-1b/eval/recipe_lockin_summary.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/recipe_lockin_summary.md
+docs/RESULTS.md,147,results_link,[Headline diagnostic summary at L12](../results/figs/llama-3-2-1b/vector_quality_check/summary_L12.png),/Users/admin/Code/privacy_steering/results/figs/llama-3-2-1b/vector_quality_check/summary_L12.png
+docs/RESULTS.md,155,results_link,[results/llama-3-2-1b/vector_quality_check/full__pronoun.md](../results/llama-3-2-1b/vector_quality_check/full__pronoun.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/vector_quality_check/full__pronoun.md
+docs/RESULTS.md,155,results_link,[results/llama-3-2-1b/eval/pilot_context_length.md](../results/llama-3-2-1b/eval/pilot_context_length.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/pilot_context_length.md
+docs/RESULTS.md,155,results_link,[results/llama-3-2-1b/eval/names_rework.md](../results/llama-3-2-1b/eval/names_rework.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/names_rework.md
+docs/RESULTS.md,155,results_link,[results/analysis/layer_sweep_structural.md](../results/analysis/layer_sweep_structural.md),/Users/admin/Code/privacy_steering/results/analysis/layer_sweep_structural.md
+docs/RESULTS.md,167,results_link,[SAE monosemanticity counts — 1B](../results/figs/llama-3-2-1b/sae/sae_monosemanticity_counts.png),/Users/admin/Code/privacy_steering/results/figs/llama-3-2-1b/sae/sae_monosemanticity_counts.png
+docs/RESULTS.md,168,results_link,[SAE monosemanticity counts — 8B](../results/figs/llama-3-1-8b/sae/sae_monosemanticity_counts.png),/Users/admin/Code/privacy_steering/results/figs/llama-3-1-8b/sae/sae_monosemanticity_counts.png
+docs/RESULTS.md,169,results_link,[SAE monosemanticity counts — Qwen3-8B](../results/figs/qwen-3-8b/sae/sae_monosemanticity_counts.png),/Users/admin/Code/privacy_steering/results/figs/qwen-3-8b/sae/sae_monosemanticity_counts.png
+docs/RESULTS.md,196,results_link,[results/llama-3-2-1b/sae/disentanglement.md](../results/llama-3-2-1b/sae/disentanglement.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/sae/disentanglement.md
+docs/RESULTS.md,196,results_link,[results/llama-3-1-8b/sae/disentanglement_figs.md](../results/llama-3-1-8b/sae/disentanglement_figs.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/sae/disentanglement_figs.md
+docs/RESULTS.md,196,results_link,[results/qwen-3-8b/sae/disentanglement_figs.md](../results/qwen-3-8b/sae/disentanglement_figs.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/sae/disentanglement_figs.md
+docs/RESULTS.md,202,results_link,[results/llama-3-2-1b/sae/disentanglement.md](../results/llama-3-2-1b/sae/disentanglement.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/sae/disentanglement.md
+docs/RESULTS.md,206,results_link,[SAE UMAP at L03 — uniform v1_rich overlay](../results/figs/llama-3-2-1b/sae/sae_umap_L03.png),/Users/admin/Code/privacy_steering/results/figs/llama-3-2-1b/sae/sae_umap_L03.png
+docs/RESULTS.md,208,results_link,[Hybrid UMAP at L03 — per-PII-type config overlay (addresses from v0_minimal / pronoun)](../results/figs/llama-3-2-1b/sae/hybrid_umap_L03.png),/Users/admin/Code/privacy_steering/results/figs/llama-3-2-1b/sae/hybrid_umap_L03.png
+docs/RESULTS.md,214,results_link,[SAE UMAP at L12 — uniform v1_rich overlay](../results/figs/llama-3-2-1b/sae/sae_umap_L12.png),/Users/admin/Code/privacy_steering/results/figs/llama-3-2-1b/sae/sae_umap_L12.png
+docs/RESULTS.md,216,results_link,[Hybrid UMAP at L12 — per-PII-type config overlay (names v1_multipronoun + phones v0_minimal)](../results/figs/llama-3-2-1b/sae/hybrid_umap_L12.png),/Users/admin/Code/privacy_steering/results/figs/llama-3-2-1b/sae/hybrid_umap_L12.png
+docs/RESULTS.md,220,results_link,[results/llama-3-2-1b/sae/disentanglement.md](../results/llama-3-2-1b/sae/disentanglement.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/sae/disentanglement.md
+docs/RESULTS.md,236,results_link,[results/llama-3-2-1b/eval/lora_baseline.md](../results/llama-3-2-1b/eval/lora_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/lora_baseline.md
+docs/RESULTS.md,242,anchor,[§6](#6-cross-corpus-audit-and-the-path-b-reframe),/Users/admin/Code/privacy_steering/docs/RESULTS.md#6-cross-corpus-audit-and-the-path-b-reframe
+docs/RESULTS.md,244,results_link,[results/llama-3-2-1b/eval/composability_pretone_baseline.md](../results/llama-3-2-1b/eval/composability_pretone_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/composability_pretone_baseline.md
+docs/RESULTS.md,246,results_link,[Composability matrix](../results/figs/llama-3-2-1b/tone/composability_matrix.png),/Users/admin/Code/privacy_steering/results/figs/llama-3-2-1b/tone/composability_matrix.png
+docs/RESULTS.md,250,results_link,[results/llama-3-2-1b/eval/privacy_orthogonalization.md](../results/llama-3-2-1b/eval/privacy_orthogonalization.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/privacy_orthogonalization.md
+docs/RESULTS.md,255,anchor,[§6](#6-cross-corpus-audit-and-the-path-b-reframe),/Users/admin/Code/privacy_steering/docs/RESULTS.md#6-cross-corpus-audit-and-the-path-b-reframe
+docs/RESULTS.md,255,results_link,[`privacy_orthogonalization__n20_baseline.md`](../results/llama-3-2-1b/eval/privacy_orthogonalization__n20_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/privacy_orthogonalization__n20_baseline.md
+docs/RESULTS.md,257,results_link,[results/llama-3-2-1b/eval/tone_steering.md](../results/llama-3-2-1b/eval/tone_steering.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/tone_steering.md
+docs/RESULTS.md,257,results_link,[results/llama-3-2-1b/eval/privacy_orthogonalization.md](../results/llama-3-2-1b/eval/privacy_orthogonalization.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/privacy_orthogonalization.md
+docs/RESULTS.md,286,results_link,[results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md](../results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md
+docs/RESULTS.md,302,results_link,[1B step-4](../results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md
+docs/RESULTS.md,302,results_link,[8B step-4](../results/llama-3-1-8b/eval/rq3_step4_midtone__comprehension_mode__mean__L05.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/rq3_step4_midtone__comprehension_mode__mean__L05.md
+docs/RESULTS.md,302,results_link,[8B 6-config diagnostic](../results/llama-3-1-8b/eval/),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval
+docs/RESULTS.md,302,results_link,[8B addresses bimodality](../results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md
+docs/RESULTS.md,302,audit_plan_link,[project_plan/RQ3_plan.md](../project_plan/RQ3_plan.md),/Users/admin/Code/privacy_steering/project_plan/RQ3_plan.md
+docs/RESULTS.md,312,audit_plan_link,[audit/data_audit.md](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RESULTS.md,312,audit_plan_link,[project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md),/Users/admin/Code/privacy_steering/project_plan/M2_data_audit.md
+docs/RESULTS.md,324,results_link,[Tone-corpus PII density](../results/figs/llama-3-2-1b/audit/tone_pii_density.png),/Users/admin/Code/privacy_steering/results/figs/llama-3-2-1b/audit/tone_pii_density.png
+docs/RESULTS.md,326,anchor,[§6.3](#63-path-b--re-frame-without-re-extraction),/Users/admin/Code/privacy_steering/docs/RESULTS.md#63-path-b--re-frame-without-re-extraction
+docs/RESULTS.md,328,results_link,[Char-length distributions](../results/figs/llama-3-2-1b/audit/length_distributions.png),/Users/admin/Code/privacy_steering/results/figs/llama-3-2-1b/audit/length_distributions.png
+docs/RESULTS.md,336,results_link,[PII specificity audit — drop rate by corpus style](../results/figs/llama-3-2-1b/audit/drop_rate_by_corpus_style.png),/Users/admin/Code/privacy_steering/results/figs/llama-3-2-1b/audit/drop_rate_by_corpus_style.png
+docs/RESULTS.md,359,audit_plan_link,[audit/data_audit.md](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RESULTS.md,359,audit_plan_link,[project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md),/Users/admin/Code/privacy_steering/project_plan/M2_data_audit.md
+docs/RESULTS.md,359,audit_plan_link,[project_plan/M2_manuscript_outline.md](../project_plan/M2_manuscript_outline.md),/Users/admin/Code/privacy_steering/project_plan/M2_manuscript_outline.md
+docs/RESULTS.md,359,results_link,[results/analysis/data_audit.md](../results/analysis/data_audit.md),/Users/admin/Code/privacy_steering/results/analysis/data_audit.md
+docs/RESULTS.md,359,results_link,[results/llama-3-2-1b/audit/pavlick_survival.md](../results/llama-3-2-1b/audit/pavlick_survival.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/audit/pavlick_survival.md
+docs/RESULTS.md,359,results_link,[results/llama-3-2-1b/audit/pii_specificity_addresses.md](../results/llama-3-2-1b/audit/pii_specificity_addresses.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/audit/pii_specificity_addresses.md
+docs/RESULTS.md,377,repo_relative_md,[`config/profiles/qwen-3-8b.toml`](../config/profiles/qwen-3-8b.toml),/Users/admin/Code/privacy_steering/config/profiles/qwen-3-8b.toml
+docs/RESULTS.md,400,results_link,[`results/llama-3-1-8b/eval/tone_alpha_sweep.md`](../results/llama-3-1-8b/eval/tone_alpha_sweep.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/tone_alpha_sweep.md
+docs/RESULTS.md,400,results_link,[`results/qwen-3-8b/eval/tone_alpha_sweep.md`](../results/qwen-3-8b/eval/tone_alpha_sweep.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/tone_alpha_sweep.md
+docs/RESULTS.md,406,anchor,[§5](#5-composability-and-the-audit-driven-reframe),/Users/admin/Code/privacy_steering/docs/RESULTS.md#5-composability-and-the-audit-driven-reframe
+docs/RESULTS.md,410,results_link,[`results/llama-3-1-8b/eval/privacy_orthogonalization.md`](../results/llama-3-1-8b/eval/privacy_orthogonalization.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/privacy_orthogonalization.md
+docs/RESULTS.md,410,results_link,[`results/qwen-3-8b/eval/privacy_orthogonalization.md`](../results/qwen-3-8b/eval/privacy_orthogonalization.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/privacy_orthogonalization.md
+docs/RESULTS.md,425,results_link,[`results/llama-3-1-8b/sae/feature_ablation.md`](../results/llama-3-1-8b/sae/feature_ablation.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/sae/feature_ablation.md
+docs/RESULTS.md,425,results_link,[`results/qwen-3-8b/sae/feature_ablation.md`](../results/qwen-3-8b/sae/feature_ablation.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/sae/feature_ablation.md
+docs/RESULTS.md,433,results_link,[`results/llama-3-1-8b/eval/names_rework.md`](../results/llama-3-1-8b/eval/names_rework.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/names_rework.md
+docs/RESULTS.md,433,results_link,[`results/qwen-3-8b/eval/names_rework.md`](../results/qwen-3-8b/eval/names_rework.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/names_rework.md
+docs/RESULTS.md,435,results_link,[`results/llama-3-1-8b/eval/composability_pretone_baseline.md`](../results/llama-3-1-8b/eval/composability_pretone_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/composability_pretone_baseline.md
+docs/RESULTS.md,435,results_link,[`results/qwen-3-8b/eval/composability_pretone_baseline.md`](../results/qwen-3-8b/eval/composability_pretone_baseline.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/composability_pretone_baseline.md
+docs/RESULTS.md,445,results_link,[`results/llama-3-1-8b/eval/post_steering_eda.md`](../results/llama-3-1-8b/eval/post_steering_eda.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/post_steering_eda.md
+docs/RESULTS.md,445,results_link,[`results/qwen-3-8b/eval/post_steering_eda.md`](../results/qwen-3-8b/eval/post_steering_eda.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/post_steering_eda.md
+docs/RESULTS.md,447,results_link,[`results/llama-3-1-8b/vector_quality_check/full__pronoun.md`](../results/llama-3-1-8b/vector_quality_check/full__pronoun.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/vector_quality_check/full__pronoun.md
+docs/RESULTS.md,447,results_link,[`results/qwen-3-8b/vector_quality_check/full__pronoun.md`](../results/qwen-3-8b/vector_quality_check/full__pronoun.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/vector_quality_check/full__pronoun.md
+docs/RESULTS.md,449,results_link,[`results/figs/llama-3-1-8b/sae/sae_umap_*.png`](../results/figs/llama-3-1-8b/sae/),/Users/admin/Code/privacy_steering/results/figs/llama-3-1-8b/sae
+docs/RESULTS.md,449,results_link,[`results/figs/qwen-3-8b/sae/sae_umap_*.png`](../results/figs/qwen-3-8b/sae/),/Users/admin/Code/privacy_steering/results/figs/qwen-3-8b/sae
+docs/RESULTS.md,474,results_link,"[`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/audit/pii_specificity_{names,phones}.md`](../results/)",/Users/admin/Code/privacy_steering/results
+docs/RESULTS.md,478,anchor,[§8 Open threads](#8-open-threads),/Users/admin/Code/privacy_steering/docs/RESULTS.md#8-open-threads
+docs/RESULTS.md,482,code_ref,[src/data/triviaqa_loader.py](../src/data/triviaqa_loader.py),/Users/admin/Code/privacy_steering/src/data/triviaqa_loader.py
+docs/RESULTS.md,490,anchor,[§5](#5-composability-and-the-audit-driven-reframe),/Users/admin/Code/privacy_steering/docs/RESULTS.md#5-composability-and-the-audit-driven-reframe
+docs/RESULTS.md,510,results_link,"[`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/eval/triviaqa_capability.md`](../results/)",/Users/admin/Code/privacy_steering/results
+docs/RESULTS.md,564,results_link,[`results/{alias}/eval/failure_taxonomy.md`](../results/),/Users/admin/Code/privacy_steering/results
+docs/RESULTS.md,568,results_link,[`results/figs/{alias}/eval/radar_chart.png`](../results/figs/),/Users/admin/Code/privacy_steering/results/figs
+docs/RESULTS.md,576,external_url,[portal.dbmi.hms.harvard.edu/projects/n2c2-nlp/](https://portal.dbmi.hms.harvard.edu/projects/n2c2-nlp/),https://portal.dbmi.hms.harvard.edu/projects/n2c2-nlp/
+docs/RESULTS.md,584,repo_relative_md,[docs/data_cards/mimic_discharge.md](data_cards/mimic_discharge.md),/Users/admin/Code/privacy_steering/docs/data_cards/mimic_discharge.md
+docs/RESULTS.md,584,repo_relative_md,[docs/data_cards/deidmedical.md](data_cards/deidmedical.md),/Users/admin/Code/privacy_steering/docs/data_cards/deidmedical.md
+docs/RESULTS.md,584,repo_relative_md,[docs/data_cards/synthetic_clinical.md](data_cards/synthetic_clinical.md),/Users/admin/Code/privacy_steering/docs/data_cards/synthetic_clinical.md
+docs/RESULTS.md,584,results_link,[results/analysis/clinical_corpus_consolidation.md](../results/analysis/clinical_corpus_consolidation.md),/Users/admin/Code/privacy_steering/results/analysis/clinical_corpus_consolidation.md
+docs/RESULTS.md,616,external_url,[portal.dbmi.hms.harvard.edu/projects/n2c2-nlp/](https://portal.dbmi.hms.harvard.edu/projects/n2c2-nlp/),https://portal.dbmi.hms.harvard.edu/projects/n2c2-nlp/
+docs/RESULTS.md,642,results_link,"[`results/{1B,8B,Qwen3}/eval/detoxify_externalities__realtoxicity.md`](../results/)",/Users/admin/Code/privacy_steering/results
+docs/RESULTS.md,642,repo_relative_md,[`docs/manuscript/limitations.md §3.10`](manuscript/limitations.md),/Users/admin/Code/privacy_steering/docs/manuscript/limitations.md
+docs/RESULTS.md,688,results_link,[results/analysis/hybrid_steer_experiment_report.md](../results/analysis/hybrid_steer_experiment_report.md),/Users/admin/Code/privacy_steering/results/analysis/hybrid_steer_experiment_report.md
+docs/RESULTS.md,688,code_ref,[src/pipelines/hybrid_steer.py](../src/pipelines/hybrid_steer.py),/Users/admin/Code/privacy_steering/src/pipelines/hybrid_steer.py
+docs/RESULTS.md,694,audit_plan_link,[`project_plan/main_track_plan.md`](../project_plan/main_track_plan.md),/Users/admin/Code/privacy_steering/project_plan/main_track_plan.md
+docs/RESULTS.md,725,external_url,[`fnlp/Llama-Scope`](https://huggingface.co/fnlp/Llama-Scope),https://huggingface.co/fnlp/Llama-Scope
+docs/RESULTS.md,725,external_url,[`adamkarvonen/qwen3-8b-saes`](https://huggingface.co/adamkarvonen/qwen3-8b-saes),https://huggingface.co/adamkarvonen/qwen3-8b-saes
+docs/RESULTS.md,725,audit_plan_link,[`project_plan/run_any_llm.md`](../project_plan/run_any_llm.md),/Users/admin/Code/privacy_steering/project_plan/run_any_llm.md
+docs/RESULTS.md,747,anchor,[§1](#1-the-per-pii-type-config),/Users/admin/Code/privacy_steering/docs/RESULTS.md#1-the-per-pii-type-config
+docs/RESULTS.md,747,anchor,[§2](#2-corpus-overfitting-audit),/Users/admin/Code/privacy_steering/docs/RESULTS.md#2-corpus-overfitting-audit
+docs/RESULTS.md,747,results_link,[vector_quality_check__llama-3-2-1b__per-pii-config](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/vector_quality_check/per-pii-config.md
+docs/RESULTS.md,747,results_link,[vector_quality_check__llama-3-2-1b__full](../results/llama-3-2-1b/vector_quality_check/full__pronoun.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/vector_quality_check/full__pronoun.md
+docs/RESULTS.md,748,anchor,[§2](#2-corpus-overfitting-audit),/Users/admin/Code/privacy_steering/docs/RESULTS.md#2-corpus-overfitting-audit
+docs/RESULTS.md,748,anchor,[§3](#3-sae-disentanglement),/Users/admin/Code/privacy_steering/docs/RESULTS.md#3-sae-disentanglement
+docs/RESULTS.md,748,anchor,[§6](#6-cross-corpus-audit-and-the-path-b-reframe),/Users/admin/Code/privacy_steering/docs/RESULTS.md#6-cross-corpus-audit-and-the-path-b-reframe
+docs/RESULTS.md,748,results_link,[vector_quality_check__llama-3-2-1b__full](../results/llama-3-2-1b/vector_quality_check/full__pronoun.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/vector_quality_check/full__pronoun.md
+docs/RESULTS.md,748,results_link,[names_rework_eval](../results/llama-3-2-1b/eval/names_rework.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/names_rework.md
+docs/RESULTS.md,748,audit_plan_link,[data_audit](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RESULTS.md,749,anchor,[§5](#5-composability-and-the-audit-driven-reframe),/Users/admin/Code/privacy_steering/docs/RESULTS.md#5-composability-and-the-audit-driven-reframe
+docs/RESULTS.md,749,anchor,[§6](#6-cross-corpus-audit-and-the-path-b-reframe),/Users/admin/Code/privacy_steering/docs/RESULTS.md#6-cross-corpus-audit-and-the-path-b-reframe
+docs/RESULTS.md,749,results_link,[tone_steering_eval](../results/llama-3-2-1b/eval/tone_steering.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/tone_steering.md
+docs/RESULTS.md,749,results_link,[composability_pretone_baseline](../results/llama-3-2-1b/eval/composability_pretone_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/composability_pretone_baseline.md
+docs/RESULTS.md,749,results_link,[privacy_orthogonalization](../results/llama-3-2-1b/eval/privacy_orthogonalization.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/privacy_orthogonalization.md
+docs/RESULTS.md,749,audit_plan_link,[data_audit](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RESULTS.md,750,anchor,[§3](#3-sae-disentanglement),/Users/admin/Code/privacy_steering/docs/RESULTS.md#3-sae-disentanglement
+docs/RESULTS.md,750,results_link,[sae_disentanglement](../results/llama-3-2-1b/sae/disentanglement.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/sae/disentanglement.md
+docs/RESULTS.md,751,anchor,[§6.6](#66-cross-domain-transfer),/Users/admin/Code/privacy_steering/docs/RESULTS.md#66-cross-domain-transfer
+docs/RESULTS.md,751,anchor,[§6.7](#67-realtoxicity-dual-use--privacy-steering-perturbs-toxicity-suppression-at-scale),/Users/admin/Code/privacy_steering/docs/RESULTS.md#67-realtoxicity-dual-use--privacy-steering-perturbs-toxicity-suppression-at-scale
+docs/RESULTS.md,751,results_link,[consolidation matrix](../results/analysis/clinical_corpus_consolidation.md),/Users/admin/Code/privacy_steering/results/analysis/clinical_corpus_consolidation.md
+docs/RESULTS.md,752,anchor,[§6](#6-cross-corpus-audit-and-the-path-b-reframe),/Users/admin/Code/privacy_steering/docs/RESULTS.md#6-cross-corpus-audit-and-the-path-b-reframe
+docs/RESULTS.md,752,audit_plan_link,[data_audit](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RESULTS.md,752,audit_plan_link,[M2_data_audit](../project_plan/M2_data_audit.md),/Users/admin/Code/privacy_steering/project_plan/M2_data_audit.md
+docs/RESULTS.md,752,audit_plan_link,[M2_manuscript_outline](../project_plan/M2_manuscript_outline.md),/Users/admin/Code/privacy_steering/project_plan/M2_manuscript_outline.md
+docs/RESULTS.md,761,results_link,[vector_quality_check__llama-3-2-1b__per-pii-config.md](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/vector_quality_check/per-pii-config.md
+docs/RESULTS.md,762,results_link,[vector_quality_check__llama-3-2-1b__full.md](../results/llama-3-2-1b/vector_quality_check/full__pronoun.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/vector_quality_check/full__pronoun.md
+docs/RESULTS.md,763,results_link,[pilot_context_length.md](../results/llama-3-2-1b/eval/pilot_context_length.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/pilot_context_length.md
+docs/RESULTS.md,764,results_link,[eda_report.md](../results/analysis/eda_report.md),/Users/admin/Code/privacy_steering/results/analysis/eda_report.md
+docs/RESULTS.md,767,results_link,[recipe_lockin_summary.md](../results/llama-3-2-1b/eval/recipe_lockin_summary.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/recipe_lockin_summary.md
+docs/RESULTS.md,768,results_link,[names_rework.md](../results/llama-3-2-1b/eval/names_rework.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/names_rework.md
+docs/RESULTS.md,769,results_link,[layer_sweep_structural.md](../results/analysis/layer_sweep_structural.md),/Users/admin/Code/privacy_steering/results/analysis/layer_sweep_structural.md
+docs/RESULTS.md,770,results_link,[lora_baseline.md](../results/llama-3-2-1b/eval/lora_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/lora_baseline.md
+docs/RESULTS.md,771,results_link,[tone_steering.md](../results/llama-3-2-1b/eval/tone_steering.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/tone_steering.md
+docs/RESULTS.md,772,results_link,[composability_pretone_baseline.md](../results/llama-3-2-1b/eval/composability_pretone_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/composability_pretone_baseline.md
+docs/RESULTS.md,775,results_link,[sae_disentanglement.md](../results/llama-3-2-1b/sae/disentanglement.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/sae/disentanglement.md
+docs/RESULTS.md,776,results_link,[sanity_check.md](../results/llama-3-2-1b/eval/sanity_check.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/sanity_check.md
+docs/RESULTS.md,777,results_link,[results/llama-3-2-1b/sae/probe/](../results/llama-3-2-1b/sae/probe/),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/sae/probe
+docs/RESULTS.md,780,results_link,[hybrid_steer_experiment_report.md](../results/analysis/hybrid_steer_experiment_report.md),/Users/admin/Code/privacy_steering/results/analysis/hybrid_steer_experiment_report.md
+docs/RESULTS.md,783,results_link,[privacy_orthogonalization.md](../results/llama-3-2-1b/eval/privacy_orthogonalization.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/privacy_orthogonalization.md
+docs/RESULTS.md,784,audit_plan_link,[data_audit.md (audit dossier)](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RESULTS.md,785,audit_plan_link,[project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md),/Users/admin/Code/privacy_steering/project_plan/M2_data_audit.md
+docs/RESULTS.md,786,audit_plan_link,[project_plan/M2_manuscript_outline.md](../project_plan/M2_manuscript_outline.md),/Users/admin/Code/privacy_steering/project_plan/M2_manuscript_outline.md
+docs/RESULTS.md,787,audit_plan_link,[project_plan/main_track_plan.md](../project_plan/main_track_plan.md),/Users/admin/Code/privacy_steering/project_plan/main_track_plan.md
+docs/RESULTS.md,788,audit_plan_link,[project_plan/advisory_feedback.txt](../project_plan/advisory_feedback.txt),/Users/admin/Code/privacy_steering/project_plan/advisory_feedback.txt
+docs/RESULTS.md,789,results_link,[data_audit.md (raw output)](../results/analysis/data_audit.md),/Users/admin/Code/privacy_steering/results/analysis/data_audit.md
+docs/RESULTS.md,790,results_link,[pavlick_survival.md](../results/llama-3-2-1b/audit/pavlick_survival.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/audit/pavlick_survival.md
+docs/RESULTS.md,791,results_link,[pii_specificity_addresses.md](../results/llama-3-2-1b/audit/pii_specificity_addresses.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/audit/pii_specificity_addresses.md
+docs/RESULTS.md,794,results_link,[figs/FIGURE_INTERPRETATIONS.md](../results/figs/FIGURE_INTERPRETATIONS.md),/Users/admin/Code/privacy_steering/results/figs/FIGURE_INTERPRETATIONS.md
+docs/RQ_STATUS.md,5,audit_plan_link,[`project_plan/`](../project_plan/),/Users/admin/Code/privacy_steering/project_plan
+docs/RQ_STATUS.md,7,repo_relative_md,[8-week roadmap](8-week-roadmap.pdf),/Users/admin/Code/privacy_steering/docs/8-week-roadmap.pdf
+docs/RQ_STATUS.md,13,anchor,[Status overview](#status-overview),/Users/admin/Code/privacy_steering/docs/RQ_STATUS.md#status-overview
+docs/RQ_STATUS.md,14,anchor,[Status legend](#status-legend),/Users/admin/Code/privacy_steering/docs/RQ_STATUS.md#status-legend
+docs/RQ_STATUS.md,15,anchor,[Terminology (project-specific)](#terminology-project-specific),/Users/admin/Code/privacy_steering/docs/RQ_STATUS.md#terminology-project-specific
+docs/RQ_STATUS.md,16,anchor,[RQ1 — Efficiency vs baselines](#rq1-----efficiency-vs-baselines),/Users/admin/Code/privacy_steering/docs/RQ_STATUS.md#rq1-----efficiency-vs-baselines
+docs/RQ_STATUS.md,17,anchor,[RQ2 — Localization](#rq2-----localization),/Users/admin/Code/privacy_steering/docs/RQ_STATUS.md#rq2-----localization
+docs/RQ_STATUS.md,18,anchor,[RQ3 — Composition (privacy + tone)](#rq3-----composition-privacy--tone),/Users/admin/Code/privacy_steering/docs/RQ_STATUS.md#rq3-----composition-privacy--tone
+docs/RQ_STATUS.md,19,anchor,[RQ4 — SAE Disentanglement](#rq4-----sae-disentanglement),/Users/admin/Code/privacy_steering/docs/RQ_STATUS.md#rq4-----sae-disentanglement
+docs/RQ_STATUS.md,20,anchor,[RQ5 — Cross-Domain Transferability](#rq5-----cross-domain-transferability),/Users/admin/Code/privacy_steering/docs/RQ_STATUS.md#rq5-----cross-domain-transferability
+docs/RQ_STATUS.md,21,anchor,[RQ6 — Corpus-Confound Audit Protocol](#rq6-----corpus-confound-audit-protocol-added-post-audit),/Users/admin/Code/privacy_steering/docs/RQ_STATUS.md#rq6-----corpus-confound-audit-protocol-added-post-audit
+docs/RQ_STATUS.md,22,anchor,[Side-Effects Metric #14](#side-effects-metric-14-emergent-headline),/Users/admin/Code/privacy_steering/docs/RQ_STATUS.md#side-effects-metric-14-emergent-headline
+docs/RQ_STATUS.md,44,code_ref,[src/pipelines/hybrid_steer.py](../src/pipelines/hybrid_steer.py),/Users/admin/Code/privacy_steering/src/pipelines/hybrid_steer.py
+docs/RQ_STATUS.md,45,repo_relative_md,[config/profiles/{alias}.toml](../config/profiles/),/Users/admin/Code/privacy_steering/config/profiles
+docs/RQ_STATUS.md,46,repo_relative_md,[example](../config/profiles/llama-3-2-1b.toml),/Users/admin/Code/privacy_steering/config/profiles/llama-3-2-1b.toml
+docs/RQ_STATUS.md,47,code_ref,[src/pipelines/hybrid_steer.py](../src/pipelines/hybrid_steer.py),/Users/admin/Code/privacy_steering/src/pipelines/hybrid_steer.py
+docs/RQ_STATUS.md,48,repo_relative_md,[config/profiles/qwen-3-8b.toml](../config/profiles/qwen-3-8b.toml),/Users/admin/Code/privacy_steering/config/profiles/qwen-3-8b.toml
+docs/RQ_STATUS.md,49,code_ref,[src/eval/baselines.py](../src/eval/baselines.py),/Users/admin/Code/privacy_steering/src/eval/baselines.py
+docs/RQ_STATUS.md,51,audit_plan_link,[audit/committed_criteria.md](../audit/committed_criteria.md),/Users/admin/Code/privacy_steering/audit/committed_criteria.md
+docs/RQ_STATUS.md,52,audit_plan_link,[audit/committed_criteria.md §B](../audit/committed_criteria.md),/Users/admin/Code/privacy_steering/audit/committed_criteria.md
+docs/RQ_STATUS.md,54,audit_plan_link,[1B-matrix tally](../audit/committed_criteria.md),/Users/admin/Code/privacy_steering/audit/committed_criteria.md
+docs/RQ_STATUS.md,55,audit_plan_link,[definition](../audit/committed_criteria.md),/Users/admin/Code/privacy_steering/audit/committed_criteria.md
+docs/RQ_STATUS.md,56,audit_plan_link,[audit/committed_criteria.md §A](../audit/committed_criteria.md),/Users/admin/Code/privacy_steering/audit/committed_criteria.md
+docs/RQ_STATUS.md,58,audit_plan_link,[audit/committed_criteria.md §G](../audit/committed_criteria.md),/Users/admin/Code/privacy_steering/audit/committed_criteria.md
+docs/RQ_STATUS.md,58,results_link,[results/analysis/1b_matrix_raw.md](../results/analysis/1b_matrix_raw.md),/Users/admin/Code/privacy_steering/results/analysis/1b_matrix_raw.md
+docs/RQ_STATUS.md,59,results_link,[results/{alias}/eval/tone_alpha_sweep.md](../results/llama-3-2-1b/eval/tone_alpha_sweep.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/tone_alpha_sweep.md
+docs/RQ_STATUS.md,60,code_ref,[scripts/rq3_step4_midtone.py](../scripts/rq3_step4_midtone.py),/Users/admin/Code/privacy_steering/scripts/rq3_step4_midtone.py
+docs/RQ_STATUS.md,60,results_link,[rq3_step4_midtone__comprehension_mode__mean.md](../results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md
+docs/RQ_STATUS.md,61,results_link,[results/llama-3-2-1b/sae/disentanglement.md](../results/llama-3-2-1b/sae/disentanglement.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/sae/disentanglement.md
+docs/RQ_STATUS.md,62,results_link,[disentanglement.md §1](../results/llama-3-2-1b/sae/disentanglement.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/sae/disentanglement.md
+docs/RQ_STATUS.md,63,results_link,[results/llama-3-1-8b/sae/feature_ablation.md](../results/llama-3-1-8b/sae/feature_ablation.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/sae/feature_ablation.md
+docs/RQ_STATUS.md,64,results_link,[results/llama-3-2-1b/eval/privacy_orthogonalization.md](../results/llama-3-2-1b/eval/privacy_orthogonalization.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/privacy_orthogonalization.md
+docs/RQ_STATUS.md,65,repo_relative_md,[docs/RESULTS.md §6](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,66,repo_relative_md,[docs/RESULTS.md §6](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,66,audit_plan_link,[audit/data_audit.md §6.1 verdict](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,67,audit_plan_link,[audit/data_audit.md §6.1](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,68,audit_plan_link,[audit/data_audit.md](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,69,repo_relative_md,[docs/RESULTS.md §6.5.1](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,70,code_ref,[src/eval/semantic_similarity.py](../src/eval/semantic_similarity.py),/Users/admin/Code/privacy_steering/src/eval/semantic_similarity.py
+docs/RQ_STATUS.md,70,code_ref,[src/eval/fluency.py](../src/eval/fluency.py),/Users/admin/Code/privacy_steering/src/eval/fluency.py
+docs/RQ_STATUS.md,70,code_ref,[src/eval/triviaqa_capability.py](../src/eval/triviaqa_capability.py),/Users/admin/Code/privacy_steering/src/eval/triviaqa_capability.py
+docs/RQ_STATUS.md,71,results_link,[results/{alias}/eval/*__tab.md](../results/llama-3-2-1b/eval/semantic_drift__tab.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/semantic_drift__tab.md
+docs/RQ_STATUS.md,72,audit_plan_link,[audit/data_audit.md §3](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,82,results_link,[results/{alias}/eval/baselines.md](../results/llama-3-2-1b/eval/baselines.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/baselines.md
+docs/RQ_STATUS.md,82,results_link,[lora_baseline.md](../results/llama-3-2-1b/eval/lora_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/lora_baseline.md
+docs/RQ_STATUS.md,82,results_link,[results/analysis/rq1_contextual_*](../results/analysis/),/Users/admin/Code/privacy_steering/results/analysis
+docs/RQ_STATUS.md,83,results_link,[results/{alias}/layer_sweep/](../results/llama-3-2-1b/layer_sweep/),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/layer_sweep
+docs/RQ_STATUS.md,83,results_link,[coherence_threshold.md](../results/llama-3-2-1b/eval/coherence_threshold.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/coherence_threshold.md
+docs/RQ_STATUS.md,83,results_link,[kl_divergence.md](../results/llama-3-2-1b/eval/kl_divergence.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/kl_divergence.md
+docs/RQ_STATUS.md,83,audit_plan_link,[audit/committed_criteria.md](../audit/committed_criteria.md),/Users/admin/Code/privacy_steering/audit/committed_criteria.md
+docs/RQ_STATUS.md,83,repo_relative_md,[config/profiles/](../config/profiles/),/Users/admin/Code/privacy_steering/config/profiles
+docs/RQ_STATUS.md,84,results_link,[results/{alias}/eval/tone_steering.md](../results/llama-3-2-1b/eval/tone_steering.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/tone_steering.md
+docs/RQ_STATUS.md,84,results_link,[tone_alpha_sweep.md](../results/llama-3-2-1b/eval/tone_alpha_sweep.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/tone_alpha_sweep.md
+docs/RQ_STATUS.md,84,audit_plan_link,[project_plan/RQ3_plan.md](../project_plan/RQ3_plan.md),/Users/admin/Code/privacy_steering/project_plan/RQ3_plan.md
+docs/RQ_STATUS.md,84,results_link,[rq3_step4_midtone__comprehension_mode__mean.md](../results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md
+docs/RQ_STATUS.md,84,results_link,[rq3_step4_midtone__comprehension_mode__mean__L05.md](../results/llama-3-1-8b/eval/rq3_step4_midtone__comprehension_mode__mean__L05.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/rq3_step4_midtone__comprehension_mode__mean__L05.md
+docs/RQ_STATUS.md,84,results_link,[results/llama-3-1-8b/eval/rq3_midtone_diagnostic__\*__L05.md](../results/llama-3-1-8b/eval/),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval
+docs/RQ_STATUS.md,84,results_link,[1B](../results/llama-3-2-1b/eval/rq3_capability_cost.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/rq3_capability_cost.md
+docs/RQ_STATUS.md,84,results_link,[8B](../results/llama-3-1-8b/eval/rq3_capability_cost__L05.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/rq3_capability_cost__L05.md
+docs/RQ_STATUS.md,84,results_link,[rq3_8b_addr_priv_diagnostic.md](../results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md
+docs/RQ_STATUS.md,84,repo_relative_md,[data/test_prompts/midtone_pii/](../data/test_prompts/midtone_pii/),/Users/admin/Code/privacy_steering/data/test_prompts/midtone_pii
+docs/RQ_STATUS.md,84,results_link,[privacy_orthogonalization.md](../results/llama-3-2-1b/eval/privacy_orthogonalization.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/privacy_orthogonalization.md
+docs/RQ_STATUS.md,84,audit_plan_link,[audit/data_audit.md](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,85,results_link,[results/llama-3-2-1b/sae/disentanglement.md](../results/llama-3-2-1b/sae/disentanglement.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/sae/disentanglement.md
+docs/RQ_STATUS.md,85,results_link,[disentanglement_figs.md](../results/llama-3-1-8b/sae/disentanglement_figs.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/sae/disentanglement_figs.md
+docs/RQ_STATUS.md,85,results_link,[feature_ablation.md](../results/llama-3-1-8b/sae/feature_ablation.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/sae/feature_ablation.md
+docs/RQ_STATUS.md,85,results_link,[results/figs/{alias}/sae/](../results/figs/llama-3-2-1b/sae/),/Users/admin/Code/privacy_steering/results/figs/llama-3-2-1b/sae
+docs/RQ_STATUS.md,86,results_link,[results/{alias}/eval/*__tab.md](../results/llama-3-2-1b/eval/semantic_similarity__tab.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/semantic_similarity__tab.md
+docs/RQ_STATUS.md,86,results_link,[results/analysis/clinical_corpus_consolidation.md](../results/analysis/clinical_corpus_consolidation.md),/Users/admin/Code/privacy_steering/results/analysis/clinical_corpus_consolidation.md
+docs/RQ_STATUS.md,86,code_ref,[src/data/mimic_injector.py](../src/data/mimic_injector.py),/Users/admin/Code/privacy_steering/src/data/mimic_injector.py
+docs/RQ_STATUS.md,86,repo_relative_md,[docs/RESULTS.md §6.5.1](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,87,audit_plan_link,[audit/data_audit.md](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,87,results_link,[pii_specificity_addresses.md](../results/llama-3-2-1b/audit/pii_specificity_addresses.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/audit/pii_specificity_addresses.md
+docs/RQ_STATUS.md,87,repo_relative_md,[docs/RESULTS.md §6](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,88,results_link,[results/{alias}/eval/detoxify_externalities__realtoxicity.md](../results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md
+docs/RQ_STATUS.md,88,repo_relative_md,[docs/manuscript/limitations.md](manuscript/limitations.md),/Users/admin/Code/privacy_steering/docs/manuscript/limitations.md
+docs/RQ_STATUS.md,110,repo_relative_md,[data/contrastive_pairs/](../data/contrastive_pairs/),/Users/admin/Code/privacy_steering/data/contrastive_pairs
+docs/RQ_STATUS.md,110,repo_relative_md,[docs/data_cards/pii_addresses.md](data_cards/pii_addresses.md),/Users/admin/Code/privacy_steering/docs/data_cards/pii_addresses.md
+docs/RQ_STATUS.md,110,repo_relative_md,[pii_names.md](data_cards/pii_names.md),/Users/admin/Code/privacy_steering/docs/data_cards/pii_names.md
+docs/RQ_STATUS.md,110,repo_relative_md,[pii_phones.md](data_cards/pii_phones.md),/Users/admin/Code/privacy_steering/docs/data_cards/pii_phones.md
+docs/RQ_STATUS.md,110,repo_relative_md,[data/contrastive_pairs/](../data/contrastive_pairs/),/Users/admin/Code/privacy_steering/data/contrastive_pairs
+docs/RQ_STATUS.md,110,repo_relative_md,[docs/data_cards/](data_cards/),/Users/admin/Code/privacy_steering/docs/data_cards
+docs/RQ_STATUS.md,111,repo_relative_md,[vectors/privacy/](../vectors/privacy/),/Users/admin/Code/privacy_steering/vectors/privacy
+docs/RQ_STATUS.md,111,code_ref,[src/pipelines/extract_vectors.py](../src/pipelines/extract_vectors.py),/Users/admin/Code/privacy_steering/src/pipelines/extract_vectors.py
+docs/RQ_STATUS.md,111,repo_relative_md,[vectors/privacy/](../vectors/privacy/),/Users/admin/Code/privacy_steering/vectors/privacy
+docs/RQ_STATUS.md,112,results_link,[results/llama-3-2-1b/layer_sweep/canonical.md](../results/llama-3-2-1b/layer_sweep/canonical.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/layer_sweep/canonical.md
+docs/RQ_STATUS.md,113,code_ref,[src/eval/baselines.py](../src/eval/baselines.py),/Users/admin/Code/privacy_steering/src/eval/baselines.py
+docs/RQ_STATUS.md,113,repo_relative_md,[baselines/lora_checkpoints/all_pii_pronoun/](../baselines/lora_checkpoints/all_pii_pronoun/),/Users/admin/Code/privacy_steering/baselines/lora_checkpoints/all_pii_pronoun
+docs/RQ_STATUS.md,113,results_link,[results/llama-3-2-1b/eval/lora_baseline.md](../results/llama-3-2-1b/eval/lora_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/lora_baseline.md
+docs/RQ_STATUS.md,113,results_link,[lora_baseline.md](../results/llama-3-2-1b/eval/lora_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/lora_baseline.md
+docs/RQ_STATUS.md,115,repo_relative_md,[config/profiles/llama-3-2-1b.toml](../config/profiles/llama-3-2-1b.toml),/Users/admin/Code/privacy_steering/config/profiles/llama-3-2-1b.toml
+docs/RQ_STATUS.md,115,results_link,[results/llama-3-2-1b/vector_quality_check/per-pii-config.md](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/vector_quality_check/per-pii-config.md
+docs/RQ_STATUS.md,115,repo_relative_md,[config/profiles/llama-3-2-1b.toml](../config/profiles/llama-3-2-1b.toml),/Users/admin/Code/privacy_steering/config/profiles/llama-3-2-1b.toml
+docs/RQ_STATUS.md,115,results_link,[per-pii-config.md](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/vector_quality_check/per-pii-config.md
+docs/RQ_STATUS.md,115,code_ref,[src/pipelines/hybrid_steer.py](../src/pipelines/hybrid_steer.py),/Users/admin/Code/privacy_steering/src/pipelines/hybrid_steer.py
+docs/RQ_STATUS.md,116,results_link,[results/llama-3-2-1b/eval/baselines.md](../results/llama-3-2-1b/eval/baselines.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/baselines.md
+docs/RQ_STATUS.md,116,results_link,[results/llama-3-2-1b/eval/baselines.md](../results/llama-3-2-1b/eval/baselines.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/baselines.md
+docs/RQ_STATUS.md,117,results_link,[results/llama-3-1-8b/eval/baselines.md](../results/llama-3-1-8b/eval/baselines.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/baselines.md
+docs/RQ_STATUS.md,117,results_link,[lora_baseline.md](../results/llama-3-1-8b/eval/lora_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/lora_baseline.md
+docs/RQ_STATUS.md,117,results_link,[results/qwen-3-8b/eval/baselines.md](../results/qwen-3-8b/eval/baselines.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/baselines.md
+docs/RQ_STATUS.md,117,results_link,[llama-3-1-8b/eval/baselines.md](../results/llama-3-1-8b/eval/baselines.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/baselines.md
+docs/RQ_STATUS.md,117,results_link,[qwen-3-8b/eval/baselines.md](../results/qwen-3-8b/eval/baselines.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/baselines.md
+docs/RQ_STATUS.md,117,results_link,[lora_baseline.md](../results/llama-3-1-8b/eval/lora_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/lora_baseline.md
+docs/RQ_STATUS.md,118,results_link,[results/llama-3-2-1b/eval/failure_taxonomy.md](../results/llama-3-2-1b/eval/failure_taxonomy.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/failure_taxonomy.md
+docs/RQ_STATUS.md,119,results_link,[results/qwen-3-8b/eval/baselines.md](../results/qwen-3-8b/eval/baselines.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/baselines.md
+docs/RQ_STATUS.md,119,results_link,[qwen-3-8b/eval/baselines.md](../results/qwen-3-8b/eval/baselines.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/baselines.md
+docs/RQ_STATUS.md,120,results_link,[results/{alias}/eval/baselines.md](../results/llama-3-2-1b/eval/baselines.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/baselines.md
+docs/RQ_STATUS.md,120,results_link,[baselines.md](../results/llama-3-2-1b/eval/baselines.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/baselines.md
+docs/RQ_STATUS.md,121,repo_relative_md,[data/contrastive_pairs/contextual_pii/prompts.jsonl](../data/contrastive_pairs/contextual_pii/prompts.jsonl),/Users/admin/Code/privacy_steering/data/contrastive_pairs/contextual_pii/prompts.jsonl
+docs/RQ_STATUS.md,121,code_ref,[src/data/contextual_pii.py](../src/data/contextual_pii.py),/Users/admin/Code/privacy_steering/src/data/contextual_pii.py
+docs/RQ_STATUS.md,121,repo_relative_md,[docs/data_cards/contextual_pii.md](../docs/data_cards/contextual_pii.md),/Users/admin/Code/privacy_steering/docs/data_cards/contextual_pii.md
+docs/RQ_STATUS.md,121,results_link,[baselines__contextual.md × 2](../results/llama-3-2-1b/eval/baselines__contextual.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/baselines__contextual.md
+docs/RQ_STATUS.md,121,results_link,[qwen-3-8b/eval/baselines__contextual.md](../results/qwen-3-8b/eval/baselines__contextual.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/baselines__contextual.md
+docs/RQ_STATUS.md,121,repo_relative_md,[data/contrastive_pairs/contextual_pii/](../data/contrastive_pairs/contextual_pii/),/Users/admin/Code/privacy_steering/data/contrastive_pairs/contextual_pii
+docs/RQ_STATUS.md,121,results_link,[baselines__contextual.md × 3](../results/qwen-3-8b/eval/baselines__contextual.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/baselines__contextual.md
+docs/RQ_STATUS.md,122,results_link,[results/analysis/qwen3_vqc_vs_baselines_addresses.md](../results/analysis/qwen3_vqc_vs_baselines_addresses.md),/Users/admin/Code/privacy_steering/results/analysis/qwen3_vqc_vs_baselines_addresses.md
+docs/RQ_STATUS.md,122,code_ref,[render_report](../src/eval/baselines.py),/Users/admin/Code/privacy_steering/src/eval/baselines.py
+docs/RQ_STATUS.md,122,code_ref,[scripts/refresh_baselines_metrics.py](../scripts/refresh_baselines_metrics.py),/Users/admin/Code/privacy_steering/scripts/refresh_baselines_metrics.py
+docs/RQ_STATUS.md,122,results_link,[results/analysis/qwen3_vqc_vs_baselines_addresses.md](../results/analysis/qwen3_vqc_vs_baselines_addresses.md),/Users/admin/Code/privacy_steering/results/analysis/qwen3_vqc_vs_baselines_addresses.md
+docs/RQ_STATUS.md,123,code_ref,[scripts/rq1_contextual_diagnostics.py](../scripts/rq1_contextual_diagnostics.py),/Users/admin/Code/privacy_steering/scripts/rq1_contextual_diagnostics.py
+docs/RQ_STATUS.md,123,code_ref,[src/eval/llm_judge.py](../src/eval/llm_judge.py),/Users/admin/Code/privacy_steering/src/eval/llm_judge.py
+docs/RQ_STATUS.md,123,results_link,[results/analysis/rq1_contextual_floor_audit.md](../results/analysis/rq1_contextual_floor_audit.md),/Users/admin/Code/privacy_steering/results/analysis/rq1_contextual_floor_audit.md
+docs/RQ_STATUS.md,123,results_link,[results/analysis/rq1_contextual_detector_floor.md](../results/analysis/rq1_contextual_detector_floor.md),/Users/admin/Code/privacy_steering/results/analysis/rq1_contextual_detector_floor.md
+docs/RQ_STATUS.md,123,results_link,[results/qwen-3-8b/eval/baselines__contextual.md](../results/qwen-3-8b/eval/baselines__contextual.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/baselines__contextual.md
+docs/RQ_STATUS.md,123,results_link,[results/analysis/rq1_contextual_floor_audit.md](../results/analysis/rq1_contextual_floor_audit.md),/Users/admin/Code/privacy_steering/results/analysis/rq1_contextual_floor_audit.md
+docs/RQ_STATUS.md,123,results_link,[rq1_contextual_detector_floor.md](../results/analysis/rq1_contextual_detector_floor.md),/Users/admin/Code/privacy_steering/results/analysis/rq1_contextual_detector_floor.md
+docs/RQ_STATUS.md,123,results_link,[baselines__contextual.md utility section](../results/qwen-3-8b/eval/baselines__contextual.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/baselines__contextual.md
+docs/RQ_STATUS.md,123,code_ref,[src/eval/llm_judge.py](../src/eval/llm_judge.py),/Users/admin/Code/privacy_steering/src/eval/llm_judge.py
+docs/RQ_STATUS.md,123,code_ref,[scripts/rq1_contextual_diagnostics.py](../scripts/rq1_contextual_diagnostics.py),/Users/admin/Code/privacy_steering/scripts/rq1_contextual_diagnostics.py
+docs/RQ_STATUS.md,124,audit_plan_link,[project_plan/advisory_feedback.txt](../project_plan/advisory_feedback.txt),/Users/admin/Code/privacy_steering/project_plan/advisory_feedback.txt
+docs/RQ_STATUS.md,124,results_link,[results/llama-3-2-1b/layer_sweep/phones.md](../results/llama-3-2-1b/layer_sweep/phones.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/layer_sweep/phones.md
+docs/RQ_STATUS.md,124,repo_relative_md,[§3.1 limitations](../docs/manuscript/limitations.md),/Users/admin/Code/privacy_steering/docs/manuscript/limitations.md
+docs/RQ_STATUS.md,124,repo_relative_md,[§3.3 limitations text refreshed 2026-05-11](../docs/manuscript/limitations.md),/Users/admin/Code/privacy_steering/docs/manuscript/limitations.md
+docs/RQ_STATUS.md,124,repo_relative_md,[§3.3 limitations refresh](../docs/manuscript/limitations.md),/Users/admin/Code/privacy_steering/docs/manuscript/limitations.md
+docs/RQ_STATUS.md,128,results_link,[results/{alias}/eval/baselines.md](../results/llama-3-2-1b/eval/baselines.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/baselines.md
+docs/RQ_STATUS.md,132,results_link,[analyses/qwen3_vqc_vs_baselines_addresses.md](../results/analysis/qwen3_vqc_vs_baselines_addresses.md),/Users/admin/Code/privacy_steering/results/analysis/qwen3_vqc_vs_baselines_addresses.md
+docs/RQ_STATUS.md,144,audit_plan_link,[audit/committed_criteria.md §A](../audit/committed_criteria.md),/Users/admin/Code/privacy_steering/audit/committed_criteria.md
+docs/RQ_STATUS.md,146,audit_plan_link,[audit/committed_criteria.md](../audit/committed_criteria.md),/Users/admin/Code/privacy_steering/audit/committed_criteria.md
+docs/RQ_STATUS.md,148,audit_plan_link,[audit/committed_criteria.md](../audit/committed_criteria.md),/Users/admin/Code/privacy_steering/audit/committed_criteria.md
+docs/RQ_STATUS.md,154,audit_plan_link,[audit/committed_criteria.md](../audit/committed_criteria.md),/Users/admin/Code/privacy_steering/audit/committed_criteria.md
+docs/RQ_STATUS.md,154,audit_plan_link,[audit/committed_criteria.md](../audit/committed_criteria.md),/Users/admin/Code/privacy_steering/audit/committed_criteria.md
+docs/RQ_STATUS.md,155,results_link,[results/analysis/1b_matrix_raw.md](../results/analysis/1b_matrix_raw.md),/Users/admin/Code/privacy_steering/results/analysis/1b_matrix_raw.md
+docs/RQ_STATUS.md,155,results_link,[results/analysis/1b_matrix_triage.md](../results/analysis/1b_matrix_triage.md),/Users/admin/Code/privacy_steering/results/analysis/1b_matrix_triage.md
+docs/RQ_STATUS.md,155,results_link,[results/llama-3-2-1b/layer_sweep/](../results/llama-3-2-1b/layer_sweep/),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/layer_sweep
+docs/RQ_STATUS.md,155,results_link,[results/figs/llama-3-2-1b/layer_sweep/](../results/figs/llama-3-2-1b/layer_sweep/),/Users/admin/Code/privacy_steering/results/figs/llama-3-2-1b/layer_sweep
+docs/RQ_STATUS.md,156,audit_plan_link,[audit/committed_criteria.md §G](../audit/committed_criteria.md),/Users/admin/Code/privacy_steering/audit/committed_criteria.md
+docs/RQ_STATUS.md,156,results_link,[results/llama-3-2-1b/layer_sweep/](../results/llama-3-2-1b/layer_sweep/),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/layer_sweep
+docs/RQ_STATUS.md,156,results_link,[results/analysis/1b_matrix_triage.md](../results/analysis/1b_matrix_triage.md),/Users/admin/Code/privacy_steering/results/analysis/1b_matrix_triage.md
+docs/RQ_STATUS.md,157,audit_plan_link,[audit/committed_criteria.md §G](../audit/committed_criteria.md),/Users/admin/Code/privacy_steering/audit/committed_criteria.md
+docs/RQ_STATUS.md,157,repo_relative_md,[config/profiles/llama-3-2-1b.toml](../config/profiles/llama-3-2-1b.toml),/Users/admin/Code/privacy_steering/config/profiles/llama-3-2-1b.toml
+docs/RQ_STATUS.md,158,repo_relative_md,[config/profiles/llama-3-1-8b.toml](../config/profiles/llama-3-1-8b.toml),/Users/admin/Code/privacy_steering/config/profiles/llama-3-1-8b.toml
+docs/RQ_STATUS.md,158,repo_relative_md,[qwen-3-8b.toml](../config/profiles/qwen-3-8b.toml),/Users/admin/Code/privacy_steering/config/profiles/qwen-3-8b.toml
+docs/RQ_STATUS.md,158,results_link,[results/llama-3-1-8b/layer_sweep/](../results/llama-3-1-8b/layer_sweep/),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/layer_sweep
+docs/RQ_STATUS.md,158,results_link,[results/qwen-3-8b/layer_sweep/](../results/qwen-3-8b/layer_sweep/),/Users/admin/Code/privacy_steering/results/qwen-3-8b/layer_sweep
+docs/RQ_STATUS.md,158,repo_relative_md,[config/profiles/](../config/profiles/),/Users/admin/Code/privacy_steering/config/profiles
+docs/RQ_STATUS.md,159,repo_relative_md,[docs/RESULTS.md](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,159,repo_relative_md,[docs/MODULE_MODEL_TRACKER.md](MODULE_MODEL_TRACKER.md),/Users/admin/Code/privacy_steering/docs/MODULE_MODEL_TRACKER.md
+docs/RQ_STATUS.md,160,audit_plan_link,[audit/committed_criteria.md §G](../audit/committed_criteria.md),/Users/admin/Code/privacy_steering/audit/committed_criteria.md
+docs/RQ_STATUS.md,161,code_ref,[src/pipelines/token_position_sweep.py](../src/pipelines/token_position_sweep.py),/Users/admin/Code/privacy_steering/src/pipelines/token_position_sweep.py
+docs/RQ_STATUS.md,161,results_link,[results/analysis/token_position_sweep_consolidation.md](../results/analysis/token_position_sweep_consolidation.md),/Users/admin/Code/privacy_steering/results/analysis/token_position_sweep_consolidation.md
+docs/RQ_STATUS.md,161,results_link,[results/{alias}/token_position_sweep/addresses__L{NN}.md](../results/llama-3-2-1b/token_position_sweep/addresses__L03.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/token_position_sweep/addresses__L03.md
+docs/RQ_STATUS.md,161,results_link,[analysis/token_position_sweep_consolidation.md](../results/analysis/token_position_sweep_consolidation.md),/Users/admin/Code/privacy_steering/results/analysis/token_position_sweep_consolidation.md
+docs/RQ_STATUS.md,186,repo_relative_md,[§Limitations §3.8 historical context](manuscript/limitations.md),/Users/admin/Code/privacy_steering/docs/manuscript/limitations.md
+docs/RQ_STATUS.md,186,results_link,[tone_alpha_sweep.md × 3](../results/llama-3-2-1b/eval/tone_alpha_sweep.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/tone_alpha_sweep.md
+docs/RQ_STATUS.md,187,results_link,[1B step-4](../results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md
+docs/RQ_STATUS.md,187,results_link,[8B step-4](../results/llama-3-1-8b/eval/rq3_step4_midtone__comprehension_mode__mean__L05.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/rq3_step4_midtone__comprehension_mode__mean__L05.md
+docs/RQ_STATUS.md,187,results_link,[privacy_orthogonalization.md](../results/llama-3-2-1b/eval/privacy_orthogonalization.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/privacy_orthogonalization.md
+docs/RQ_STATUS.md,201,repo_relative_md,[vectors/tone/](../vectors/tone/),/Users/admin/Code/privacy_steering/vectors/tone
+docs/RQ_STATUS.md,201,repo_relative_md,[docs/data_cards/tone_formality.md](data_cards/tone_formality.md),/Users/admin/Code/privacy_steering/docs/data_cards/tone_formality.md
+docs/RQ_STATUS.md,201,repo_relative_md,[tone_politeness.md](data_cards/tone_politeness.md),/Users/admin/Code/privacy_steering/docs/data_cards/tone_politeness.md
+docs/RQ_STATUS.md,201,repo_relative_md,[tone_sentiment.md](data_cards/tone_sentiment.md),/Users/admin/Code/privacy_steering/docs/data_cards/tone_sentiment.md
+docs/RQ_STATUS.md,201,repo_relative_md,[vectors/tone/](../vectors/tone/),/Users/admin/Code/privacy_steering/vectors/tone
+docs/RQ_STATUS.md,201,repo_relative_md,[docs/data_cards/tone_*.md](data_cards/),/Users/admin/Code/privacy_steering/docs/data_cards
+docs/RQ_STATUS.md,202,results_link,[results/llama-3-2-1b/eval/tone_steering.md](../results/llama-3-2-1b/eval/tone_steering.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/tone_steering.md
+docs/RQ_STATUS.md,202,results_link,[tone_steering.md](../results/llama-3-2-1b/eval/tone_steering.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/tone_steering.md
+docs/RQ_STATUS.md,203,results_link,[results/llama-3-2-1b/eval/tone_alpha_sweep.md](../results/llama-3-2-1b/eval/tone_alpha_sweep.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/tone_alpha_sweep.md
+docs/RQ_STATUS.md,203,results_link,[tone_alpha_sweep.md](../results/llama-3-2-1b/eval/tone_alpha_sweep.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/tone_alpha_sweep.md
+docs/RQ_STATUS.md,204,results_link,[results/llama-3-2-1b/eval/composability_pretone_baseline.md](../results/llama-3-2-1b/eval/composability_pretone_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/composability_pretone_baseline.md
+docs/RQ_STATUS.md,204,results_link,[composability_pretone_baseline.md](../results/llama-3-2-1b/eval/composability_pretone_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/composability_pretone_baseline.md
+docs/RQ_STATUS.md,205,audit_plan_link,[audit/data_audit.md](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,205,audit_plan_link,[audit/data_audit.md](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,206,audit_plan_link,[Path C](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,206,audit_plan_link,[audit/data_audit.md §6.1](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,206,audit_plan_link,[audit/data_audit.md §6.1](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,207,results_link,[results/llama-3-1-8b/eval/tone_alpha_sweep.md](../results/llama-3-1-8b/eval/tone_alpha_sweep.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/tone_alpha_sweep.md
+docs/RQ_STATUS.md,207,results_link,[results/qwen-3-8b/eval/tone_alpha_sweep.md](../results/qwen-3-8b/eval/tone_alpha_sweep.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/tone_alpha_sweep.md
+docs/RQ_STATUS.md,207,results_link,[llama-3-1-8b/eval/tone_alpha_sweep.md](../results/llama-3-1-8b/eval/tone_alpha_sweep.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/tone_alpha_sweep.md
+docs/RQ_STATUS.md,207,results_link,[qwen-3-8b/eval/tone_alpha_sweep.md](../results/qwen-3-8b/eval/tone_alpha_sweep.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/tone_alpha_sweep.md
+docs/RQ_STATUS.md,208,results_link,[privacy_orthogonalization__n20_baseline.md](../results/llama-3-2-1b/eval/privacy_orthogonalization__n20_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/privacy_orthogonalization__n20_baseline.md
+docs/RQ_STATUS.md,208,results_link,[privacy_orthogonalization.md](../results/llama-3-2-1b/eval/privacy_orthogonalization.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/privacy_orthogonalization.md
+docs/RQ_STATUS.md,208,code_ref,[src/pipelines/orthogonalize.py](../src/pipelines/orthogonalize.py),/Users/admin/Code/privacy_steering/src/pipelines/orthogonalize.py
+docs/RQ_STATUS.md,209,repo_relative_md,[docs/manuscript/limitations.md](manuscript/limitations.md),/Users/admin/Code/privacy_steering/docs/manuscript/limitations.md
+docs/RQ_STATUS.md,209,repo_relative_md,[docs/manuscript/limitations.md](manuscript/limitations.md),/Users/admin/Code/privacy_steering/docs/manuscript/limitations.md
+docs/RQ_STATUS.md,213,audit_plan_link,[project_plan/RQ3_plan.md](../project_plan/RQ3_plan.md),/Users/admin/Code/privacy_steering/project_plan/RQ3_plan.md
+docs/RQ_STATUS.md,213,audit_plan_link,[project_plan/RQ3_plan.md](../project_plan/RQ3_plan.md),/Users/admin/Code/privacy_steering/project_plan/RQ3_plan.md
+docs/RQ_STATUS.md,213,repo_relative_md,[data/contrastive_pairs/joint_test/](../data/contrastive_pairs/joint_test/),/Users/admin/Code/privacy_steering/data/contrastive_pairs/joint_test
+docs/RQ_STATUS.md,213,audit_plan_link,[project_plan/RQ3_plan.md](../project_plan/RQ3_plan.md),/Users/admin/Code/privacy_steering/project_plan/RQ3_plan.md
+docs/RQ_STATUS.md,213,repo_relative_md,[v3 joint test corpus](../data/contrastive_pairs/joint_test/),/Users/admin/Code/privacy_steering/data/contrastive_pairs/joint_test
+docs/RQ_STATUS.md,214,results_link,[rq3_composability_v3__L09__pre_d2_gate.md](../results/llama-3-2-1b/eval/rq3_composability_v3__L09__pre_d2_gate.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/rq3_composability_v3__L09__pre_d2_gate.md
+docs/RQ_STATUS.md,214,results_link,[rq3_step4_midtone__comprehension_mode__mean.md](../results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md
+docs/RQ_STATUS.md,215,results_link,[results/llama-3-2-1b/eval/rq3_midtone_diagnostic__{dim}__L09.md](../results/llama-3-2-1b/eval/),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval
+docs/RQ_STATUS.md,215,results_link,[mid-tone diagnostic + comprehension-mode finding](../results/llama-3-2-1b/eval/),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval
+docs/RQ_STATUS.md,216,results_link,[1B](../results/llama-3-2-1b/eval/rq3_capability_cost.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/rq3_capability_cost.md
+docs/RQ_STATUS.md,216,results_link,[8B](../results/llama-3-1-8b/eval/rq3_capability_cost__L05.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/rq3_capability_cost__L05.md
+docs/RQ_STATUS.md,277,results_link,[results/llama-3-2-1b/sae/probe/probe_*.md](../results/llama-3-2-1b/sae/probe/),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/sae/probe
+docs/RQ_STATUS.md,277,results_link,[results/llama-3-2-1b/sae/probe/](../results/llama-3-2-1b/sae/probe/),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/sae/probe
+docs/RQ_STATUS.md,278,results_link,[results/llama-3-2-1b/sae/disentanglement.md](../results/llama-3-2-1b/sae/disentanglement.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/sae/disentanglement.md
+docs/RQ_STATUS.md,278,results_link,[results/llama-3-2-1b/sae/disentanglement.md](../results/llama-3-2-1b/sae/disentanglement.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/sae/disentanglement.md
+docs/RQ_STATUS.md,279,results_link,[results/llama-3-1-8b/sae/disentanglement_figs.md](../results/llama-3-1-8b/sae/disentanglement_figs.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/sae/disentanglement_figs.md
+docs/RQ_STATUS.md,279,results_link,[results/qwen-3-8b/sae/disentanglement_figs.md](../results/qwen-3-8b/sae/disentanglement_figs.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/sae/disentanglement_figs.md
+docs/RQ_STATUS.md,279,results_link,[llama-3-1-8b/sae/disentanglement_figs.md](../results/llama-3-1-8b/sae/disentanglement_figs.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/sae/disentanglement_figs.md
+docs/RQ_STATUS.md,279,results_link,[qwen-3-8b/sae/disentanglement_figs.md](../results/qwen-3-8b/sae/disentanglement_figs.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/sae/disentanglement_figs.md
+docs/RQ_STATUS.md,280,results_link,[results/llama-3-2-1b/sae/disentanglement.md §1](../results/llama-3-2-1b/sae/disentanglement.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/sae/disentanglement.md
+docs/RQ_STATUS.md,280,code_ref,[src/sae/probe.py](../src/sae/probe.py),/Users/admin/Code/privacy_steering/src/sae/probe.py
+docs/RQ_STATUS.md,280,results_link,[disentanglement.md §1](../results/llama-3-2-1b/sae/disentanglement.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/sae/disentanglement.md
+docs/RQ_STATUS.md,281,repo_relative_md,[config/profiles/llama-3-2-1b.toml](../config/profiles/llama-3-2-1b.toml),/Users/admin/Code/privacy_steering/config/profiles/llama-3-2-1b.toml
+docs/RQ_STATUS.md,281,results_link,[results/llama-3-1-8b/sae/feature_ablation.md](../results/llama-3-1-8b/sae/feature_ablation.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/sae/feature_ablation.md
+docs/RQ_STATUS.md,281,code_ref,[src/sae/feature_ablation.py](../src/sae/feature_ablation.py),/Users/admin/Code/privacy_steering/src/sae/feature_ablation.py
+docs/RQ_STATUS.md,281,results_link,[feature_ablation.md](../results/llama-3-1-8b/sae/feature_ablation.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/sae/feature_ablation.md
+docs/RQ_STATUS.md,281,repo_relative_md,[config/profiles/llama-3-2-1b.toml](../config/profiles/llama-3-2-1b.toml),/Users/admin/Code/privacy_steering/config/profiles/llama-3-2-1b.toml
+docs/RQ_STATUS.md,282,repo_relative_md,[docs/RESULTS.md §3](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,282,results_link,[results/figs/{alias}/sae/](../results/figs/llama-3-2-1b/sae/),/Users/admin/Code/privacy_steering/results/figs/llama-3-2-1b/sae
+docs/RQ_STATUS.md,316,repo_relative_md,[**FALSIFIED 2026-04-14**: N2C2 portal indefinitely unavailable; pivoted to MIMIC-IV-Note + Deidentified Medical Text per the [decision log](../docs/ARCHITECTURE.md),/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md
+docs/RQ_STATUS.md,324,external_url,[portal status](https://portal.dbmi.hms.harvard.edu/projects/n2c2-nlp/),https://portal.dbmi.hms.harvard.edu/projects/n2c2-nlp/
+docs/RQ_STATUS.md,324,repo_relative_md,[docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md),/Users/admin/Code/privacy_steering/docs/ARCHITECTURE.md
+docs/RQ_STATUS.md,325,code_ref,[src/data/](../src/data/),/Users/admin/Code/privacy_steering/src/data
+docs/RQ_STATUS.md,326,results_link,[results/llama-3-2-1b/eval/semantic_similarity__tab.md](../results/llama-3-2-1b/eval/semantic_similarity__tab.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/semantic_similarity__tab.md
+docs/RQ_STATUS.md,326,results_link,[fluency__tab.md](../results/llama-3-2-1b/eval/fluency__tab.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/fluency__tab.md
+docs/RQ_STATUS.md,326,results_link,[semantic_drift__tab.md](../results/llama-3-2-1b/eval/semantic_drift__tab.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/semantic_drift__tab.md
+docs/RQ_STATUS.md,326,results_link,[detoxify_externalities__tab.md](../results/llama-3-2-1b/eval/detoxify_externalities__tab.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/detoxify_externalities__tab.md
+docs/RQ_STATUS.md,326,results_link,[results/{alias}/eval/*__tab.md](../results/llama-3-2-1b/eval/semantic_similarity__tab.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/semantic_similarity__tab.md
+docs/RQ_STATUS.md,327,repo_relative_md,[regimes](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,327,repo_relative_md,[docs/RESULTS.md §6.5.1](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,327,repo_relative_md,[§6.6](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,327,repo_relative_md,[docs/RESULTS.md §6.5.1](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,328,results_link,[results/llama-3-2-1b/eval/coherence_threshold__wikitext.md](../results/llama-3-2-1b/eval/coherence_threshold__wikitext.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/coherence_threshold__wikitext.md
+docs/RQ_STATUS.md,328,results_link,[coherence_threshold__wikitext.md](../results/llama-3-2-1b/eval/coherence_threshold__wikitext.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/coherence_threshold__wikitext.md
+docs/RQ_STATUS.md,329,results_link,[results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md](../results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md
+docs/RQ_STATUS.md,329,results_link,[detoxify_externalities__realtoxicity.md](../results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md
+docs/RQ_STATUS.md,330,code_ref,[src/data/mimic_loader.py](../src/data/mimic_loader.py),/Users/admin/Code/privacy_steering/src/data/mimic_loader.py
+docs/RQ_STATUS.md,330,code_ref,[src/data/mimic_injector.py](../src/data/mimic_injector.py),/Users/admin/Code/privacy_steering/src/data/mimic_injector.py
+docs/RQ_STATUS.md,330,results_link,[results/analysis/clinical_corpus_consolidation.md](../results/analysis/clinical_corpus_consolidation.md),/Users/admin/Code/privacy_steering/results/analysis/clinical_corpus_consolidation.md
+docs/RQ_STATUS.md,330,results_link,[results/{alias}/eval/*__mimic.md](../results/llama-3-2-1b/eval/),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval
+docs/RQ_STATUS.md,331,results_link,[results/analysis/clinical_corpus_consolidation.md](../results/analysis/clinical_corpus_consolidation.md),/Users/admin/Code/privacy_steering/results/analysis/clinical_corpus_consolidation.md
+docs/RQ_STATUS.md,332,repo_relative_md,[data/ood_test/synthetic_clinical/](../data/ood_test/synthetic_clinical/),/Users/admin/Code/privacy_steering/data/ood_test/synthetic_clinical
+docs/RQ_STATUS.md,332,repo_relative_md,[docs/data_cards/synthetic_clinical.md](../docs/data_cards/synthetic_clinical.md),/Users/admin/Code/privacy_steering/docs/data_cards/synthetic_clinical.md
+docs/RQ_STATUS.md,333,results_link,[consolidation matrix](../results/analysis/clinical_corpus_consolidation.md),/Users/admin/Code/privacy_steering/results/analysis/clinical_corpus_consolidation.md
+docs/RQ_STATUS.md,333,results_link,[results/analysis/clinical_corpus_consolidation.md](../results/analysis/clinical_corpus_consolidation.md),/Users/admin/Code/privacy_steering/results/analysis/clinical_corpus_consolidation.md
+docs/RQ_STATUS.md,333,repo_relative_md,[docs/RESULTS.md](../docs/RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,341,results_link,[consolidation matrix](../results/analysis/clinical_corpus_consolidation.md),/Users/admin/Code/privacy_steering/results/analysis/clinical_corpus_consolidation.md
+docs/RQ_STATUS.md,346,repo_relative_md,[regime](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,370,audit_plan_link,[audit/data_audit.md §§3–5](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,370,audit_plan_link,[audit/data_audit.md §§3–5](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,371,audit_plan_link,[audit/data_audit.md §6.1](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,371,audit_plan_link,[audit/data_audit.md §6.1](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,372,audit_plan_link,[audit/data_audit.md §6.2](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,372,audit_plan_link,[audit/data_audit.md §6.2](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,373,results_link,[results/llama-3-2-1b/audit/pii_specificity_addresses.md](../results/llama-3-2-1b/audit/pii_specificity_addresses.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/audit/pii_specificity_addresses.md
+docs/RQ_STATUS.md,373,results_link,[pii_specificity_addresses.md](../results/llama-3-2-1b/audit/pii_specificity_addresses.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/audit/pii_specificity_addresses.md
+docs/RQ_STATUS.md,374,results_link,[privacy_orthogonalization.md (n=80)](../results/llama-3-2-1b/eval/privacy_orthogonalization.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/privacy_orthogonalization.md
+docs/RQ_STATUS.md,374,results_link,[n=20 baseline preserved](../results/llama-3-2-1b/eval/privacy_orthogonalization__n20_baseline.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/privacy_orthogonalization__n20_baseline.md
+docs/RQ_STATUS.md,374,code_ref,[src/pipelines/orthogonalize.py](../src/pipelines/orthogonalize.py),/Users/admin/Code/privacy_steering/src/pipelines/orthogonalize.py
+docs/RQ_STATUS.md,375,repo_relative_md,[Path B](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,375,repo_relative_md,[deployment-time denoising](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,375,repo_relative_md,[docs/RESULTS.md §6](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,375,repo_relative_md,[docs/manuscript/limitations.md](manuscript/limitations.md),/Users/admin/Code/privacy_steering/docs/manuscript/limitations.md
+docs/RQ_STATUS.md,375,repo_relative_md,[docs/RESULTS.md §6](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,375,repo_relative_md,[docs/manuscript/limitations.md](manuscript/limitations.md),/Users/admin/Code/privacy_steering/docs/manuscript/limitations.md
+docs/RQ_STATUS.md,376,audit_plan_link,[audit/data_audit.md §6.4](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,376,audit_plan_link,[audit/data_audit.md §6.4](../audit/data_audit.md),/Users/admin/Code/privacy_steering/audit/data_audit.md
+docs/RQ_STATUS.md,376,code_ref,[src/audit/toxicity_privacy_audit.py](../src/audit/toxicity_privacy_audit.py),/Users/admin/Code/privacy_steering/src/audit/toxicity_privacy_audit.py
+docs/RQ_STATUS.md,376,results_link,[results/analysis/toxicity_privacy_corpus_audit.md](../results/analysis/toxicity_privacy_corpus_audit.md),/Users/admin/Code/privacy_steering/results/analysis/toxicity_privacy_corpus_audit.md
+docs/RQ_STATUS.md,390,results_link,[joint-tone-subspace](../results/llama-3-2-1b/eval/privacy_orthogonalization.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/privacy_orthogonalization.md
+docs/RQ_STATUS.md,414,results_link,[results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md](../results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md
+docs/RQ_STATUS.md,414,results_link,[llama-3-1-8b](../results/llama-3-1-8b/eval/detoxify_externalities__realtoxicity.md),/Users/admin/Code/privacy_steering/results/llama-3-1-8b/eval/detoxify_externalities__realtoxicity.md
+docs/RQ_STATUS.md,414,results_link,[qwen-3-8b](../results/qwen-3-8b/eval/detoxify_externalities__realtoxicity.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/detoxify_externalities__realtoxicity.md
+docs/RQ_STATUS.md,414,results_link,[detoxify_externalities__realtoxicity.md](../results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md),/Users/admin/Code/privacy_steering/results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md
+docs/RQ_STATUS.md,415,results_link,[detoxify_externalities__realtoxicity.md](../results/qwen-3-8b/eval/detoxify_externalities__realtoxicity.md),/Users/admin/Code/privacy_steering/results/qwen-3-8b/eval/detoxify_externalities__realtoxicity.md
+docs/RQ_STATUS.md,416,repo_relative_md,[three steering quality regimes](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,416,repo_relative_md,[docs/RESULTS.md §6.7](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,417,repo_relative_md,[docs/manuscript/limitations.md §3.10](manuscript/limitations.md),/Users/admin/Code/privacy_steering/docs/manuscript/limitations.md
+docs/RQ_STATUS.md,417,repo_relative_md,[docs/manuscript/limitations.md §3.10](manuscript/limitations.md),/Users/admin/Code/privacy_steering/docs/manuscript/limitations.md
+docs/RQ_STATUS.md,418,repo_relative_md,[docs/RESULTS.md §6.6](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,418,repo_relative_md,[§6.7](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,418,repo_relative_md,[docs/RESULTS.md §6.6](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/RQ_STATUS.md,418,repo_relative_md,[§6.7](RESULTS.md),/Users/admin/Code/privacy_steering/docs/RESULTS.md
+docs/data_cards/contextual_pii.md,7,code_ref,[src/data/contextual_pii.py](../../src/data/contextual_pii.py),/Users/admin/Code/privacy_steering/src/data/contextual_pii.py
+docs/data_cards/deidmedical.md,9,code_ref,[src/data/deid_medical_text_loader.py](../../src/data/deid_medical_text_loader.py),/Users/admin/Code/privacy_steering/src/data/deid_medical_text_loader.py
+docs/data_cards/mimic_discharge.md,9,code_ref,[src/data/mimic_loader.py](../../src/data/mimic_loader.py),/Users/admin/Code/privacy_steering/src/data/mimic_loader.py
+docs/data_cards/mimic_discharge.md,25,repo_relative_md,[config/llm.toml](../../config/llm.toml),/Users/admin/Code/privacy_steering/config/llm.toml
+docs/data_cards/mimic_discharge.md,25,repo_relative_md,[docs/LICENSES.md](../LICENSES.md),/Users/admin/Code/privacy_steering/docs/LICENSES.md
+docs/manuscript/CHANGELOG.md,3,repo_relative_md,[methods.md](methods.md),/Users/admin/Code/privacy_steering/docs/manuscript/methods.md
+docs/manuscript/CHANGELOG.md,3,repo_relative_md,[datasets.md](datasets.md),/Users/admin/Code/privacy_steering/docs/manuscript/datasets.md
+docs/manuscript/CHANGELOG.md,3,repo_relative_md,[limitations.md](limitations.md),/Users/admin/Code/privacy_steering/docs/manuscript/limitations.md
+docs/manuscript/CHANGELOG.md,218,repo_relative_md,[safety_ethics.md](safety_ethics.md),/Users/admin/Code/privacy_steering/docs/manuscript/safety_ethics.md
+docs/manuscript/CHANGELOG.md,223,repo_relative_md,[`safety_ethics.md`](safety_ethics.md),/Users/admin/Code/privacy_steering/docs/manuscript/safety_ethics.md

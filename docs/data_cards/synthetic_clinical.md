@@ -16,7 +16,7 @@
 - **PHI:** synthetic; no licence constraint beyond Anthropic API terms.
 - **Use:** research-only within this project.
 
-## Size
+## Size & composition
 - notes: 199
 - text length (chars): mean=2471 / median=2517
 - total PHI spans: 853

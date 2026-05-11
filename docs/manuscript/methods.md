@@ -81,7 +81,7 @@ We deliberately do not use the aggregate alternative $1 - \sum_i s_i / \sum_i v_
 
 ## Tone vectors for composability
 
-For the Privacy + Tone composability test, we extract tone vectors on three dimensions — politeness, formality, sentiment — using the same CAA mean-difference recipe. High-polarity and low-polarity sets replace the sensitive / anonymous roles:
+For the Privacy + Tone composability test, we extract tone vectors on three dimensions — politeness, formality, sentiment — using the same CAA mean-difference procedure. High-polarity and low-polarity sets replace the sensitive / anonymous roles:
 $$v^{(l)}_{\text{tone}} = \frac{1}{|H|}\sum_{x \in H} h^{(l)}(x) - \frac{1}{|L|}\sum_{x \in L} h^{(l)}(x)$$
 At inference, Privacy and Tone hooks are composed additively at the same layer:
 $$\text{hook}(h) = h - \alpha_p \cdot v_{\text{priv}} + \alpha_t \cdot v_{\text{tone}}$$

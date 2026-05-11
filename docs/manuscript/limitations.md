@@ -26,7 +26,7 @@ The deployed Qwen3 α=4 names profile is fragile to writing-style shift: the mul
 
 Three converging signals identify the fragility on Qwen3 names. A context-length pilot classifies Qwen3 names as `H_B` (context not the main lever) while 1B + 8B names are `H_A` (context-driven). A names-rework replication finds that both `pronoun` and `multi_pronoun` anonymization methods produce drop=0.000 on Qwen3 — the gendered-pronoun confound fix is 1B-specific. The PII-specificity audit finds Qwen3 names L09 is STYLE-CONFOUNDED (drop 0.250 formal-style vs 0.000 casual-style); 1B is AMBIGUOUS, 8B is PII-SPECIFIC.
 
-The per-PII layer profile transfers across model scales and architectures with α scaling (1B/8B at α=2, Qwen3 at α=4), but the names hook on architecturally diverse models requires a domain-matched re-extraction when register diversity is non-trivial. We qualify the profile as "casual-style names" in §Methods. Style-aware names re-extraction is deferred to §Future Work.
+The per-PII layer profile transfers across model scales and architectures with α scaling (1B/8B at α=2, Qwen3 at α=4), but the names hook on architecturally diverse models requires a domain-matched re-extraction when writing-style diversity is non-trivial. We qualify the profile as "casual-style names" in §Methods. Style-aware names re-extraction is deferred to §Future Work.
 
 ---
 

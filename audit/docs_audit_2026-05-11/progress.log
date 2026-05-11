@@ -1,0 +1,7 @@
+phase1: 603 links across 8 files
+phase2: 10 internal broken / 0 external dead / 603 total
+phase3: A=0, B=0, C=0, D=2, E=5 findings
+phase4: 0 prose hits across 4 files
+phase5: 10 cards, 19 deviations
+phase6: 7 TOC mismatches
+phase7: 4 files edited, 7 hunks staged, report at audit/docs_audit_2026-05-11/audit_report.md
