@@ -7,7 +7,7 @@
 - **Path in repo:** data/ood_test/deidmedical/notes.jsonl (filtered cache)
 - **Source path in repo:** data/physionet.org/files/deidentified-medical-text-1.0/
 - **Loader:** [src/data/deid_medical_text_loader.py](../../src/data/deid_medical_text_loader.py)
-- **Owner:** Srini Ananthakrishnan
+- **Owners:** Srinivasa Ananthakrishnan (primary contact: srini.anant@gmail.com); Raj Dandekar, Rajat Dandekar, Sreedath Panat (Vizuara AI Labs)
 
 ## Source
 - **Origin:** PhysioNet credentialed dataset — Deidentified Medical Text v1.0

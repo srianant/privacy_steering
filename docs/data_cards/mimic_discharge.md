@@ -7,7 +7,7 @@
 - **Path in repo (cache):** data/ood_test/mimic_discharge/notes.jsonl (with-placeholder, pre-injection)
 - **Source path in repo:** data/physionet.org/files/mimic-iv-note/2.2/note/discharge.csv.gz
 - **Loader:** [src/data/mimic_loader.py](../../src/data/mimic_loader.py)
-- **Owner:** Srini Ananthakrishnan
+- **Owners:** Srinivasa Ananthakrishnan (primary contact: srini.anant@gmail.com); Raj Dandekar, Rajat Dandekar, Sreedath Panat (Vizuara AI Labs)
 
 ## Source
 - **Origin:** PhysioNet credentialed dataset — MIMIC-IV-Note v2.2
