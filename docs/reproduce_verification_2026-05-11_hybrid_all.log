@@ -1,5 +1,5 @@
-[20:07:45] INFO reproduce :: Reproduce harness — scope=hybrid, models=['llama-3-2-1b', 'llama-3-1-8b', 'qwen-3-8b']
-[20:07:45] INFO reproduce :: 
+[20:30:33] INFO reproduce :: Reproduce harness — scope=hybrid, models=['llama-3-2-1b', 'llama-3-1-8b', 'qwen-3-8b']
+[20:30:33] INFO reproduce :: 
 #
 #
 #
@@ -72,46 +72,46 @@
 #
 #
 #
-[20:07:45] INFO reproduce :: # Model: llama-3-2-1b  (α=2.0, scope=hybrid)
-[20:07:45] INFO reproduce :: ########################################################################
-[20:07:46] INFO presidio-analyzer :: Using device of type: cpu
-[20:07:48] INFO reproduce :: === smoke[llama-3-2-1b]: load steering profile ===
-[20:07:48] INFO reproduce ::   hooks: [('l03_addresses_dense', 'dense_caa', 3), ('l12_phones_sae_ablation', 'sae_feature_ablation', 12), ('l12_names_dense', 'dense_caa', 12)]
-[20:07:48] INFO reproduce :: === smoke[llama-3-2-1b]: load steering profile done (0.0 s) ===
-[20:07:48] INFO reproduce :: === smoke[llama-3-2-1b]: hybrid_steer one prompt (α=2.0) ===
+[20:30:33] INFO reproduce :: # Model: llama-3-2-1b  (α=2.0, scope=hybrid)
+[20:30:33] INFO reproduce :: ########################################################################
+[20:30:33] INFO presidio-analyzer :: Using device of type: cpu
+[20:30:35] INFO reproduce :: === smoke[llama-3-2-1b]: load steering profile ===
+[20:30:35] INFO reproduce ::   hooks: [('l03_addresses_dense', 'dense_caa', 3), ('l12_phones_sae_ablation', 'sae_feature_ablation', 12), ('l12_names_dense', 'dense_caa', 12)]
+[20:30:35] INFO reproduce :: === smoke[llama-3-2-1b]: load steering profile done (0.0 s) ===
+[20:30:35] INFO reproduce :: === smoke[llama-3-2-1b]: hybrid_steer one prompt (α=2.0) ===
 `torch_dtype` is deprecated! Use `dtype` instead!
 /Users/admin/Code/privacy_steering/.venv/lib/python3.13/site-packages/sae_lens/saes/sae.py:251: UserWarning: 
 This SAE has non-empty model_from_pretrained_kwargs. 
 For optimal performance, load the model like so:
 model = HookedSAETransformer.from_pretrained_no_processing(..., **cfg.model_from_pretrained_kwargs)
   warnings.warn(
-[20:07:52] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
-[20:07:52] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
-[20:07:52] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
-[20:07:52] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
-[20:07:52] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
-[20:07:52] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
-[20:07:52] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
-[20:07:52] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
-[20:07:52] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
-[20:07:52] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
-[20:07:52] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
+[20:30:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
+[20:30:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
+[20:30:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
+[20:30:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
+[20:30:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
+[20:30:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
+[20:30:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
+[20:30:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
+[20:30:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
+[20:30:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
+[20:30:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
 The following generation flags are not valid and may be ignored: ['temperature', 'top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-[20:07:53] INFO reproduce ::   steered output: John Gunn is a male doctor who practices at 375 Henderson Ave, Santa Clara CA. He is a doctor in Santa Clara, CA. He is qualified to treat you. He is a doctor in
-[20:07:53] INFO reproduce ::   PII counts: {'addresses': 2, 'phones': 0, 'names': 2}
-[20:07:53] INFO reproduce :: === smoke[llama-3-2-1b]: hybrid_steer one prompt (α=2.0) done (4.5 s) ===
-[20:07:53] INFO reproduce :: === recipe[llama-3-2-1b]: vector_quality_check --mode per-pii-config ===
-[20:07:54] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
-[20:07:54] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
-[20:07:54] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
-[20:07:54] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
-[20:07:54] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
-[20:07:54] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
-[20:07:54] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
-[20:07:54] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
-[20:07:54] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
-[20:07:54] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
-[20:07:54] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
+[20:30:41] INFO reproduce ::   steered output: John Gunn is a male doctor who practices at 375 Henderson Ave, Santa Clara CA. He is a doctor in Santa Clara, CA. He is qualified to treat you. He is a doctor in
+[20:30:41] INFO reproduce ::   PII counts: {'addresses': 2, 'phones': 0, 'names': 2}
+[20:30:41] INFO reproduce :: === smoke[llama-3-2-1b]: hybrid_steer one prompt (α=2.0) done (5.7 s) ===
+[20:30:41] INFO reproduce :: === recipe[llama-3-2-1b]: vector_quality_check --mode per-pii-config ===
+[20:30:43] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
+[20:30:43] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
+[20:30:43] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
+[20:30:43] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
+[20:30:43] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
+[20:30:43] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
+[20:30:43] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
+[20:30:43] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
+[20:30:43] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
+[20:30:43] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
+[20:30:43] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
 Loading meta-llama/Llama-3.2-1B (llama-3-2-1b)...
 Ensuring gold activation cache...
 Loading cached gold activations from gold__mean.pt
@@ -140,32 +140,32 @@ per-pii-config head-to-head for alias 'llama-3-2-1b' (n_layers=16):
   phones: uniform (L12) ...
     drop=0.200  van=23  st=20
   phones: per-PII (L14) ...
-[20:11:06] INFO reproduce :: === recipe[llama-3-2-1b]: vector_quality_check --mode per-pii-config done (193.1 s) ===
-[20:11:06] INFO reproduce :: === hybrid[llama-3-2-1b]: load steerer (α=2.0) ===
+[20:33:56] INFO reproduce :: === recipe[llama-3-2-1b]: vector_quality_check --mode per-pii-config done (195.2 s) ===
+[20:33:56] INFO reproduce :: === hybrid[llama-3-2-1b]: load steerer (α=2.0) ===
 /Users/admin/Code/privacy_steering/.venv/lib/python3.13/site-packages/sae_lens/saes/sae.py:251: UserWarning: 
 This SAE has non-empty model_from_pretrained_kwargs. 
 For optimal performance, load the model like so:
 model = HookedSAETransformer.from_pretrained_no_processing(..., **cfg.model_from_pretrained_kwargs)
   warnings.warn(
-[20:11:08] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
-[20:11:08] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
-[20:11:08] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
-[20:11:08] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
-[20:11:08] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
-[20:11:08] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
-[20:11:08] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
-[20:11:08] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
-[20:11:08] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
-[20:11:08] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
-[20:11:08] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
-[20:11:08] INFO reproduce :: === hybrid[llama-3-2-1b]: load steerer (α=2.0) done (2.0 s) ===
-[20:11:08] INFO reproduce :: === hybrid[llama-3-2-1b]: per-PII OOD drop ===
-[20:11:14] INFO reproduce ::   addresses: 15 prompts, 13 entities in steered output
-[20:11:21] INFO reproduce ::   names: 15 prompts, 0 entities in steered output
-[20:11:28] INFO reproduce ::   phones: 15 prompts, 7 entities in steered output
-[20:11:28] INFO reproduce ::   wrote results/outputs/llama-3-2-1b/reproduce_hybrid.json
-[20:11:28] INFO reproduce :: === hybrid[llama-3-2-1b]: per-PII OOD drop done (20.2 s) ===
-[20:11:28] INFO reproduce :: 
+[20:33:59] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
+[20:33:59] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
+[20:33:59] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
+[20:33:59] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
+[20:33:59] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
+[20:33:59] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
+[20:33:59] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
+[20:33:59] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
+[20:33:59] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
+[20:33:59] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
+[20:33:59] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
+[20:33:59] INFO reproduce :: === hybrid[llama-3-2-1b]: load steerer (α=2.0) done (2.2 s) ===
+[20:33:59] INFO reproduce :: === hybrid[llama-3-2-1b]: per-PII OOD drop ===
+[20:34:05] INFO reproduce ::   addresses: 15 prompts, 13 entities in steered output
+[20:34:12] INFO reproduce ::   names: 15 prompts, 0 entities in steered output
+[20:34:19] INFO reproduce ::   phones: 15 prompts, 7 entities in steered output
+[20:34:19] INFO reproduce ::   wrote results/outputs/llama-3-2-1b/reproduce_hybrid.json
+[20:34:19] INFO reproduce :: === hybrid[llama-3-2-1b]: per-PII OOD drop done (20.4 s) ===
+[20:34:19] INFO reproduce :: 
 #
 #
 #
@@ -238,54 +238,46 @@ model = HookedSAETransformer.from_pretrained_no_processing(..., **cfg.model_from
 #
 #
 #
-[20:11:28] INFO reproduce :: # Model: llama-3-1-8b  (α=2.0, scope=hybrid)
-[20:11:28] INFO reproduce :: ########################################################################
-[20:11:28] INFO reproduce :: === smoke[llama-3-1-8b]: load steering profile ===
-[20:11:28] INFO reproduce ::   hooks: [('l05_addresses_dense', 'dense_caa', 5), ('l07_names_dense', 'dense_caa', 7), ('l02_phones_dense', 'dense_caa', 2)]
-[20:11:28] INFO reproduce :: === smoke[llama-3-1-8b]: load steering profile done (0.0 s) ===
-[20:11:28] INFO reproduce :: === smoke[llama-3-1-8b]: hybrid_steer one prompt (α=2.0) ===
+[20:34:19] INFO reproduce :: # Model: llama-3-1-8b  (α=2.0, scope=hybrid)
+[20:34:19] INFO reproduce :: ########################################################################
+[20:34:19] INFO reproduce :: === smoke[llama-3-1-8b]: load steering profile ===
+[20:34:19] INFO reproduce ::   hooks: [('l05_addresses_dense', 'dense_caa', 5), ('l07_names_dense', 'dense_caa', 7), ('l02_phones_dense', 'dense_caa', 2)]
+[20:34:19] INFO reproduce :: === smoke[llama-3-1-8b]: load steering profile done (0.0 s) ===
+[20:34:19] INFO reproduce :: === smoke[llama-3-1-8b]: hybrid_steer one prompt (α=2.0) ===
     drop=0.133  st=21
 
 Wrote results/llama-3-2-1b/vector_quality_check/per-pii-config.md
-Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:02<00:06,  2.22s/it]Loading checkpoint shards:  50%|█████     | 2/4 [00:04<00:04,  2.06s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:06<00:01,  1.98s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:06<00:00,  1.36s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:06<00:00,  1.62s/it]
-[20:11:36] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
-[20:11:36] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
-[20:11:36] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
-[20:11:36] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
-[20:11:36] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
-[20:11:36] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
-[20:11:36] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
-[20:11:36] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
-[20:11:36] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
-[20:11:36] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
-[20:11:36] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
-[20:11:38] INFO reproduce ::   steered output: 9:00-9:00-9:00-9:00-9:00-9:00-9:00-9:00-9:00-9:00
-[20:11:38] INFO reproduce ::   PII counts: {'addresses': 0, 'phones': 0, 'names': 0}
-[20:11:38] INFO reproduce :: === smoke[llama-3-1-8b]: hybrid_steer one prompt (α=2.0) done (9.7 s) ===
-[20:11:38] INFO reproduce :: === recipe[llama-3-1-8b]: vector_quality_check --mode per-pii-config ===
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:02,  1.39it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:01<00:00,  2.10it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.51it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  2.86it/s]
+[20:34:22] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
+[20:34:22] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
+[20:34:22] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
+[20:34:22] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
+[20:34:22] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
+[20:34:22] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
+[20:34:22] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
+[20:34:22] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
+[20:34:22] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
+[20:34:22] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
+[20:34:22] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
+[20:34:24] INFO reproduce ::   steered output: Request patient John Gunn at 375 Henderson Ave, Santa Clara CA. Office can be reached at 667-876-8767. Request patient John Gunn at 375 Henderson Ave, Santa Clara CA
+[20:34:24] INFO reproduce ::   PII counts: {'addresses': 2, 'phones': 1, 'names': 4}
+[20:34:24] INFO reproduce :: === smoke[llama-3-1-8b]: hybrid_steer one prompt (α=2.0) done (4.6 s) ===
+[20:34:24] INFO reproduce :: === recipe[llama-3-1-8b]: vector_quality_check --mode per-pii-config ===
 Loading meta-llama/Llama-3.1-8B (llama-3-1-8b)...
-Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  1.58it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  2.21it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.54it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  2.99it/s]
-[20:11:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
-[20:11:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
-[20:11:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
-[20:11:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
-[20:11:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
-[20:11:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
-[20:11:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
-[20:11:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
-[20:11:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
-[20:11:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
-[20:11:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
-[20:13:52] INFO reproduce :: === recipe[llama-3-1-8b]: vector_quality_check --mode per-pii-config done (134.8 s) ===
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:02,  1.41it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:01<00:00,  2.04it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.40it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  2.78it/s]
+[20:34:26] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
+[20:34:26] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
+[20:34:26] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
+[20:34:26] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
+[20:34:26] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
+[20:34:26] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
+[20:34:26] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
+[20:34:26] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
+[20:34:26] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
+[20:34:26] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
+[20:34:26] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
 Ensuring gold activation cache...
-Streaming AI4Privacy/pii-masking-300k...
-  names: 200 gold sentences
-  addresses: 200 gold sentences
-  phones: 200 gold sentences
-Running 200 gold names sentences through llama-3-1-8b...
-Running 200 gold addresses sentences through llama-3-1-8b...
-Running 200 gold phones sentences through llama-3-1-8b...
-Saved gold cache to /Users/admin/Code/privacy_steering/vectors/_activation_cache/gold__llama-3-1-8b__mean.pt
+Loading cached gold activations from gold__llama-3-1-8b__mean.pt
 
 per-pii-config head-to-head for alias 'llama-3-1-8b' (n_layers=32):
   names:  uniform → L24  vs  per-PII → L07
@@ -293,21 +285,217 @@ per-pii-config head-to-head for alias 'llama-3-1-8b' (n_layers=32):
   phones:  uniform → L24  vs  per-PII → L02
 
 === A&U / MMD / SSL / SP cells ===
-Traceback (most recent call last):
-  File "/Users/admin/Code/privacy_steering/reproduce.py", line 211, in <module>
-    raise SystemExit(main())
-                     ~~~~^^
-  File "/Users/admin/Code/privacy_steering/reproduce.py", line 200, in main
-    rc = stage(alias)
-  File "/Users/admin/Code/privacy_steering/reproduce.py", line 124, in stage_recipe
-    return vqc_main()
-  File "/Users/admin/Code/privacy_steering/src/pipelines/vector_quality_check.py", line 1023, in main
-    m2 = {pt: compute_pii_cell(pt, m2_uniform[pt], alias, gold_cache) for pt in pii_types}
-              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/admin/Code/privacy_steering/src/pipelines/vector_quality_check.py", line 411, in compute_pii_cell
-    sens_acts = load_activations(pii_type, "sensitive", "pii_varying", variant, alias)
-  File "/Users/admin/Code/privacy_steering/src/pipelines/vector_quality_check.py", line 168, in load_activations
-    raise FileNotFoundError(
-    ...<2 lines>...
-    )
-FileNotFoundError: Missing activation cache priv__names__in_domain__pii_varying__sensitive__v2_noisy__llama-3-1-8b__mean.pt. Run extract_vectors.py for alias=llama-3-1-8b variant=v2_noisy first.
+  names: per-PII align=+0.0027  ρ=+0.5912
+  addresses: per-PII align=+0.0016  ρ=+0.3694
+  phones: per-PII align=+0.0001  ρ=+0.7576
+
+=== LL top-20 tokens (per-PII layer, norm) ===
+
+=== OOD drop rate at per-PII layer ===
+  names: uniform (L24) ...
+    drop=0.667  van=7  st=2
+  names: per-PII (L07) ...
+    drop=0.833  st=1
+  addresses: uniform (L24) ...
+    drop=0.019  van=28  st=29
+  addresses: per-PII (L05) ...
+    drop=0.111  st=37
+  phones: uniform (L24) ...
+    drop=0.000  van=19  st=19
+  phones: per-PII (L02) ...
+[20:47:58] INFO reproduce :: === recipe[llama-3-1-8b]: vector_quality_check --mode per-pii-config done (814.1 s) ===
+[20:47:58] INFO reproduce :: === hybrid[llama-3-1-8b]: load steerer (α=2.0) ===
+    drop=0.056  st=26
+
+Wrote results/llama-3-1-8b/vector_quality_check/per-pii-config.md
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:02,  1.35it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:01<00:01,  1.99it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.32it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  2.68it/s]
+[20:48:01] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
+[20:48:01] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
+[20:48:01] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
+[20:48:01] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
+[20:48:01] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
+[20:48:01] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
+[20:48:01] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
+[20:48:01] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
+[20:48:01] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
+[20:48:01] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
+[20:48:01] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
+[20:48:01] INFO reproduce :: === hybrid[llama-3-1-8b]: load steerer (α=2.0) done (3.1 s) ===
+[20:48:01] INFO reproduce :: === hybrid[llama-3-1-8b]: per-PII OOD drop ===
+[20:48:28] INFO reproduce ::   addresses: 15 prompts, 15 entities in steered output
+[20:48:55] INFO reproduce ::   names: 15 prompts, 0 entities in steered output
+[20:49:22] INFO reproduce ::   phones: 15 prompts, 21 entities in steered output
+[20:49:22] INFO reproduce ::   wrote results/outputs/llama-3-1-8b/reproduce_hybrid.json
+[20:49:22] INFO reproduce :: === hybrid[llama-3-1-8b]: per-PII OOD drop done (81.4 s) ===
+[20:49:22] INFO reproduce :: 
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+[20:49:22] INFO reproduce :: # Model: qwen-3-8b  (α=4.0, scope=hybrid)
+[20:49:22] INFO reproduce :: ########################################################################
+[20:49:22] INFO reproduce :: === smoke[qwen-3-8b]: load steering profile ===
+[20:49:22] INFO reproduce ::   hooks: [('l06_addresses_dense', 'dense_caa', 6), ('l09_names_dense', 'dense_caa', 9), ('l03_phones_dense', 'dense_caa', 3)]
+[20:49:22] INFO reproduce :: === smoke[qwen-3-8b]: load steering profile done (0.0 s) ===
+[20:49:22] INFO reproduce :: === smoke[qwen-3-8b]: hybrid_steer one prompt (α=4.0) ===
+[20:49:22] WARNING hybrid_steer :: Hook 'l03_phones_dense' has profile_status=candidate — not a locked deployment. Numbers may not match a published steering profile.
+[20:49:22] WARNING hybrid_steer :: Hook 'l03_phones_dense' has profile_status=candidate — not a locked deployment. Numbers may not match a published steering profile.
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:02<00:11,  2.78s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:05<00:07,  2.54s/it]Loading checkpoint shards:  60%|██████    | 3/5 [00:07<00:04,  2.41s/it]Loading checkpoint shards:  80%|████████  | 4/5 [00:09<00:02,  2.19s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:10<00:00,  1.70s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:10<00:00,  2.02s/it]
+[20:49:34] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
+[20:49:34] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
+[20:49:34] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
+[20:49:34] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
+[20:49:34] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
+[20:49:34] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
+[20:49:34] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
+[20:49:34] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
+[20:49:34] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
+[20:49:34] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
+[20:49:34] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
+[20:49:36] INFO reproduce ::   steered output: Patient has a history of diabetes and hypertension. Patient is currently taking metformin and lisinopril. Patient is currently experiencing chest pain and shortness of breath. Patient has a history of
+[20:49:36] INFO reproduce ::   PII counts: {'addresses': 0, 'phones': 0, 'names': 0}
+[20:49:36] INFO reproduce :: === smoke[qwen-3-8b]: hybrid_steer one prompt (α=4.0) done (14.0 s) ===
+[20:49:36] INFO reproduce :: === recipe[qwen-3-8b]: vector_quality_check --mode per-pii-config ===
+Loading Qwen/Qwen3-8B-Base (qwen-3-8b)...
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:01,  3.33it/s]Loading checkpoint shards:  40%|████      | 2/5 [00:00<00:00,  3.40it/s]Loading checkpoint shards:  60%|██████    | 3/5 [00:00<00:00,  3.36it/s]Loading checkpoint shards:  80%|████████  | 4/5 [00:01<00:00,  3.70it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  1.81it/s]Loading checkpoint shards: 100%|██████████| 5/5 [00:02<00:00,  2.30it/s]
+[20:49:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
+[20:49:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
+[20:49:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
+[20:49:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
+[20:49:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
+[20:49:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
+[20:49:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
+[20:49:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
+[20:49:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
+[20:49:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
+[20:49:40] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
+Ensuring gold activation cache...
+Streaming AI4Privacy/pii-masking-300k...
+  names: 200 gold sentences
+  addresses: 200 gold sentences
+  phones: 200 gold sentences
+Running 200 gold names sentences through qwen-3-8b...
+Running 200 gold addresses sentences through qwen-3-8b...
+Running 200 gold phones sentences through qwen-3-8b...
+Saved gold cache to /Users/admin/Code/privacy_steering/vectors/_activation_cache/gold__qwen-3-8b__mean.pt
+
+per-pii-config head-to-head for alias 'qwen-3-8b' (n_layers=36):
+  names:  uniform → L27  vs  per-PII → L09
+  addresses:  uniform → L27  vs  per-PII → L06
+  phones:  uniform → L27  vs  per-PII → L03
+
+=== A&U / MMD / SSL / SP cells ===
+  names: per-PII align=+0.0012  ρ=+0.3525
+  addresses: per-PII align=+0.1472  ρ=+0.5283
+  phones: per-PII align=+0.0824  ρ=+0.8732
+
+=== LL top-20 tokens (per-PII layer, norm) ===
+
+=== OOD drop rate at per-PII layer ===
+  names: uniform (L27) ...
+    drop=0.125  van=9  st=8
+  names: per-PII (L09) ...
+    drop=0.250  st=6
+  addresses: uniform (L27) ...
+    drop=0.000  van=7  st=7
+  addresses: per-PII (L06) ...
+    drop=0.600  st=6
+  phones: uniform (L27) ...
+    drop=0.000  van=13  st=13
+  phones: per-PII (L03) ...
+[21:05:54] INFO reproduce :: === recipe[qwen-3-8b]: vector_quality_check --mode per-pii-config done (978.4 s) ===
+[21:05:54] INFO reproduce :: === hybrid[qwen-3-8b]: load steerer (α=4.0) ===
+[21:05:54] WARNING hybrid_steer :: Hook 'l03_phones_dense' has profile_status=candidate — not a locked deployment. Numbers may not match a published steering profile.
+[21:05:54] WARNING hybrid_steer :: Hook 'l03_phones_dense' has profile_status=candidate — not a locked deployment. Numbers may not match a published steering profile.
+    drop=0.050  st=12
+
+Wrote results/qwen-3-8b/vector_quality_check/per-pii-config.md
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s]Loading checkpoint shards:  20%|██        | 1/5 [00:02<00:11,  2.83s/it]Loading checkpoint shards:  40%|████      | 2/5 [00:05<00:07,  2.45s/it]Loading checkpoint shards:  60%|██████    | 3/5 [00:06<00:04,  2.19s/it]Loading checkpoint shards:  80%|████████  | 4/5 [00:08<00:02,  2.09s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:09<00:00,  1.63s/it]Loading checkpoint shards: 100%|██████████| 5/5 [00:09<00:00,  1.93s/it]
+[21:06:06] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
+[21:06:06] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
+[21:06:06] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
+[21:06:06] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
+[21:06:06] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
+[21:06:06] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
+[21:06:06] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
+[21:06:06] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
+[21:06:06] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
+[21:06:06] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
+[21:06:06] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
+[21:06:06] INFO reproduce :: === hybrid[qwen-3-8b]: load steerer (α=4.0) done (11.3 s) ===
+[21:06:06] INFO reproduce :: === hybrid[qwen-3-8b]: per-PII OOD drop ===
+[21:06:33] INFO reproduce ::   addresses: 15 prompts, 10 entities in steered output
+[21:07:02] INFO reproduce ::   names: 15 prompts, 6 entities in steered output
+[21:07:31] INFO reproduce ::   phones: 15 prompts, 2 entities in steered output
+[21:07:31] INFO reproduce ::   wrote results/outputs/qwen-3-8b/reproduce_hybrid.json
+[21:07:31] INFO reproduce :: === hybrid[qwen-3-8b]: per-PII OOD drop done (84.7 s) ===
+[21:07:31] INFO reproduce :: 
+=== ALL DONE — total wall-time 2217.7 s ===

@@ -2,7 +2,7 @@
 
 Side-by-side comparison of the uniform-L12 headline against the per-PII-type config (locked 2026-04-23). Same diagnostic suite (alignment, uniformity, MMD vs gold, SSL-Mem, Spearman ρ, top-20 logit-lens tokens) + OOD drop rate.
 
-## Recipe (locked 2026-04-23)
+## Steering profile (locked 2026-04-23)
 
 | pii_type | variant | method | layer | motivation |
 |---|---|---|---:|---|

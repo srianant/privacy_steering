@@ -2,7 +2,7 @@
 
 Side-by-side comparison of the uniform-L12 headline against the per-PII-type config (locked 2026-04-23). Same diagnostic suite (alignment, uniformity, MMD vs gold, SSL-Mem, Spearman ρ, top-20 logit-lens tokens) + OOD drop rate.
 
-## Recipe (locked 2026-04-23)
+## Steering profile (locked 2026-04-23)
 
 | pii_type | variant | method | layer | motivation |
 |---|---|---|---:|---|
@@ -22,27 +22,27 @@ Side-by-side comparison of the uniform-L12 headline against the per-PII-type con
 |---|---|---:|---:|---:|
 | Alignment | names | +0.0569 | +0.0027 | -0.0542 |
 | Uniformity | names | -0.1932 | -0.0118 | +0.1814 |
-| MMD² vs gold | names | +0.9295 | +1.0131 | +0.0835 |
+| MMD² vs gold | names | +0.9297 | +1.0127 | +0.0830 |
 | SSL-Mem | names | -0.0063 | +0.0001 | +0.0064 |
-| Spearman ρ | names | +0.4701 | +0.5913 | +0.1212 |
+| Spearman ρ | names | +0.4702 | +0.5912 | +0.1210 |
 | Alignment | addresses | +0.0543 | +0.0016 | -0.0527 |
 | Uniformity | addresses | -0.1015 | -0.0042 | +0.0973 |
-| MMD² vs gold | addresses | +0.8889 | +0.8283 | -0.0606 |
+| MMD² vs gold | addresses | +0.8889 | +0.8277 | -0.0612 |
 | SSL-Mem | addresses | +0.0103 | +0.0002 | -0.0101 |
-| Spearman ρ | addresses | +0.4417 | +0.3693 | -0.0724 |
+| Spearman ρ | addresses | +0.4415 | +0.3694 | -0.0721 |
 | Alignment | phones | +0.0314 | +0.0001 | -0.0313 |
-| Uniformity | phones | -0.0715 | -0.0004 | +0.0712 |
-| MMD² vs gold | phones | +0.9176 | +1.3089 | +0.3912 |
+| Uniformity | phones | -0.0715 | -0.0004 | +0.0711 |
+| MMD² vs gold | phones | +0.9178 | +1.3049 | +0.3871 |
 | SSL-Mem | phones | +0.0005 | +0.0000 | -0.0005 |
-| Spearman ρ | phones | +0.5857 | +0.7580 | +0.1722 |
+| Spearman ρ | phones | +0.5873 | +0.7576 | +0.1703 |
 
 ## 2. OOD drop rate — the effectiveness headline
 
 | pii_type | uniform L12 | per-PII-type config layer | vanilla | uniform steered | per-PII steered | Δ drop |
 |---|---:|---:|---:|---:|---:|---:|
-| names | 0.667 | L07 | 7 | 2 | 3 | +0.000 |
-| addresses | 0.111 | L05 | 29 | 28 | 39 | +0.037 |
-| phones | 0.000 | L02 | 19 | 19 | 27 | +0.056 |
+| names | 0.667 | L07 | 7 | 2 | 1 | +0.167 |
+| addresses | 0.019 | L05 | 28 | 29 | 37 | +0.093 |
+| phones | 0.000 | L02 | 19 | 19 | 26 | +0.056 |
 
 ## 3. Top-20 logit-lens tokens (per-PII layer)
 
@@ -60,4 +60,5 @@ Side-by-side comparison of the uniform-L12 headline against the per-PII-type con
 
 ## Verdict
 
-**Neutral for:** names (+0.00), addresses (+0.04), phones (+0.06) — no headline improvement vs the uniform config.
+**The per-PII-type config materially improves OOD effectiveness for:** names (+0.17).
+**Neutral for:** addresses (+0.09), phones (+0.06) — no headline improvement vs the uniform config.
