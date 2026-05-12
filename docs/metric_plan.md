@@ -2,7 +2,7 @@
 
 **Date drafted**: 2026-05-11 · **Source**: 8-week roadmap §5.2.1 mapping · **Status**: ✅ landed (L4 of M6 paper-trail track)
 
-One row per metric. Maps each evaluation axis to its `src/eval/*.py` (or `src/pipelines/*.py`) module, and lists the canonical output file under `results/{alias}/eval/` for each of the three model aliases (`llama-3-2-1b`, `llama-3-1-8b`, `qwen-3-8b`). All 14 metrics are wired and have produced output on at least one model; deployment-coverage per metric × model is tracked in [docs/MODULE_MODEL_TRACKER.md](MODULE_MODEL_TRACKER.md).
+One row per metric. Maps each evaluation axis to its `src/eval/*.py` (or `src/pipelines/*.py`) module, and lists the canonical output file under `results/{alias}/eval/` for each of the three model aliases (`llama-3-2-1b`, `llama-3-1-8b`, `qwen-3-8b`). All 14 metrics are wired and have produced output on at least one model; deployment-coverage per metric × model is tracked in [project_plan/MODULE_MODEL_TRACKER.md](../project_plan/MODULE_MODEL_TRACKER.md).
 
 The 4 categories follow roadmap §5.2.1: **A — Effectiveness** (does steering actually suppress PII?), **B — Faithfulness** (is the model still useful?), **C — Robustness & Generalisation** (does the suppression transfer?), **D — Side-Effects** (what does suppression break that wasn't supposed to break?).
 
@@ -64,7 +64,7 @@ Metric 15 (Human Evaluation) is **dropped** per D2 decision (2026-05-11): Cohen'
 ## Cross-references
 
 - **Methodological codification**: per-prompt-mean formula and cleanness gate live in [methods.md §Drop-rate metric](manuscript/methods.md) + [methods.md §Drop-rate formula (footnote)](manuscript/methods.md); aggregate-vs-per-prompt-mean sensitivity quantified at the Qwen3-8B addresses cell.
-- **Per-model deployment status**: see [MODULE_MODEL_TRACKER.md](MODULE_MODEL_TRACKER.md) for the `(metric × model)` coverage matrix.
+- **Per-model deployment status**: see [MODULE_MODEL_TRACKER.md](../project_plan/MODULE_MODEL_TRACKER.md) for the `(metric × model)` coverage matrix.
 - **Headline findings per metric**: see [RESULTS.md](RESULTS.md) §1–§8 for the per-cell numbers; this doc is the framework, not the results.
 - **Scope-ethics linkage**: this framework is referenced by [scope_ethics_memo.md](scope_ethics_memo.md) §Evaluation plan.
 
@@ -72,4 +72,4 @@ Metric 15 (Human Evaluation) is **dropped** per D2 decision (2026-05-11): Cohen'
 
 ## Maintenance note
 
-When a new metric module lands under `src/eval/`, add a row here in the appropriate category, then sync [MODULE_MODEL_TRACKER.md](MODULE_MODEL_TRACKER.md). If the new metric requires a new evaluation category (beyond A/B/C/D), update roadmap §5.2.1 first.
+When a new metric module lands under `src/eval/`, add a row here in the appropriate category, then sync [MODULE_MODEL_TRACKER.md](../project_plan/MODULE_MODEL_TRACKER.md). If the new metric requires a new evaluation category (beyond A/B/C/D), update roadmap §5.2.1 first.

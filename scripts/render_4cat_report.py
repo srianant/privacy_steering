@@ -193,7 +193,7 @@ This report consolidates per-cell numbers across the 4-category evaluation frame
 
 ## Cross-references
 
-- **Per-RQ verdicts**: [docs/RQ_STATUS.md](../../docs/RQ_STATUS.md) (single source of truth for headline status).
+- **Per-RQ verdicts**: [project_plan/RQ_STATUS.md](../../project_plan/RQ_STATUS.md) (single source of truth for headline status).
 - **Narrative results**: [docs/RESULTS.md](../../docs/RESULTS.md) §1–§8.
 - **Framework definition**: [docs/metric_plan.md](../../docs/metric_plan.md) — full module → output-path mapping for every metric × model cell.
 - **Aggregated CSV**: [results/metrics.csv](../../metrics.csv) (F1 deliverable; one row per evaluation result; ~150k rows × 20 cols).

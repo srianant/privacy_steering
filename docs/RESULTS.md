@@ -1,10 +1,10 @@
 # Privacy Steering — Results Summary
 
-Narrative index for what the project has found so far, with embedded headline figures and links to the detailed reports. Sibling of [docs/ARCHITECTURE.md](ARCHITECTURE.md) (architecture + decisions) and [docs/RQ_STATUS.md](RQ_STATUS.md) (per-RQ status tracker). This doc is the storytelling view; the linked reports are authoritative for numbers — if a number here looks stale, trust the linked report.
+Narrative index for what the project has found so far, with embedded headline figures and links to the detailed reports. Sibling of [docs/ARCHITECTURE.md](ARCHITECTURE.md) (architecture + decisions) and [project_plan/RQ_STATUS.md](../project_plan/RQ_STATUS.md) (per-RQ status tracker). This doc is the storytelling view; the linked reports are authoritative for numbers — if a number here looks stale, trust the linked report.
 
 ## Status summary
 
-Per-RQ status as of 2026-05-09. Detailed cells with deliverables in [RQ_STATUS.md §Status overview](RQ_STATUS.md#status-overview).
+Per-RQ status as of 2026-05-09. Detailed cells with deliverables in [RQ_STATUS.md §Status overview](../project_plan/RQ_STATUS.md#status-overview).
 
 | RQ | Status | Headline |
 |---|:---:|---|
@@ -385,7 +385,7 @@ n=125 × 3 seeds is the authoritative cleanness gate per `audit/committed_criter
 landed mean drop=0.533, std<0.10, agree ≥2/3 (CLEAN). A subsequent vqc per-pii-config single-seed
 n=25 spot-check showed drop=0.250 for the same configuration — discrepancy attributable to
 sample-size + prompt-set differences. We report the multi-seed number as the deployed verdict and
-document the discrepancy honestly. See `docs/MODULE_MODEL_TRACKER.md` "Multi-LLM Phase 2.1 — completion log" for details.
+document the discrepancy honestly. See `project_plan/MODULE_MODEL_TRACKER.md` "Multi-LLM Phase 2.1 — completion log" for details.
 
 ### 6.4.1 Multi-LLM follow-ups (tone, orthogonalisation, SAE)
 

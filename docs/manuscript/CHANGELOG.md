@@ -133,7 +133,7 @@ All occurrences below were removed from limitations.md. The underlying factual c
 - `audit/data_audit.md §A3.6` → dropped (referenced as "the cross-corpus audit, §6")
 - `audit/committed_criteria.md` → reduced to "our committed criteria"
 - `audit/committed_criteria.md §C3` → "Per our committed criteria"
-- `docs/MODULE_MODEL_TRACKER.md` → dropped (in §3.7 documentation-gap note)
+- `project_plan/MODULE_MODEL_TRACKER.md` → dropped (in §3.7 documentation-gap note)
 - `project_plan/pending_future_work_limitations.md` → dropped (was the source-of-truth pointer in the status block, which was deleted)
 - `project_plan/M5_plan.md`, `project_plan/M4_plan.md §B.2` → both dropped
 

@@ -12,7 +12,7 @@ This memo consolidates the project's research questions, PII scope, anonymizatio
 
 ## 1. Research Questions (RQ1–RQ5 + emergent RQ6)
 
-The project answers five committed research questions plus one emergent one (RQ6) that arose during the M2 cross-corpus audit. **Per-RQ verdicts** as of 2026-05-11 (see [RQ_STATUS.md §Status overview](RQ_STATUS.md)):
+The project answers five committed research questions plus one emergent one (RQ6) that arose during the M2 cross-corpus audit. **Per-RQ verdicts** as of 2026-05-11 (see [RQ_STATUS.md §Status overview](../project_plan/RQ_STATUS.md)):
 
 - **RQ1 — Efficiency vs baselines** (⚠ partial). Presidio dominates raw entity-typed leakage and `caa_hybrid` takes 2nd; on the contextual slice the floor is model-bound on 1B + 8B (cross-detector triangulated), and on the one well-defined Qwen3-addresses cell the 4-way leakage tie breaks against `caa_hybrid` on utility.
 - **RQ2 — Localization** (✅ done). The layer-finding procedure transfers across model scales — sweep cleanness gate passes 30/46 (65 %) of the 1B matrix and 7–8/9 deployed (model × PII) cells across 1B / 8B / Qwen3. Addresses converges to 15–19 % depth across all three models.
@@ -21,7 +21,7 @@ The project answers five committed research questions plus one emergent one (RQ6
 - **RQ5 — Cross-domain transferability** (✅ done). The deployed pipeline transfers cleanly to TAB (legal) and to a 9-cell clinical matrix across 3 models. Qwen3 is surgical on structurally regular prose and mild on irregular formats; 1B and 8B regimes are corpus-invariant.
 - **RQ6 — Corpus-confound audit protocol** (✅ done; emergent). cos(v_formality, v_addr) = 0.994 dissolved into length + PROPN-density + PII-contamination asymmetries — corpus-driven, not concept superposition. The audit protocol itself became the manuscript's methodological spine (per Path B reframe, [ARCHITECTURE.md §4 Decision Log](ARCHITECTURE.md)).
 
-Canonical hypothesis statements: [RQ_STATUS.md §RQ1–§RQ6](RQ_STATUS.md).
+Canonical hypothesis statements: [RQ_STATUS.md §RQ1–§RQ6](../project_plan/RQ_STATUS.md).
 
 ---
 
@@ -142,7 +142,7 @@ Canonical source: [metric_plan.md](metric_plan.md) (full 14-metric × module × 
 
 | Section | Canonical source |
 |---|---|
-| §1 RQs | [RQ_STATUS.md](RQ_STATUS.md) |
+| §1 RQs | [RQ_STATUS.md](../project_plan/RQ_STATUS.md) |
 | §2 PII dimensions | [methods.md](manuscript/methods.md), [data_cards/](data_cards/) |
 | §3 Anonymization | [methods.md §Three anonymization-definition variants](manuscript/methods.md) |
 | §4 Data sourcing | [LICENSES.md](LICENSES.md), [datasets.md](manuscript/datasets.md), [mimic_discharge.md §Ethics](data_cards/mimic_discharge.md) |

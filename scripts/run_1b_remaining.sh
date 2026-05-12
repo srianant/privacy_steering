@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 1B post-data-refresh re-runs for all pipeline / SAE / audit / eval modules
-# from docs/MODULE_MODEL_TRACKER.md that were NOT covered by run_1b_matrix.sh.
+# from project_plan/MODULE_MODEL_TRACKER.md that were NOT covered by run_1b_matrix.sh.
 #
 # Two queues for parallel execution:
 #   --queue a   short / GPU-light:  sanity, pii-specificity, tone-steering,

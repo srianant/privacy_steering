@@ -138,7 +138,7 @@ Additional follow-ons: i2b2 OOD (DUA pending) · multi-vendor ensemble (Claude +
 ## Thanks · Questions
 
 **Repo**: `privacy_steering`  ·  **Reproduction**: `python reproduce.py --scope hybrid --model all`
-**Headline numbers locked in**: [`docs/RESULTS.md`](RESULTS.md), [`docs/RQ_STATUS.md`](RQ_STATUS.md)
+**Headline numbers locked in**: [`docs/RESULTS.md`](RESULTS.md), [`project_plan/RQ_STATUS.md`](../../project_plan/RQ_STATUS.md)
 **Audit dossier**: [`audit/data_audit.md`](../../audit/data_audit.md)
 **Per-model 4-category eval report**: [`results/{alias}/eval/4_category_report.md`](../../results/llama-3-2-1b/eval/4_category_report.md) × 3 models
 
