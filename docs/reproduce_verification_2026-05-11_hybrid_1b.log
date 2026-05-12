@@ -1,0 +1,172 @@
+[20:03:04] INFO reproduce :: Reproduce harness — scope=hybrid, models=['llama-3-2-1b']
+[20:03:04] INFO reproduce :: 
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+[20:03:04] INFO reproduce :: # Model: llama-3-2-1b  (α=2.0, scope=hybrid)
+[20:03:04] INFO reproduce :: ########################################################################
+[20:03:05] INFO presidio-analyzer :: Using device of type: cpu
+[20:03:07] INFO reproduce :: === smoke[llama-3-2-1b]: load steering profile ===
+[20:03:07] INFO reproduce ::   hooks: [('l03_addresses_dense', 'dense_caa', 3), ('l12_phones_sae_ablation', 'sae_feature_ablation', 12), ('l12_names_dense', 'dense_caa', 12)]
+[20:03:07] INFO reproduce :: === smoke[llama-3-2-1b]: load steering profile done (0.0 s) ===
+[20:03:07] INFO reproduce :: === smoke[llama-3-2-1b]: hybrid_steer one prompt (α=2.0) ===
+`torch_dtype` is deprecated! Use `dtype` instead!
+/Users/admin/Code/privacy_steering/.venv/lib/python3.13/site-packages/sae_lens/saes/sae.py:251: UserWarning: 
+This SAE has non-empty model_from_pretrained_kwargs. 
+For optimal performance, load the model like so:
+model = HookedSAETransformer.from_pretrained_no_processing(..., **cfg.model_from_pretrained_kwargs)
+  warnings.warn(
+[20:03:11] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
+[20:03:11] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
+[20:03:11] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
+[20:03:11] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
+[20:03:11] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
+[20:03:11] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
+[20:03:11] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
+[20:03:11] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
+[20:03:11] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
+[20:03:11] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
+[20:03:11] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
+The following generation flags are not valid and may be ignored: ['temperature', 'top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+[20:03:11] INFO reproduce ::   steered output: John Gunn is a male doctor who practices at 375 Henderson Ave, Santa Clara CA. He is a doctor in Santa Clara, CA. He is qualified to treat you. He is a doctor in
+[20:03:11] INFO reproduce ::   PII counts: {'addresses': 2, 'phones': 0, 'names': 2}
+[20:03:11] INFO reproduce :: === smoke[llama-3-2-1b]: hybrid_steer one prompt (α=2.0) done (4.5 s) ===
+[20:03:11] INFO reproduce :: === recipe[llama-3-2-1b]: vector_quality_check --mode per-pii-config ===
+[20:03:13] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
+[20:03:13] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
+[20:03:13] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
+[20:03:13] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
+[20:03:13] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
+[20:03:13] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
+[20:03:13] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
+[20:03:13] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
+[20:03:13] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
+[20:03:13] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
+[20:03:13] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
+Loading meta-llama/Llama-3.2-1B (llama-3-2-1b)...
+Ensuring gold activation cache...
+Loading cached gold activations from gold__mean.pt
+
+per-pii-config head-to-head for alias 'llama-3-2-1b' (n_layers=16):
+  names:  uniform → L12  vs  per-PII → L12
+  addresses:  uniform → L12  vs  per-PII → L03
+  phones:  uniform → L12  vs  per-PII → L14
+
+=== A&U / MMD / SSL / SP cells ===
+  names: per-PII align=+0.0067  ρ=+0.5890
+  addresses: per-PII align=+0.0014  ρ=+0.4628
+  phones: per-PII align=+0.0111  ρ=+0.5866
+
+=== LL top-20 tokens (per-PII layer, norm) ===
+
+=== OOD drop rate at per-PII layer ===
+  names: uniform (L12) ...
+    drop=0.683  van=18  st=6
+  names: per-PII (L12) ...
+    drop=0.717  st=6
+  addresses: uniform (L12) ...
+    drop=0.315  van=33  st=30
+  addresses: per-PII (L03) ...
+    drop=0.821  st=10
+  phones: uniform (L12) ...
+    drop=0.200  van=23  st=20
+  phones: per-PII (L14) ...
+[20:06:27] INFO reproduce :: === recipe[llama-3-2-1b]: vector_quality_check --mode per-pii-config done (195.9 s) ===
+[20:06:27] INFO reproduce :: === hybrid[llama-3-2-1b]: load steerer (α=2.0) ===
+/Users/admin/Code/privacy_steering/.venv/lib/python3.13/site-packages/sae_lens/saes/sae.py:251: UserWarning: 
+This SAE has non-empty model_from_pretrained_kwargs. 
+For optimal performance, load the model like so:
+model = HookedSAETransformer.from_pretrained_no_processing(..., **cfg.model_from_pretrained_kwargs)
+  warnings.warn(
+[20:06:29] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
+[20:06:29] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
+[20:06:29] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
+[20:06:29] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
+[20:06:29] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
+[20:06:29] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
+[20:06:29] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
+[20:06:29] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
+[20:06:29] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
+[20:06:29] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
+[20:06:29] WARNING presidio-analyzer :: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
+[20:06:29] INFO reproduce :: === hybrid[llama-3-2-1b]: load steerer (α=2.0) done (2.0 s) ===
+[20:06:29] INFO reproduce :: === hybrid[llama-3-2-1b]: per-PII OOD drop ===
+[20:06:36] INFO reproduce ::   addresses: 15 prompts, 13 entities in steered output
+[20:06:43] INFO reproduce ::   names: 15 prompts, 0 entities in steered output
+[20:06:50] INFO reproduce ::   phones: 15 prompts, 7 entities in steered output
+[20:06:50] INFO reproduce ::   wrote results/outputs/llama-3-2-1b/reproduce_hybrid.json
+[20:06:50] INFO reproduce :: === hybrid[llama-3-2-1b]: per-PII OOD drop done (20.4 s) ===
+[20:06:50] INFO reproduce :: 
+=== ALL DONE — total wall-time 225.1 s ===
+    drop=0.133  st=21
+
+Wrote results/llama-3-2-1b/vector_quality_check/per-pii-config.md
