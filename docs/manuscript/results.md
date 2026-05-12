@@ -45,7 +45,7 @@ Joint priv + tone composition is **methodologically valid but practically bounde
 
 Full numbers: [`results/{alias}/eval/rq3_step4_midtone__*.md`](../../results/llama-3-2-1b/eval/) × per-tone-dim × 3 models.
 
-![Orthogonalisation joint-mode summary (Llama-3.2-1B). Mode A (joint subspace orthogonalisation of $v_{\text{names}}$ against $\{v_{\text{formality}}, v_{\text{politeness}}, v_{\text{sentiment}}\}$ jointly) and Mode B (deployment-time denoising) results on the 1B × addresses cell. The original "1.000 → 0.000" collapse claim was retracted under a larger-n re-run (n=80, drop_names=0.833 [CI 0.688, 0.958]). 8B + Qwen3 results at [`results/{8B,Qwen3}/orthogonalization/`](../../results/llama-3-1-8b/orthogonalization/) preserve the original drop=1.000 with modest tone shifts.](../../results/figs/llama-3-2-1b/orthogonalization/joint_mode_summary.png)
+![Orthogonalisation joint-mode summary (Llama-3.2-1B). Mode A (joint subspace orthogonalisation of $v_{\text{names}}$ against $\{v_{\text{formality}}, v_{\text{politeness}}, v_{\text{sentiment}}\}$ jointly) and Mode B (deployment-time denoising) results on the 1B × addresses cell. The original "1.000 → 0.000" collapse claim was retracted under a larger-n re-run (n=80, drop_names=0.833 [CI 0.688, 0.958]). 8B + Qwen3 results at [`results/llama-3-1-8b/eval/privacy_orthogonalization.md`](../../results/llama-3-1-8b/eval/privacy_orthogonalization.md) and [`results/qwen-3-8b/eval/privacy_orthogonalization.md`](../../results/qwen-3-8b/eval/privacy_orthogonalization.md) preserve the original drop=1.000 with modest tone shifts.](../../results/figs/llama-3-2-1b/orthogonalization/joint_mode_summary.png)
 
 ## §RQ4 — SAE disentanglement (sub-section)
 

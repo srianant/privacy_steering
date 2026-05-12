@@ -24,15 +24,15 @@ drop=1.00 but addresses backfires at −0.33), (c) a tone-steering +
 composability matrix showing near-parallel tone/privacy directions at L12 that
 forces multi-layer composition, and (d) a multi-hook hybrid steering pilot
 wiring the recipe above into one forward pass. Full writeup:
-[`results/M3_week1_summary.md`](results/M3_week1_summary.md).
+[`results/llama-3-2-1b/eval/recipe_lockin_summary.md`](results/llama-3-2-1b/eval/recipe_lockin_summary.md).
 
 ## Headline results
 
-![Headline diagnostic summary](results/figs/diagnostics/summary_L12.png)
+![Headline diagnostic summary](results/figs/llama-3-2-1b/vector_quality_check/summary_L12.png)
 
 *Reading: five headline diagnostic metrics at L12 across v0_minimal / v1_rich / v2_noisy. Lower is better for Alignment, MMD², and Spearman ρ; more-negative is better for Uniformity; near-zero is better for SSL-Mem.*
 
-![Surface-form coupling per PII type](results/figs/diagnostics/m5_spearman.png)
+![Surface-form coupling per PII type](results/figs/llama-3-2-1b/vector_quality_check/sp_spearman.png)
 
 *Reading: Spearman ρ between BM25 (lexical) and cosine (representation) similarity over sentence pairs at L12 — high ρ means the representation is driven by surface tokens rather than semantic content.*
 
@@ -42,7 +42,7 @@ address/phone artifacts are driven by context length (minimal-context pairs fix
 them). Noise augmentation preserves steering direction (v1↔v2 cosine ≥ 0.99
 everywhere) while measurably reducing surface-form coupling on names. Full
 three-way audit in
-[`results/diagnostics_v0_vs_v1_vs_v2.md`](results/diagnostics_v0_vs_v1_vs_v2.md).
+[`results/llama-3-2-1b/vector_quality_check/full__pronoun.md`](results/llama-3-2-1b/vector_quality_check/full__pronoun.md).
 
 ## Repo tour
 
@@ -87,11 +87,12 @@ vector-quality-check --mode full --variants v0_minimal,v1_rich,v2_noisy
 ```
 
 Writes
-[`results/vector_quality_check__llama-3-2-1b__full.md`](results/) plus PNGs
-under [`results/figs/vector_quality_check/`](results/figs/). The headline
-figures embedded above are from the historical `diagnostics.py` run that
-produced [`results/diagnostics_v0_vs_v1_vs_v2.md`](results/diagnostics_v0_vs_v1_vs_v2.md);
-the new pipeline writes the same content at the new path scheme.
+[`results/llama-3-2-1b/vector_quality_check/full__pronoun.md`](results/llama-3-2-1b/vector_quality_check/full__pronoun.md) plus PNGs
+under [`results/figs/llama-3-2-1b/vector_quality_check/`](results/figs/llama-3-2-1b/vector_quality_check/). The headline
+figures embedded above are produced by the same pipeline; the historical
+`diagnostics.py` aggregated report (`results/diagnostics_v0_vs_v1_vs_v2.md`) was
+consolidated into the per-model `vector_quality_check/full__pronoun.md` files
+during the 2026-04-23 Decision-Log entry.
 
 For the staged reproduction harness (smoke / recipe / hybrid / full scopes)
 run `python reproduce.py --scope hybrid`.
