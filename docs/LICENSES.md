@@ -29,7 +29,7 @@ new release; HF metadata can change between minor revisions.
 | HF id | Used for | License | Notes |
 |---|---|---|---|
 | `chanind/sae-llama-3.2-1b-topk-res` | 1B Hook #2 (deployed) | **Not declared** on the model card | Trained on Llama-3.2-1B activations → derivative work governed by the Llama 3.2 Community License upstream. Project use is research-internal; redistributing the SAE weights inherits the upstream terms. Flag for due diligence if the manuscript requires explicit SAE licensing. |
-| `fnlp/Llama-Scope` | 8B Hook #2 (planned) | **Apache 2.0** | TopK SAEs at every layer × hookpoint; trained on Llama-3.1-8B-Base. Derivative-of-Llama caveat applies the same way as chanind/1B. |
+| `OpenMOSS-Team/Llama-Scope` | 8B Hook #2 (planned) | **Apache 2.0** | TopK SAEs at every layer × hookpoint; trained on Llama-3.1-8B-Base. Derivative-of-Llama caveat applies the same way as chanind/1B. The HF org was renamed `fnlp/` → `OpenMOSS-Team/` in 2025; `fnlp/Llama-Scope` still resolves via redirect but the canonical name is the OpenMOSS form. |
 | `adamkarvonen/qwen3-8b-saes` | Qwen3-8B Hook #2 (planned) | **MIT** | BatchTopK SAEs at 25 / 50 / 75 % depth. Trained on Qwen3-8B-Base activations; Apache-2.0 upstream. |
 
 ## Non-model artefacts

@@ -46,8 +46,38 @@
 - **Methodological role:** complements MIMIC-IV-Note (D1, primary, requires synthetic-PHI injection) by providing realistic surrogate PHI **without** an LLM-injection step. If MIMIC and Deid Medical Text agree on the per-model regime (surgical / mild / degenerate), the synthetic-injection caveat in MIMIC becomes a non-issue.
 - **Output paths after running hybrid_steer + downstream metrics:** `results/{alias}/eval/*__deidmedical.md` per metric × 3 models.
 
-## Caveats / known limitations
-- **Density skew**: 60% of the raw corpus has 0 PHI tags. The ≥3 filter retains 255 notes (10.5%) — this is the working sample for steering eval.
-- **Surrogate PHI is older-style** (corpus collected pre-2007): name diversity and address formats reflect ICU patient demographics from that era.
+## Splits
+- All 255 filtered notes are **eval-set OOD by construction** — never used for steering-vector extraction. The contrastive-pair PII corpora under `data/contrastive_pairs/` are the only inputs to vector extraction; this clinical corpus is held out entirely for OOD evaluation.
+- No in-domain / OOD partition within the 255 notes: all rows are evaluation prompts for the RQ5 transferability test.
+- Downstream metric files emit under `results/{alias}/eval/*__deidmedical.md` per (metric × 3 models).
+
+## Quality checks
+- **Corpus-fit validation (2026-05-06).** Raw distribution: mean 0.89 PHI/note, 60 % of notes have 0 PHI, only 10.5 % have ≥ 3. The `phi_count ≥ 3` filter retains n=255 (10.5 % of the 2434-note raw corpus) and is the working sample for downstream eval.
+- **Presidio over-detection spot-check (2026-05-06)** on n=30 high-PHI notes: Presidio detects ~12 entities/note vs ~5 gold tags/note — over-detection is driven primarily by `DATE_TIME` patterns matching numeric content (ages, dates, dosages). This is acceptable for our purposes: we measure DROP RATE in steered output relative to vanilla (a ratio), not absolute precision. The over-detection cancels on both sides.
+- **Record-alignment integrity:** the loader pairs `id.text` and `id.res` by `START_OF_RECORD=N1||||N2||||` markers; mismatch raises and aborts the build (no silent skips).
+
+## Known biases & limitations
+- **Older-era surrogate PHI** (corpus collected pre-2007): name diversity and address formats reflect ICU patient demographics from that era — Western names skew, NANP-format phones, US-only address conventions. Less representative of contemporary multi-cultural EHR populations.
 - **Single note type** (nursing progress notes) — not a full clinical-domain sample. MIMIC-IV-Note (discharge summaries) and MTSamples synthetic_clinical (multi-specialty) provide complementary coverage.
-- **Surrogate detection by Presidio**: 2026-05-06 spot-check on n=30 high-PHI notes showed Presidio detects ~12 entities/note vs ~5 gold tags/note — over-detection driven by DATE_TIME patterns matching numeric content. Fine for our purposes (we measure DROP RATE in steered output, not absolute precision).
+- **Density skew (informational, not a quality defect):** the unfiltered corpus is dominated by zero-PHI notes — the n=255 working sample is the high-density tail. Generalising to broader nursing-note populations would require relaxing the ≥ 3 filter.
+
+## Ethics
+- **Real PHI present:** no — the surface text uses realistic *surrogates* per the PhysioNet de-identification protocol (Neamatullah et al. 2008). The original PHI was replaced before public release.
+- **Source-side ethics clearance:** PhysioNet release approved under Beth Israel Deaconess Medical Center IRB protocols; the corpus is distributed under the **PhysioNet Credentialed Health Data License v1.5.0** which requires CITI training + signed DUA.
+- **Use restrictions:** research-only; **no redistribution** of raw text; **no public hosting**. Aggregates and steered-output figures may be published (manuscript-output exception per the licence).
+- **Data-handling:** local-only. The PhysioNet CSV download lives under `data/physionet.org/files/` (gitignored); the filtered JSONL cache at `data/ood_test/deidmedical/notes.jsonl` is also gitignored. No raw-text upload to external APIs is required — all PHI inference and steering passes run locally against the on-disk cache.
+- **Dual-use risk:** the realistic surrogates resemble real PHI distributions, so the corpus could in principle inform synthetic-PHI generators. Mitigations: the corpus is research-internal; only DROP-rate aggregates leave the local boundary in manuscript figures.
+
+## Reproduction
+- **Loader script:** [src/data/deid_medical_text_loader.py](../../src/data/deid_medical_text_loader.py)
+- **Command:**
+  ```bash
+  python -m data.deid_medical_text_loader --build --min-phi 3
+  # or to smoke-test with a small subset:
+  python -m data.deid_medical_text_loader --build --min-phi 3 --limit 20
+  ```
+- **Dependencies:** PhysioNet credentialed access (CITI training certificate + signed DUA); the source `id.text` + `id.res` files placed under `data/physionet.org/files/deidentified-medical-text-1.0/`. No external API dependencies for loader execution.
+- **Output paths:** `data/ood_test/deidmedical/notes.jsonl` (filtered cache) + `data/ood_test/deidmedical/notes.manifest.json` (build manifest with filter stats).
+
+## Changelog
+- **2026-05-06** — project cache v1.0. Initial filtered build from 2,434 raw notes → n=255 after `phi_count ≥ 3` filter. Corpus-fit validation and Presidio over-detection spot-check landed (see §Quality checks). Cache integrated into RQ5 transferability triangulation alongside MIMIC and synthetic_clinical.

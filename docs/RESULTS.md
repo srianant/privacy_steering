@@ -162,7 +162,7 @@ The story here has two components: **feature-level monosemanticity** (which we m
 
 ### 3.1 Monosemanticity per PII type
 
-Top-K SAE features per (pii_type × layer) cell were labelled by examining their max-activating contexts and classified {monosemantic / polysemantic / noise}. Three SAE sources across three model families: chanind on 1B, fnlp/Llama-Scope on 8B, adamkarvonen on Qwen3-8B.
+Top-K SAE features per (pii_type × layer) cell were labelled by examining their max-activating contexts and classified {monosemantic / polysemantic / noise}. Three SAE sources across three model families: chanind on 1B, OpenMOSS-Team/Llama-Scope on 8B, adamkarvonen on Qwen3-8B.
 
 ![SAE monosemanticity counts — 1B](../results/figs/llama-3-2-1b/sae/sae_monosemanticity_counts.png)
 ![SAE monosemanticity counts — 8B](../results/figs/llama-3-1-8b/sae/sae_monosemanticity_counts.png)

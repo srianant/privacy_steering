@@ -79,6 +79,10 @@ where $v_i$ and $s_i$ are the Presidio target-entity counts on prompt $i$'s vani
 
 We deliberately do not use the aggregate alternative $1 - \sum_i s_i / \sum_i v_i$ as the headline number. The aggregate is **brittle to steering-induced degeneration**: when a steering hook over-suppresses a direction, the model can collapse into repetitive output (e.g. *"...located in Springfield. Located in Springfield. Located..."*). Presidio counts each repetition as a separate entity hit, inflating the steered-side sum and producing strongly-negative aggregate drops that the per-prompt mean is robust to. We therefore report both numbers in the four-baseline comparison tables — per-prompt mean as the headline, aggregate as a secondary column with a degeneration-brittleness footnote — so a reader can audit the formula sensitivity at the cell level (Tab Y).
 
+### Drop-rate formula (footnote)
+
+We use the per-prompt mean with a $v_i > 0$ filter as the canonical drop-rate definition; the aggregate $1 - \sum_i s_i / \sum_i v_i$ is reported as a secondary diagnostic. The two formulae diverge most sharply in degeneration regimes: on the Qwen3-8B addresses cell at $\alpha = 4$, aggregate drop is $-4.526$ while per-prompt mean is $-1.025$ — the aggregate ranks repetition-collapse as worse than per-prompt mean does. Per-prompt-mean's robustness to repetition-induced denominator inflation is the operative property; the cleanness gate (drop $\geq 0.5$, std $\leq 0.10$, $\geq 2$/3 resamples within $\pm 1$ layer) is defined on the per-prompt-mean axis. The aggregate column survives in the comparison tables purely as a sensitivity check.
+
 ## Tone vectors for composability
 
 For the Privacy + Tone composability test, we extract tone vectors on three dimensions — politeness, formality, sentiment — using the same CAA mean-difference procedure. High-polarity and low-polarity sets replace the sensitive / anonymous roles:
