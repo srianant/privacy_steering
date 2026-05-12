@@ -1,3 +1,10 @@
+# Cross-model activation steering with a cross-corpus audit backbone
+
+Srinivasa Ananthakrishnan^1^ · Raj Dandekar^2^ · Rajat Dandekar^2^ · Sreedath Panat^2^
+
+^1^San Francisco · srini.anant@gmail.com
+^2^Vizuara AI Labs, Pune, India · {raj, rajatdandekar, sreedath}@vizuara.com
+
 # Abstract
 
 Activation steering offers a weight-free, inference-time alternative to detector-based PII redaction and fine-tuning, but generalisation across PII types, model scales, and out-of-domain distributions has not been characterised. We extend the Contrastive Activation Addition framework to three PII types (names, addresses, phones) across three open backbones (Llama-3.2-1B, Llama-3.1-8B, Qwen3-8B-Base) at two scales, and evaluate against four out-of-domain corpora under a 14-metric × 4-category framework. We make four contributions.

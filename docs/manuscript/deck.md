@@ -4,7 +4,7 @@ theme: default
 paginate: true
 size: 16:9
 header: 'Privacy Steering — 2026-05-12'
-footer: 'Srini Ananthakrishnan · privacy_steering'
+footer: 'Ananthakrishnan, Dandekar, Dandekar, Panat · privacy_steering'
 style: |
   section { font-size: 22px; padding: 60px 80px; }
   h1 { color: #1f3b5c; }
@@ -20,7 +20,12 @@ style: |
 
 # Cross-model activation steering with a cross-corpus audit backbone
 
-**Srini Ananthakrishnan** · 2026-05-12
+**Srinivasa Ananthakrishnan**<sup>1</sup> · **Raj Dandekar**<sup>2</sup> · **Rajat Dandekar**<sup>2</sup> · **Sreedath Panat**<sup>2</sup>
+
+<span class="small"><sup>1</sup> San Francisco · srini.anant@gmail.com  
+<sup>2</sup> Vizuara AI Labs, Pune, India · {raj, rajatdandekar, sreedath}@vizuara.com</span>
+
+2026-05-12
 
 > A per-PII steering profile + a 5-dimension cross-corpus audit, evaluated across three open backbones and four out-of-domain corpora.
 
