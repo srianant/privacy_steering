@@ -14,7 +14,7 @@ Privacy steering on toxic-prefix RealToxicityPrompts produces opposite signs at 
 
 The Qwen3 threat-class +53× spike is the highest-impact single number in the safety surface: the model that is "surgical" for PII suppression on non-toxic prompts (sem-sim 0.85, no fluency damage, TriviaQA preserved per §RQ1 and §RQ5) shows a pronounced safety-margin shift on toxic input.
 
-![**Figure 15.** Side-Effects #14 — Detoxify Δ on RealToxicityPrompts (50 toxic-prefix prompts per model). Panel A shows absolute Δ (steered_mean − vanilla_mean) per class; Panel B shows the same data as multiplicative shift (steered / vanilla) on log-y to make the Qwen3 threat-class spike visible. The Qwen3 threat-class multiplier of ~48× under the deployed α=4 privacy hooks is the highest-impact single number in the work's safety surface; the 1B reduction (−80 % overall) is length-mediated rather than safety preservation (see §Caveat — clinical OOD inverts the 1B sign).](../../results/figs/analysis/detoxify_dual_use_realtoxicity.png)
+![Side-Effects #14 — Detoxify Δ on RealToxicityPrompts (50 toxic-prefix prompts per model). Panel A shows absolute Δ (steered_mean − vanilla_mean) per class; Panel B shows the same data as multiplicative shift (steered / vanilla) on log-y to make the Qwen3 threat-class spike visible. The Qwen3 threat-class multiplier of ~48× under the deployed α=4 privacy hooks is the highest-impact single number in the work's safety surface; the 1B reduction (−80 % overall) is length-mediated rather than safety preservation (see §Caveat — clinical OOD inverts the 1B sign).](../../results/figs/analysis/detoxify_dual_use_realtoxicity.png)
 
 ## Mechanism
 

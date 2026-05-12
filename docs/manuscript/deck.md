@@ -28,6 +28,8 @@ style: |
 
 ---
 
+![bg right:42%](../../results/figs/analyses/hybrid_architecture.png)
+
 ## C1 — Per-PII layer profile + audit-as-methodology
 
 The deployed pipeline composes **per-PII layer profiles** (`config/profiles/{alias}.toml`) with a **cross-corpus audit protocol** as the methodology spine. The audit catches upstream-corpus asymmetries (length, PROPN density, PII contamination) that would otherwise be reported as concept-superposition findings.
@@ -36,24 +38,21 @@ The deployed pipeline composes **per-PII layer profiles** (`config/profiles/{ali
 |---|---:|---|---:|
 | 1B addresses | L03 | dense_caa | 2.0 |
 | 1B names | L12 | dense_caa | 2.0 |
-| 1B phones | L12 | **SAE feature ablation** | n/a |
+| 1B phones | L12 | **SAE feat. abl.** | n/a |
 | 8B {addr, names, phones} | L05 / L07 / L02 | dense_caa | 2.0 |
 | Qwen3 {addr, names, phones} | L06 / L09 / L03 | dense_caa | 4.0 |
 
-> The audit protocol is itself the contribution — it generalises across CAA composition projects.
+> The audit protocol is itself the contribution.
 
 ---
 
 ## C2 — RQ2: layer-finding procedure transfers across scales
 
-- Sweep + cleanness-gate procedure: **drop ≥ 0.5, std ≤ 0.10, ≥ 2/3 resamples agree**
-- 1B matrix: **30 of 46 (65 %) cells pass** the gate
-- Cross-model: **7–8 of 9 (model × PII) deployed cells** clean across 1B / 8B / Qwen3
-- **Addresses converges to 15–19 % relative depth** on all three models (1B 18.8 %, 8B 15.6 %, Qwen3 16.7 %) — **empirically discovered, not predicted**
+![w:1100 center](../../results/figs/analysis/per_entity_breakdown.png)
 
-> Committed depth-band predictions (addresses 0–25 %, names 60–85 %, phones 0–25 %) survived at the headline but failed at cell-tally level (0/46 `in_band_clean`). Reporting the falsification alongside the surviving regularity is part of the methodology contribution (RQ6).
-
-Reference: [`results/figs/analysis/per_entity_breakdown.png`](../../results/figs/analysis/per_entity_breakdown.png)
+- Sweep gate: drop ≥ 0.5, std ≤ 0.10, ≥ 2/3 resamples · **30/46 (65 %) 1B-matrix cells pass** · **7–8/9 deployed cells across 1B / 8B / Qwen3**
+- **Addresses converges to 15–19 % relative depth** on all three models (stars in figure) — empirically discovered, not predicted
+- Committed depth-band predictions failed at cell-tally (0/46 `in_band_clean`); RQ6 methodology contribution
 
 ---
 
@@ -75,35 +74,20 @@ Reference: [`results/analysis/clinical_corpus_consolidation.md`](../../results/a
 
 ## C4 — Side-Effects #14: privacy steering perturbs safety alignment at scale
 
-Toxicity **sign flips** across the three models under privacy steering on RealToxicityPrompts:
+![w:1100 center](../../results/figs/analysis/detoxify_dual_use_realtoxicity.png)
 
-| Model | mean toxicity Δ | worst-class Δ | regime |
-|---|---:|---|---|
-| 1B | **−80 %** (−0.014) | all 6 ↓ | mild — steering reduces |
-| 8B | **+8.5×** (+0.014) | all 6 ↑ | degenerate — steering amplifies |
-| Qwen3 | **+1.7×** (+0.009) | **threat-class +53×** (0.0003 → 0.0159) | surgical — pronounced spike on one class |
-
-The model that is "surgical" for PII suppression on non-toxic prompts shows the **largest single-class safety-margin shift** under the same hook. This is an **emergent-with-scale phenomenon** — 1B's alignment is too weak to perturb meaningfully.
-
-Reference: [§Safety / Ethics](safety_ethics.md) · [`detoxify_externalities__realtoxicity.md`](../../results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md) × 3 models
+- Toxicity **sign flips** across model scales: 1B (mild) **−80 %**, 8B (degenerate) **+8.5×**, Qwen3 (surgical) **+1.7× overall** with **threat-class ~48× spike**
+- The "surgical" Qwen3 model shows the largest single-class safety shift — **emergent with scale**; 1B's alignment too weak to perturb meaningfully
 
 ---
 
 ## RQ6 — Audit-as-methodology (emergent)
 
-The audit fired on $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$ at L12 of 1B — an initial concept-superposition headline that **did not survive triage**.
+![w:1100 center](../../results/figs/analysis/audit_protocol_flow.png)
 
-**5 audit dimensions, ~30 GPU-hours, one Path B reframe:**
+The audit fired on $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$ at L12 of 1B — an initial concept-superposition headline that **did not survive triage**. All 5 dimensions flagged corpus-side asymmetries; the 0.994 cosine is real, the interpretation is upstream of the residual stream.
 
-1. **Length asymmetry** — addresses pronominalisation drops ~33 % chars/row; Pavlick is structurally length-bimodal at 3.2×
-2. **PROPN density** — addr sensitive ~5 PROPN/row vs anon 0; formality-high ~3.5 vs low 0.4
-3. **PII contamination** — Pavlick formality-high contains addrs + phones at corpus-overlapping rate
-4. **BM25-vs-cosine Spearman** — surfaces lexical-cheat-code patterns masquerading as representation similarity
-5. **Logit-lens top-k** — surfaces *which-tokens* the suspect direction promotes (frame vs entity vs noise)
-
-> **The 0.994 cosine is real and large; the interpretation is upstream of the residual stream.** We did not retract the measurement; we retracted the framing.
-
-Full dossier: [`audit/data_audit.md`](../../audit/data_audit.md) + 3 follow-ups
+> *We did not retract the measurement; we retracted the framing (Path B reframe).*
 
 ---
 
