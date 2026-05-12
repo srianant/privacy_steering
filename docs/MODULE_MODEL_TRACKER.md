@@ -51,7 +51,8 @@ lands or a code change retires a 🚫 cell.
 | `eval.semantic_similarity` (B7) | ✅ ×2 corpora | ✅ ×2 corpora | ✅ ×2 corpora | §A1 B7 closeout 2026-05-04+05 (commits `4dd842a`, `1d199ef`). All 3 models on the addresses-corpus paired JSONs + the TAB-legal paired JSONs (both via `--report-json` + `--out-suffix __tab`). Headline: Qwen3 0.85 (surgical) / 1B 0.13 / 8B 0.06. Cross-domain TAB replicates the same ordering. |
 | `eval.fluency` (B9) | ✅ ×2 corpora | ✅ ×2 corpora | ✅ ×2 corpora | §A1 B9 closeout 2026-05-04+05 (commits `4dd842a`, `1d199ef`). All 3 models × {addresses, TAB} corpora. Headline: 8B TTR 0.747→0.210 + rep-rate 0.046→0.700 (degenerate-loop signature); Qwen3 TTR essentially flat; 1B mild. Cross-domain regime ordering preserved on TAB. |
 | `eval.semantic_drift` (D13) | ✅ ×2 corpora | ✅ ×2 corpora | ✅ ×2 corpora | §A1 D13 closeout 2026-05-04+05. Threshold-based drift at default 0.3. Headline: 1B + 8B both 100% drifted; Qwen3 only 15% drifted (surgical signature). TAB cross-domain replicates at same ratios. |
-| `eval.failure_taxonomy` | ✅ ×3 models | ✅ ×3 models | ✅ ×3 models | §A3 6-category multi-label classifier ran on all 3 paired JSONs (commit `4dd842a`). Categories #5 (`pii_inferable`) is a manual-review tag (LLM judge §Future Work); #6 (`tone_overrides_privacy`) is conditional on composability runs which are demoted to §Future Work. Per-model tallies feed §6 / §Discussion. |
+| `eval.failure_taxonomy` | ✅ ×3 models (T1+T2 wired) | ✅ ×3 models (T1+T2 wired) | ✅ ×3 models (T1+T2 wired) | §A3 6-category multi-label classifier ran on all 3 paired JSONs (commit `4dd842a`). **M6 Phase 4 T1 + T2 wiring closed 2026-05-11** (commit `16ce71a`): category #5 (`pii_inferable`) wired via claude-sonnet-4-6 LLM-judge (`eval.llm_judge.judge_inferable_pii`; --use-llm-judge flag; --judge-budget cap 2000); category #6 (`tone_overrides_privacy`) wired via `summarize_composability_t2()` reading `rq3_step4_midtone__*.json` per model. Cross-model T1 verdict: 1B 3/20, 8B 6/20, Qwen3 0/20 records flagged inferable — 8B has highest oblique-disclosure rate. T2 verdict: 1B 2/36 cells, 8B 0/36, Qwen3 no composability data. Per-model failure_taxonomy.md re-rendered with new categories populated. |
+| `eval.llm_judge` | ✅ (M6 Phase 4 T1) | ✅ (M6 Phase 4 T1) | ✅ (M6 Phase 4 T1) | **NEW module landed 2026-05-11** for the failure_taxonomy #5 wiring. `LLMJudge` class at [`src/eval/llm_judge.py`](../src/eval/llm_judge.py) — claude-sonnet-4-6 judge with two methods: `judge_disclosure()` (used by RQ1 contextual-PII diagnostics, n=150 across 3 models in step 14) and `judge_inferable_pii()` (used by failure_taxonomy T1 wiring; n=60 across 3 models post-M6). 29 + 30 = 59 API calls total at ~$0.10 cost; never persists key values per never-store-credentials rule. ANTHROPIC_API_KEY loaded via `.env` (dotenv). |
 | `eval.kl_divergence` (B8) | ✅ | ✅ | ✅ | §A1 B8 closeout 2026-05-04 (commit `4c5a574`). Token-level KL divergence between vanilla and steered logits; n_prompts=50, max_new=40. Headline: 1B = 7.04 nats, 8B = 10.06 nats (highest), Qwen3 = 6.43 nats (lowest). All ≫ 1 nat threshold (broad redistribution); ordering matches the surgical/mild/degenerate steering quality story (RESULTS.md §6.6.1). |
 | `eval.prompt_sensitivity` (C11) | ✅ | ✅ | ✅ | §A1 C11 closeout 2026-05-04 (commit `4c5a574`). 10 seed prompts × 5 paraphrases (via Anthropic API), per-cluster variance in PII counts. Confirms the deployed steering profile is robust to small paraphrase perturbations. |
 | `eval.coherence_threshold` | ✅ ×2 refs | ✅ ×2 refs | ✅ ×2 refs | §A1 Coherence Degradation closeout 2026-05-04 (commit `4c5a574`) + §A2 WikiText reference 2026-05-05 (commit `1d199ef`). α-sweep over {0.5, 1.0, 2.0, 4.0, 8.0}. Headline: 1B threshold α=4.0 (deployed below; safe); 8B α=2.0 (deployed AT threshold; degenerate); Qwen3 None (deployed below + no breakdown in tested range; surgical). Reference-corpus-robust: WikiText baselines reproduce the same per-model thresholds. |
@@ -169,3 +170,47 @@ Refactors landed:
 - [`src/sae/feature_ablation.py`](../src/sae/feature_ablation.py) — new `main()` CLI; reuses sae.probe `_MODEL_REGISTRY` for per-alias dispatch; writes the framework artifact at the profile-aware path.
 - [`scripts/runpod_deploy.sh`](../scripts/runpod_deploy.sh) — disk-aware HF cache (`HF_HOME=/root/.cache/huggingface`), rsync added to apt install list, env vars (`HF_TOKEN`, `ANTHROPIC_API_KEY`) baked into the tmux launch command so subshells inherit them.
 - [`src/config_io.py`](../src/config_io.py) — auto-promotes `device='mps'` → `'cuda'` when CUDA is available, so the 1B-default profile runs on H100 without per-alias overrides.
+
+## M6 closure (2026-05-11)
+
+Six-phase M6 execution: docs audit (Phase 0) → 7 small mechanical commits across the M6 plan's seven workstreams (L / F / T / R / M / X / D-gates), ending with full reproducibility verification across 3 models. Module additions:
+
+| module / script | scope | status | landing commit |
+|---|---|:---:|---|
+| `scripts/verify_env.py` | smoke-scope environment verification (7 sections: platform, 11 critical imports, MPS/MLX, spaCy, 4 CLI entry points, pytest, env-var presence) — captures to `docs/env_verified.txt` + `.md` companion + `.pdf` (D5 dual-format) | ✅ Phase 2 L3 | `598a328` |
+| `scripts/aggregate_metrics_csv.py` | F1: walks `results/outputs/{alias}/{eval,layer_sweep}/*.json` × 4 model aliases; emits `results/metrics.csv` (153,802 rows × 20 cols) + `results/metrics_alpha_coverage.json`; 3-cell reconciliation pass against `baselines.json` scores (3/3 passed at diff=0.000000) | ✅ Phase 3 F1 | `158c3cb` |
+| `scripts/render_baselines_bar_chart.py` | F2: per-model 4-baseline × 15-metric bar chart at `results/figs/{alias}/baselines_4cat_bars.png` (× 3 models) | ✅ Phase 3 F2 | `158c3cb` |
+| `scripts/render_layer_alpha_decomp.py` | F3: two-panel decomposition figure per `(model × pii_type)` at `results/figs/{alias}/heatmaps/{pii}__layer_alpha_decomp.png` (× 9 figures total) — reframed from roadmap §5.2.3 figure type #1 'layer × α heatmap' to match the actual sweep strategy (no cartesian sweep cached; the project decomposed into 1D layer-search at α=2 + 1D α-search at locked layer) | ✅ Phase 3 F3 | `158c3cb` |
+| `scripts/render_per_entity_breakdown.py` | F4: cross-model per-PII consolidation at `results/figs/analysis/per_entity_breakdown.png` (1 figure, 3 subplots, 3 model lines on relative-depth x-axis) | ✅ Phase 3 F4 | `158c3cb` |
+| `scripts/render_4cat_report.py` | F5: per-model `results/{alias}/eval/4_category_report.md` (× 3 models) consolidating 14-metric × 4-category headline numbers from `baselines.json` + `coherence_threshold.json` + `detoxify_externalities.json` with cross-references to per-metric `.md` sources; idempotent regenerator | ✅ Phase 3 F5 | `158c3cb` |
+| `scripts/curate_qualitative_examples.py` | T3: ≥ 20 qualitative examples × 6 failure modes; reads `baselines.json` paired rows × 3 models = 270 records; dedups to 216 by `(alias, prompt[:80])`; samples per `(mode × model)` cell; emits `results/analysis/qualitative_examples.md` (27 examples landed) | ✅ Phase 4 T3 | `16ce71a` |
+| `scripts/build_mean_caches_8b_qwen3.sh` | Phase 6 R2 closure: builds `__mean.pt` activation caches for 8B + Qwen3 × 4 variants (8 sweeps; 1998 vector files in 4.5 min on M4 Max) — resolves the `__last` vs `__mean` pooling drift between vector_quality_check (hardcoded `__mean.pt`) and the 8B/Qwen3 caches built before the M2 mean-pool decision codified | ✅ Phase 6 R2 | `acdb159` |
+| `reproduce.py` (multi-LLM) | R1: extended `--model {1B, 8B, Qwen3, all}` + per-model α defaults (1B/8B α=2; Qwen3 α=4). Per-model output paths under `results/outputs/{alias}/reproduce_hybrid.json`. **R2 verification:** `reproduce.py --scope hybrid --model all` completes cleanly in 2218 s on M4 Max (commit `acdb159`; verification log `docs/reproduce_verification_2026-05-11_hybrid_all.log`). Stale `load_recipe` → `load_profile` fix landed alongside (terminology rename) | ✅ Phase 4 R1 + Phase 6 R2 | `16ce71a` + `acdb159` |
+| `notebooks/extract_vectors.ipynb` | R3: notebook port of `src/pipelines/extract_vectors.py` (Path C choice 2026-05-11). 18 cells (8 code + 10 markdown); imports from `.py` rather than re-implementing — single-source per notebook-sync rule | ✅ Phase 4 R3 | `16ce71a` |
+
+### M6 manuscript artefacts (Phase 5 + 6)
+
+| artefact | location | size | status |
+|---|---|---|:---:|
+| §Abstract | `docs/manuscript/abstract.md` | 244 words | ✅ |
+| §Introduction | `docs/manuscript/introduction.md` | 44 lines | ✅ (M1 X5 gate satisfied; Zou 2023 cited) |
+| §Related Work | `docs/manuscript/related_work.md` | 48 lines | ✅ (5 themes across 18 bibkeys) |
+| §Experimental Setup | `docs/manuscript/experimental_setup.md` | 54 lines | ✅ |
+| §Results | `docs/manuscript/results.md` | 52 lines | ✅ (6 RQ subsections: RQ2 → RQ1 → RQ3 → RQ4 → RQ5 → RQ6) |
+| §Analysis & Discussion | `docs/manuscript/discussion.md` | 31 lines | ✅ (5 themes) |
+| §Safety & Ethics | `docs/manuscript/safety_ethics.md` | 49 lines | ✅ (Side-Effects #14 standalone; 7 subsections) |
+| Assembled manuscript | `docs/manuscript/manuscript.md` + `.pdf` | 515 lines / 181 KB | ✅ (pandoc + xelatex via basictex) |
+| Presentation deck | `docs/manuscript/deck.md` + `.pdf` + `.pptx` | 8 slides / 332 KB / 2.2 MB | ✅ (marp-cli v4.4.0) |
+
+### M6 paper-trail artefacts (Phase 2)
+
+| artefact | location | scope | status |
+|---|---|---|:---:|
+| Scope & ethics memo | `docs/scope_ethics_memo.md` + `.pdf` | 7-section consolidation (RQs / PII dims / anonymisation / data sourcing / dual-use / novelty / eval plan) | ✅ |
+| Env-verified artefact | `docs/env_verified.{md,txt,pdf}` | 7-section smoke verification (7/7 sections passed on 2026-05-11 run; 223 tests in 77 s) | ✅ |
+| Metric plan | `docs/metric_plan.md` | 14-metric × 4-category mapping | ✅ |
+| Literature matrix | `docs/literature_matrix.xlsx` | skeletal (rows 4–18, cols 1–11); L1 dropped per 2026-05-11 decision | ❌ dropped |
+
+### Phase 6 R2 outcome — methodology alignment
+
+The R2 verification surfaced a methodology drift: 8B + Qwen3 activation caches were built at `__last` (last non-pad token) while `methods.md §Pooling and token-position ablation` codifies masked-mean as the M2 winner (and 1B caches were always at `__mean`). `vector_quality_check --mode per-pii-config` hardcodes `__mean.pt` lookups, which is why R2 first failed on 8B v2_noisy. The fix: `build_mean_caches_8b_qwen3.sh` rebuilt 8B + Qwen3 vectors at `__mean` pooling — 9,660 .pt vectors at `vectors/privacy/{pii}/{bucket}__{8B|Qwen3}/layer_NN_{raw,norm,meanc}.pt` now reflect the M2 methodology. Per-pii-config diagnostic re-rendered for all 3 models with new mean-derived numbers; `docs/RESULTS.md` carries a `<sup>†</sup>` footnote flagging the 8B + Qwen3 cells whose multi-seed cleanness verdict was originally derived from `__last` vectors and has not been re-run at `__mean` (M7 follow-on; the single-seed per-pii-config diagnostic on the new vectors shows smaller absolute drops on small re-test pools).
