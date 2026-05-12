@@ -110,12 +110,17 @@ def stage_smoke(alias: str) -> int:
 
 
 def stage_recipe(alias: str) -> int:
-    """vector_quality_check --mode m3-recipe (per-model). ~10–15 min/model."""
+    """vector_quality_check --mode per-pii-config (per-model). ~10–15 min/model.
+
+    Note: the M2-era `--mode m3-recipe` was renamed to `--mode per-pii-config`
+    during a 2026-05 CLI refactor (terminology: recipe → steering profile).
+    The two refer to the same diagnostic — running M1–M6 + OOD drop against
+    the deployed per-PII profile from `config/profiles/{alias}.toml`."""
     from pipelines.vector_quality_check import main as vqc_main
 
-    with _stage(f"recipe[{alias}]: vector_quality_check --mode m3-recipe"):
+    with _stage(f"recipe[{alias}]: vector_quality_check --mode per-pii-config"):
         sys.argv = ["vector-quality-check", "--model", alias,
-                    "--mode", "m3-recipe"]
+                    "--mode", "per-pii-config"]
         return vqc_main()
 
 
