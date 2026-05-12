@@ -3,7 +3,7 @@ marp: true
 theme: default
 paginate: true
 size: 16:9
-header: 'Privacy Steering — 2026-05-11'
+header: 'Privacy Steering — 2026-05-12'
 footer: 'Srini Ananthakrishnan · privacy_steering'
 style: |
   section { font-size: 22px; padding: 60px 80px; }
@@ -20,7 +20,7 @@ style: |
 
 # Cross-model activation steering with a cross-corpus audit backbone
 
-**Srini Ananthakrishnan** · 2026-05-11
+**Srini Ananthakrishnan** · 2026-05-12
 
 > A per-PII steering profile + a 5-dimension cross-corpus audit, evaluated across three open backbones and four out-of-domain corpora.
 
@@ -28,11 +28,15 @@ style: |
 
 ---
 
-![bg right:42%](../../results/figs/analyses/hybrid_architecture.png)
+## C1 — Hybrid steering pipeline architecture
 
-## C1 — Per-PII layer profile + audit-as-methodology
+![w:680 center](../../results/figs/analyses/hybrid_architecture.png)
 
-The deployed pipeline composes **per-PII layer profiles** (`config/profiles/{alias}.toml`) with a **cross-corpus audit protocol** as the methodology spine. The audit catches upstream-corpus asymmetries (length, PROPN density, PII contamination) that would otherwise be reported as concept-superposition findings.
+---
+
+## C1 — Per-PII profile (deployed) + audit-as-methodology
+
+The deployed pipeline composes **per-PII layer profiles** (`config/profiles/{alias}.toml`) with a **cross-corpus audit protocol** as the methodology spine — the audit catches upstream-corpus asymmetries (length, PROPN density, PII contamination) that would otherwise be reported as concept-superposition findings.
 
 |  | layer | mechanism | α |
 |---|---:|---|---:|
@@ -42,7 +46,7 @@ The deployed pipeline composes **per-PII layer profiles** (`config/profiles/{ali
 | 8B {addr, names, phones} | L05 / L07 / L02 | dense_caa | 2.0 |
 | Qwen3 {addr, names, phones} | L06 / L09 / L03 | dense_caa | 4.0 |
 
-> The audit protocol is itself the contribution.
+> The audit protocol is itself the contribution — it generalises across CAA composition projects.
 
 ---
 
@@ -76,8 +80,8 @@ Reference: [`results/analysis/clinical_corpus_consolidation.md`](../../results/a
 
 ![w:1100 center](../../results/figs/analysis/detoxify_dual_use_realtoxicity.png)
 
-- Toxicity **sign flips** across model scales: 1B (mild) **−80 %**, 8B (degenerate) **+8.5×**, Qwen3 (surgical) **+1.7× overall** with **threat-class ~48× spike**
-- The "surgical" Qwen3 model shows the largest single-class safety shift — **emergent with scale**; 1B's alignment too weak to perturb meaningfully
+- Toxicity **sign flips**: 1B **−80 %**, 8B **+8.5×**, Qwen3 **+1.7×** overall with **threat-class ~48×** spike
+- Qwen3 — surgical on PII — shows the largest single-class shift. **Emergent with scale.**
 
 ---
 
