@@ -1,0 +1,4 @@
+old_path,new_path,source_section
+results/phones_layer_resweep.md,results/llama-3-2-1b/layer_sweep/phones.md,§D Path-rename addendum (2026-04-29)
+results/layer_sweep_structural__llama-3-1-8b.md,results/llama-3-1-8b/layer_sweep/canonical.md,§D Path-rename addendum (2026-04-29)
+results/layer_sweep_structural__qwen-3-8b.md,results/qwen-3-8b/layer_sweep/canonical.md,§D Path-rename addendum (2026-04-29)

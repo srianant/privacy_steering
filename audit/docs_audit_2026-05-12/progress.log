@@ -1,0 +1,12 @@
+phase1: 467 links across 17 files; 3 path renames; prior_run=2026-05-11
+phase2: I=10 internal broken / R=0 high-rename / E=2 external dead / Reg=0 regressed / Fix=0 closed / T=467 total
+phase3: A=0, B=0, C=1, D=3, E=19, F=1 findings; Reg=1 regressed / Fix=6 closed
+phase4: 0 prose hits across 4 files; Reg=0 regressed / Res=0 resolved
+phase5: 10 cards, 7 deviations
+phase6: 0 TOC mismatches
+phase7: SKIPPED (no .tex files in docs/manuscript/); I=0 includes / R=0 refs orphan / G=0 figs missing / U=0 urls dead / cite keys=0
+phase8: SKIPPED (no .bib file present); M=0 missing-bibs / U=0 uncited / L=0 lit-rows-incomplete
+phase9: SKIPPED (no .tex files); A=0 / B=0 retracted / C=0 scope-viol / D=ordering-ok? (markdown-surrogate: ✓ RQ2→RQ1→RQ3→RQ4-as-sub→RQ5 matches M6 §M4)
+phase10: 16 shipped / 10 partial / 0 missing (1 N/A — L1 dropped per descope decision)
+phase11: A=stale (date+narrative) / B=3 reconciliation issues / C=0 missing figs / D=0 broken links / E=4 term drift (+2 allow-listed code idents) / F=4 tour-fs mismatches / G=0 gitignore leaks / H=missing-model-flag-docs
+phase12: 0 files edited this run (9 in-window via d0660f2f), 0 hunks staged, Δ ✅22/❌1/⏳2/➕39, report at audit/docs_audit_2026-05-12/audit_report.md

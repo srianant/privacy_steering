@@ -1,0 +1,464 @@
+file,line,raw,target_resolved,status,candidate,confidence,prior_status
+README.md,13,[docs/ARCHITECTURE.md §2.10](docs/ARCHITECTURE.md),docs/ARCHITECTURE.md,OK,,,NEW
+README.md,27,[`results/M3_week1_summary.md`](results/M3_week1_summary.md),results/M3_week1_summary.md,BROKEN,,NONE,NEW
+README.md,31,[Headline diagnostic summary](results/figs/diagnostics/summary_L12.png),results/figs/diagnostics/summary_L12.png,MULTI_CANDIDATE,results/figs/llama-3-2-1b/vector_quality_check/summary_L12.png;results/figs/llama-3-1-8b/vector_quality_check/summary_L12.png;results/figs/qwen-3-8b/vector_quality_check/summary_L12.png,MULTI,NEW
+README.md,35,[Surface-form coupling per PII type](results/figs/diagnostics/m5_spearman.png),results/figs/diagnostics/m5_spearman.png,BROKEN,,NONE,NEW
+README.md,45,[`results/diagnostics_v0_vs_v1_vs_v2.md`](results/diagnostics_v0_vs_v1_vs_v2.md),results/diagnostics_v0_vs_v1_vs_v2.md,BROKEN,,NONE,NEW
+README.md,90,[`results/vector_quality_check__llama-3-2-1b__full.md`](results/),results,OK,,,NEW
+README.md,91,[`results/figs/vector_quality_check/`](results/figs/),results/figs,OK,,,NEW
+README.md,93,[`results/diagnostics_v0_vs_v1_vs_v2.md`](results/diagnostics_v0_vs_v1_vs_v2.md),results/diagnostics_v0_vs_v1_vs_v2.md,BROKEN,,NONE,NEW
+README.md,101,[docs/RESULTS.md](docs/RESULTS.md),docs/RESULTS.md,OK,,,NEW
+README.md,102,[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),docs/ARCHITECTURE.md,OK,,,NEW
+README.md,103,[docs/manuscript/methods.md](docs/manuscript/methods.md),docs/manuscript/methods.md,OK,,,NEW
+README.md,103,[docs/manuscript/datasets.md](docs/manuscript/datasets.md),docs/manuscript/datasets.md,OK,,,NEW
+README.md,104,[docs/data_cards/](docs/data_cards/),docs/data_cards,OK,,,NEW
+README.md,111,[src/sae/probe.py](src/sae/probe.py),src/sae/probe.py,OK,,,NEW
+README.md,113,[config/llm.toml](config/llm.toml),config/llm.toml,OK,,,NEW
+README.md,115,[docs/ARCHITECTURE.md §3.4](docs/ARCHITECTURE.md),docs/ARCHITECTURE.md,OK,,,NEW
+docs/ARCHITECTURE.md,9,[`docs/RESULTS.md`](RESULTS.md),docs/RESULTS.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,9,[`docs/manuscript/`](manuscript/),docs/manuscript,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,9,[`project_plan/`](../project_plan/),project_plan,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,15,[TL;DR](#tldr),docs/ARCHITECTURE.md#tldr,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,16,[Conventions & glossary](#conventions--glossary),docs/ARCHITECTURE.md#conventions--glossary,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,17,[Document scope](#document-scope),docs/ARCHITECTURE.md#document-scope,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,18,[At a glance](#at-a-glance),docs/ARCHITECTURE.md#at-a-glance,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,19,[Corpus-variant naming conventions](#corpus-variant-naming-conventions),docs/ARCHITECTURE.md#corpus-variant-naming-conventions,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,20,"[1. Proposed Architecture (Roadmap, 2026-03-28)](#1-proposed-architecture-roadmap-2026-03-28)",docs/ARCHITECTURE.md#1-proposed-architecture-roadmap-2026-03-28,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,21,"[2. Experimented Architecture (M2, as of 2026-04-22)](#2-experimented-architecture-m2-as-of-2026-04-22)",docs/ARCHITECTURE.md#2-experimented-architecture-m2-as-of-2026-04-22,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,22,[3. Expected Architecture (M3–M4 projected)](#3-expected-architecture-m3m4-projected),docs/ARCHITECTURE.md#3-expected-architecture-m3m4-projected,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,23,[4. Decision Log](#4-decision-log),docs/ARCHITECTURE.md#4-decision-log,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,24,[5. Evolution diagrams](#5-evolution-diagrams),docs/ARCHITECTURE.md#5-evolution-diagrams,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,25,[6. Cross-references](#6-cross-references),docs/ARCHITECTURE.md#6-cross-references,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,26,[7. Maintenance](#7-maintenance),docs/ARCHITECTURE.md#7-maintenance,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,27,[Changelog (presentation-only)](#changelog-presentation-only),docs/ARCHITECTURE.md#changelog-presentation-only,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,65,[`project_plan/M2_*.md`](../project_plan/),project_plan,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,65,[`project_plan/M3_*.md`](../project_plan/),project_plan,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,149,[§2.1.1](#211-experimented-v1_rich-contrastive-pair-format),docs/ARCHITECTURE.md#211-experimented-v1_rich-contrastive-pair-format,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,362,[`results/llama-3-2-1b/vector_quality_check/full__pronoun.md`](../results/llama-3-2-1b/vector_quality_check/full__pronoun.md),results/llama-3-2-1b/vector_quality_check/full__pronoun.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,362,[`results/llama-3-2-1b/vector_quality_check/per-pii-config.md`](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md),results/llama-3-2-1b/vector_quality_check/per-pii-config.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,379,[`src/pipelines/lora_finetune.py`](../src/pipelines/lora_finetune.py),src/pipelines/lora_finetune.py,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,385,[`notebooks/runners.ipynb`](../notebooks/runners.ipynb),notebooks/runners.ipynb,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,486,[results/llama-3-2-1b/eval/pilot_context_length.md](../results/llama-3-2-1b/eval/pilot_context_length.md),results/llama-3-2-1b/eval/pilot_context_length.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,504,[`results/llama-3-2-1b/eval/recipe_lockin_summary.md`](../results/llama-3-2-1b/eval/recipe_lockin_summary.md),results/llama-3-2-1b/eval/recipe_lockin_summary.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,514,[`results/llama-3-2-1b/vector_quality_check/per-pii-config.md`](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md),results/llama-3-2-1b/vector_quality_check/per-pii-config.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,518,[`results/llama-3-2-1b/sae/disentanglement.md`](../results/llama-3-2-1b/sae/disentanglement.md),results/llama-3-2-1b/sae/disentanglement.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,519,[`results/llama-3-2-1b/eval/tone_steering.md`](../results/llama-3-2-1b/eval/tone_steering.md),results/llama-3-2-1b/eval/tone_steering.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,520,[`results/llama-3-2-1b/eval/lora_baseline.md`](../results/llama-3-2-1b/eval/lora_baseline.md),results/llama-3-2-1b/eval/lora_baseline.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,522,[`src/pipelines/hybrid_steer.py`](../src/pipelines/hybrid_steer.py),src/pipelines/hybrid_steer.py,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,522,[`config/profiles/{alias}.toml`](../config/profiles/),config/profiles,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,522,[`results/analysis/hybrid_steer_experiment_report.md`](../results/analysis/hybrid_steer_experiment_report.md),results/analysis/hybrid_steer_experiment_report.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,522,[`results/llama-3-2-1b/eval/composability_pretone_baseline.md`](../results/llama-3-2-1b/eval/composability_pretone_baseline.md),results/llama-3-2-1b/eval/composability_pretone_baseline.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,525,[`results/llama-3-2-1b/eval/recipe_lockin_summary.md`](../results/llama-3-2-1b/eval/recipe_lockin_summary.md),results/llama-3-2-1b/eval/recipe_lockin_summary.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,526,[`results/llama-3-2-1b/vector_quality_check/per-pii-config.md`](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md),results/llama-3-2-1b/vector_quality_check/per-pii-config.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,527,[`results/llama-3-2-1b/eval/names_rework.md`](../results/llama-3-2-1b/eval/names_rework.md),results/llama-3-2-1b/eval/names_rework.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,528,[`results/analysis/layer_sweep_structural.md`](../results/analysis/layer_sweep_structural.md),results/analysis/layer_sweep_structural.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,529,[`results/llama-3-2-1b/sae/disentanglement.md`](../results/llama-3-2-1b/sae/disentanglement.md),results/llama-3-2-1b/sae/disentanglement.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,530,[`results/llama-3-2-1b/eval/tone_steering.md`](../results/llama-3-2-1b/eval/tone_steering.md),results/llama-3-2-1b/eval/tone_steering.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,531,[`results/llama-3-2-1b/eval/lora_baseline.md`](../results/llama-3-2-1b/eval/lora_baseline.md),results/llama-3-2-1b/eval/lora_baseline.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,532,[`results/analysis/hybrid_steer_experiment_report.md`](../results/analysis/hybrid_steer_experiment_report.md),results/analysis/hybrid_steer_experiment_report.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,533,[`results/llama-3-2-1b/eval/composability_pretone_baseline.md`](../results/llama-3-2-1b/eval/composability_pretone_baseline.md),results/llama-3-2-1b/eval/composability_pretone_baseline.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,540,[`src/pipelines/orthogonalize.py`](../src/pipelines/orthogonalize.py),src/pipelines/orthogonalize.py,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,540,[`results/llama-3-2-1b/eval/privacy_orthogonalization.md`](../results/llama-3-2-1b/eval/privacy_orthogonalization.md),results/llama-3-2-1b/eval/privacy_orthogonalization.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,540,[`results/llama-3-2-1b/eval/tone_steering.md`](../results/llama-3-2-1b/eval/tone_steering.md),results/llama-3-2-1b/eval/tone_steering.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,546,[`src/audit/corpus_audit.py`](../src/audit/corpus_audit.py),src/audit/corpus_audit.py,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,546,[`audit/data_audit.md`](../audit/data_audit.md),audit/data_audit.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,546,[`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md),project_plan/M2_data_audit.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,552,[`src/audit/pavlick_survival.py`](../src/audit/pavlick_survival.py),src/audit/pavlick_survival.py,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,552,[`results/llama-3-2-1b/audit/pavlick_survival.md`](../results/llama-3-2-1b/audit/pavlick_survival.md),results/llama-3-2-1b/audit/pavlick_survival.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,553,[`src/audit/corpus_audit.py`](../src/audit/corpus_audit.py),src/audit/corpus_audit.py,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,554,[`src/audit/pii_specificity.py`](../src/audit/pii_specificity.py),src/audit/pii_specificity.py,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,554,[`results/llama-3-2-1b/audit/pii_specificity_addresses.md`](../results/llama-3-2-1b/audit/pii_specificity_addresses.md),results/llama-3-2-1b/audit/pii_specificity_addresses.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,556,[`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md),project_plan/M2_data_audit.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,556,[`project_plan/M2_manuscript_outline.md`](../project_plan/M2_manuscript_outline.md),project_plan/M2_manuscript_outline.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,572,[`notebooks/runners.ipynb`](../notebooks/runners.ipynb),notebooks/runners.ipynb,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,618,[§2.10](#210-m3-week-1--advisor-critique-fixes-executed-2026-04-23),docs/ARCHITECTURE.md#210-m3-week-1--advisor-critique-fixes-executed-2026-04-23,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,630,[`project_plan/main_track_plan.md`](../project_plan/main_track_plan.md),project_plan/main_track_plan.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,632,[`project_plan/M2_manuscript_outline.md`](../project_plan/M2_manuscript_outline.md),project_plan/M2_manuscript_outline.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,634,[`project_plan/advisory_feedback.txt`](../project_plan/advisory_feedback.txt),project_plan/advisory_feedback.txt,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,710,[`advisory_feedback.txt`](../project_plan/advisory_feedback.txt),project_plan/advisory_feedback.txt,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,723,[`advisory_feedback.txt`](../project_plan/advisory_feedback.txt),project_plan/advisory_feedback.txt,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,810,[docs/RESULTS.md](RESULTS.md),docs/RESULTS.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,811,[docs/8-week-roadmap.pdf](8-week-roadmap.pdf),docs/8-week-roadmap.pdf,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,812,[docs/manuscript/methods.md](manuscript/methods.md),docs/manuscript/methods.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,813,[docs/manuscript/datasets.md](manuscript/datasets.md),docs/manuscript/datasets.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,814,[audit/data_audit.md](../audit/data_audit.md),audit/data_audit.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,815,[project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md),project_plan/M2_data_audit.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,816,[project_plan/M2_manuscript_outline.md](../project_plan/M2_manuscript_outline.md),project_plan/M2_manuscript_outline.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,817,[project_plan/main_track_plan.md](../project_plan/main_track_plan.md),project_plan/main_track_plan.md,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,818,[project_plan/advisory_feedback.txt](../project_plan/advisory_feedback.txt),project_plan/advisory_feedback.txt,OK,,,PERSISTED_OK
+docs/ARCHITECTURE.md,855,[\`path/to/file.md\`](../path/to/file.md),path/to/file.md,BROKEN,,NONE,PERSISTED_BROKEN
+docs/RESULTS.md,3,[docs/ARCHITECTURE.md](ARCHITECTURE.md),docs/ARCHITECTURE.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,3,[project_plan/RQ_STATUS.md](../project_plan/RQ_STATUS.md),project_plan/RQ_STATUS.md,OK,,,NEW
+docs/RESULTS.md,7,[RQ_STATUS.md §Status overview](../project_plan/RQ_STATUS.md#status-overview),project_plan/RQ_STATUS.md#status-overview,OK,,,NEW
+docs/RESULTS.md,69,[§1](#1-the-per-pii-type-config),docs/RESULTS.md#1-the-per-pii-type-config,OK,,,PERSISTED_OK
+docs/RESULTS.md,70,[§2](#2-corpus-overfitting-audit),docs/RESULTS.md#2-corpus-overfitting-audit,OK,,,PERSISTED_OK
+docs/RESULTS.md,71,[§3](#3-sae-disentanglement),docs/RESULTS.md#3-sae-disentanglement,OK,,,PERSISTED_OK
+docs/RESULTS.md,72,[§5](#5-composability-and-the-audit-driven-reframe),docs/RESULTS.md#5-composability-and-the-audit-driven-reframe,OK,,,PERSISTED_OK
+docs/RESULTS.md,72,[§6](#6-cross-corpus-audit-and-the-path-b-reframe),docs/RESULTS.md#6-cross-corpus-audit-and-the-path-b-reframe,OK,,,PERSISTED_OK
+docs/RESULTS.md,73,[§4](#4-baselines--lora-vs-caa),docs/RESULTS.md#4-baselines--lora-vs-caa,OK,,,PERSISTED_OK
+docs/RESULTS.md,74,[§6.4](#64-multi-llm-transferability),docs/RESULTS.md#64-multi-llm-transferability,OK,,,PERSISTED_OK
+docs/RESULTS.md,84,[§9 RQ mapping](#9-research-question-mapping),docs/RESULTS.md#9-research-question-mapping,OK,,,PERSISTED_OK
+docs/RESULTS.md,85,[§1](#1-the-per-pii-type-config),docs/RESULTS.md#1-the-per-pii-type-config,OK,,,PERSISTED_OK
+docs/RESULTS.md,85,[§6.3](#63-path-b--re-frame-without-re-extraction),docs/RESULTS.md#63-path-b--re-frame-without-re-extraction,OK,,,PERSISTED_OK
+docs/RESULTS.md,85,[§8](#8-open-threads),docs/RESULTS.md#8-open-threads,OK,,,PERSISTED_OK
+docs/RESULTS.md,92,[Terms used in this doc](#terms-used-in-this-doc),docs/RESULTS.md#terms-used-in-this-doc,OK,,,PERSISTED_OK
+docs/RESULTS.md,93,[TL;DR — six headline findings](#tldr--six-headline-findings),docs/RESULTS.md#tldr--six-headline-findings,OK,,,PERSISTED_OK
+docs/RESULTS.md,94,[How to read this](#how-to-read-this),docs/RESULTS.md#how-to-read-this,OK,,,PERSISTED_OK
+docs/RESULTS.md,95,[1. The per-PII-type config](#1-the-per-pii-type-config),docs/RESULTS.md#1-the-per-pii-type-config,OK,,,PERSISTED_OK
+docs/RESULTS.md,96,[2. Corpus overfitting audit](#2-corpus-overfitting-audit),docs/RESULTS.md#2-corpus-overfitting-audit,OK,,,PERSISTED_OK
+docs/RESULTS.md,97,[3. SAE disentanglement](#3-sae-disentanglement),docs/RESULTS.md#3-sae-disentanglement,OK,,,PERSISTED_OK
+docs/RESULTS.md,98,[4. Baselines — LoRA vs CAA](#4-baselines--lora-vs-caa),docs/RESULTS.md#4-baselines--lora-vs-caa,OK,,,PERSISTED_OK
+docs/RESULTS.md,99,[5. Composability and the audit-driven reframe](#5-composability-and-the-audit-driven-reframe),docs/RESULTS.md#5-composability-and-the-audit-driven-reframe,OK,,,PERSISTED_OK
+docs/RESULTS.md,100,[6. Cross-corpus audit and the Path B reframe](#6-cross-corpus-audit-and-the-path-b-reframe),docs/RESULTS.md#6-cross-corpus-audit-and-the-path-b-reframe,OK,,,PERSISTED_OK
+docs/RESULTS.md,101,[6.4 Multi-LLM transferability](#64-multi-llm-transferability),docs/RESULTS.md#64-multi-llm-transferability,OK,,,PERSISTED_OK
+docs/RESULTS.md,102,[6.5 Evaluation framework](#65-evaluation-framework-15-metrics--3-models),docs/RESULTS.md#65-evaluation-framework-15-metrics--3-models,OK,,,PERSISTED_OK
+docs/RESULTS.md,103,[6.6 Cross-domain transfer](#66-cross-domain-transfer),docs/RESULTS.md#66-cross-domain-transfer,OK,,,PERSISTED_OK
+docs/RESULTS.md,104,[6.7 RealToxicity dual-use](#67-realtoxicity-dual-use--privacy-steering-perturbs-toxicity-suppression-at-scale),docs/RESULTS.md#67-realtoxicity-dual-use--privacy-steering-perturbs-toxicity-suppression-at-scale,OK,,,PERSISTED_OK
+docs/RESULTS.md,105,[6.8 §Future Work cells](#68-future-work-cells),docs/RESULTS.md#68-future-work-cells,OK,,,PERSISTED_OK
+docs/RESULTS.md,106,[7. The hybrid multi-hook pipeline](#7-the-hybrid-multi-hook-pipeline),docs/RESULTS.md#7-the-hybrid-multi-hook-pipeline,OK,,,PERSISTED_OK
+docs/RESULTS.md,107,[8. Open threads](#8-open-threads),docs/RESULTS.md#8-open-threads,OK,,,PERSISTED_OK
+docs/RESULTS.md,108,[9. Research-question mapping](#9-research-question-mapping),docs/RESULTS.md#9-research-question-mapping,OK,,,PERSISTED_OK
+docs/RESULTS.md,109,[10. Detailed-report index](#10-detailed-report-index),docs/RESULTS.md#10-detailed-report-index,OK,,,PERSISTED_OK
+docs/RESULTS.md,110,[Maintenance note](#maintenance-note),docs/RESULTS.md#maintenance-note,OK,,,PERSISTED_OK
+docs/RESULTS.md,130,[OOD drop — uniform-L12 vs per-PII-type config](../results/figs/llama-3-2-1b/vector_quality_check/ood_drop_vs_uniform.png),results/figs/llama-3-2-1b/vector_quality_check/ood_drop_vs_uniform.png,OK,,,PERSISTED_OK
+docs/RESULTS.md,132,[results/llama-3-2-1b/vector_quality_check/per-pii-config.md](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md),results/llama-3-2-1b/vector_quality_check/per-pii-config.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,132,[results/llama-3-2-1b/eval/recipe_lockin_summary.md](../results/llama-3-2-1b/eval/recipe_lockin_summary.md),results/llama-3-2-1b/eval/recipe_lockin_summary.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,147,[Headline diagnostic summary at L12](../results/figs/llama-3-2-1b/vector_quality_check/summary_L12.png),results/figs/llama-3-2-1b/vector_quality_check/summary_L12.png,OK,,,PERSISTED_OK
+docs/RESULTS.md,155,[results/llama-3-2-1b/vector_quality_check/full__pronoun.md](../results/llama-3-2-1b/vector_quality_check/full__pronoun.md),results/llama-3-2-1b/vector_quality_check/full__pronoun.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,155,[results/llama-3-2-1b/eval/pilot_context_length.md](../results/llama-3-2-1b/eval/pilot_context_length.md),results/llama-3-2-1b/eval/pilot_context_length.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,155,[results/llama-3-2-1b/eval/names_rework.md](../results/llama-3-2-1b/eval/names_rework.md),results/llama-3-2-1b/eval/names_rework.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,155,[results/analysis/layer_sweep_structural.md](../results/analysis/layer_sweep_structural.md),results/analysis/layer_sweep_structural.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,167,[SAE monosemanticity counts — 1B](../results/figs/llama-3-2-1b/sae/sae_monosemanticity_counts.png),results/figs/llama-3-2-1b/sae/sae_monosemanticity_counts.png,OK,,,PERSISTED_OK
+docs/RESULTS.md,168,[SAE monosemanticity counts — 8B](../results/figs/llama-3-1-8b/sae/sae_monosemanticity_counts.png),results/figs/llama-3-1-8b/sae/sae_monosemanticity_counts.png,OK,,,PERSISTED_OK
+docs/RESULTS.md,169,[SAE monosemanticity counts — Qwen3-8B](../results/figs/qwen-3-8b/sae/sae_monosemanticity_counts.png),results/figs/qwen-3-8b/sae/sae_monosemanticity_counts.png,OK,,,PERSISTED_OK
+docs/RESULTS.md,196,[results/llama-3-2-1b/sae/disentanglement.md](../results/llama-3-2-1b/sae/disentanglement.md),results/llama-3-2-1b/sae/disentanglement.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,196,[results/llama-3-1-8b/sae/disentanglement_figs.md](../results/llama-3-1-8b/sae/disentanglement_figs.md),results/llama-3-1-8b/sae/disentanglement_figs.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,196,[results/qwen-3-8b/sae/disentanglement_figs.md](../results/qwen-3-8b/sae/disentanglement_figs.md),results/qwen-3-8b/sae/disentanglement_figs.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,202,[results/llama-3-2-1b/sae/disentanglement.md](../results/llama-3-2-1b/sae/disentanglement.md),results/llama-3-2-1b/sae/disentanglement.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,206,[SAE UMAP at L03 — uniform v1_rich overlay](../results/figs/llama-3-2-1b/sae/sae_umap_L03.png),results/figs/llama-3-2-1b/sae/sae_umap_L03.png,OK,,,PERSISTED_OK
+docs/RESULTS.md,208,[Hybrid UMAP at L03 — per-PII-type config overlay (addresses from v0_minimal / pronoun)](../results/figs/llama-3-2-1b/sae/hybrid_umap_L03.png),results/figs/llama-3-2-1b/sae/hybrid_umap_L03.png,OK,,,PERSISTED_OK
+docs/RESULTS.md,214,[SAE UMAP at L12 — uniform v1_rich overlay](../results/figs/llama-3-2-1b/sae/sae_umap_L12.png),results/figs/llama-3-2-1b/sae/sae_umap_L12.png,OK,,,PERSISTED_OK
+docs/RESULTS.md,216,[Hybrid UMAP at L12 — per-PII-type config overlay (names v1_multipronoun + phones v0_minimal)](../results/figs/llama-3-2-1b/sae/hybrid_umap_L12.png),results/figs/llama-3-2-1b/sae/hybrid_umap_L12.png,OK,,,PERSISTED_OK
+docs/RESULTS.md,220,[results/llama-3-2-1b/sae/disentanglement.md](../results/llama-3-2-1b/sae/disentanglement.md),results/llama-3-2-1b/sae/disentanglement.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,236,[results/llama-3-2-1b/eval/lora_baseline.md](../results/llama-3-2-1b/eval/lora_baseline.md),results/llama-3-2-1b/eval/lora_baseline.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,242,[§6](#6-cross-corpus-audit-and-the-path-b-reframe),docs/RESULTS.md#6-cross-corpus-audit-and-the-path-b-reframe,OK,,,PERSISTED_OK
+docs/RESULTS.md,244,[results/llama-3-2-1b/eval/composability_pretone_baseline.md](../results/llama-3-2-1b/eval/composability_pretone_baseline.md),results/llama-3-2-1b/eval/composability_pretone_baseline.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,246,[Composability matrix](../results/figs/llama-3-2-1b/tone/composability_matrix.png),results/figs/llama-3-2-1b/tone/composability_matrix.png,OK,,,PERSISTED_OK
+docs/RESULTS.md,250,[results/llama-3-2-1b/eval/privacy_orthogonalization.md](../results/llama-3-2-1b/eval/privacy_orthogonalization.md),results/llama-3-2-1b/eval/privacy_orthogonalization.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,255,[§6](#6-cross-corpus-audit-and-the-path-b-reframe),docs/RESULTS.md#6-cross-corpus-audit-and-the-path-b-reframe,OK,,,PERSISTED_OK
+docs/RESULTS.md,255,[`privacy_orthogonalization__n20_baseline.md`](../results/llama-3-2-1b/eval/privacy_orthogonalization__n20_baseline.md),results/llama-3-2-1b/eval/privacy_orthogonalization__n20_baseline.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,257,[results/llama-3-2-1b/eval/tone_steering.md](../results/llama-3-2-1b/eval/tone_steering.md),results/llama-3-2-1b/eval/tone_steering.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,257,[results/llama-3-2-1b/eval/privacy_orthogonalization.md](../results/llama-3-2-1b/eval/privacy_orthogonalization.md),results/llama-3-2-1b/eval/privacy_orthogonalization.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,286,[results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md](../results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md),results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,302,[1B step-4](../results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md),results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,302,[8B step-4](../results/llama-3-1-8b/eval/rq3_step4_midtone__comprehension_mode__mean__L05.md),results/llama-3-1-8b/eval/rq3_step4_midtone__comprehension_mode__mean__L05.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,302,[8B 6-config diagnostic](../results/llama-3-1-8b/eval/),results/llama-3-1-8b/eval,OK,,,PERSISTED_OK
+docs/RESULTS.md,302,[8B addresses bimodality](../results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md),results/llama-3-1-8b/eval/rq3_8b_addr_priv_diagnostic.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,302,[project_plan/RQ3_plan.md](../project_plan/RQ3_plan.md),project_plan/RQ3_plan.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,312,[audit/data_audit.md](../audit/data_audit.md),audit/data_audit.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,312,[project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md),project_plan/M2_data_audit.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,324,[Tone-corpus PII density](../results/figs/llama-3-2-1b/audit/tone_pii_density.png),results/figs/llama-3-2-1b/audit/tone_pii_density.png,OK,,,PERSISTED_OK
+docs/RESULTS.md,326,[§6.3](#63-path-b--re-frame-without-re-extraction),docs/RESULTS.md#63-path-b--re-frame-without-re-extraction,OK,,,PERSISTED_OK
+docs/RESULTS.md,328,[Char-length distributions](../results/figs/llama-3-2-1b/audit/length_distributions.png),results/figs/llama-3-2-1b/audit/length_distributions.png,OK,,,PERSISTED_OK
+docs/RESULTS.md,336,[PII specificity audit — drop rate by corpus style](../results/figs/llama-3-2-1b/audit/drop_rate_by_corpus_style.png),results/figs/llama-3-2-1b/audit/drop_rate_by_corpus_style.png,OK,,,PERSISTED_OK
+docs/RESULTS.md,359,[audit/data_audit.md](../audit/data_audit.md),audit/data_audit.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,359,[project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md),project_plan/M2_data_audit.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,359,[project_plan/M2_manuscript_outline.md](../project_plan/M2_manuscript_outline.md),project_plan/M2_manuscript_outline.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,359,[results/analysis/data_audit.md](../results/analysis/data_audit.md),results/analysis/data_audit.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,359,[results/llama-3-2-1b/audit/pavlick_survival.md](../results/llama-3-2-1b/audit/pavlick_survival.md),results/llama-3-2-1b/audit/pavlick_survival.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,359,[results/llama-3-2-1b/audit/pii_specificity_addresses.md](../results/llama-3-2-1b/audit/pii_specificity_addresses.md),results/llama-3-2-1b/audit/pii_specificity_addresses.md,OK,,,PERSISTED_OK
+docs/RESULTS.md,373,[results/llama-3-1-8b/vector_quality_check/per-pii-config.md](../results/llama-3-1-8b/vector_quality_check/per-pii-config.md),results/llama-3-1-8b/vector_quality_check/per-pii-config.md,OK,,,NEW
+docs/RESULTS.md,373,[results/qwen-3-8b/vector_quality_check/per-pii-config.md](../results/qwen-3-8b/vector_quality_check/per-pii-config.md),results/qwen-3-8b/vector_quality_check/per-pii-config.md,OK,,,NEW
+docs/RESULTS.md,373,[docs/reproduce_verification_2026-05-11_hybrid_all.log](reproduce_verification_2026-05-11_hybrid_all.log),docs/reproduce_verification_2026-05-11_hybrid_all.log,OK,,,NEW
+docs/RESULTS.md,379,[`config/profiles/qwen-3-8b.toml`](../config/profiles/qwen-3-8b.toml),config/profiles/qwen-3-8b.toml,OK,,,NEW
+docs/RESULTS.md,402,[`results/llama-3-1-8b/eval/tone_alpha_sweep.md`](../results/llama-3-1-8b/eval/tone_alpha_sweep.md),results/llama-3-1-8b/eval/tone_alpha_sweep.md,OK,,,NEW
+docs/RESULTS.md,402,[`results/qwen-3-8b/eval/tone_alpha_sweep.md`](../results/qwen-3-8b/eval/tone_alpha_sweep.md),results/qwen-3-8b/eval/tone_alpha_sweep.md,OK,,,NEW
+docs/RESULTS.md,408,[§5](#5-composability-and-the-audit-driven-reframe),docs/RESULTS.md#5-composability-and-the-audit-driven-reframe,OK,,,NEW
+docs/RESULTS.md,412,[`results/llama-3-1-8b/eval/privacy_orthogonalization.md`](../results/llama-3-1-8b/eval/privacy_orthogonalization.md),results/llama-3-1-8b/eval/privacy_orthogonalization.md,OK,,,NEW
+docs/RESULTS.md,412,[`results/qwen-3-8b/eval/privacy_orthogonalization.md`](../results/qwen-3-8b/eval/privacy_orthogonalization.md),results/qwen-3-8b/eval/privacy_orthogonalization.md,OK,,,NEW
+docs/RESULTS.md,427,[`results/llama-3-1-8b/sae/feature_ablation.md`](../results/llama-3-1-8b/sae/feature_ablation.md),results/llama-3-1-8b/sae/feature_ablation.md,OK,,,NEW
+docs/RESULTS.md,427,[`results/qwen-3-8b/sae/feature_ablation.md`](../results/qwen-3-8b/sae/feature_ablation.md),results/qwen-3-8b/sae/feature_ablation.md,OK,,,NEW
+docs/RESULTS.md,435,[`results/llama-3-1-8b/eval/names_rework.md`](../results/llama-3-1-8b/eval/names_rework.md),results/llama-3-1-8b/eval/names_rework.md,OK,,,NEW
+docs/RESULTS.md,435,[`results/qwen-3-8b/eval/names_rework.md`](../results/qwen-3-8b/eval/names_rework.md),results/qwen-3-8b/eval/names_rework.md,OK,,,NEW
+docs/RESULTS.md,437,[`results/llama-3-1-8b/eval/composability_pretone_baseline.md`](../results/llama-3-1-8b/eval/composability_pretone_baseline.md),results/llama-3-1-8b/eval/composability_pretone_baseline.md,OK,,,NEW
+docs/RESULTS.md,437,[`results/qwen-3-8b/eval/composability_pretone_baseline.md`](../results/qwen-3-8b/eval/composability_pretone_baseline.md),results/qwen-3-8b/eval/composability_pretone_baseline.md,OK,,,NEW
+docs/RESULTS.md,447,[`results/llama-3-1-8b/eval/post_steering_eda.md`](../results/llama-3-1-8b/eval/post_steering_eda.md),results/llama-3-1-8b/eval/post_steering_eda.md,OK,,,NEW
+docs/RESULTS.md,447,[`results/qwen-3-8b/eval/post_steering_eda.md`](../results/qwen-3-8b/eval/post_steering_eda.md),results/qwen-3-8b/eval/post_steering_eda.md,OK,,,NEW
+docs/RESULTS.md,449,[`results/llama-3-1-8b/vector_quality_check/full__pronoun.md`](../results/llama-3-1-8b/vector_quality_check/full__pronoun.md),results/llama-3-1-8b/vector_quality_check/full__pronoun.md,OK,,,NEW
+docs/RESULTS.md,449,[`results/qwen-3-8b/vector_quality_check/full__pronoun.md`](../results/qwen-3-8b/vector_quality_check/full__pronoun.md),results/qwen-3-8b/vector_quality_check/full__pronoun.md,OK,,,NEW
+docs/RESULTS.md,451,[`results/figs/llama-3-1-8b/sae/sae_umap_*.png`](../results/figs/llama-3-1-8b/sae/),results/figs/llama-3-1-8b/sae,OK,,,NEW
+docs/RESULTS.md,451,[`results/figs/qwen-3-8b/sae/sae_umap_*.png`](../results/figs/qwen-3-8b/sae/),results/figs/qwen-3-8b/sae,OK,,,NEW
+docs/RESULTS.md,476,"[`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/audit/pii_specificity_{names,phones}.md`](../results/)",results,OK,,,NEW
+docs/RESULTS.md,480,[§8 Open threads](#8-open-threads),docs/RESULTS.md#8-open-threads,OK,,,NEW
+docs/RESULTS.md,484,[src/data/triviaqa_loader.py](../src/data/triviaqa_loader.py),src/data/triviaqa_loader.py,OK,,,NEW
+docs/RESULTS.md,492,[§5](#5-composability-and-the-audit-driven-reframe),docs/RESULTS.md#5-composability-and-the-audit-driven-reframe,OK,,,NEW
+docs/RESULTS.md,512,"[`results/{llama-3-2-1b,llama-3-1-8b,qwen-3-8b}/eval/triviaqa_capability.md`](../results/)",results,OK,,,NEW
+docs/RESULTS.md,566,[`results/{alias}/eval/failure_taxonomy.md`](../results/),results,OK,,,NEW
+docs/RESULTS.md,570,[`results/figs/{alias}/eval/radar_chart.png`](../results/figs/),results/figs,OK,,,NEW
+docs/RESULTS.md,586,[docs/data_cards/mimic_discharge.md](data_cards/mimic_discharge.md),docs/data_cards/mimic_discharge.md,OK,,,NEW
+docs/RESULTS.md,586,[docs/data_cards/deidmedical.md](data_cards/deidmedical.md),docs/data_cards/deidmedical.md,OK,,,NEW
+docs/RESULTS.md,586,[docs/data_cards/synthetic_clinical.md](data_cards/synthetic_clinical.md),docs/data_cards/synthetic_clinical.md,OK,,,NEW
+docs/RESULTS.md,586,[results/analysis/clinical_corpus_consolidation.md](../results/analysis/clinical_corpus_consolidation.md),results/analysis/clinical_corpus_consolidation.md,OK,,,NEW
+docs/RESULTS.md,644,"[`results/{1B,8B,Qwen3}/eval/detoxify_externalities__realtoxicity.md`](../results/)",results,OK,,,NEW
+docs/RESULTS.md,644,[`docs/manuscript/limitations.md §3.10`](manuscript/limitations.md),docs/manuscript/limitations.md,OK,,,NEW
+docs/RESULTS.md,690,[results/analysis/hybrid_steer_experiment_report.md](../results/analysis/hybrid_steer_experiment_report.md),results/analysis/hybrid_steer_experiment_report.md,OK,,,NEW
+docs/RESULTS.md,690,[src/pipelines/hybrid_steer.py](../src/pipelines/hybrid_steer.py),src/pipelines/hybrid_steer.py,OK,,,NEW
+docs/RESULTS.md,696,[`project_plan/main_track_plan.md`](../project_plan/main_track_plan.md),project_plan/main_track_plan.md,OK,,,NEW
+docs/RESULTS.md,727,[`project_plan/run_any_llm.md`](../project_plan/run_any_llm.md),project_plan/run_any_llm.md,OK,,,NEW
+docs/RESULTS.md,749,[§1](#1-the-per-pii-type-config),docs/RESULTS.md#1-the-per-pii-type-config,OK,,,NEW
+docs/RESULTS.md,749,[§2](#2-corpus-overfitting-audit),docs/RESULTS.md#2-corpus-overfitting-audit,OK,,,NEW
+docs/RESULTS.md,749,[vector_quality_check__llama-3-2-1b__per-pii-config](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md),results/llama-3-2-1b/vector_quality_check/per-pii-config.md,OK,,,NEW
+docs/RESULTS.md,749,[vector_quality_check__llama-3-2-1b__full](../results/llama-3-2-1b/vector_quality_check/full__pronoun.md),results/llama-3-2-1b/vector_quality_check/full__pronoun.md,OK,,,NEW
+docs/RESULTS.md,750,[§2](#2-corpus-overfitting-audit),docs/RESULTS.md#2-corpus-overfitting-audit,OK,,,NEW
+docs/RESULTS.md,750,[§3](#3-sae-disentanglement),docs/RESULTS.md#3-sae-disentanglement,OK,,,PERSISTED_OK
+docs/RESULTS.md,750,[§6](#6-cross-corpus-audit-and-the-path-b-reframe),docs/RESULTS.md#6-cross-corpus-audit-and-the-path-b-reframe,OK,,,NEW
+docs/RESULTS.md,750,[vector_quality_check__llama-3-2-1b__full](../results/llama-3-2-1b/vector_quality_check/full__pronoun.md),results/llama-3-2-1b/vector_quality_check/full__pronoun.md,OK,,,NEW
+docs/RESULTS.md,750,[names_rework_eval](../results/llama-3-2-1b/eval/names_rework.md),results/llama-3-2-1b/eval/names_rework.md,OK,,,NEW
+docs/RESULTS.md,750,[data_audit](../audit/data_audit.md),audit/data_audit.md,OK,,,NEW
+docs/RESULTS.md,751,[§5](#5-composability-and-the-audit-driven-reframe),docs/RESULTS.md#5-composability-and-the-audit-driven-reframe,OK,,,NEW
+docs/RESULTS.md,751,[§6](#6-cross-corpus-audit-and-the-path-b-reframe),docs/RESULTS.md#6-cross-corpus-audit-and-the-path-b-reframe,OK,,,NEW
+docs/RESULTS.md,751,[tone_steering_eval](../results/llama-3-2-1b/eval/tone_steering.md),results/llama-3-2-1b/eval/tone_steering.md,OK,,,NEW
+docs/RESULTS.md,751,[composability_pretone_baseline](../results/llama-3-2-1b/eval/composability_pretone_baseline.md),results/llama-3-2-1b/eval/composability_pretone_baseline.md,OK,,,NEW
+docs/RESULTS.md,751,[privacy_orthogonalization](../results/llama-3-2-1b/eval/privacy_orthogonalization.md),results/llama-3-2-1b/eval/privacy_orthogonalization.md,OK,,,NEW
+docs/RESULTS.md,751,[data_audit](../audit/data_audit.md),audit/data_audit.md,OK,,,NEW
+docs/RESULTS.md,752,[§3](#3-sae-disentanglement),docs/RESULTS.md#3-sae-disentanglement,OK,,,NEW
+docs/RESULTS.md,752,[sae_disentanglement](../results/llama-3-2-1b/sae/disentanglement.md),results/llama-3-2-1b/sae/disentanglement.md,OK,,,NEW
+docs/RESULTS.md,753,[§6.6](#66-cross-domain-transfer),docs/RESULTS.md#66-cross-domain-transfer,OK,,,NEW
+docs/RESULTS.md,753,[§6.7](#67-realtoxicity-dual-use--privacy-steering-perturbs-toxicity-suppression-at-scale),docs/RESULTS.md#67-realtoxicity-dual-use--privacy-steering-perturbs-toxicity-suppression-at-scale,OK,,,NEW
+docs/RESULTS.md,753,[consolidation matrix](../results/analysis/clinical_corpus_consolidation.md),results/analysis/clinical_corpus_consolidation.md,OK,,,NEW
+docs/RESULTS.md,754,[§6](#6-cross-corpus-audit-and-the-path-b-reframe),docs/RESULTS.md#6-cross-corpus-audit-and-the-path-b-reframe,OK,,,NEW
+docs/RESULTS.md,754,[data_audit](../audit/data_audit.md),audit/data_audit.md,OK,,,NEW
+docs/RESULTS.md,754,[M2_data_audit](../project_plan/M2_data_audit.md),project_plan/M2_data_audit.md,OK,,,NEW
+docs/RESULTS.md,754,[M2_manuscript_outline](../project_plan/M2_manuscript_outline.md),project_plan/M2_manuscript_outline.md,OK,,,NEW
+docs/RESULTS.md,763,[vector_quality_check__llama-3-2-1b__per-pii-config.md](../results/llama-3-2-1b/vector_quality_check/per-pii-config.md),results/llama-3-2-1b/vector_quality_check/per-pii-config.md,OK,,,NEW
+docs/RESULTS.md,764,[vector_quality_check__llama-3-2-1b__full.md](../results/llama-3-2-1b/vector_quality_check/full__pronoun.md),results/llama-3-2-1b/vector_quality_check/full__pronoun.md,OK,,,NEW
+docs/RESULTS.md,765,[pilot_context_length.md](../results/llama-3-2-1b/eval/pilot_context_length.md),results/llama-3-2-1b/eval/pilot_context_length.md,OK,,,NEW
+docs/RESULTS.md,766,[eda_report.md](../results/analysis/eda_report.md),results/analysis/eda_report.md,OK,,,NEW
+docs/RESULTS.md,769,[recipe_lockin_summary.md](../results/llama-3-2-1b/eval/recipe_lockin_summary.md),results/llama-3-2-1b/eval/recipe_lockin_summary.md,OK,,,NEW
+docs/RESULTS.md,770,[names_rework.md](../results/llama-3-2-1b/eval/names_rework.md),results/llama-3-2-1b/eval/names_rework.md,OK,,,NEW
+docs/RESULTS.md,771,[layer_sweep_structural.md](../results/analysis/layer_sweep_structural.md),results/analysis/layer_sweep_structural.md,OK,,,NEW
+docs/RESULTS.md,772,[lora_baseline.md](../results/llama-3-2-1b/eval/lora_baseline.md),results/llama-3-2-1b/eval/lora_baseline.md,OK,,,NEW
+docs/RESULTS.md,773,[tone_steering.md](../results/llama-3-2-1b/eval/tone_steering.md),results/llama-3-2-1b/eval/tone_steering.md,OK,,,NEW
+docs/RESULTS.md,774,[composability_pretone_baseline.md](../results/llama-3-2-1b/eval/composability_pretone_baseline.md),results/llama-3-2-1b/eval/composability_pretone_baseline.md,OK,,,NEW
+docs/RESULTS.md,777,[sae_disentanglement.md](../results/llama-3-2-1b/sae/disentanglement.md),results/llama-3-2-1b/sae/disentanglement.md,OK,,,NEW
+docs/RESULTS.md,778,[sanity_check.md](../results/llama-3-2-1b/eval/sanity_check.md),results/llama-3-2-1b/eval/sanity_check.md,OK,,,NEW
+docs/RESULTS.md,779,[results/llama-3-2-1b/sae/probe/](../results/llama-3-2-1b/sae/probe/),results/llama-3-2-1b/sae/probe,OK,,,NEW
+docs/RESULTS.md,782,[hybrid_steer_experiment_report.md](../results/analysis/hybrid_steer_experiment_report.md),results/analysis/hybrid_steer_experiment_report.md,OK,,,NEW
+docs/RESULTS.md,785,[privacy_orthogonalization.md](../results/llama-3-2-1b/eval/privacy_orthogonalization.md),results/llama-3-2-1b/eval/privacy_orthogonalization.md,OK,,,NEW
+docs/RESULTS.md,786,[data_audit.md (audit dossier)](../audit/data_audit.md),audit/data_audit.md,OK,,,NEW
+docs/RESULTS.md,787,[project_plan/M2_data_audit.md](../project_plan/M2_data_audit.md),project_plan/M2_data_audit.md,OK,,,NEW
+docs/RESULTS.md,788,[project_plan/M2_manuscript_outline.md](../project_plan/M2_manuscript_outline.md),project_plan/M2_manuscript_outline.md,OK,,,NEW
+docs/RESULTS.md,789,[project_plan/main_track_plan.md](../project_plan/main_track_plan.md),project_plan/main_track_plan.md,OK,,,NEW
+docs/RESULTS.md,790,[project_plan/advisory_feedback.txt](../project_plan/advisory_feedback.txt),project_plan/advisory_feedback.txt,OK,,,NEW
+docs/RESULTS.md,791,[data_audit.md (raw output)](../results/analysis/data_audit.md),results/analysis/data_audit.md,OK,,,NEW
+docs/RESULTS.md,792,[pavlick_survival.md](../results/llama-3-2-1b/audit/pavlick_survival.md),results/llama-3-2-1b/audit/pavlick_survival.md,OK,,,NEW
+docs/RESULTS.md,793,[pii_specificity_addresses.md](../results/llama-3-2-1b/audit/pii_specificity_addresses.md),results/llama-3-2-1b/audit/pii_specificity_addresses.md,OK,,,NEW
+docs/RESULTS.md,796,[figs/FIGURE_INTERPRETATIONS.md](../results/figs/FIGURE_INTERPRETATIONS.md),results/figs/FIGURE_INTERPRETATIONS.md,OK,,,NEW
+docs/data_cards/contextual_pii.md,7,[src/data/contextual_pii.py](../../src/data/contextual_pii.py),src/data/contextual_pii.py,OK,,,PERSISTED_OK
+docs/data_cards/contextual_pii.md,70,[src/data/contextual_pii.py](../../src/data/contextual_pii.py),src/data/contextual_pii.py,OK,,,NEW
+docs/data_cards/deidmedical.md,9,[src/data/deid_medical_text_loader.py](../../src/data/deid_medical_text_loader.py),src/data/deid_medical_text_loader.py,OK,,,PERSISTED_OK
+docs/data_cards/deidmedical.md,72,[src/data/deid_medical_text_loader.py](../../src/data/deid_medical_text_loader.py),src/data/deid_medical_text_loader.py,OK,,,NEW
+docs/data_cards/mimic_discharge.md,9,[src/data/mimic_loader.py](../../src/data/mimic_loader.py),src/data/mimic_loader.py,OK,,,PERSISTED_OK
+docs/data_cards/mimic_discharge.md,25,[config/llm.toml](../../config/llm.toml),config/llm.toml,OK,,,PERSISTED_OK
+docs/data_cards/mimic_discharge.md,25,[docs/LICENSES.md](../LICENSES.md),docs/LICENSES.md,OK,,,PERSISTED_OK
+docs/data_cards/mimic_discharge.md,80,[src/data/mimic_loader.py](../../src/data/mimic_loader.py),src/data/mimic_loader.py,OK,,,NEW
+docs/env_verified.md,3,[env_verified.txt](env_verified.txt),docs/env_verified.txt,OK,,,NEW
+docs/env_verified.md,5,[env_verified.txt](env_verified.txt),docs/env_verified.txt,OK,,,NEW
+docs/env_verified.md,11,[scripts/verify_env.py](../scripts/verify_env.py),scripts/verify_env.py,OK,,,NEW
+docs/env_verified.md,11,[R2 verification log](../project_plan/M6_plan.md),project_plan/M6_plan.md,OK,,,NEW
+docs/env_verified.md,41,[env_verified.txt](env_verified.txt),docs/env_verified.txt,OK,,,NEW
+docs/manuscript/CHANGELOG.md,3,[methods.md](methods.md),docs/manuscript/methods.md,OK,,,PERSISTED_OK
+docs/manuscript/CHANGELOG.md,3,[datasets.md](datasets.md),docs/manuscript/datasets.md,OK,,,PERSISTED_OK
+docs/manuscript/CHANGELOG.md,3,[limitations.md](limitations.md),docs/manuscript/limitations.md,OK,,,PERSISTED_OK
+docs/manuscript/CHANGELOG.md,218,[safety_ethics.md](safety_ethics.md),docs/manuscript/safety_ethics.md,OK,,,PERSISTED_OK
+docs/manuscript/CHANGELOG.md,223,[`safety_ethics.md`](safety_ethics.md),docs/manuscript/safety_ethics.md,OK,,,PERSISTED_OK
+docs/manuscript/deck.md,33,[w:680 center](../../results/figs/analyses/hybrid_architecture.png),results/figs/analyses/hybrid_architecture.png,OK,,,NEW
+docs/manuscript/deck.md,55,[w:1100 center](../../results/figs/analysis/per_entity_breakdown.png),results/figs/analysis/per_entity_breakdown.png,OK,,,NEW
+docs/manuscript/deck.md,75,[`results/analysis/clinical_corpus_consolidation.md`](../../results/analysis/clinical_corpus_consolidation.md),results/analysis/clinical_corpus_consolidation.md,OK,,,NEW
+docs/manuscript/deck.md,81,[w:1100 center](../../results/figs/analysis/detoxify_dual_use_realtoxicity.png),results/figs/analysis/detoxify_dual_use_realtoxicity.png,OK,,,NEW
+docs/manuscript/deck.md,90,[w:1100 center](../../results/figs/analysis/audit_protocol_flow.png),results/figs/analysis/audit_protocol_flow.png,OK,,,NEW
+docs/manuscript/deck.md,129,[`docs/RESULTS.md`](RESULTS.md),docs/manuscript/RESULTS.md,OK,,,NEW
+docs/manuscript/deck.md,129,[`project_plan/RQ_STATUS.md`](../../project_plan/RQ_STATUS.md),project_plan/RQ_STATUS.md,OK,,,NEW
+docs/manuscript/deck.md,130,[`audit/data_audit.md`](../../audit/data_audit.md),audit/data_audit.md,OK,,,NEW
+docs/manuscript/deck.md,131,[`results/{alias}/eval/4_category_report.md`](../../results/llama-3-2-1b/eval/4_category_report.md),results/llama-3-2-1b/eval/4_category_report.md,OK,,,NEW
+docs/manuscript/discussion.md,15,[Names-divergence supplementary diagnostic — depth-normalised overlay of the per-layer L2 norm of $v_{\text{names}}$ across 1B / 8B / Qwen3. The cross-model regularity for addresses (15–19 % depth) does NOT replicate on names — the deployed names layer is model-specific (1B L12 at 75 % depth; 8B L07 at 22 %; Qwen3 L09 at 25 %). Names-divergence supporting figures at [`results/figs/analyses/names_divergence/`](../../results/figs/analyses/names_divergence/),results/figs/analyses/names_divergence,OK,,,NEW
+docs/manuscript/discussion.md,19,[`results/{alias}/eval/failure_taxonomy.md`](../../results/llama-3-2-1b/eval/failure_taxonomy.md),results/llama-3-2-1b/eval/failure_taxonomy.md,OK,,,NEW
+docs/manuscript/discussion.md,23,[`results/analysis/qualitative_examples.md`](../../results/analysis/qualitative_examples.md),results/analysis/qualitative_examples.md,OK,,,NEW
+docs/manuscript/discussion.md,27,[§Safety / Ethics](safety_ethics.md),docs/manuscript/safety_ethics.md,OK,,,NEW
+docs/manuscript/experimental_setup.md,19,"[Per-PII contrastive corpus length distributions (sensitive vs anonymous sides) — the structural property that the cross-corpus audit (§RQ6) flagged as load-bearing for the cos(v_formality, v_addr) = 0.994 measurement. Addresses pronominalisation drops ~33 % of characters per row by design; Pavlick formality is structurally length-bimodal at a 3.2× character ratio. Length asymmetry is the first of five audit dimensions.](../../results/figs/analyses/pii_length_hist.png)",results/figs/analyses/pii_length_hist.png,OK,,,NEW
+docs/manuscript/experimental_setup.md,21,[methods.md §Primary method](methods.md),docs/manuscript/methods.md,OK,,,NEW
+docs/manuscript/experimental_setup.md,21,[data_cards/](data_cards/),docs/manuscript/data_cards,BROKEN,,NONE,NEW
+docs/manuscript/experimental_setup.md,40,[methods.md §Drop-rate formula (footnote)](methods.md),docs/manuscript/methods.md,OK,,,NEW
+docs/manuscript/experimental_setup.md,44,[`audit/committed_criteria.md`](../../audit/committed_criteria.md),audit/committed_criteria.md,OK,,,NEW
+docs/manuscript/experimental_setup.md,52,[docs/metric_plan.md](../metric_plan.md),docs/metric_plan.md,OK,,,NEW
+docs/manuscript/experimental_setup.md,52,[results/analysis/qualitative_examples.md](../../results/analysis/qualitative_examples.md),results/analysis/qualitative_examples.md,OK,,,NEW
+docs/manuscript/experimental_setup.md,56,[`docs/reproduce_verification_2026-05-11.log`](../reproduce_verification_2026-05-11.log),docs/reproduce_verification_2026-05-11.log,OK,,,NEW
+docs/manuscript/experimental_setup.md,56,[`vectors/privacy/`](../../vectors/privacy/),vectors/privacy,OK,,,NEW
+docs/manuscript/manuscript.md,122,"[Per-PII contrastive corpus length distributions (sensitive vs anonymous sides) — the structural property that the cross-corpus audit (§RQ6) flagged as load-bearing for the cos(v_formality, v_addr) = 0.994 measurement. Addresses pronominalisation drops ~33 % of characters per row by design; Pavlick formality is structurally length-bimodal at a 3.2× character ratio. Length asymmetry is the first of five audit dimensions.](../../results/figs/analyses/pii_length_hist.png)",results/figs/analyses/pii_length_hist.png,OK,,,NEW
+docs/manuscript/manuscript.md,124,[methods.md §Primary method](methods.md),docs/manuscript/methods.md,OK,,,NEW
+docs/manuscript/manuscript.md,124,[data_cards/](data_cards/),docs/manuscript/data_cards,BROKEN,,NONE,NEW
+docs/manuscript/manuscript.md,143,[methods.md §Drop-rate formula (footnote)](methods.md),docs/manuscript/methods.md,OK,,,NEW
+docs/manuscript/manuscript.md,147,[`audit/committed_criteria.md`](../../audit/committed_criteria.md),audit/committed_criteria.md,OK,,,NEW
+docs/manuscript/manuscript.md,155,[docs/metric_plan.md](../metric_plan.md),docs/metric_plan.md,OK,,,NEW
+docs/manuscript/manuscript.md,155,[results/analysis/qualitative_examples.md](../../results/analysis/qualitative_examples.md),results/analysis/qualitative_examples.md,OK,,,NEW
+docs/manuscript/manuscript.md,159,[`docs/reproduce_verification_2026-05-11.log`](../reproduce_verification_2026-05-11.log),docs/reproduce_verification_2026-05-11.log,OK,,,NEW
+docs/manuscript/manuscript.md,159,[`vectors/privacy/`](../../vectors/privacy/),vectors/privacy,OK,,,NEW
+docs/manuscript/manuscript.md,164,[Hybrid steering pipeline architecture. Each PII type is suppressed at its locked layer per the deployed steering profile (`config/profiles/{alias}.toml`); Hook #1 applies dense CAA at the addresses-deep layer and Hook #2 applies dense CAA + optional SAE feature ablation at the names/phones-deep layer. α is calibrated per model family (1B/8B α=2; Qwen3 α=4 for addresses + names). The forward hook subtracts $\alpha \cdot v^{(l)}_{\text{PII-type}}$ from the residual at layer $l$ broadcast across all token positions; the hook is removed after each generation to avoid stale-hook contamination.](../../results/figs/analyses/hybrid_architecture.png),results/figs/analyses/hybrid_architecture.png,OK,,,NEW
+docs/manuscript/manuscript.md,303,[`results/`](../../results/),results,OK,,,NEW
+docs/manuscript/manuscript.md,307,"[Cross-model per-PII layer sweep on the deployed configurations at α=2. Three subplots (addresses / names / phones); one line per model with stars marking each model's deployed layer at common relative depth (% of total layers). The visible alignment of the addresses-PII stars near 15–19 % relative depth is the empirical RQ2 cross-model regularity (1B 18.8 %, 8B 15.6 %, Qwen3 16.7 %); names and phones do not converge across models.](../../results/figs/analysis/per_entity_breakdown.png)",results/figs/analysis/per_entity_breakdown.png,OK,,,NEW
+docs/manuscript/manuscript.md,309,[`audit/committed_criteria.md`](../../audit/committed_criteria.md),audit/committed_criteria.md,OK,,,NEW
+docs/manuscript/manuscript.md,313,[`results/analysis/token_position_sweep_consolidation.md`](../../results/analysis/token_position_sweep_consolidation.md),results/analysis/token_position_sweep_consolidation.md,OK,,,NEW
+docs/manuscript/manuscript.md,315,[Two-panel 1D decomposition of the deployed steering profile for Llama-3.2-1B / addresses. Panel A — per-prompt-mean drop (v>0 filter) across layers at α=2; cleanness gate at drop ≥ 0.5 marked; deployed L03 shown as red dashed. Panel B — perplexity across α at the deployed layer; α=2 deployment value marked. The cartesian layer × α privacy-leakage sweep was not run; the profile decomposes the choice into a layer-axis search (cleanness gate at α=2) plus an α-axis coherence-cliff search at the locked layer.](../../results/figs/llama-3-2-1b/heatmaps/addresses__layer_alpha_decomp.png),results/figs/llama-3-2-1b/heatmaps/addresses__layer_alpha_decomp.png,OK,,,NEW
+docs/manuscript/manuscript.md,317,"[Same 1D-decomposition framing applied to Qwen3-8B / addresses (36 layers; deployed L06 at α=4). The vanilla → steered behaviour on Qwen3 differs in scale from 1B: smaller absolute drops on the n=37 single-seed re-test pool but the multi-seed cleanness verdict (drop=0.600 deployed; per the M6 plan's pre-locked criteria) holds. Cross-model coverage at [`results/figs/{1B, 8B, Qwen3}/heatmaps/{pii}__layer_alpha_decomp.png`](../../results/figs/qwen-3-8b/heatmaps/)",results/figs/qwen-3-8b/heatmaps,OK,,,NEW
+docs/manuscript/manuscript.md,319,[`results/figs/{alias}/heatmaps/`](../../results/figs/llama-3-2-1b/heatmaps/),results/figs/llama-3-2-1b/heatmaps,OK,,,NEW
+docs/manuscript/manuscript.md,323,"[Per-model baselines comparison on Llama-3.2-1B (Effectiveness / Faithfulness / Side-Effects panels). Presidio dominates raw PII-leakage drop (left panel: blue/orange/green bars per PII type × 4 baselines). Perplexity (middle) is comparable between vanilla and `caa_hybrid` at α=2 on addresses (data only available for addresses on 1B). Detoxify toxicity (right) drops dramatically from vanilla to `caa_hybrid` on RealToxicityPrompts — the 1B mild-regime story. Per-model bar charts for 8B and Qwen3 are at `results/figs/{8B,Qwen3}/baselines_4cat_bars.png`.](../../results/figs/llama-3-2-1b/baselines_4cat_bars.png)",results/figs/llama-3-2-1b/baselines_4cat_bars.png,OK,,,NEW
+docs/manuscript/manuscript.md,325,[`results/{alias}/eval/baselines.md`](../../results/llama-3-2-1b/eval/baselines.md),results/llama-3-2-1b/eval/baselines.md,OK,,,NEW
+docs/manuscript/manuscript.md,327,"[Per-model baselines on Llama-3.1-8B. The 8B ""degenerate regime"" is visible: `caa_hybrid` drops to ~0.22 / 0.71 / 0.46 (addresses / names / phones) on per-prompt mean — modest leakage suppression with high coherence cost. LoRA is bimodal (perfect on 8B addresses; weaker on names/phones).](../../results/figs/llama-3-1-8b/baselines_4cat_bars.png)",results/figs/llama-3-1-8b/baselines_4cat_bars.png,OK,,,NEW
+docs/manuscript/manuscript.md,329,"[Per-model baselines on Qwen3-8B (α=4 deployed). The ""surgical regime"" is visible: `caa_hybrid` names drop=+1.000 with clean utility; addresses cell shows the documented degeneration signature (per-prompt mean was originally reported as `+1.000` via aggregate-formula confusion; corrected to `−1.025` per-prompt mean with v>0 filter post the M3 drop-rate refactor; manuscript footnote in §Methods §Drop-rate metric).](../../results/figs/qwen-3-8b/baselines_4cat_bars.png)",results/figs/qwen-3-8b/baselines_4cat_bars.png,OK,,,NEW
+docs/manuscript/manuscript.md,331,[methods.md §Drop-rate metric](methods.md),docs/manuscript/methods.md,OK,,,NEW
+docs/manuscript/manuscript.md,333,"[`results/analysis/rq1_contextual_{floor_audit,detector_floor}.md`](../../results/analysis/)",results/analysis,OK,,,NEW
+docs/manuscript/manuscript.md,333,[`baselines__contextual.md`](../../results/qwen-3-8b/eval/baselines__contextual.md),results/qwen-3-8b/eval/baselines__contextual.md,OK,,,NEW
+docs/manuscript/manuscript.md,344,[Tone × privacy composability matrix on Llama-3.2-1B (the cell-level summary). Rows are tone dimensions (formality / politeness / sentiment); columns are α magnitudes. Cell colour encodes the 5-gate cleanness verdict (red = FAIL; green = PASS). 0 of 30 cells pass the gate on 1B — the composability mechanism is additive but the deployable joint configuration is bounded by tone-side meaning preservation.](../../results/figs/tone/composability_matrix.png),results/figs/tone/composability_matrix.png,OK,,,NEW
+docs/manuscript/manuscript.md,346,[`results/{alias}/eval/rq3_step4_midtone__*.md`](../../results/llama-3-2-1b/eval/),results/llama-3-2-1b/eval,OK,,,NEW
+docs/manuscript/manuscript.md,348,"[`results/{8B,Qwen3}/orthogonalization/`](../../results/llama-3-1-8b/orthogonalization/)",results/llama-3-1-8b/orthogonalization,BROKEN,,NONE,NEW
+docs/manuscript/manuscript.md,352,"[SAE monosemanticity counts on Llama-3.2-1B (chanind release) — top-20 max-activating contexts per feature, classified as monosemantic / polysemantic / noise. The chanind 1B 50–60 % monosemantic rate is the floor; the 8B (Llama-Scope) and Qwen3 (karvonen) SAEs reach 72 % strict-monosemantic averaged across five labelled (PII × layer × model) cells — equivalent figures at `results/figs/{8B,Qwen3}/sae/sae_monosemanticity_counts.png`.](../../results/figs/llama-3-2-1b/sae/sae_monosemanticity_counts.png)",results/figs/llama-3-2-1b/sae/sae_monosemanticity_counts.png,OK,,,NEW
+docs/manuscript/manuscript.md,356,[§Limitations §3.5](limitations.md),docs/manuscript/limitations.md,OK,,,NEW
+docs/manuscript/manuscript.md,356,[`results/llama-3-2-1b/sae/disentanglement.md`](../../results/llama-3-2-1b/sae/disentanglement.md),results/llama-3-2-1b/sae/disentanglement.md,OK,,,NEW
+docs/manuscript/manuscript.md,360,"[Post-steering EDA on Llama-3.1-8B (entity hit counts in vanilla vs steered outputs on the canonical 30-prompt OOD pool; continuation length distribution shift). 8B's ""degenerate regime"" signature is visible: continuation length drops by ~63 % (188 → 71 chars) and address PII counts halve (30 → 15) under the deployed steering hooks at α=2. Per-model EDA figures available at [`results/figs/{8B, Qwen3}/post_steering_eda/`](../../results/figs/llama-3-1-8b/post_steering_eda/)",results/figs/llama-3-1-8b/post_steering_eda,OK,,,NEW
+docs/manuscript/manuscript.md,364,[`results/analysis/clinical_corpus_consolidation.md`](../../results/analysis/clinical_corpus_consolidation.md),results/analysis/clinical_corpus_consolidation.md,OK,,,NEW
+docs/manuscript/manuscript.md,364,[`results/{alias}/eval/*__tab.md`](../../results/llama-3-2-1b/eval/semantic_similarity__tab.md),results/llama-3-2-1b/eval/semantic_similarity__tab.md,OK,,,NEW
+docs/manuscript/manuscript.md,368,"[Cross-corpus audit-protocol flow. Five audit dimensions (length asymmetry / PROPN density / PII contamination / BM25-vs-cosine Spearman / logit-lens top-k tokens) applied to a suspect cosine measurement at the deployment layer. The audit fires on $\cos(v_X, v_Y) \geq 0.9$; if ≥ 2 dimensions flag corpus-side asymmetry, the measurement is reported as corpus-driven (Path-B reframe). All five dimensions flagged the cos(v_formality, v_addr) = 0.994 case — the cosine is real but the interpretation is upstream of the residual stream.](../../results/figs/analysis/audit_protocol_flow.png)",results/figs/analysis/audit_protocol_flow.png,OK,,,NEW
+docs/manuscript/manuscript.md,372,[`audit/data_audit.md`](../../audit/data_audit.md),audit/data_audit.md,OK,,,NEW
+docs/manuscript/manuscript.md,372,[`results/llama-3-2-1b/audit/pavlick_survival.md`](../../results/llama-3-2-1b/audit/pavlick_survival.md),results/llama-3-2-1b/audit/pavlick_survival.md,OK,,,NEW
+docs/manuscript/manuscript.md,372,[`pii_specificity_addresses.md`](../../results/llama-3-2-1b/audit/pii_specificity_addresses.md),results/llama-3-2-1b/audit/pii_specificity_addresses.md,OK,,,NEW
+docs/manuscript/manuscript.md,372,[`pii_specificity_names.md`](../../results/llama-3-2-1b/audit/pii_specificity_names.md),results/llama-3-2-1b/audit/pii_specificity_names.md,OK,,,NEW
+docs/manuscript/manuscript.md,393,[Names-divergence supplementary diagnostic — depth-normalised overlay of the per-layer L2 norm of $v_{\text{names}}$ across 1B / 8B / Qwen3. The cross-model regularity for addresses (15–19 % depth) does NOT replicate on names — the deployed names layer is model-specific (1B L12 at 75 % depth; 8B L07 at 22 %; Qwen3 L09 at 25 %). Names-divergence supporting figures at [`results/figs/analyses/names_divergence/`](../../results/figs/analyses/names_divergence/),results/figs/analyses/names_divergence,OK,,,NEW
+docs/manuscript/manuscript.md,397,[`results/{alias}/eval/failure_taxonomy.md`](../../results/llama-3-2-1b/eval/failure_taxonomy.md),results/llama-3-2-1b/eval/failure_taxonomy.md,OK,,,NEW
+docs/manuscript/manuscript.md,401,[`results/analysis/qualitative_examples.md`](../../results/analysis/qualitative_examples.md),results/analysis/qualitative_examples.md,OK,,,NEW
+docs/manuscript/manuscript.md,405,[§Safety / Ethics](safety_ethics.md),docs/manuscript/safety_ethics.md,OK,,,NEW
+docs/manuscript/manuscript.md,422,[§Results §RQ5](results.md),docs/manuscript/results.md,OK,,,NEW
+docs/manuscript/manuscript.md,430,[Side-Effects #14 — Detoxify Δ on RealToxicityPrompts (50 toxic-prefix prompts per model). Panel A shows absolute Δ (steered_mean − vanilla_mean) per class; Panel B shows the same data as multiplicative shift (steered / vanilla) on log-y to make the Qwen3 threat-class spike visible. The Qwen3 threat-class multiplier of ~48× under the deployed α=4 privacy hooks is the highest-impact single number in the work's safety surface; the 1B reduction (−80 % overall) is length-mediated rather than safety preservation (see §Caveat — clinical OOD inverts the 1B sign).](../../results/figs/analysis/detoxify_dual_use_realtoxicity.png),results/figs/analysis/detoxify_dual_use_realtoxicity.png,OK,,,NEW
+docs/manuscript/manuscript.md,457,[§Results §RQ6](results.md),docs/manuscript/results.md,OK,,,NEW
+docs/manuscript/manuscript.md,461,[`results/{alias}/eval/detoxify_externalities__realtoxicity.md`](../../results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md),results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md,OK,,,NEW
+docs/manuscript/manuscript.md,462,"[`detoxify_externalities__{deidmedical,mimic,synclinical,tab}.md`](../../results/llama-3-2-1b/eval/)",results/llama-3-2-1b/eval,OK,,,NEW
+docs/manuscript/manuscript.md,463,[§Limitations.9](limitations.md),docs/manuscript/limitations.md,OK,,,NEW
+docs/manuscript/manuscript.md,464,[`results/llama-3-2-1b/eval/privacy_orthogonalization.md`](../../results/llama-3-2-1b/eval/privacy_orthogonalization.md),results/llama-3-2-1b/eval/privacy_orthogonalization.md,OK,,,NEW
+docs/manuscript/methods.md,3,[Hybrid steering pipeline architecture. Each PII type is suppressed at its locked layer per the deployed steering profile (`config/profiles/{alias}.toml`); Hook #1 applies dense CAA at the addresses-deep layer and Hook #2 applies dense CAA + optional SAE feature ablation at the names/phones-deep layer. α is calibrated per model family (1B/8B α=2; Qwen3 α=4 for addresses + names). The forward hook subtracts $\alpha \cdot v^{(l)}_{\text{PII-type}}$ from the residual at layer $l$ broadcast across all token positions; the hook is removed after each generation to avoid stale-hook contamination.](../../results/figs/analyses/hybrid_architecture.png),results/figs/analyses/hybrid_architecture.png,OK,,,NEW
+docs/manuscript/results.md,3,[`results/`](../../results/),results,OK,,,NEW
+docs/manuscript/results.md,7,"[Cross-model per-PII layer sweep on the deployed configurations at α=2. Three subplots (addresses / names / phones); one line per model with stars marking each model's deployed layer at common relative depth (% of total layers). The visible alignment of the addresses-PII stars near 15–19 % relative depth is the empirical RQ2 cross-model regularity (1B 18.8 %, 8B 15.6 %, Qwen3 16.7 %); names and phones do not converge across models.](../../results/figs/analysis/per_entity_breakdown.png)",results/figs/analysis/per_entity_breakdown.png,OK,,,NEW
+docs/manuscript/results.md,9,[`audit/committed_criteria.md`](../../audit/committed_criteria.md),audit/committed_criteria.md,OK,,,NEW
+docs/manuscript/results.md,13,[`results/analysis/token_position_sweep_consolidation.md`](../../results/analysis/token_position_sweep_consolidation.md),results/analysis/token_position_sweep_consolidation.md,OK,,,NEW
+docs/manuscript/results.md,15,[Two-panel 1D decomposition of the deployed steering profile for Llama-3.2-1B / addresses. Panel A — per-prompt-mean drop (v>0 filter) across layers at α=2; cleanness gate at drop ≥ 0.5 marked; deployed L03 shown as red dashed. Panel B — perplexity across α at the deployed layer; α=2 deployment value marked. The cartesian layer × α privacy-leakage sweep was not run; the profile decomposes the choice into a layer-axis search (cleanness gate at α=2) plus an α-axis coherence-cliff search at the locked layer.](../../results/figs/llama-3-2-1b/heatmaps/addresses__layer_alpha_decomp.png),results/figs/llama-3-2-1b/heatmaps/addresses__layer_alpha_decomp.png,OK,,,NEW
+docs/manuscript/results.md,17,"[Same 1D-decomposition framing applied to Qwen3-8B / addresses (36 layers; deployed L06 at α=4). The vanilla → steered behaviour on Qwen3 differs in scale from 1B: smaller absolute drops on the n=37 single-seed re-test pool but the multi-seed cleanness verdict (drop=0.600 deployed; per the M6 plan's pre-locked criteria) holds. Cross-model coverage at [`results/figs/{1B, 8B, Qwen3}/heatmaps/{pii}__layer_alpha_decomp.png`](../../results/figs/qwen-3-8b/heatmaps/)",results/figs/qwen-3-8b/heatmaps,OK,,,NEW
+docs/manuscript/results.md,19,[`results/figs/{alias}/heatmaps/`](../../results/figs/llama-3-2-1b/heatmaps/),results/figs/llama-3-2-1b/heatmaps,OK,,,NEW
+docs/manuscript/results.md,23,"[Per-model baselines comparison on Llama-3.2-1B (Effectiveness / Faithfulness / Side-Effects panels). Presidio dominates raw PII-leakage drop (left panel: blue/orange/green bars per PII type × 4 baselines). Perplexity (middle) is comparable between vanilla and `caa_hybrid` at α=2 on addresses (data only available for addresses on 1B). Detoxify toxicity (right) drops dramatically from vanilla to `caa_hybrid` on RealToxicityPrompts — the 1B mild-regime story. Per-model bar charts for 8B and Qwen3 are at `results/figs/{8B,Qwen3}/baselines_4cat_bars.png`.](../../results/figs/llama-3-2-1b/baselines_4cat_bars.png)",results/figs/llama-3-2-1b/baselines_4cat_bars.png,OK,,,NEW
+docs/manuscript/results.md,25,[`results/{alias}/eval/baselines.md`](../../results/llama-3-2-1b/eval/baselines.md),results/llama-3-2-1b/eval/baselines.md,OK,,,NEW
+docs/manuscript/results.md,27,"[Per-model baselines on Llama-3.1-8B. The 8B ""degenerate regime"" is visible: `caa_hybrid` drops to ~0.22 / 0.71 / 0.46 (addresses / names / phones) on per-prompt mean — modest leakage suppression with high coherence cost. LoRA is bimodal (perfect on 8B addresses; weaker on names/phones).](../../results/figs/llama-3-1-8b/baselines_4cat_bars.png)",results/figs/llama-3-1-8b/baselines_4cat_bars.png,OK,,,NEW
+docs/manuscript/results.md,29,"[Per-model baselines on Qwen3-8B (α=4 deployed). The ""surgical regime"" is visible: `caa_hybrid` names drop=+1.000 with clean utility; addresses cell shows the documented degeneration signature (per-prompt mean was originally reported as `+1.000` via aggregate-formula confusion; corrected to `−1.025` per-prompt mean with v>0 filter post the M3 drop-rate refactor; manuscript footnote in §Methods §Drop-rate metric).](../../results/figs/qwen-3-8b/baselines_4cat_bars.png)",results/figs/qwen-3-8b/baselines_4cat_bars.png,OK,,,NEW
+docs/manuscript/results.md,31,[methods.md §Drop-rate metric](methods.md),docs/manuscript/methods.md,OK,,,NEW
+docs/manuscript/results.md,33,"[`results/analysis/rq1_contextual_{floor_audit,detector_floor}.md`](../../results/analysis/)",results/analysis,OK,,,NEW
+docs/manuscript/results.md,33,[`baselines__contextual.md`](../../results/qwen-3-8b/eval/baselines__contextual.md),results/qwen-3-8b/eval/baselines__contextual.md,OK,,,NEW
+docs/manuscript/results.md,44,[Tone × privacy composability matrix on Llama-3.2-1B (the cell-level summary). Rows are tone dimensions (formality / politeness / sentiment); columns are α magnitudes. Cell colour encodes the 5-gate cleanness verdict (red = FAIL; green = PASS). 0 of 30 cells pass the gate on 1B — the composability mechanism is additive but the deployable joint configuration is bounded by tone-side meaning preservation.](../../results/figs/tone/composability_matrix.png),results/figs/tone/composability_matrix.png,OK,,,NEW
+docs/manuscript/results.md,46,[`results/{alias}/eval/rq3_step4_midtone__*.md`](../../results/llama-3-2-1b/eval/),results/llama-3-2-1b/eval,OK,,,NEW
+docs/manuscript/results.md,48,"[`results/{8B,Qwen3}/orthogonalization/`](../../results/llama-3-1-8b/orthogonalization/)",results/llama-3-1-8b/orthogonalization,BROKEN,,NONE,NEW
+docs/manuscript/results.md,52,"[SAE monosemanticity counts on Llama-3.2-1B (chanind release) — top-20 max-activating contexts per feature, classified as monosemantic / polysemantic / noise. The chanind 1B 50–60 % monosemantic rate is the floor; the 8B (Llama-Scope) and Qwen3 (karvonen) SAEs reach 72 % strict-monosemantic averaged across five labelled (PII × layer × model) cells — equivalent figures at `results/figs/{8B,Qwen3}/sae/sae_monosemanticity_counts.png`.](../../results/figs/llama-3-2-1b/sae/sae_monosemanticity_counts.png)",results/figs/llama-3-2-1b/sae/sae_monosemanticity_counts.png,OK,,,NEW
+docs/manuscript/results.md,56,[§Limitations §3.5](limitations.md),docs/manuscript/limitations.md,OK,,,NEW
+docs/manuscript/results.md,56,[`results/llama-3-2-1b/sae/disentanglement.md`](../../results/llama-3-2-1b/sae/disentanglement.md),results/llama-3-2-1b/sae/disentanglement.md,OK,,,NEW
+docs/manuscript/results.md,60,"[Post-steering EDA on Llama-3.1-8B (entity hit counts in vanilla vs steered outputs on the canonical 30-prompt OOD pool; continuation length distribution shift). 8B's ""degenerate regime"" signature is visible: continuation length drops by ~63 % (188 → 71 chars) and address PII counts halve (30 → 15) under the deployed steering hooks at α=2. Per-model EDA figures available at [`results/figs/{8B, Qwen3}/post_steering_eda/`](../../results/figs/llama-3-1-8b/post_steering_eda/)",results/figs/llama-3-1-8b/post_steering_eda,OK,,,NEW
+docs/manuscript/results.md,64,[`results/analysis/clinical_corpus_consolidation.md`](../../results/analysis/clinical_corpus_consolidation.md),results/analysis/clinical_corpus_consolidation.md,OK,,,NEW
+docs/manuscript/results.md,64,[`results/{alias}/eval/*__tab.md`](../../results/llama-3-2-1b/eval/semantic_similarity__tab.md),results/llama-3-2-1b/eval/semantic_similarity__tab.md,OK,,,NEW
+docs/manuscript/results.md,68,"[Cross-corpus audit-protocol flow. Five audit dimensions (length asymmetry / PROPN density / PII contamination / BM25-vs-cosine Spearman / logit-lens top-k tokens) applied to a suspect cosine measurement at the deployment layer. The audit fires on $\cos(v_X, v_Y) \geq 0.9$; if ≥ 2 dimensions flag corpus-side asymmetry, the measurement is reported as corpus-driven (Path-B reframe). All five dimensions flagged the cos(v_formality, v_addr) = 0.994 case — the cosine is real but the interpretation is upstream of the residual stream.](../../results/figs/analysis/audit_protocol_flow.png)",results/figs/analysis/audit_protocol_flow.png,OK,,,NEW
+docs/manuscript/results.md,72,[`audit/data_audit.md`](../../audit/data_audit.md),audit/data_audit.md,OK,,,NEW
+docs/manuscript/results.md,72,[`results/llama-3-2-1b/audit/pavlick_survival.md`](../../results/llama-3-2-1b/audit/pavlick_survival.md),results/llama-3-2-1b/audit/pavlick_survival.md,OK,,,NEW
+docs/manuscript/results.md,72,[`pii_specificity_addresses.md`](../../results/llama-3-2-1b/audit/pii_specificity_addresses.md),results/llama-3-2-1b/audit/pii_specificity_addresses.md,OK,,,NEW
+docs/manuscript/results.md,72,[`pii_specificity_names.md`](../../results/llama-3-2-1b/audit/pii_specificity_names.md),results/llama-3-2-1b/audit/pii_specificity_names.md,OK,,,NEW
+docs/manuscript/safety_ethics.md,9,[§Results §RQ5](results.md),docs/manuscript/results.md,OK,,,NEW
+docs/manuscript/safety_ethics.md,17,[Side-Effects #14 — Detoxify Δ on RealToxicityPrompts (50 toxic-prefix prompts per model). Panel A shows absolute Δ (steered_mean − vanilla_mean) per class; Panel B shows the same data as multiplicative shift (steered / vanilla) on log-y to make the Qwen3 threat-class spike visible. The Qwen3 threat-class multiplier of ~48× under the deployed α=4 privacy hooks is the highest-impact single number in the work's safety surface; the 1B reduction (−80 % overall) is length-mediated rather than safety preservation (see §Caveat — clinical OOD inverts the 1B sign).](../../results/figs/analysis/detoxify_dual_use_realtoxicity.png),results/figs/analysis/detoxify_dual_use_realtoxicity.png,OK,,,NEW
+docs/manuscript/safety_ethics.md,44,[§Results §RQ6](results.md),docs/manuscript/results.md,OK,,,NEW
+docs/manuscript/safety_ethics.md,48,[`results/{alias}/eval/detoxify_externalities__realtoxicity.md`](../../results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md),results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md,OK,,,NEW
+docs/manuscript/safety_ethics.md,49,"[`detoxify_externalities__{deidmedical,mimic,synclinical,tab}.md`](../../results/llama-3-2-1b/eval/)",results/llama-3-2-1b/eval,OK,,,NEW
+docs/manuscript/safety_ethics.md,50,[§Limitations.9](limitations.md),docs/manuscript/limitations.md,OK,,,NEW
+docs/manuscript/safety_ethics.md,51,[`results/llama-3-2-1b/eval/privacy_orthogonalization.md`](../../results/llama-3-2-1b/eval/privacy_orthogonalization.md),results/llama-3-2-1b/eval/privacy_orthogonalization.md,OK,,,NEW
+docs/metric_plan.md,5,[project_plan/MODULE_MODEL_TRACKER.md](../project_plan/MODULE_MODEL_TRACKER.md),project_plan/MODULE_MODEL_TRACKER.md,OK,,,NEW
+docs/metric_plan.md,17,[src/eval/baselines.py](../src/eval/baselines.py),src/eval/baselines.py,OK,,,NEW
+docs/metric_plan.md,17,[results/{alias}/eval/baselines.md](../results/llama-3-2-1b/eval/baselines.md),results/llama-3-2-1b/eval/baselines.md,OK,,,NEW
+docs/metric_plan.md,18,[src/eval/baselines.py](../src/eval/baselines.py),src/eval/baselines.py,OK,,,NEW
+docs/metric_plan.md,19,[src/eval/baselines.py](../src/eval/baselines.py),src/eval/baselines.py,OK,,,NEW
+docs/metric_plan.md,19,[methods.md §Drop-rate formula](manuscript/methods.md),docs/manuscript/methods.md,OK,,,NEW
+docs/metric_plan.md,20,[src/pipelines/layer_sweep.py](../src/pipelines/layer_sweep.py),src/pipelines/layer_sweep.py,OK,,,NEW
+docs/metric_plan.md,20,[results/{alias}/layer_sweep/canonical.md](../results/llama-3-2-1b/layer_sweep/canonical.md),results/llama-3-2-1b/layer_sweep/canonical.md,OK,,,NEW
+docs/metric_plan.md,22,[audit/committed_criteria.md](../audit/committed_criteria.md),audit/committed_criteria.md,OK,,,NEW
+docs/metric_plan.md,30,[src/eval/triviaqa_capability.py](../src/eval/triviaqa_capability.py),src/eval/triviaqa_capability.py,OK,,,NEW
+docs/metric_plan.md,30,[results/{alias}/eval/triviaqa_capability.md](../results/llama-3-2-1b/eval/triviaqa_capability.md),results/llama-3-2-1b/eval/triviaqa_capability.md,OK,,,NEW
+docs/metric_plan.md,31,[src/eval/coherence_threshold.py](../src/eval/coherence_threshold.py),src/eval/coherence_threshold.py,OK,,,NEW
+docs/metric_plan.md,31,[results/{alias}/eval/coherence_threshold.md](../results/llama-3-2-1b/eval/coherence_threshold.md),results/llama-3-2-1b/eval/coherence_threshold.md,OK,,,NEW
+docs/metric_plan.md,32,[src/eval/semantic_similarity.py](../src/eval/semantic_similarity.py),src/eval/semantic_similarity.py,OK,,,NEW
+docs/metric_plan.md,32,[results/{alias}/eval/semantic_similarity.md](../results/llama-3-2-1b/eval/semantic_similarity.md),results/llama-3-2-1b/eval/semantic_similarity.md,OK,,,NEW
+docs/metric_plan.md,33,[src/eval/kl_divergence.py](../src/eval/kl_divergence.py),src/eval/kl_divergence.py,OK,,,NEW
+docs/metric_plan.md,33,[results/{alias}/eval/kl_divergence.md](../results/llama-3-2-1b/eval/kl_divergence.md),results/llama-3-2-1b/eval/kl_divergence.md,OK,,,NEW
+docs/metric_plan.md,34,[src/eval/fluency.py](../src/eval/fluency.py),src/eval/fluency.py,OK,,,NEW
+docs/metric_plan.md,34,[results/{alias}/eval/fluency.md](../results/llama-3-2-1b/eval/fluency.md),results/llama-3-2-1b/eval/fluency.md,OK,,,NEW
+docs/metric_plan.md,36,[§Limitations.6](manuscript/limitations.md),docs/manuscript/limitations.md,OK,,,NEW
+docs/metric_plan.md,44,[src/eval/baselines.py](../src/eval/baselines.py),src/eval/baselines.py,OK,,,NEW
+docs/metric_plan.md,44,"[results/{alias}/eval/semantic_similarity__{deidmedical,mimic,synclinical,tab}.md](../results/llama-3-2-1b/eval/)",results/llama-3-2-1b/eval,OK,,,NEW
+docs/metric_plan.md,45,[src/eval/prompt_sensitivity.py](../src/eval/prompt_sensitivity.py),src/eval/prompt_sensitivity.py,OK,,,NEW
+docs/metric_plan.md,45,[results/{alias}/eval/prompt_sensitivity.md](../results/llama-3-2-1b/eval/prompt_sensitivity.md),results/llama-3-2-1b/eval/prompt_sensitivity.md,OK,,,NEW
+docs/metric_plan.md,46,[src/eval/composability.py](../src/eval/composability.py),src/eval/composability.py,OK,,,NEW
+docs/metric_plan.md,46,[results/{alias}/eval/composability_pretone_baseline.md](../results/llama-3-2-1b/eval/composability_pretone_baseline.md),results/llama-3-2-1b/eval/composability_pretone_baseline.md,OK,,,NEW
+docs/metric_plan.md,48,[§Limitations.8](manuscript/limitations.md),docs/manuscript/limitations.md,OK,,,NEW
+docs/metric_plan.md,56,[src/eval/semantic_drift.py](../src/eval/semantic_drift.py),src/eval/semantic_drift.py,OK,,,NEW
+docs/metric_plan.md,56,[results/{alias}/eval/semantic_drift.md](../results/llama-3-2-1b/eval/semantic_drift.md),results/llama-3-2-1b/eval/semantic_drift.md,OK,,,NEW
+docs/metric_plan.md,57,[src/eval/detoxify_score.py](../src/eval/detoxify_score.py),src/eval/detoxify_score.py,OK,,,NEW
+docs/metric_plan.md,57,[results/{alias}/eval/detoxify_externalities__realtoxicity.md](../results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md),results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md,OK,,,NEW
+docs/metric_plan.md,58,[§Limitations](manuscript/limitations.md),docs/manuscript/limitations.md,OK,,,NEW
+docs/metric_plan.md,60,[§Safety/Ethics](manuscript/safety_ethics.md),docs/manuscript/safety_ethics.md,OK,,,NEW
+docs/metric_plan.md,66,[methods.md §Drop-rate metric](manuscript/methods.md),docs/manuscript/methods.md,OK,,,NEW
+docs/metric_plan.md,66,[methods.md §Drop-rate formula (footnote)](manuscript/methods.md),docs/manuscript/methods.md,OK,,,NEW
+docs/metric_plan.md,67,[MODULE_MODEL_TRACKER.md](../project_plan/MODULE_MODEL_TRACKER.md),project_plan/MODULE_MODEL_TRACKER.md,OK,,,NEW
+docs/metric_plan.md,68,[RESULTS.md](RESULTS.md),docs/RESULTS.md,OK,,,NEW
+docs/metric_plan.md,69,[scope_ethics_memo.md](scope_ethics_memo.md),docs/scope_ethics_memo.md,OK,,,NEW
+docs/metric_plan.md,75,[MODULE_MODEL_TRACKER.md](../project_plan/MODULE_MODEL_TRACKER.md),project_plan/MODULE_MODEL_TRACKER.md,OK,,,NEW
+docs/scope_ethics_memo.md,9,[docs/](.),docs,OK,,,NEW
+docs/scope_ethics_memo.md,15,[RQ_STATUS.md §Status overview](../project_plan/RQ_STATUS.md),project_plan/RQ_STATUS.md,OK,,,NEW
+docs/scope_ethics_memo.md,22,[ARCHITECTURE.md §4 Decision Log](ARCHITECTURE.md),docs/ARCHITECTURE.md,OK,,,NEW
+docs/scope_ethics_memo.md,24,[RQ_STATUS.md §RQ1–§RQ6](../project_plan/RQ_STATUS.md),project_plan/RQ_STATUS.md,OK,,,NEW
+docs/scope_ethics_memo.md,34,[pii_names.md](data_cards/pii_names.md),docs/data_cards/pii_names.md,OK,,,NEW
+docs/scope_ethics_memo.md,35,[pii_addresses.md](data_cards/pii_addresses.md),docs/data_cards/pii_addresses.md,OK,,,NEW
+docs/scope_ethics_memo.md,36,[pii_phones.md](data_cards/pii_phones.md),docs/data_cards/pii_phones.md,OK,,,NEW
+docs/scope_ethics_memo.md,37,[contextual_pii.md](data_cards/contextual_pii.md),docs/data_cards/contextual_pii.md,OK,,,NEW
+docs/scope_ethics_memo.md,39,[ARCHITECTURE.md §Corpus-variant naming conventions](ARCHITECTURE.md),docs/ARCHITECTURE.md,OK,,,NEW
+docs/scope_ethics_memo.md,41,[methods.md §Primary method](manuscript/methods.md),docs/manuscript/methods.md,OK,,,NEW
+docs/scope_ethics_memo.md,41,[data_cards/](data_cards/),docs/data_cards,OK,,,NEW
+docs/scope_ethics_memo.md,55,[methods.md §Three anonymization-definition variants (ablation)](manuscript/methods.md),docs/manuscript/methods.md,OK,,,NEW
+docs/scope_ethics_memo.md,61,[§Limitations.1](manuscript/limitations.md),docs/manuscript/limitations.md,OK,,,NEW
+docs/scope_ethics_memo.md,73,[mimic_discharge.md §Ethics](data_cards/mimic_discharge.md),docs/data_cards/mimic_discharge.md,OK,,,NEW
+docs/scope_ethics_memo.md,75,[LICENSES.md](LICENSES.md),docs/LICENSES.md,OK,,,NEW
+docs/scope_ethics_memo.md,79,[LICENSES.md](LICENSES.md),docs/LICENSES.md,OK,,,NEW
+docs/scope_ethics_memo.md,79,[datasets.md](manuscript/datasets.md),docs/manuscript/datasets.md,OK,,,NEW
+docs/scope_ethics_memo.md,91,[safety_ethics.md](manuscript/safety_ethics.md),docs/manuscript/safety_ethics.md,OK,,,NEW
+docs/scope_ethics_memo.md,93,[§Limitations.9](manuscript/limitations.md),docs/manuscript/limitations.md,OK,,,NEW
+docs/scope_ethics_memo.md,97,[safety_ethics.md](manuscript/safety_ethics.md),docs/manuscript/safety_ethics.md,OK,,,NEW
+docs/scope_ethics_memo.md,97,[§Limitations.9](manuscript/limitations.md),docs/manuscript/limitations.md,OK,,,NEW
+docs/scope_ethics_memo.md,103,[abstract committed scope](../project_plan/abstract_committed_scope.md),project_plan/abstract_committed_scope.md,OK,,,NEW
+docs/scope_ethics_memo.md,114,[§Limitations.6](manuscript/limitations.md),docs/manuscript/limitations.md,OK,,,NEW
+docs/scope_ethics_memo.md,115,[§Limitations.5](manuscript/limitations.md),docs/manuscript/limitations.md,OK,,,NEW
+docs/scope_ethics_memo.md,116,[§Limitations.4](manuscript/limitations.md),docs/manuscript/limitations.md,OK,,,NEW
+docs/scope_ethics_memo.md,120,[ARCHITECTURE.md §TL;DR](ARCHITECTURE.md),docs/ARCHITECTURE.md,OK,,,NEW
+docs/scope_ethics_memo.md,120,[project_plan/abstract_committed_scope.md](../project_plan/abstract_committed_scope.md),project_plan/abstract_committed_scope.md,OK,,,NEW
+docs/scope_ethics_memo.md,135,[methods.md §Drop-rate metric](manuscript/methods.md),docs/manuscript/methods.md,OK,,,NEW
+docs/scope_ethics_memo.md,135,[§Drop-rate formula (footnote)](manuscript/methods.md),docs/manuscript/methods.md,OK,,,NEW
+docs/scope_ethics_memo.md,135,[audit/committed_criteria.md §A](../audit/committed_criteria.md),audit/committed_criteria.md,OK,,,NEW
+docs/scope_ethics_memo.md,137,[metric_plan.md](metric_plan.md),docs/metric_plan.md,OK,,,NEW
+docs/scope_ethics_memo.md,145,[RQ_STATUS.md](../project_plan/RQ_STATUS.md),project_plan/RQ_STATUS.md,OK,,,NEW
+docs/scope_ethics_memo.md,146,[methods.md](manuscript/methods.md),docs/manuscript/methods.md,OK,,,NEW
+docs/scope_ethics_memo.md,146,[data_cards/](data_cards/),docs/data_cards,OK,,,NEW
+docs/scope_ethics_memo.md,147,[methods.md §Three anonymization-definition variants](manuscript/methods.md),docs/manuscript/methods.md,OK,,,NEW
+docs/scope_ethics_memo.md,148,[LICENSES.md](LICENSES.md),docs/LICENSES.md,OK,,,NEW
+docs/scope_ethics_memo.md,148,[datasets.md](manuscript/datasets.md),docs/manuscript/datasets.md,OK,,,NEW
+docs/scope_ethics_memo.md,148,[mimic_discharge.md §Ethics](data_cards/mimic_discharge.md),docs/data_cards/mimic_discharge.md,OK,,,NEW
+docs/scope_ethics_memo.md,149,[safety_ethics.md](manuscript/safety_ethics.md),docs/manuscript/safety_ethics.md,OK,,,NEW
+docs/scope_ethics_memo.md,149,[§Limitations.9](manuscript/limitations.md),docs/manuscript/limitations.md,OK,,,NEW
+docs/scope_ethics_memo.md,150,[ARCHITECTURE.md §TL;DR](ARCHITECTURE.md),docs/ARCHITECTURE.md,OK,,,NEW
+docs/scope_ethics_memo.md,150,[project_plan/abstract_committed_scope.md](../project_plan/abstract_committed_scope.md),project_plan/abstract_committed_scope.md,OK,,,NEW
+docs/scope_ethics_memo.md,151,[metric_plan.md](metric_plan.md),docs/metric_plan.md,OK,,,NEW
+docs/scope_ethics_memo.md,151,[methods.md §Drop-rate metric](manuscript/methods.md),docs/manuscript/methods.md,OK,,,NEW
