@@ -1,5 +1,7 @@
 # Methods
 
+![**Figure 2.** Hybrid steering pipeline architecture. Each PII type is suppressed at its locked layer per the deployed steering profile (`config/profiles/{alias}.toml`); Hook #1 applies dense CAA at the addresses-deep layer and Hook #2 applies dense CAA + optional SAE feature ablation at the names/phones-deep layer. α is calibrated per model family (1B/8B α=2; Qwen3 α=4 for addresses + names). The forward hook subtracts $\alpha \cdot v^{(l)}_{\text{PII-type}}$ from the residual at layer $l$ broadcast across all token positions; the hook is removed after each generation to avoid stale-hook contamination.](../../results/figs/analyses/hybrid_architecture.png)
+
 ## Primary method: contrastive-pair mean-difference steering
 
 We extend the Contrastive Activation Addition (CAA) framework of Panickssery et al. (2024) to privacy protection. Given a contrastive pair corpus $(x_i^+, x_i^-)_{i=1}^N$ where $x_i^+$ contains synthetic PII and $x_i^-$ is its anonymized counterpart, we compute a per-layer steering vector
