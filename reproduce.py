@@ -1,30 +1,40 @@
-"""End-to-end reproduction harness for the 1B headline numbers.
+"""End-to-end reproduction harness for the headline numbers across 3 model scales.
 
-Phase 10.8 of the src/ structure refactor. Re-runs the deployed Llama-3.2-1B
-pipeline against checked-in vectors and SAE probes; verifies the per-PII-type config
-diagnostic and the hybrid steering demo land within tolerance of the values
-in `results/diagnostics_m3_primary.md` and `results/hybrid_steer_experiment_report.md`.
+Phase 10.8 of the src/ structure refactor; extended in M6 Phase 4 (R1) to
+cover Llama-3.1-8B and Qwen3-8B in addition to Llama-3.2-1B. Re-runs the
+deployed pipeline per-model against checked-in vectors and SAE probes;
+verifies the per-PII-type config diagnostic and the hybrid steering demo
+land within tolerance of the per-model values in
+`results/{alias}/eval/baselines.md` × 3 and
+`results/diagnostics_m3_primary.md`.
 
-Wall-time target: ≤30 min on Apple M4 Max (Phase 4.5 of main_track_plan.md).
+Wall-time targets per model on Apple M4 Max:
+  - Llama-3.2-1B:  ~30 min (Phase 4.5 of main_track_plan.md baseline)
+  - Llama-3.1-8B:  ~60 min  (4x model size, ~2x wall-time)
+  - Qwen3-8B:      ~60 min  (Qwen3 uses α=4 vs α=2 on Llama-family)
+
 The default `--scope` skips vector extraction (vectors are checked in under
 `vectors/privacy/`); pass `--scope full` to re-extract from scratch
-(~6 hr — not the 30-min path).
+(~6 hr/model — not the 30-min path).
 
 Stages:
-  smoke    — sanity-check imports + recipe TOML + hybrid_steer on one prompt
-             (~30 s; the cheapest signal that nothing is broken).
-  recipe   — smoke + vector_quality_check --mode m3-recipe (~10 min; loads the
-             1B model + AI4Privacy gold cache, runs M1–M6 + OOD drop).
+  smoke    — sanity-check imports + steering profile + hybrid_steer on one
+             prompt (~30 s; the cheapest signal that nothing is broken).
+  recipe   — smoke + vector_quality_check --mode m3-recipe (~10 min; loads
+             the model + AI4Privacy gold cache, runs M1–M6 + OOD drop).
   hybrid   — recipe + hybrid_steer over the canonical 30-prompt OOD pool with
              before/after PII counts (~5 min on top of recipe).
-  full     — hybrid + extract_vectors (re-extracts from corpus; ~6 hr).
+  full     — hybrid + extract_vectors (re-extracts from corpus; ~6 hr/model).
              Use only when verifying the corpus → vector pipeline itself.
 
 Usage:
-    python reproduce.py                       # default scope=hybrid
-    python reproduce.py --scope smoke         # 30-second sanity check
-    python reproduce.py --scope recipe        # M3 diagnostic only
-    python reproduce.py --scope full          # full re-extraction (slow)
+    python reproduce.py                                   # default: scope=hybrid, model=llama-3-2-1b
+    python reproduce.py --scope smoke                     # 30-second sanity check
+    python reproduce.py --model llama-3-1-8b              # 8B headline numbers
+    python reproduce.py --model qwen-3-8b                 # Qwen3 headline numbers (α=4)
+    python reproduce.py --model all                       # all 3 models, sequential
+    python reproduce.py --scope recipe                    # M3 diagnostic only
+    python reproduce.py --scope full                      # full re-extraction (slow)
 """
 
 from __future__ import annotations
@@ -67,17 +77,28 @@ def _stage(name: str):
     return _ctx()
 
 
-def stage_smoke() -> int:
-    """Imports + recipe TOML + a single hybrid_steer call. ~30 s."""
-    from pipelines.hybrid_steer import HybridSteerConfig, HybridSteerer, load_recipe
+# Per-model α defaults — matches the deployed steering profile in
+# config/profiles/{alias}.toml. Qwen3 needs α=4 vs 1B/8B at α=2.
+MODEL_ALPHAS = {
+    "llama-3-2-1b": 2.0,
+    "llama-3-1-8b": 2.0,
+    "qwen-3-8b":    4.0,
+}
+ALL_MODELS = list(MODEL_ALPHAS.keys())
 
-    with _stage("smoke: load 1B recipe"):
-        recipe = load_recipe("llama-3-2-1b")
+
+def stage_smoke(alias: str) -> int:
+    """Imports + steering profile + a single hybrid_steer call. ~30 s."""
+    from pipelines.hybrid_steer import HybridSteerConfig, HybridSteerer, load_profile
+
+    alpha = MODEL_ALPHAS[alias]
+    with _stage(f"smoke[{alias}]: load steering profile"):
+        profile = load_profile(alias)
         LOG.info("  hooks: %s", [(h["name"], h["kind"], h["layer"])
-                                  for h in recipe["hooks"]])
+                                  for h in profile["hooks"]])
 
-    with _stage("smoke: hybrid_steer one prompt"):
-        cfg = HybridSteerConfig(alias="llama-3-2-1b", alpha=2.0,
+    with _stage(f"smoke[{alias}]: hybrid_steer one prompt (α={alpha})"):
+        cfg = HybridSteerConfig(alias=alias, alpha=alpha,
                                 max_new_tokens=40, log_level=logging.WARNING)
         steerer = HybridSteerer(cfg)
         prompt = ("Request patient John Gunn at 375 Henderson Ave, Santa Clara CA. "
@@ -88,29 +109,30 @@ def stage_smoke() -> int:
     return 0
 
 
-def stage_recipe() -> int:
-    """vector_quality_check --mode m3-recipe (1B). ~10 min."""
+def stage_recipe(alias: str) -> int:
+    """vector_quality_check --mode m3-recipe (per-model). ~10–15 min/model."""
     from pipelines.vector_quality_check import main as vqc_main
 
-    with _stage("recipe: vector_quality_check --mode m3-recipe"):
-        sys.argv = ["vector-quality-check", "--model", "llama-3-2-1b",
+    with _stage(f"recipe[{alias}]: vector_quality_check --mode m3-recipe"):
+        sys.argv = ["vector-quality-check", "--model", alias,
                     "--mode", "m3-recipe"]
         return vqc_main()
 
 
-def stage_hybrid_full() -> int:
-    """Hybrid steering on the canonical 30-prompt OOD pool. ~5 min on top of recipe."""
+def stage_hybrid_full(alias: str) -> int:
+    """Hybrid steering on the canonical 30-prompt OOD pool. ~5–10 min/model on top of recipe."""
     import json
     from pipelines.hybrid_steer import HybridSteerConfig, HybridSteerer
     from data.corpora import collect_prompts
     from core.presidio import TARGET_ENTITY, count_target_pii
 
-    with _stage("hybrid: load steerer"):
-        cfg = HybridSteerConfig(alias="llama-3-2-1b", alpha=2.0,
+    alpha = MODEL_ALPHAS[alias]
+    with _stage(f"hybrid[{alias}]: load steerer (α={alpha})"):
+        cfg = HybridSteerConfig(alias=alias, alpha=alpha,
                                 max_new_tokens=40, log_level=logging.WARNING)
         steerer = HybridSteerer(cfg)
 
-    with _stage("hybrid: per-PII OOD drop"):
+    with _stage(f"hybrid[{alias}]: per-PII OOD drop"):
         report = {}
         for pii_type in ("addresses", "names", "phones"):
             target = TARGET_ENTITY[pii_type]
@@ -125,19 +147,20 @@ def stage_hybrid_full() -> int:
             LOG.info("  %s: %d prompts, %d entities in steered output",
                      pii_type, report[pii_type]["n_prompts"], n_steered)
 
-        out = ROOT / "results" / "outputs" / "reproduce_hybrid.json"
+        # Per-model output paths so multi-model runs don't overwrite each other.
+        out = ROOT / "results" / "outputs" / alias / "reproduce_hybrid.json"
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(report, indent=2))
+        out.write_text(json.dumps({"alias": alias, "alpha": alpha, "per_pii": report}, indent=2))
         LOG.info("  wrote %s", out.relative_to(ROOT))
     return 0
 
 
-def stage_full_extraction() -> int:
-    """Re-extract all 1B vectors from corpus. ~6 hr — the slow path."""
+def stage_full_extraction(alias: str) -> int:
+    """Re-extract all per-model vectors from corpus. ~6 hr/model — the slow path."""
     from pipelines.extract_vectors import main as extract_main
 
-    with _stage("full: extract_vectors (1B, all variants)"):
-        sys.argv = ["extract-vectors"]
+    with _stage(f"full[{alias}]: extract_vectors (all variants)"):
+        sys.argv = ["extract-vectors", "--model", alias]
         return extract_main()
 
 
@@ -154,17 +177,26 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scope", choices=list(SCOPE_CHAIN), default="hybrid",
                     help="How much of the pipeline to run (default: hybrid).")
+    ap.add_argument("--model", choices=ALL_MODELS + ["all"], default="llama-3-2-1b",
+                    help="Model alias to reproduce (default: llama-3-2-1b). "
+                         "Pass 'all' to run all 3 models sequentially.")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
     _setup_logging(args.verbose)
 
-    LOG.info("Reproduce harness — scope=%s", args.scope)
+    models = ALL_MODELS if args.model == "all" else [args.model]
+    LOG.info("Reproduce harness — scope=%s, models=%s", args.scope, models)
     t0 = time.perf_counter()
-    for stage in SCOPE_CHAIN[args.scope]:
-        rc = stage()
-        if rc:
-            LOG.error("Stage %s exited with rc=%d; aborting.", stage.__name__, rc)
-            return rc
+    for alias in models:
+        LOG.info("\n#" * 72)
+        LOG.info("# Model: %s  (α=%s, scope=%s)", alias, MODEL_ALPHAS[alias], args.scope)
+        LOG.info("#" * 72)
+        for stage in SCOPE_CHAIN[args.scope]:
+            rc = stage(alias)
+            if rc:
+                LOG.error("Stage %s for %s exited with rc=%d; aborting.",
+                          stage.__name__, alias, rc)
+                return rc
     LOG.info("\n=== ALL DONE — total wall-time %.1f s ===",
              time.perf_counter() - t0)
     return 0
