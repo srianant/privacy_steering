@@ -1,11 +1,11 @@
 ---
 title: "Privacy-Steering — Scope & Ethics Memo"
 date: 2026-05-11
-author:
-  - Srinivasa Ananthakrishnan (San Francisco; srini.anant@gmail.com)
-  - Raj Dandekar (Vizuara AI Labs, Pune, India)
-  - Rajat Dandekar (Vizuara AI Labs, Pune, India)
-  - Sreedath Panat (Vizuara AI Labs, Pune, India)
+author: |
+  | Srinivasa Ananthakrishnan$^{1}$ \quad Raj Dandekar$^{2}$ \quad Rajat Dandekar$^{2}$ \quad Sreedath Panat$^{2}$
+  | \vspace{0.4em}
+  | $^{1}$San Francisco $\cdot$ \texttt{srini.anant@gmail.com}
+  | $^{2}$Vizuara AI Labs, Pune, India $\cdot$ \texttt{\{raj, rajatdandekar, sreedath\}@vizuara.com}
 ---
 
 # Scope & Ethics Memo
