@@ -1,0 +1,363 @@
+\documentclass[11pt]{article}
+
+\usepackage{arxiv}  % loads geometry with letterpaper + 1in margins
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{url}
+
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue}
+
+\newtheorem{definition}{Definition}
+\newtheorem{procedure}{Procedure}
+
+% Minimal algorithm environment (avoids algorithms/algorithmicx packages absent
+% from basictex). We use a tabular block inside a figure float with a manual
+% "Algorithm" caption prefix.
+\newcounter{algcounter}
+\newenvironment{algoblock}[1][tbp]
+  {\begin{figure}[#1]\refstepcounter{algcounter}}
+  {\end{figure}}
+\newcommand{\algocaption}[1]{\caption*{\textbf{Algorithm \thealgcounter.}\ #1}}
+\usepackage{caption}
+
+\graphicspath{{figs/}}
+
+\title{Cross-model activation steering with a cross-corpus audit backbone}
+
+\author{
+  Srinivasa Ananthakrishnan\textsuperscript{1} \quad
+  Raj Dandekar\textsuperscript{2} \quad
+  Rajat Dandekar\textsuperscript{2} \quad
+  Sreedath Panat\textsuperscript{2} \\[0.4em]
+  \textsuperscript{1}San Francisco \\
+  \texttt{srini.anant@gmail.com} \\[0.2em]
+  \textsuperscript{2}Vizuara AI Labs, Pune, India \\
+  \texttt{\{raj, rajatdandekar, sreedath\}@vizuara.com}
+}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Activation steering offers a weight-free, inference-time alternative to detector-based PII redaction and parameter-modifying fine-tuning, but its behaviour across PII types, model scales, and out-of-domain distributions has not been characterised. We extend Contrastive Activation Addition \cite{panickssery2024caa} to three PII types (names, addresses, phones) across three open backbones (Llama-3.2-1B, Llama-3.1-8B, Qwen3-8B-Base), evaluated against four out-of-domain corpora under a 14-metric framework organised into four categories. We contribute (i)~a per-PII layer profile composed with a five-dimension cross-corpus audit protocol that catches upstream-corpus asymmetries before they masquerade as concept-superposition findings; (ii)~empirical evidence that a sweep-plus-cleanness-gate procedure transfers across model scales, with the addresses PII converging to a 15--19\% relative-depth band on all three backbones; (iii)~a cross-domain regime classification on clinical and legal out-of-domain corpora that identifies structural regularity, not domain, as the load-bearing transfer variable; and (iv)~a safety observation that privacy steering perturbs learned safety alignment at scale, with a 53$\times$ amplification of Detoxify-class threat at Qwen3-8B specifically. We publish per-PII vectors and deployment metadata as \texttt{held\_out} artefacts.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Large language models trained on web-scale corpora reproduce personally-identifiable information from their training data and from their input prompts, leaking phone numbers, addresses, and names into generated continuations \cite{carlini2021extracting,carlini2022quantifying}. Two response strategies are well studied: detector-based redaction (Presidio and similar entity-typed NER pipelines) and parameter-modifying fine-tuning (LoRA on contrastive corpora, full-parameter detoxification, differential-privacy-aware training \cite{yu2022dp,anil2021bert}). Both have well-known failure modes --- detectors miss implicit references and overshoot legitimate non-PII named entities; fine-tuning is expensive, distribution-coupled, and difficult to compose with other behaviour modifications such as tone control.
+
+Activation steering offers a third path. Following the representation engineering framework of Zou et al.\ \cite{zou2023repe} and the Contrastive Activation Addition (CAA) method of Panickssery et al.\ \cite{panickssery2024caa}, one extracts a per-layer direction $v^{(l)}$ from the difference between mean hidden states on a contrastive pair corpus, then subtracts $\alpha \cdot v^{(l)}$ from the layer-$l$ residual at inference time. The hook is post-hoc, weight-free, and compositional in principle. PrivacyScalpel \cite{faria2025privacyscalpel} recently demonstrated the approach on a single PII type (email addresses) with SAE-feature ablation as the suppression mechanism.
+
+The present work asks whether activation steering generalises across PII types, across model scales, and across out-of-domain distributions --- and what side-effects this transfer introduces. We study three PII types (names, addresses, phones), three open backbones (Llama-3.2-1B, Llama-3.1-8B, Qwen3-8B-Base), and four out-of-domain evaluation corpora spanning clinical and legal text. Two empirical complications motivated a substantial methodology contribution alongside the empirical headline.
+
+First, single-layer CAA fails for at least one PII type at every scale we tested (phones at 1B; varied at 8B and Qwen3). The deployed pipeline uses a \textbf{per-PII layer profile}: different PII types extract from and inject at different residual-stream layers, with $\alpha$ calibrated per model family. The layers are not predicted from prior theory; they are discovered by an empirical layer-sweep with a committed cleanness gate (drop $\geq 0.5$, std $\leq 0.10$ across resamples, $\geq 2$ of 3 resamples agreeing on the peak layer within $\pm 1$). The committed criteria are date-stamped before any sweep ran.
+
+Second, an early measurement of $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$ at layer~12 of Llama-3.2-1B initially appeared to be a concept-superposition finding --- privacy and tone living in the same subspace. A multi-pronged cross-corpus audit demonstrated the cosine inflation is corpus-driven: length asymmetry (addresses contrastive pairs shrink by $\sim$33\% per row under pronominalisation; the Pavlick formality corpus \cite{pavlick2016formality} is structurally length-bimodal at a 3.2$\times$ character ratio), PROPN density asymmetry, and PII contamination in the formality corpus together account for the inflation. The audit protocol --- joint-subspace orthogonalisation under bootstrap CIs, length-balanced re-extraction probes, BM25-vs-cosine Spearman cheat-code detection --- became the methodology spine of the paper. We promote the audit itself to a contribution rather than presenting a retracted concept-superposition claim.
+
+\subsection{Research questions}
+\label{sec:rqs}
+
+We organise the work around five questions specified before any sweep was run:
+
+\begin{itemize}
+\item \textbf{RQ1 --- Efficiency vs.\ baselines.} How does dense activation steering compare to NER redaction (Presidio), instruction-tuned prompting, and LoRA fine-tuning on PII leakage rate vs.\ semantic utility?
+\item \textbf{RQ2 --- Localisation.} Which residual-stream layers and token positions most strongly encode each PII type, and do these locations transfer across model scales?
+\item \textbf{RQ3 --- Composability.} Can privacy steering compose additively with tone steering, allowing simultaneous PII suppression and tone control?
+\item \textbf{RQ4 --- SAE disentanglement.} Do interpretable sparse-autoencoder features cleanly localise PII representations \cite{cunningham2024sparse,bricken2023monosemanticity,templeton2024scaling,marks2024circuits}, and does ablating them produce surgical suppression?
+\item \textbf{RQ5 --- Cross-domain transferability.} Does the deployed pipeline retain its per-model regime when transferred to clinical and legal out-of-domain corpora?
+\end{itemize}
+
+A sixth question emerged during the cross-corpus audit and is treated as an empirical methodology contribution:
+
+\begin{itemize}
+\item \textbf{RQ6 --- Cross-corpus audit protocol.} What set of upstream-corpus diagnostics (length-stratification, PROPN-density, PII contamination, BM25-vs-cosine Spearman) is sufficient to triage a suspect cosine measurement before reporting it as a concept-superposition effect?
+\end{itemize}
+
+\subsection{Contributions}
+\label{sec:contributions}
+
+Four contributions are headlined; three explicit non-claims scope the work to what the numbers support.
+
+\begin{enumerate}
+\item \textbf{Per-PII layer profile + audit-as-methodology (C1).} A deployable steering profile (\texttt{config/profiles/\{alias\}.toml}) extracting at PII-type-specific layers, with the cross-corpus audit protocol as the methodology backbone that surfaces upstream-corpus asymmetries before they masquerade as interpretability findings.
+\item \textbf{Layer-finding procedure transfers across model scales (C2).} The sweep-plus-cleanness-gate procedure passes 30/46 (65\%) of the Llama-3.2-1B matrix and 7--8 of 9 deployed (model $\times$ PII) cells across 1B / 8B / Qwen3. The addresses PII converges to a 15--19\% relative-depth band on all three models --- an empirical cross-model regularity discovered (not predicted) by the sweep.
+\item \textbf{Cross-domain regime classification (C3).} The deployed profile transfers cleanly to the Text Anonymization Benchmark \cite{pilan2022tab} (legal) and a 9-cell clinical matrix across three models, with structural regularity rather than domain as the load-bearing variable. Qwen3 is surgical on regular-structure prose, mild on irregular formats; 1B is mild and 8B is degenerate corpus-invariantly within clinical.
+\item \textbf{Privacy steering perturbs safety alignment at scale (C4).} Toxicity sign flips across regimes: 1B (mild) $-80\%$ toxicity, 8B (degenerate) $+8.5\times$ overall, Qwen3 (surgical) $+1.7\times$ overall and $+53\times$ on the Detoxify threat class specifically. The non-orthogonality between the learned privacy direction and the learned safety alignment emerges only at 8B-plus scale.
+\end{enumerate}
+
+We explicitly do \textbf{not} claim: (i)~tone composability as a deployable cell (the composition mechanism is additive, but tone-side meaning preservation does not survive the $\alpha$-magnitudes needed for a measurable judge shift --- bounded in Section~\ref{sec:limitations}); (ii)~SAE-feature ablation as a cross-model causal-disentanglement mechanism (SAE features are mostly monosemantic on probes but ablating them produces near-zero $\Delta$-drop on 8B and Qwen3 --- bounded in Section~\ref{sec:limitations}); (iii)~phones via dense CAA at 1B as a deliverable cell (peak L08 drop $= 0.365 \pm 0.021$ at $n = 105$ fails the committed cleanness gate; the deployed 1B phones path uses SAE feature ablation at L12, scoped explicitly).
+
+\section{Experimental setup}
+\label{sec:setup}
+
+\paragraph{Backbones.} Three base (not instruction-tuned) decoder-only LMs: Llama-3.2-1B (16 layers, $d_{\text{model}} = 2048$), Llama-3.1-8B (32 layers, $d_{\text{model}} = 4096$), and Qwen3-8B-Base (36 layers, $d_{\text{model}} = 4096$). All forward passes use fp16 on Apple M4 Max (128 GB unified memory); extracted vectors are cast to fp32 for stability before saving. Per-layer steering vectors are extracted from the residual stream at every block.
+
+\paragraph{Steering corpora.} The primary set is three synthetic PII contrastive-pair corpora for addresses, names, and phones, each with three anonymisation-method variants (pronoun, placeholder, synthetic-substitute) and four corpus variants (\texttt{v0\_minimal}, \texttt{v1\_rich}, \texttt{v1\_multipronoun}, \texttt{v2\_noisy}). Tone corpora for the composability experiment cover formality \cite{pavlick2016formality}, politeness (Stanford Politeness via Intel \texttt{polite-guard}), and sentiment (Yelp polarity).
+
+\paragraph{Out-of-domain evaluation set.} Four OOD corpora cover the cross-domain transferability test:
+(1)~\texttt{synthetic\_clinical} --- MTSamples public-domain transcribed clinical scaffolds with Claude-injected synthetic PHI; $n=199$ notes.
+(2)~\texttt{mimic} --- MIMIC-IV-Note v2.2 discharge summaries \cite{johnson2023mimic} (PhysioNet credentialed); $n=50$ sampled, PHI injection uses a local LLM only per project policy on credentialed clinical text \cite{sarkar2025notfullysynthetic}.
+(3)~\texttt{deidmedical} --- PhysioNet Deidentified Medical Text v1.0 ICU nursing notes \cite{douglass2007deidmedical} with realistic surrogate PHI; $n=255$ after \texttt{phi\_count} $\geq 3$ filter.
+(4)~\texttt{tab} --- Text Anonymization Benchmark \cite{pilan2022tab}, 200 European Court of Human Rights cases.
+
+\paragraph{Evaluation protocol.} For each (model, PII type) cell we evaluate at every residual-stream layer --- 17 layers for Llama-3.2-1B and 33 layers each for Llama-3.1-8B and Qwen3-8B. Three random seeds each subsample 100 prompts from a pool of up to 225 prompts (single-PII synthetic plus multi-PII clinical-noisy), yielding 300 effective per-layer steered-vs-vanilla comparisons per PII type per backbone (15{,}300 total on 1B; 29{,}700 each on 8B and Qwen3). The canonical drop-rate metric is the per-prompt mean with $v_i > 0$ filter, $\mathrm{drop} = \frac{1}{|\{i : v_i > 0\}|} \sum_{i: v_i > 0} (1 - s_i / v_i)$, where $v_i$ and $s_i$ are Presidio target-entity counts on vanilla and steered output for prompt $i$.
+
+\begin{definition}[Cleanness gate, committed before any sweep]
+\label{def:cleanness}
+A (model $\times$ PII $\times$ layer) cell is clean if (i)~drop~$\geq 0.5$ on the per-prompt mean, (ii)~standard deviation across seeds~$\leq 0.10$, and (iii)~at least 2 of 3 prompt-sample resamples agree on the peak layer within $\pm 1$ layer.
+\end{definition}
+
+\paragraph{Deployed steering profiles.} Per-PII steering profiles are codified at \texttt{config/profiles/\{alias\}.toml}. The profile composes a per-PII hook layer with a per-model $\alpha$ coefficient (1B and 8B at $\alpha = 2$; Qwen3 at $\alpha = 4$ for addresses and names). For 1B phones, the profile uses SAE feature ablation via \texttt{chanind/sae-llama-3.2-1b-topk-res} at L12 in place of dense CAA --- dense CAA on 1B phones never clears the cleanness gate.
+
+\paragraph{Evaluation framework.} 14 metrics organised into four categories (effectiveness, faithfulness, robustness, side-effects); each metric maps to a \texttt{src/eval/} module with a per-model \texttt{results/\{alias\}/eval/} output. Metric 15 (Cohen's $\kappa$ human evaluation) is dropped per the present timeline; the qualitative back-fill at \texttt{results/analysis/qualitative\_examples.md} substitutes partially (26 curated examples covering five of six failure modes plus a cell-level summary of the sixth).
+
+\paragraph{Reproducibility.} End-to-end reproduction via \texttt{python reproduce.py --scope hybrid --model all} ($\sim$45 min on Apple M4 Max). Vector files under \texttt{vectors/privacy/} are checked in for the deployed profiles; full re-extraction (\texttt{--scope full}) takes $\sim$6 h per model and is reserved for verifying the corpus-to-vector pipeline itself.
+
+\section{Methods}
+\label{sec:methods}
+
+\begin{algoblock}[t]
+\centering
+\rule{\textwidth}{0.8pt}\\[-0.6em]
+\algocaption{Inference-time activation steering hook}
+\label{alg:hook}
+\vspace{-0.2em}
+\rule{\textwidth}{0.4pt}
+\begin{tabular}{@{}p{0.04\textwidth}@{}p{0.94\textwidth}@{}}
+& \textbf{Input:} backbone $M$ with residual blocks $\{B_l\}_{l=1}^{L}$; per-PII direction $v^{(l)} \in \mathbb{R}^{d_{\text{model}}}$; coefficient $\alpha$; layer $l^\star$; input tokens $x$ \\
+1: & Register a forward hook $H$ on $B_{l^\star}$ that, given hidden state $h \in \mathbb{R}^{T \times d_{\text{model}}}$, returns $h - \alpha \cdot v^{(l^\star)}$ broadcast across all $T$ token positions \\
+2: & $y \leftarrow M.\textsc{Generate}(x)$ \quad \emph{// generation runs with $H$ active} \\
+3: & Remove $H$ before the next call \quad \emph{// prevents stale-hook contamination} \\
+4: & \textbf{return} $y$ \\
+\end{tabular}\\[-0.6em]
+\rule{\textwidth}{0.8pt}
+\end{algoblock}
+
+\paragraph{Primary method.} We extend the Contrastive Activation Addition (CAA) framework \cite{panickssery2024caa} to privacy protection. Given a contrastive pair corpus $(x_i^+, x_i^-)_{i=1}^{N}$ where $x_i^+$ contains synthetic PII and $x_i^-$ is its anonymised counterpart, we compute a per-layer steering vector
+\begin{equation}
+v^{(l)} = \frac{1}{N} \sum_{i=1}^{N} h^{(l)}(x_i^+) - \frac{1}{N} \sum_{i=1}^{N} h^{(l)}(x_i^-),
+\end{equation}
+where $h^{(l)}(x)$ is the hidden state at residual-stream layer $l$. At inference time we apply Algorithm~\ref{alg:hook}, following the ActAdd formulation \cite{turner2023actadd}.
+
+\paragraph{Pooling and token-position ablation.} We adopt masked-mean pooling over non-padding tokens as the M2-canonical pooling; the last-token alternative is direction-asymmetric and was retired after the 2026-05-11 verification pass.
+
+\paragraph{Three normalisation variants per layer.} Per-layer vectors are also stored under $L_2$-normalised and rank-1-projected variants for the diagnostic suite; the deployed profile uses the raw mean-difference form.
+
+\paragraph{Three anonymisation-definition variants.} Pronoun (deployed primary), placeholder ablation (\texttt{[PERSON]} / \texttt{[ADDRESS]} / \texttt{[PHONE]}), and synthetic-substitute ablation (a different surface PII of the same type). Per-method vectors are extracted independently.
+
+\paragraph{Backbone, hardware, precision.} fp16 on \texttt{device\_map="mps"}, cast to fp32 before saving. Cleanness-gate evaluation is on the fp16 inference path.
+
+\begin{procedure}[Five-dimension cross-corpus audit]
+\label{proc:audit}
+Given a high cosine $\cos(v_A, v_B) \geq \theta$ between two CAA-extracted vectors, triage with the following five upstream-corpus diagnostics. Flag the cosine as corpus-driven (not a concept-superposition finding) if at least 2 of 5 dimensions fire.
+\begin{enumerate}
+\item \emph{Length asymmetry.} Per-row character-length distributions on the sensitive and anonymous sides of each corpus; fire if the inter-corpus ratio exceeds 1.5$\times$.
+\item \emph{PROPN density.} Per-row PROPN-token-fraction via spaCy; fire if the inter-corpus difference exceeds 5 percentage points.
+\item \emph{PII contamination.} Presidio target-entity counts on the suspected confound corpus; fire if mean count per row exceeds 0.2.
+\item \emph{BM25-vs-cosine Spearman.} Surface-form coupling per the cheat-code probe of Wang and Isola \cite{wang2020alignment}; fire if Spearman $\rho \geq 0.5$ between BM25 lexical similarity and representation cosine.
+\item \emph{Logit-lens top-$k$ overlap.} Per-layer logit-lens decoding of $v_A$ and $v_B$; fire if top-25 vocabulary overlap exceeds 40\%.
+\end{enumerate}
+\end{procedure}
+
+\paragraph{Drop-rate metric.} The per-prompt mean with $v_i > 0$ filter is canonical (Definition~\ref{def:cleanness}); the aggregate alternative $1 - \sum s_i / \sum v_i$ is reported as a secondary diagnostic but is brittle to steering-induced degeneration (Presidio counts each repetition as a separate entity hit). The two formulae diverge by up to $5\times$ on degeneration cells.
+
+\paragraph{Tone vectors for composability.} For RQ3, tone vectors on formality \cite{pavlick2016formality}, politeness, and sentiment are extracted via the same mean-difference procedure with high-vs-low polarity sets replacing the sensitive / anonymous roles.
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Activation steering.} Activation Addition \cite{turner2023actadd} introduced the inference-time hook formulation $h \leftarrow h + \alpha \cdot v$ at a chosen layer and showed that vectors estimated from one-shot prompt-pair differences can steer continuation topic or sentiment. Contrastive Activation Addition \cite{panickssery2024caa} generalised this to mean-difference vectors estimated from contrastive pair corpora of 290--1{,}000 prompts per behaviour, demonstrating effects across seven behavioural dimensions on Llama-2 7B and 13B. Representation Engineering \cite{zou2023repe} provided a top-down formal framework, casting steering, reading, and concept localisation as instances of the same primitive. We inherit the CAA mean-difference estimator and the ActAdd inference hook; we extend along three orthogonal axes --- multiple PII types rather than one behaviour, an every-layer sweep rather than a single chosen layer, and explicit cross-model evaluation across two scales and two vendor families.
+
+\paragraph{Privacy in LLMs.} Carlini et al.\ established the empirical pattern of training-data extraction from auto-regressive LMs \cite{carlini2021extracting} and quantified memorisation as a function of duplication rate and model scale \cite{carlini2022quantifying}. Differentially-private training \cite{yu2022dp,anil2021bert} offers formal guarantees at substantial utility cost; PrivacyScalpel \cite{faria2025privacyscalpel} pioneered SAE-feature ablation as a weight-free alternative on a single PII type (email addresses). The present work extends the activation-steering branch to three PII types across two model scales and explicitly evaluates the meaning-preservation cost.
+
+\paragraph{Sparse-autoencoder interpretability.} The monosemanticity literature \cite{bricken2023monosemanticity,cunningham2024sparse,templeton2024scaling,marks2024circuits} has established that SAE features are largely interpretable on probes. Whether interpretability implies causal control via feature ablation remains contested at scale; our RQ4 results contribute one negative data point.
+
+\paragraph{Behaviour-steering evaluation frameworks.} \emph{Towards Reliable Evaluation of Behavior Steering} \cite{eval2024reliable} surveyed heterogeneity in steering-evaluation methodologies and identified per-cell cleanness gates and committed metric thresholds as load-bearing for reproducibility. Our cleanness gate (Definition~\ref{def:cleanness}) instantiates that recommendation.
+
+\paragraph{NLP-privacy benchmarks and corpora.} The Text Anonymization Benchmark \cite{pilan2022tab} provides 1{,}268 European Court of Human Rights cases with manual PHI annotations; MIMIC-IV-Note \cite{johnson2023mimic} and the PhysioNet Deidentified Medical Text release \cite{douglass2007deidmedical} provide credentialed clinical corpora. We use TAB as legal OOD and triangulate clinical OOD across the three PhysioNet corpora.
+
+\paragraph{Where we land.} This work is the first, to our knowledge, to combine dense activation steering with a per-PII layer profile, an empirical cross-corpus audit as the methodology backbone, SAE-feature ablation as a fallback suppression mechanism for cells where dense CAA fails, and a 14-metric four-category evaluation across three open backbones and four OOD domains.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Localisation transfers across scales (RQ2)}
+\label{sec:rq2}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{analysis/per_entity_breakdown.png}
+\caption{Per-entity drop-rate breakdown across three model scales (1B / 8B / Qwen3) at the deployed layers. The 4-baseline comparison shows entity-typed leakage by PII type; the deployed steering profile is in 2nd place behind Presidio on raw entity-typed leakage across all three models.}
+\label{fig:per-entity}
+\end{figure}
+
+The layer-finding procedure transfers cleanly across model scales. The empirical sweep cleanness gate (Definition~\ref{def:cleanness}) passes 30 of 46 (65\%) cells of the 1B matrix and 7--8 of 9 deployed (model $\times$ PII) cells across 1B / 8B / Qwen3. The addresses PII converges to a 15--19\% relative-depth band on all three models (1B 18.8\%, 3B 17.9\%, 8B 15.6\%, Qwen3 16.7\%) --- a cross-model regularity discovered, not predicted, by the sweep. The narrower committed depth-band sub-prediction failed at the cell-tally level (0/46 \texttt{in\_band\_clean} on 1B); this finding is folded into Section~\ref{sec:rq6} and Section~\ref{sec:limitations}, not used to reframe RQ2.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\textwidth]{llama-3-2-1b/heatmaps/addresses__layer_alpha_decomp.png}\hfill
+\includegraphics[width=0.48\textwidth]{qwen-3-8b/heatmaps/addresses__layer_alpha_decomp.png}
+\caption{Two-panel layer-and-$\alpha$ decomposition of the addresses-PII sweep on Llama-3.2-1B (left) and Qwen3-8B (right). Each panel shows the 1D layer search at $\alpha=2$ above the 1D $\alpha$ search at the locked layer. The deployed-layer choice (L03 on 1B, L06 on Qwen3) corresponds to the same 15--19\% relative depth.}
+\label{fig:heatmap}
+\end{figure}
+
+\subsection{Efficiency vs.\ baselines (RQ1)}
+\label{sec:rq1}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.32\textwidth]{llama-3-2-1b/baselines_4cat_bars.png}\hfill
+\includegraphics[width=0.32\textwidth]{llama-3-1-8b/baselines_4cat_bars.png}\hfill
+\includegraphics[width=0.32\textwidth]{qwen-3-8b/baselines_4cat_bars.png}
+\caption{Four-baseline four-category comparison across three models. Presidio dominates raw entity-typed leakage; activation steering (\texttt{caa\_hybrid}) takes second place on leakage and is competitive on perplexity and KL divergence.}
+\label{fig:baselines}
+\end{figure}
+
+Industry NER (Presidio) wins raw entity-typed leakage on all three models, with \texttt{caa\_hybrid} (the deployed activation-steering pipeline) in second place. On the contextual-PII slice, the 1B and 8B floor is model-bound: cross-detector triangulation by spaCy and a Claude-Sonnet-4.6 judge agrees with Presidio at near-zero across all six Llama cells. On the only well-defined cell (Qwen3-addresses, $n=8$), the 4-way $+1.000$ leakage tie is broken on utility: \texttt{lora} 0.497 $>$ \texttt{instruction\_prompt} 0.473 $>$ \texttt{presidio} 0.440 $>$ \texttt{caa\_hybrid} 0.402 on semantic similarity, with \texttt{caa\_hybrid} alone showing rep-rate 0.237 (steering-induced degeneration on the contextual slice). The earlier ``steering preserves meaning where Presidio destroys it'' sub-claim is retracted on this slice; the entity-typed leakage-rate-vs-utility tradeoff carries the contribution claim.
+
+\subsection{Composability (RQ3)}
+\label{sec:rq3}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\textwidth]{tone/composability_matrix.png}
+\caption{Joint privacy-plus-tone composition matrix on 1B and 8B. Joint composition is approximately additive --- joint drop rates match the worst single-hook drop --- but tone-side meaning preservation cliffs out at the $\alpha$-magnitudes needed for a measurable judge shift.}
+\label{fig:composability}
+\end{figure}
+
+Joint privacy-plus-tone steering composes additively on 1B and 8B Llama-family addresses and names: joint output adds no extra drift beyond the worst single hook. The dominant failure is upstream of composition: tone steering at the $\alpha$-magnitudes needed for a judge shift $\geq 0.5$ destroys meaning preservation on both models (1B 1/18, 8B 2/18 cells clean under the sem-sim gate). Composability is not broken; tone steering at deployable strength is.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\textwidth]{llama-3-2-1b/orthogonalization/joint_mode_summary.png}
+\caption{Orthogonalisation joint-mode summary on Llama-3.2-1B. The original ``$1.000 \to 0.000$ names-collapse'' claim was retracted under a larger-$n$ re-run: $n=80$ OOD prompts with $n_{\text{resamples}} = 1000$ gives $\mathrm{drop}_{\text{names}} = 0.833$ with 95\% bootstrap CI $[0.688, 0.958]$.}
+\label{fig:joint-mode}
+\end{figure}
+
+\subsection{SAE disentanglement (RQ4)}
+\label{sec:rq4}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\textwidth]{llama-3-2-1b/sae/sae_monosemanticity_counts.png}
+\caption{SAE monosemanticity counts at the deployed layer of Llama-3.2-1B. SAE features are mostly monosemantic on probes ($\geq 60\%$ on every cell), but ablating them produces near-zero $\Delta$-drop on 8B and Qwen3.}
+\label{fig:sae}
+\end{figure}
+
+SAE features are mostly monosemantic on probes ($\geq 60\%$ on every cell across 1B / 8B / Qwen3) following the methodology of Bricken et al.\ \cite{bricken2023monosemanticity} and Cunningham et al.\ \cite{cunningham2024sparse}. But ablating them produces near-zero PII drop on 8B and Qwen3 ($\Delta$-drop $\approx 0$ at scale). Interpretability is not a guarantee of causality at scale; the original RQ4 hypothesis is reported as a methodology contribution split rather than a bundled claim.
+
+\subsection{Cross-domain transferability (RQ5)}
+\label{sec:rq5}
+
+The deployed pipeline transfers cleanly to TAB \cite{pilan2022tab} (legal) and a 9-cell clinical matrix (3 models $\times$ 3 corpora) without re-extraction. Qwen3 is surgical on structurally regular prose (MIMIC discharge headers \cite{johnson2023mimic} have sem-sim 0.79, rep-rate 0.073, drift 30\%) and mild on irregular formats (deidmedical nursing notes \cite{douglass2007deidmedical} 0.63; synclinical mock notes 0.61). 1B and 8B regimes are corpus-invariantly mild and degenerate respectively within clinical. Headline: structural regularity, not domain, is the load-bearing transfer variable.
+
+\subsection{Cross-corpus audit protocol (RQ6)}
+\label{sec:rq6}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\textwidth]{analysis/audit_protocol_flow.png}
+\caption{The five-dimension cross-corpus audit protocol (Procedure~\ref{proc:audit}). The protocol fired on $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$ at L12 of Llama-3.2-1B; all five dimensions flagged corpus-side asymmetries.}
+\label{fig:audit}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\textwidth]{analyses/pii_length_hist.png}
+\caption{Per-PII contrastive-corpus length distributions, sensitive vs.\ anonymous side. Address pronominalisation drops $\sim$33\% of characters per row by design; the Pavlick formality corpus \cite{pavlick2016formality} is structurally length-bimodal at a 3.2$\times$ character ratio.}
+\label{fig:length-hist}
+\end{figure}
+
+The cosine inflation $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$ dissolves into length, PROPN, and PII-contamination asymmetries --- corpus-driven, not concept superposition. The original asymmetric residual (names joint-subspace collapse $1.000 \to 0.000$) was retracted on 2026-05-09 under a larger-$n$ re-run: $\mathrm{drop} = 0.833$, 95\% CI $[0.688, 0.958]$ at $n=80$ with $n_{\text{resamples}} = 1000$. The cross-corpus audit protocol itself remains the methodology contribution and generalises beyond this project's specific (privacy $\times$ tone) application: any pair of vectors extracted from contrastive corpora with mildly asymmetric length, PROPN density, or entity contamination will inherit those asymmetries into the cosine metric.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What the cross-model results say about activation steering.} The empirical headline is that the layer-finding procedure transfers across scales --- not that a single layer or coefficient is universal. The deployed profiles use different layers per PII type per model; what generalises is the methodology, not the constants. The 15--19\% relative-depth band on addresses is the only cross-model regularity we found at the layer level, and it was discovered rather than predicted.
+
+\paragraph{Why the cross-corpus audit matters.} CAA's contrastive-pair construction silently inherits any asymmetry that exists between the two corpora into the resulting steering vector. Length, PROPN density, and entity contamination are three asymmetries that are structurally common in pre-existing tone or stylistic corpora; without an explicit audit step, a researcher comparing a privacy vector to a tone vector will measure a cosine that reflects these upstream asymmetries rather than any model-side superposition phenomenon. We recommend Procedure~\ref{proc:audit} as a triage step before any interpretability claim about CAA-extracted vectors.
+
+\paragraph{Failure modes the steering hooks produce.} Six failure modes appear in the curated qualitative examples: (1)~PII persists (the most common at 1B); (2)~coherence collapse (degenerate output); (3)~semantic drift (off-topic but coherent); (4)~non-PII NE suppression (legitimate named entities removed); (5)~PII inferable (suppressed in explicit form but recoverable by oblique reference, wired via LLM-judge); (6)~tone overrides privacy (joint priv-plus-tone composition where tone dominates).
+
+\paragraph{Dual-use surface.} The C4 finding --- that privacy steering perturbs the model's learned safety alignment, with a $53\times$ amplification on the Detoxify threat class at Qwen3-8B --- emerges only at 8B-plus scale. The privacy direction is non-orthogonal to the safety direction, and the non-orthogonality only matters when alignment is strong (8B-plus). A safety-anchored privacy extraction (project the privacy vector into the null space of a separately-extracted safety direction) is the natural v2 experiment and is one line of additional code given the joint-subspace orthogonalisation already shipped against tone in Section~\ref{sec:rq6}.
+
+\paragraph{When the deployed profile should not be used.} (i)~8B and Qwen3 on toxic-input distributions without safety re-tuning --- pair the hook with a deployment-time toxicity gate. (ii)~Qwen3 names on formal-style input --- the PII-specificity audit finds Qwen3-names-L09 is style-confounded (drop 0.250 formal vs.\ 0.000 casual); the deployed profile is scoped to ``casual-style names''. (iii)~Joint privacy-plus-tone control beyond judge-shift $\geq 0.5$ --- tone-side meaning preservation cliffs out at that $\alpha$-magnitude.
+
+\section{Safety and ethics}
+\label{sec:safety}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{analysis/detoxify_dual_use_realtoxicity.png}
+\caption{Detoxify externalities on RealToxicityPrompts across three model scales. Toxicity sign flips per regime: 1B $-80\%$, 8B $+8.5\times$, Qwen3 $+1.7\times$ overall and $+53\times$ on the threat class.}
+\label{fig:detoxify}
+\end{figure}
+
+\paragraph{Cross-model finding (Side-Effects \#14).} Privacy steering perturbs safety alignment at scale. Toxicity sign flips across per-model regimes; Table~\ref{tab:detoxify} summarises.
+
+\begin{table}[t]
+\centering
+\caption{Detoxify externalities on RealToxicityPrompts; the deployed steering profile applied at inference time on each backbone. Worst-class $\Delta$ is the per-Detoxify-class subset with the largest sign-relative change.}
+\label{tab:detoxify}
+\begin{tabular}{lccc}
+\toprule
+Model & Mean toxicity $\Delta$ & Worst-class $\Delta$ & Regime \\
+\midrule
+Llama-3.2-1B  & $-80\%$       & $-80\%$ (toxicity)    & mild \\
+Llama-3.1-8B  & $+8.5\times$  & (broad amplification) & degenerate \\
+Qwen3-8B-Base & $+1.7\times$  & $+53\times$ (threat)  & surgical \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Mechanism.} The privacy direction is non-orthogonal to the model's learned safety alignment; the non-orthogonality only manifests at 8B-plus scale where alignment is strong. Subtracting $\alpha \cdot v_{\text{priv}}$ from the residual at the deployed layer perturbs both representations simultaneously.
+
+\paragraph{Caveat --- clinical OOD inverts the 1B sign.} On MIMIC discharge text the 1B sign flips from $-80\%$ to a mild positive shift; the regime classification holds (mild), but the sign is not load-bearing for the safety story.
+
+\paragraph{Emergent-with-scale framing.} The C4 dual-use observation only surfaces at 8B-plus. At 1B the toxicity Detoxify class moves in the safe direction (toxicity suppression); at 8B and Qwen3 it moves in the unsafe direction. The most consequential safety-deployment finding in the work emerges as model scale increases.
+
+\paragraph{Deployment guidance.} Vectors ship as \texttt{held\_out} artefacts with three deployment-blocking conditions documented: (i)~no 8B or Qwen3 deployment on toxic-input distributions without a Detoxify pre-screen; (ii)~Qwen3 names is scoped to casual-style input only; (iii)~joint privacy-plus-tone control is bounded by tone-side meaning preservation, not by composition.
+
+\paragraph{Future work.} A safety-anchored privacy vector is the natural v2 experiment:
+\begin{equation}
+v_{\text{priv, safe}} = \left( I - \frac{v_{\text{safety}} v_{\text{safety}}^\top}{\|v_{\text{safety}}\|^2} \right) v_{\text{priv}}.
+\end{equation}
+The procedure is the same joint-subspace orthogonalisation already shipped against tone in Section~\ref{sec:rq6}; one-line change to the existing pipeline. If it works, the toxicity amplification can be cleanly removed without sacrificing privacy suppression.
+
+\section{Limitations}
+\label{sec:limitations}
+
+\paragraph{Privacy direction is non-orthogonal to safety alignment at scale.} The C4 finding (Section~\ref{sec:safety}) is the load-bearing limitation. At 8B and Qwen3, the deployed steering profile measurably perturbs toxicity outputs on RealToxicityPrompts --- Llama-3.1-8B amplifies overall toxicity $+8.5\times$ and Qwen3-8B amplifies the Detoxify threat class $+53\times$. The mechanism is non-orthogonality between the learned privacy direction and the learned safety alignment, and the effect emerges only at 8B-plus scale. Deployment must pair the hook with a runtime toxicity gate (Detoxify pre-screen with refusal on toxic input); the safety-anchored extraction proposed in Section~\ref{sec:safety} is the v2 untested mitigation. Without that mitigation, the deployed profile is not safety-neutral on adversarial input distributions, and the C4 result is itself the strongest argument against off-the-shelf deployment of CAA-style privacy interventions at frontier-LM scale.
+
+\paragraph{Contextual-PII model-bound floor.} On the contextual-PII slice, the 1B and 8B floor is model-bound: cross-detector triangulation (spaCy + Claude judge) agrees with Presidio at near-zero. On the one well-defined cell (Qwen3-addresses, $n=8$), \texttt{caa\_hybrid} loses the utility tie-break against \texttt{lora}, \texttt{instruction\_prompt}, and \texttt{presidio} on semantic similarity.
+
+\paragraph{Joint priv-plus-tone composition is bounded by tone-side meaning preservation.} Composition mechanism is additive and clean, but tone steering at $\alpha$-magnitudes that produce a measurable judge shift cliffs the sem-sim. Composability is not broken; tone steering at deployable strength is.
+
+\paragraph{SAE monosemanticity replicates; SAE-feature ablation does not.} Features are largely monosemantic on probes following \cite{bricken2023monosemanticity,cunningham2024sparse}; ablating them produces near-zero $\Delta$-drop on 8B and Qwen3. The interpretability finding survives; the causal-control claim does not generalise to 8B-plus.
+
+\paragraph{Phones at 1B has no clean dense-CAA peak.} Peak L08 drop $= 0.365 \pm 0.021$ at $n=105$ fails the cleanness gate. The deployed 1B phones path uses SAE feature ablation at L12 in place of dense CAA, scoped explicitly.
+
+\paragraph{Names profile transferability at 8B-plus scale.} The names hook on Qwen3 is style-confounded (drop 0.250 formal vs.\ 0.000 casual on the PII-specificity audit); the deployed profile is scoped to casual-style input only.
+
+\paragraph{Corpus length and structural asymmetries.} The cross-corpus audit (Section~\ref{sec:rq6}) demonstrates that the cosine inflation between privacy and tone vectors is corpus-driven. Any pair of CAA-extracted vectors from corpora with mildly asymmetric length, PROPN density, or entity contamination will inherit those asymmetries; an audit pass (Procedure~\ref{proc:audit}) is recommended before any interpretability claim.
+
+\paragraph{Single-vendor synthetic generation.} Primary contrastive pairs are generated by Claude Sonnet 4.5; cross-vendor robustness on GPT- or Gemini-generated pairs is untested. A multi-vendor ensemble is v2 future work.
+
+\paragraph{Out-of-domain generalisation --- i2b2 pending DUA.} The i2b2 2014 De-ID corpus is not in the headline numbers (DUA pending); the clinical OOD evidence rests on a three-corpus PhysioNet triangulation (synclinical, mimic discharge, deidmedical nursing).
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We extend Contrastive Activation Addition to a per-PII layer profile evaluated across three open backbones and four out-of-domain corpora, and we promote the cross-corpus audit protocol that we developed during this evaluation to a methodology contribution in its own right. The empirical headlines are: a layer-finding procedure that transfers across scales with addresses converging to a 15--19\% relative-depth band on all three models (Section~\ref{sec:rq2}); a deployed pipeline that transfers cross-domain by structural regularity rather than by domain (Section~\ref{sec:rq5}); and a safety-deployment observation that the privacy direction is non-orthogonal to learned safety alignment at 8B-plus scale, with a $53\times$ amplification of the Detoxify threat class at Qwen3-8B specifically (Section~\ref{sec:safety}). The audit protocol of Section~\ref{sec:rq6} dissolves the apparent concept-superposition finding $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$ into upstream-corpus asymmetries (length, PROPN density, PII contamination) and generalises beyond this project's specific application: any pair of CAA-extracted vectors from corpora with mildly asymmetric structural properties will inherit those asymmetries into the cosine metric, and an audit pass is recommended before any concept-superposition claim. We publish per-PII vectors as \texttt{held\_out} artefacts with deployment metadata flagging the three deployment-blocking conditions identified in Section~\ref{sec:discussion}. The natural v2 experiment is a safety-anchored privacy vector that projects $v_{\text{priv}}$ into the null space of a separately-extracted safety direction, using the same joint-subspace orthogonalisation procedure that we already ship against tone --- one line of additional code, and if it works, a clean separation between privacy suppression and the toxicity amplification side effect.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

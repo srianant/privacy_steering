@@ -19,6 +19,15 @@ __pycache__/
 # macOS
 .DS_Store
 
+# LaTeX build artefacts (paper/main.tex)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.synctex.gz
+
 # IDE / tooling
 .claude/
 .vscode/
