@@ -18,7 +18,7 @@ style: |
 <!-- _class: lead -->
 <!-- _paginate: false -->
 
-# Cross-model activation steering with a cross-corpus audit backbone
+# Cross-model activation steering for privacy, with a cross-corpus audit backbone
 
 **Srinivasa Ananthakrishnan**<sup>1</sup> · **Raj Dandekar**<sup>2</sup> · **Rajat Dandekar**<sup>2</sup> · **Sreedath Panat**<sup>2</sup>
 

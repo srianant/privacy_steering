@@ -1,5 +1,5 @@
 ---
-title: "Appendix: Cross-model activation steering with a cross-corpus audit backbone"
+title: "Appendix: Cross-model activation steering for privacy, with a cross-corpus audit backbone"
 date: "2026-05-13"
 ---
 

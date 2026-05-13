@@ -1,5 +1,5 @@
 ---
-title: "Cross-model activation steering with a cross-corpus audit backbone"
+title: "Cross-model activation steering for privacy, with a cross-corpus audit backbone"
 author: |
   | Srinivasa Ananthakrishnan$^{1}$, Raj Dandekar$^{2}$, Rajat Dandekar$^{2}$, Sreedath Panat$^{2}$
   | \vspace{0.5em}
