@@ -39,7 +39,7 @@ For each (model, PII type) cell we evaluate at every residual-stream layer — 1
 
 The canonical drop-rate metric is the **per-prompt mean with v > 0 filter**, $\mathrm{drop} = \frac{1}{|\{i : v_i > 0\}|} \sum_{i: v_i > 0} (1 - s_i / v_i)$, where $v_i$ and $s_i$ are Presidio target-entity counts on vanilla and steered output for prompt $i$. The aggregate alternative $1 - \sum s_i / \sum v_i$ is reported as a secondary diagnostic; it is brittle to steering-induced degeneration (Presidio counts each repetition as a separate entity hit, inflating the steered sum) and the two diverge by up to 5× on degeneration cells. See [methods.md §Drop-rate formula (footnote)](methods.md).
 
-## Cleanness gate (pre-registered)
+## Cleanness gate (committed)
 
 We committed three cleanness criteria before any sweep ran: drop ≥ 0.5, std ≤ 0.10 across seeds, and ≥ 2/3 prompt-sample resamples agree on the peak layer within ± 1 layer. Cells passing this gate are deployable layers per (PII × model); the gate framework is the empirical answer to RQ2 *"which layers and token positions most strongly encode PII?"* The committed framework lives at [`audit/committed_criteria.md`](../../audit/committed_criteria.md).
 
