@@ -60,7 +60,7 @@ The deployed pipeline composes **per-PII layer profiles** (`config/profiles/{ali
 ![w:1100 center](../../results/figs/analysis/per_entity_breakdown.png)
 
 - Sweep gate: drop ≥ 0.5, std ≤ 0.10, ≥ 2/3 resamples · **30/46 (65 %) 1B-matrix cells pass** · **7–8/9 deployed cells across 1B / 8B / Qwen3**
-- **Addresses converges to 15–19 % relative depth** on all three models (stars in figure) — empirically discovered, not predicted
+- **Addresses converges to a 15–17 % relative-depth band** on the two 8B-class backbones (8B 15.6 % / Qwen3 16.7 %; 1B addresses peaks at L16 under the canonical sweep and is deployed at L03 separately) — empirically discovered, not predicted
 - Committed depth-band predictions failed at cell-tally (0/46 `in_band_clean`); RQ6 methodology contribution
 
 ---

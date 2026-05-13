@@ -12,9 +12,9 @@ Each row lists: the numeric claim verbatim, the manuscript location, and the sou
 |---|---|---|
 | 30 of 46 (65 %) cells of the 1B matrix pass cleanness | §1.2 (C2), §5.1 | `audit/committed_criteria.md §G` (sub-criterion pass-counts table) |
 | 7–8 of 9 deployed (model × PII) cells across 1B / 8B / Qwen3 | §1.2 (C2), §5.1 | `config/profiles/{alias}.toml` + `project_plan/RQ_STATUS.md` RQ2 §Landing |
-| Addresses converges to 15–19 % relative-depth band | §1.2 (C2), §5.1, §6, §9 | `audit/committed_criteria.md §G` peak-layer column; 1B 18.8 % (L03), 8B 15.6 % (L05), Qwen3 16.7 % (L06) |
+| Addresses converges to 15–17 % relative-depth band on 8B-class backbones | §1.2 (C2), §5.1, §6, §9 | `results/llama-3-1-8b/layer_sweep/canonical.md` (8B L05 / 15.6 % / drop 0.655); `results/qwen-3-8b/layer_sweep/addresses__pii_varying__pronoun__v0_minimal.md` (Qwen3 L06 / 16.7 % / drop 0.253 at α=2; deployed at α=4). On 1B, canonical multi-seed peak is L16 / 100 % / drop 0.806 (`results/llama-3-2-1b/layer_sweep/pii_varying__pronoun__v0_minimal.md`); the 18.8 %/L03 deployment choice is from a separate per-PII confirmation sweep (n=40) reported in `docs/RESULTS.md`. |
 | 0 of 46 cells `in_band_clean` on 1B | §5.1 | `audit/committed_criteria.md §G` band_pass row (0 cells) |
-| 1B 18.8 % at L03; 8B 15.6 % at L05; Qwen3 16.7 % at L06 | §5.1 | `results/{alias}/layer_sweep/canonical.md` per-model |
+| Canonical-sweep peaks: 1B L16 (100 %, drop 0.806, out-of-band-clean); 8B L05 (15.6 %, drop 0.655, in-band-clean); Qwen3 L06 (16.7 %, drop 0.253, in-band-unclean at α=2) | §5.1 | `results/{alias}/layer_sweep/canonical.md` (8B) + `results/llama-3-2-1b/layer_sweep/pii_varying__pronoun__v0_minimal.md` (1B) + `results/qwen-3-8b/layer_sweep/addresses__pii_varying__pronoun__v0_minimal.md` (Qwen3) |
 | Names depth: 1B 75 %, 8B 22 %, Qwen3 25 % | §5.1, §6 | `results/{alias}/layer_sweep/canonical.md` names rows |
 | 22× / 7× drop ratio (non-entity vs entity-only on 1B / 8B addresses) | §5.1 | `results/analysis/token_position_sweep_consolidation.md` |
 
@@ -22,7 +22,7 @@ Each row lists: the numeric claim verbatim, the manuscript location, and the sou
 
 | Claim | Location | Source |
 |---|---|---|
-| Presidio per-prompt mean drop ≥ 0.94 across all 3 models | §5.2 | `results/{alias}/eval/baselines.md` × 3 |
+| Presidio per-prompt mean drop ≥ 0.93 across all 3 models (≥ 0.94 on 8B and Qwen3; 0.938 on 1B addresses) | §5.2 | `results/{alias}/eval/baselines.md` × 3 (corrected 2026-05-13 from prior "≥ 0.94" — 1B addresses cell is exactly 0.938) |
 | Qwen3-8B addresses at α=4: aggregate −4.526 vs. per-prompt mean −1.025 | §5.2 (in footnote), §5.2 prose | `results/analysis/qwen3_vqc_vs_baselines_addresses.md` |
 | ~80 % of apparent gap closed by formula change | §5.2 | Same analysis file (computed inline) |
 | Contextual Qwen3 utility tie-break: lora 0.497 > instr. 0.473 > presidio 0.440 > caa_hybrid 0.402 | §5.2 | `results/qwen-3-8b/eval/baselines__contextual.md` utility tie-break section |
@@ -58,9 +58,9 @@ Each row lists: the numeric claim verbatim, the manuscript location, and the sou
 
 | Claim | Location | Source |
 |---|---|---|
-| cos(v_formality, v_addr) = 0.994 at L12 of 1B | §1 intro, §5.6, §6 | `results/llama-3-2-1b/audit/cos_matrix.md` + `audit/data_audit.md` |
-| Addresses pronominalisation drops ~33 % of characters per row | §5.6 | `results/llama-3-2-1b/audit/pii_length_hist.md` |
-| Pavlick formality structurally length-bimodal at 3.2× character ratio | §5.6 | Same file (formality-high vs formality-low length means) |
+| cos(v_formality, v_addr) = 0.994 at L12 of 1B | §1 intro, §5.6, §6 | `audit/data_audit.md` line 17 |
+| Addresses pronominalisation drops ~44 % of characters per row (55 → 31 chars) | §5.6 | `audit/data_audit.md` lines 92–101 (corrected 2026-05-13 from prior "~33 %" — actual is (55−31)/55 = 43.6 %) |
+| Pavlick formality structurally length-bimodal at 3.2× character ratio | §5.6 | `audit/data_audit.md` (formality-high 136 chars vs formality-low 43 chars) |
 | 5 audit dimensions, ~30 GPU-hours | (in Appendix D) | `audit/data_audit.md` full dossier |
 
 ## Side-Effects #14 / Safety (C4)

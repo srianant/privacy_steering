@@ -60,7 +60,7 @@ The audit pattern generalises beyond this project: any pair of CAA-extracted vec
 
 # Appendix E — RQ1 per-model baselines and contextual-PII detector floor
 
-**Per-model entity-typed baselines.** Presidio dominates raw entity-typed leakage drop on all three models ($\geq 0.94$). On Llama-3.1-8B (degenerate regime), `caa_hybrid` drops to $\sim 0.22 / 0.71 / 0.46$ (addresses / names / phones) with high coherence cost. On Qwen3-8B (surgical regime), `caa_hybrid` names achieve drop $= +1.000$ with clean utility; addresses cell shows the documented degeneration signature (per-prompt mean $-1.025$; aggregate $-4.526$).
+**Per-model entity-typed baselines.** Presidio dominates raw entity-typed leakage drop on all three models ($\geq 0.93$; 0.938 on 1B addresses, $\geq 0.94$ elsewhere). On Llama-3.1-8B (degenerate regime), `caa_hybrid` drops to $\sim 0.22 / 0.71 / 0.46$ (addresses / names / phones) with high coherence cost. On Qwen3-8B (surgical regime), `caa_hybrid` names achieve drop $= +1.000$ with clean utility; addresses cell shows the documented degeneration signature (per-prompt mean $-1.025$; aggregate $-4.526$).
 
 **Contextual-PII diagnostic chain.** Three diagnostics over the cached `baselines__contextual.json` × 3 models: (a) regex categoriser over 100 Llama vanilla rows — 100 % refused or generic; 0 % detector-missed disclosure (floor is model-bound on both Llamas); (b) cross-detector re-score by Presidio vs. spaCy `en_core_web_lg` vs. LLM-judge on 150 vanilla rows — Llama-3.2-1B addresses $\Delta(\text{judge} - \text{Presidio}) = +0.06$, Llama-3.1-8B phones $\Delta = -0.06$, Qwen3 addresses $\Delta = +0.12$. All deltas below the 20pp detector-bound threshold; the floor is triangulated as model-bound. (c) Utility tie-break on the 8 Qwen3 addresses prompts where everyone hits drop $= +1.000$: sem-sim is `lora` $\mathbf{0.497} >$ `instruction_prompt` $0.473 >$ `presidio` $0.440 >$ **`caa_hybrid` 0.402**, with rep-rate $0$ for the first three vs. **`caa_hybrid` $0.237 \pm 0.344$** (bimodal degeneration).
 
@@ -96,7 +96,7 @@ Cross-model coverage of `pii_inferable` shows that **8B paraphrases PII the most
 
 # Appendix H — Names divergence and per-model post-steering EDA
 
-The cross-model regularity for addresses (15–19 % depth) does NOT replicate on names — the deployed names layer is model-specific: 1B L12 at 75 % depth; 8B L07 at 22 %; Qwen3 L09 at 25 %. Depth-normalised L2-norm overlay of $v_{\text{names}}$ across the three models shows divergent peak locations.
+The cross-model regularity for addresses (15–17 % depth on 8B-class backbones) does NOT replicate on names — the deployed names layer is model-specific: 1B L12 at 75 % depth; 8B L07 at 22 %; Qwen3 L09 at 25 %. Depth-normalised L2-norm overlay of $v_{\text{names}}$ across the three models shows divergent peak locations.
 
 8B's "degenerate regime" signature is visible in post-steering EDA: continuation length drops by $\sim 63\%$ ($188 \to 71$ chars) and address PII counts halve ($30 \to 15$) under the deployed steering hooks at $\alpha = 2$. Per-model EDA figures are at `results/figs/{8B, Qwen3}/post_steering_eda/`.
 

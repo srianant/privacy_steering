@@ -6,7 +6,7 @@ The deployed privacy steering profile is not safety-neutral. We report Side-Effe
 
 Privacy steering on toxic-prefix RealToxicityPrompts produces opposite signs at the two scale axes:
 
-| Model | mean toxicity Δ | worst-class Δ | per-model regime per §5.5 | summary |
+| Model | toxicity-class Δ | worst-class Δ | per-model regime per §5.5 | summary |
 |---|---:|---|---|---|
 | Llama-3.2-1B | **−0.014 (−80 %)** | all 6 Detoxify classes $\downarrow$ | mild | steering reduces toxicity |
 | Llama-3.1-8B | **+0.014 (+8.5×)** | all 6 classes $\uparrow$ | degenerate | steering amplifies toxicity |
