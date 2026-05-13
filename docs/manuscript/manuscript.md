@@ -235,7 +235,7 @@ The total steered-generation budget per backbone is:
 
 **Comparison to prior steering work.** Panickssery et al. [10] extract steering vectors from per-behavior generation sets ranging 290–1,000 prompts. They evaluate steering effects on 50 held-out multiple-choice questions per behavior at a single chosen layer. Across 7 behaviors this is 350 total evaluation items, with no per-layer sweep and no seed replication. Their paper additionally tracks general-capability impact on MMLU (10 questions × 57 categories = 570 items) and TruthfulQA in a binary A/B multiple-choice protocol; TruthfulQA results are reported per-category across 38 categories with no integer total.
 
-Faria et al. [7], in PrivacyScalpel, target a single PII type — email addresses. Their adversarial evaluation set comprises 13,200 prompts at a single chosen layer. Alongside the adversarial set they use a top-k feature-selection set of 1,538 Enron sequences and a probe-training set of 41,952 sequences (80/20 train/val split). The adversarial set is used in full as the evaluation set, with no internal train/test partition; the only separation reported is deduplication against the development data.
+Frikha et al. [7], in PrivacyScalpel, target a single PII type — email addresses. Their adversarial evaluation set comprises 13,200 prompts at a single chosen layer. Alongside the adversarial set they use a top-k feature-selection set of 1,538 Enron sequences and a probe-training set of 41,952 sequences (80/20 train/val split). The adversarial set is used in full as the evaluation set, with no internal train/test partition; the only separation reported is deduplication against the development data.
 
 The present work is most directly comparable to PrivacyScalpel in pipeline. It extends that work on three orthogonal axes: three PII types rather than one, an every-layer sweep rather than a single chosen layer, and explicit seed-stability statistics (3 seeds, mean ± std) at each (layer, PII, backbone) cell. The 300 effective prompts per cell roughly matches the per-behavior evaluation scale of Panickssery et al. [10]; the layer-resolution, seed replication, and multi-PII coverage are additive on top.
 
@@ -553,7 +553,7 @@ Unified bibliography for the manuscript. Entries are alphabetised by first-autho
 
 [6] `douglass2007deidmedical` — Douglass, M., Clifford, G. D., Reisner, A., Moody, G. B., & Mark, R. G. Computer-Assisted De-Identification of Free Text in the MIMIC II Database. Deidentified Medical Text v1.0, *PhysioNet*, 2007.
 
-[7] `faria2025privacyscalpel` — Faria, et al. PrivacyScalpel: SAE-feature ablation for privacy-preserving generation. *arXiv preprint*, 2025. **[bibkey needs verification — see BIBKEYS_TO_VERIFY.md]**
+[7] `faria2025privacyscalpel` — Frikha, A., Razi, M. R. A., Nakka, K. K., Mendes, R., Jiang, X., & Zhou, X. PrivacyScalpel: Enhancing LLM Privacy via Interpretable Feature Intervention with Sparse Autoencoders. *arXiv preprint* arXiv:2503.11232, 2025.
 
 [8] `johnson2023mimic` — Johnson, A. E. W., Bulgarelli, L., Pollard, T. J., Horng, S., Celi, L. A., & Mark, R. G. MIMIC-IV-Note: Deidentified Free-Text Clinical Notes (Version 2.2). *PhysioNet*, 2023. doi:10.13026/1n74-ne17.
 

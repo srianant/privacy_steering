@@ -208,7 +208,7 @@ We thank the Vizuara AI Labs research group for review and feedback throughout t
 
 [6] Douglass, M., Clifford, G. D., Reisner, A., Moody, G. B., & Mark, R. G. Computer-Assisted De-Identification of Free Text in the MIMIC II Database. Deidentified Medical Text v1.0, *PhysioNet*, 2007.
 
-[7] Faria, Henriques, Mendes, et al. PrivacyScalpel. *Proceedings of BlackboxNLP @ EMNLP 2025*. arXiv:2503.11232.
+[7] Frikha, A., Razi, M. R. A., Nakka, K. K., Mendes, R., Jiang, X., & Zhou, X. PrivacyScalpel: Enhancing LLM Privacy via Interpretable Feature Intervention with Sparse Autoencoders. *arXiv preprint* arXiv:2503.11232, 2025.
 
 [8] Johnson, A. E. W., Bulgarelli, L., Pollard, T. J., Horng, S., Celi, L. A., & Mark, R. G. MIMIC-IV-Note: Deidentified Free-Text Clinical Notes (Version 2.2). *PhysioNet*, 2023. doi:10.13026/1n74-ne17.
 
@@ -224,7 +224,7 @@ We thank the Vizuara AI Labs research group for review and feedback throughout t
 
 [14] Templeton, A., Conerly, T., Marcus, J., Lindsey, J., Bricken, T., Chen, B., et al. Scaling Monosemanticity. *Transformer Circuits Thread*, Anthropic, 2024.
 
-[15] *Towards Reliable Evaluation of Behavior Steering* (Anonymous). ICLR Workshop on Secure and Trustworthy LLMs, 2024.
+[15] Pres, I., Ruis, L., Lubana, E. S., & Krueger, D. Towards Reliable Evaluation of Behavior Steering Interventions in LLMs. *NeurIPS 2024 Workshop on Foundation Model Interventions*. arXiv:2410.17245.
 
 [16] Turner, A. M., Thiergart, L., Udell, D., Leech, G., Mini, U., & MacDiarmid, M. Activation Addition: Steering Language Models Without Optimization. *arXiv preprint* arXiv:2308.10248, 2023.
 

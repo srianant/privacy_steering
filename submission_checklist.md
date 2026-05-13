@@ -45,7 +45,7 @@
 | Every `[N]` in body resolves to a References entry | ✓ | Citations 1–19 all match declared references (gap-filled in Phase 9) |
 | Every References entry is cited ≥ 1× in body | ✓ | 19/19 entries cited; zero uncited references |
 | Numeric citation style used consistently | ✓ | Phase 2 conversion: 62 author-year → numeric `[N]` substitutions |
-| 4 entries flagged `[bibkey needs verification]` cleared | ⏳ | `BIBKEYS_TO_VERIFY.md` still tracks: faria2025privacyscalpel (Phase 9 surfaced full metadata from CHANGELOG.md; reference text could be updated), sarkar2025notfullysynthetic, yu2022dp, eval2024reliable. None of these are blocking; all 19 inline cites still resolve. |
+| 4 entries flagged `[bibkey needs verification]` cleared | ⏳ (3/4) | Verified 2026-05-13: `faria2025privacyscalpel` (first author corrected Faria → Frikha; canonical entry per arXiv:2503.11232), `yu2022dp` (exact match), `eval2024reliable` (Pres/Ruis/Lubana/Krueger; NeurIPS 2024 Workshop on Foundation Model Interventions; arXiv:2410.17245). Remaining unverified: `sarkar2025notfullysynthetic` (not indexed on arXiv; venue unknown — see `BIBKEYS_TO_VERIFY.md`). All 19 inline cites still resolve. |
 
 ## Required preserves (Phase 8 task 4)
 
@@ -94,7 +94,7 @@
 
 ## Outstanding pre-submission action items (author only)
 
-1. **Verify the 4 `[bibkey needs verification]` entries** (faria2025privacyscalpel, sarkar2025notfullysynthetic, yu2022dp, eval2024reliable) against canonical sources — see `BIBKEYS_TO_VERIFY.md`.
+1. **Verify the 1 remaining `[bibkey needs verification]` entry** (`sarkar2025notfullysynthetic`) against the canonical source — see `BIBKEYS_TO_VERIFY.md`. The other 3 (faria2025privacyscalpel → Frikha et al.; yu2022dp; eval2024reliable → Pres et al.) were verified 2026-05-13.
 2. **Confirm GitHub repo URL** for the §3 Reproducibility statement / Acknowledgments (`srianant/privacy_steering` per recent commit history; private repo would require an anonymised supplementary URL for review).
 3. **Anonymisation pass** — if the venue requires double-blind review, strip the author block + GitHub URL + first-author email before upload. Current PDF is the non-anonymous variant.
 4. **Review the 9-page manuscript.pdf** for any remaining editorial tweaks before camera-ready.

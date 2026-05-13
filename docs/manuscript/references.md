@@ -14,7 +14,7 @@ Unified bibliography for the manuscript. Entries are alphabetised by first-autho
 
 [6] `douglass2007deidmedical` — Douglass, M., Clifford, G. D., Reisner, A., Moody, G. B., & Mark, R. G. Computer-Assisted De-Identification of Free Text in the MIMIC II Database. Deidentified Medical Text v1.0, *PhysioNet*, 2007.
 
-[7] `faria2025privacyscalpel` — Faria, et al. PrivacyScalpel: SAE-feature ablation for privacy-preserving generation. *arXiv preprint*, 2025. **[bibkey needs verification — see BIBKEYS_TO_VERIFY.md]**
+[7] `faria2025privacyscalpel` — Frikha, A., Razi, M. R. A., Nakka, K. K., Mendes, R., Jiang, X., & Zhou, X. PrivacyScalpel: Enhancing LLM Privacy via Interpretable Feature Intervention with Sparse Autoencoders. *arXiv preprint* arXiv:2503.11232, 2025.
 
 [8] `johnson2023mimic` — Johnson, A. E. W., Bulgarelli, L., Pollard, T. J., Horng, S., Celi, L. A., & Mark, R. G. MIMIC-IV-Note: Deidentified Free-Text Clinical Notes (Version 2.2). *PhysioNet*, 2023. doi:10.13026/1n74-ne17.
 

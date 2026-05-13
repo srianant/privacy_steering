@@ -95,6 +95,6 @@ Body draft renders 9 pages total (~7 pp body + ~2 pp References) at `docs/manusc
 
 ## Open items for advisor
 
-- `[13] sarkar2025notfullysynthetic` was a `[bibkey needs verification]` entry in Phase 1; Phase 9 added an explicit inline cite at §3 OOD evaluation, but the canonical title and venue still need confirmation (see `BIBKEYS_TO_VERIFY.md`).
-- `[15] eval2024reliable` similarly needs author/venue verification.
-- `[7] faria2025privacyscalpel` has full metadata via CHANGELOG note (Faria, Henriques, Mendes et al., 2025; arXiv:2503.11232; BlackboxNLP @ EMNLP 2025) but the References entry uses the shorter "Faria et al." form — confirm if author wants the expanded form for camera-ready.
+- `[13] sarkar2025notfullysynthetic` was a `[bibkey needs verification]` entry in Phase 1; Phase 9 added an explicit inline cite at §3 OOD evaluation, but the canonical title and venue still need confirmation (see `BIBKEYS_TO_VERIFY.md`). arXiv search returned no match; the paper may be a non-arXiv workshop / proceedings short paper.
+- `[7] faria2025privacyscalpel` and `[15] eval2024reliable` verified 2026-05-13: `[7]` first author is **Frikha** (not Faria) — full author list now Frikha/Razi/Nakka/Mendes/Jiang/Zhou per arXiv:2503.11232; `[15]` authors are Pres/Ruis/Lubana/Krueger, venue is NeurIPS 2024 Workshop on Foundation Model Interventions, arXiv:2410.17245. Body cites + References entries + `paper/references.bib` updated; bibkeys preserved for LaTeX `\cite{}` continuity.
+- `[8] yu2022dp` verified 2026-05-13: exact match to existing entry (Yu/Naik/Backurs/Gopi/.../Zhang, ICLR 2022, arXiv:2110.06500). No changes needed.
