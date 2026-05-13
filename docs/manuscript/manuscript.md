@@ -166,7 +166,7 @@ Per-PII steering profiles are codified at `config/profiles/{alias}.toml`. The pr
 
 ## Reproducibility
 
-End-to-end reproduction via `python reproduce.py --scope hybrid --model all` (~45 min on Apple M4 Max; the harness chains pipeline imports + steering profile load + per-PII OOD drop verification across all three models). Verification log captured at [`docs/reproduce_verification_2026-05-11.log`](../reproduce_verification_2026-05-11.log). Vector files under [`vectors/privacy/`](../../vectors/privacy/) are checked in for the deployed profiles; full re-extraction (`--scope full`) takes ~ 6 hr per model and is reserved for verifying the corpus → vector pipeline itself.
+End-to-end reproduction via `python reproduce.py --scope hybrid --model all` (~45 min on Apple M4 Max; the harness chains pipeline imports + steering profile load + per-PII OOD drop verification across all three models). Verification log captured at [`logs/reproduce_verification_2026-05-11.log`](../../logs/reproduce_verification_2026-05-11.log). Vector files under [`vectors/privacy/`](../../vectors/privacy/) are checked in for the deployed profiles; full re-extraction (`--scope full`) takes ~ 6 hr per model and is reserved for verifying the corpus → vector pipeline itself.
 
 
 # Methods
