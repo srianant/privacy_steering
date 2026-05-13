@@ -77,7 +77,7 @@
 | Hardware specification | ✓ | Apple M4 Max, 128 GB unified memory |
 | Random seed list | ✓ | `{0, 1, 2}` — 3 prompt-sample resamples |
 | Model checkpoints + licences | ✓ | §3 Backbones table (HuggingFace IDs); licences listed in Acknowledgments |
-| GitHub repo URL | ⏳ | **AUTHOR ACTION**: confirm `github.com/srianant/privacy_steering` is the public repo URL to cite; currently main.md says "Public release of code and vectors is at the repository identified in supplementary materials" — replace with concrete URL when public. |
+| GitHub repo URL | ✓ | Confirmed via `git remote -v` → `https://github.com/srianant/privacy_steering`. URL now appears at two body sites: §3 Reproducibility statement and the Acknowledgments §Code-and-artefacts paragraph. |
 
 ## Final package files
 
@@ -95,7 +95,7 @@
 ## Outstanding pre-submission action items (author only)
 
 1. **Verify the 1 remaining `[bibkey needs verification]` entry** (`sarkar2025notfullysynthetic`) against the canonical source — see `BIBKEYS_TO_VERIFY.md`. The other 3 (faria2025privacyscalpel → Frikha et al.; yu2022dp; eval2024reliable → Pres et al.) were verified 2026-05-13.
-2. **Confirm GitHub repo URL** for the §3 Reproducibility statement / Acknowledgments (`srianant/privacy_steering` per recent commit history; private repo would require an anonymised supplementary URL for review).
+2. ~~**Confirm GitHub repo URL** for the §3 Reproducibility statement / Acknowledgments~~ — **DONE 2026-05-13**: confirmed `https://github.com/srianant/privacy_steering` via `git remote -v`; URL inlined at both body sites. (If the venue requires double-blind review, this URL must be stripped — see action item 3.)
 3. **Anonymisation pass** — if the venue requires double-blind review, strip the author block + GitHub URL + first-author email before upload. Current PDF is the non-anonymous variant.
 4. **Review the 9-page manuscript.pdf** for any remaining editorial tweaks before camera-ready.
 

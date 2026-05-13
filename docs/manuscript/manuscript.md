@@ -163,7 +163,7 @@ Per-PII steering profiles are codified at per-PII deployment profile. The profil
 
 ## 3.10 Reproducibility
 
-End-to-end reproduction via `python reproduce.py --scope hybrid --model all` (~45 min on Apple M4 Max; the harness chains pipeline imports + steering profile load + per-PII OOD drop verification across all three models). A reproducibility verification log is included in the supplementary materials. Per-PII steering vectors for the deployed profiles are released as supplementary artefacts; full re-extraction (`--scope full`) takes ~ 6 hr per model and is reserved for verifying the corpus $\rightarrow$ vector pipeline itself.
+End-to-end reproduction via `python reproduce.py --scope hybrid --model all` (~45 min on Apple M4 Max; the harness chains pipeline imports + steering profile load + per-PII OOD drop verification across all three models). A reproducibility verification log is included in the supplementary materials. Per-PII steering vectors for the deployed profiles are released as supplementary artefacts; full re-extraction (`--scope full`) takes ~ 6 hr per model and is reserved for verifying the corpus $\rightarrow$ vector pipeline itself. Code, deployed steering vectors, and per-PII steering profiles are publicly released at <https://github.com/srianant/privacy_steering>.
 
 
 # 4 Methods
@@ -558,6 +558,8 @@ We thank the Vizuara AI Labs research group for review and feedback throughout t
 **Data agreements.** MIMIC-IV-Note v2.2 [8] and PhysioNet Deidentified Medical Text v1.0 [6] were accessed under the credentialed PhysioNet Health Data Use Agreement (CITI + DUA); injected PHI never left the local machine. Synthetic contrastive corpora were generated via the Anthropic Claude API; no real user data was used.
 
 **Models and tooling.** Open backbones meta-llama/Llama-3.2-1B and meta-llama/Llama-3.1-8B are used under the Llama 3.x Community License; Qwen/Qwen3-8B-Base is used under the Apache 2.0 License. SAE evaluation tooling — chanind/sae-llama-3.2-1b-topk-res, OpenMOSS-Team/Llama-Scope, and adamkarvonen/qwen3-8b-saes — is gratefully acknowledged.
+
+**Code and artefacts.** Source code, deployed steering vectors, per-PII steering profiles, and the reproducibility harness (`python reproduce.py --scope hybrid --model all`) are publicly released at <https://github.com/srianant/privacy_steering>.
 
 # References
 

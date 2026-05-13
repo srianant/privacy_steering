@@ -74,7 +74,7 @@ A $(\text{model}, \text{PII type}, \text{layer})$ cell is clean if (i) drop $\ge
 
 The gate is applied to a 46-cell combinatorial matrix on Llama-3.2-1B (15 addresses + 16 names + 15 phones; see Appendix A for the full per-cell tally).
 
-**Deployed profiles and reproducibility.** Per-PII profiles compose a per-PII hook layer with a per-model $\alpha$ (1B and 8B at $\alpha=2$; Qwen3 at $\alpha=4$ for addresses and names). For 1B phones, the profile uses SAE feature ablation at L12 in place of dense CAA. End-to-end reproduction is available via `python reproduce.py --scope hybrid --model all` (approximately 45 min on Apple M4 Max with 128 GB unified memory). Per-PII steering vectors for the deployed profiles are released as supplementary artefacts; the random-seed list is `{0, 1, 2}` per the three prompt-sample resamples. Public release of code and vectors is at the repository identified in supplementary materials.
+**Deployed profiles and reproducibility.** Per-PII profiles compose a per-PII hook layer with a per-model $\alpha$ (1B and 8B at $\alpha=2$; Qwen3 at $\alpha=4$ for addresses and names). For 1B phones, the profile uses SAE feature ablation at L12 in place of dense CAA. End-to-end reproduction is available via `python reproduce.py --scope hybrid --model all` (approximately 45 min on Apple M4 Max with 128 GB unified memory). Per-PII steering vectors for the deployed profiles are released as supplementary artefacts; the random-seed list is `{0, 1, 2}` per the three prompt-sample resamples. Code, deployed steering vectors, and per-PII steering profiles are publicly released at <https://github.com/srianant/privacy_steering>.
 
 # 4 Methods
 
@@ -201,6 +201,8 @@ We thank the Vizuara AI Labs research group for review and feedback throughout t
 **Data agreements.** MIMIC-IV-Note v2.2 [8] and PhysioNet Deidentified Medical Text v1.0 [6] were accessed under the credentialed PhysioNet Health Data Use Agreement (CITI + DUA); injected PHI never left the local machine. Synthetic contrastive corpora were generated via the Anthropic Claude API; no real user data was used.
 
 **Models and tooling.** Open backbones meta-llama/Llama-3.2-1B and meta-llama/Llama-3.1-8B are used under the Llama 3.x Community License; Qwen/Qwen3-8B-Base is used under the Apache 2.0 License. SAE evaluation tooling — chanind/sae-llama-3.2-1b-topk-res, OpenMOSS-Team/Llama-Scope, and adamkarvonen/qwen3-8b-saes — is gratefully acknowledged.
+
+**Code and artefacts.** Source code, deployed steering vectors, per-PII steering profiles, and the reproducibility harness (`python reproduce.py --scope hybrid --model all`) are publicly released at <https://github.com/srianant/privacy_steering>.
 
 # References
 
