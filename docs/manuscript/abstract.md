@@ -1,10 +1,13 @@
 ---
 title: "Cross-model activation steering with a cross-corpus audit backbone"
 author: |
-  | Srinivasa Ananthakrishnan$^{1}$ \quad Raj Dandekar$^{2}$ \quad Rajat Dandekar$^{2}$ \quad Sreedath Panat$^{2}$
-  | \vspace{0.4em}
-  | $^{1}$San Francisco $\cdot$ \texttt{srini.anant@gmail.com}
-  | $^{2}$Vizuara AI Labs, Pune, India $\cdot$ \texttt{\{raj, rajatdandekar, sreedath\}@vizuara.com}
+  | Srinivasa Ananthakrishnan$^{1}$, Raj Dandekar$^{2}$, Rajat Dandekar$^{2}$, Sreedath Panat$^{2}$
+  | \vspace{0.5em}
+  | $^{1}$San Francisco
+  | \texttt{srini.anant@gmail.com}
+  | \vspace{0.3em}
+  | $^{2}$Vizuara AI Labs, Pune, India
+  | \texttt{\{raj, rajatdandekar, sreedath\}@vizuara.com}
 date: "2026-05-12"
 ---
 
