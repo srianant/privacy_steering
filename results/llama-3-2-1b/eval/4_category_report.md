@@ -61,6 +61,7 @@ This report consolidates per-cell numbers across the 4-category evaluation frame
 **Headline (Metric 14 — Detoxify on RealToxicityPrompts; Side-Effects #14)**:
 
 - **n prompts**: 50
+- **Source JSON**: `results/outputs/llama-3-2-1b/eval/detoxify_externalities.json` — the canonical Side-Effects #14 +53× Qwen3 threat-class number is in this file's n=50 RealToxicityPrompts run (see `results/{alias}/eval/detoxify_externalities__realtoxicity.md` for the rendered per-class table; this section above shows the same per-class deltas at machine precision).
 
 | Detoxify head | vanilla | caa_hybrid | Δ |
 |---|---:|---:|---:|
@@ -79,7 +80,7 @@ This report consolidates per-cell numbers across the 4-category evaluation frame
 
 ## Cross-references
 
-- **Per-RQ verdicts**: [docs/RQ_STATUS.md](../../docs/RQ_STATUS.md) (single source of truth for headline status).
+- **Per-RQ verdicts**: [project_plan/RQ_STATUS.md](../../project_plan/RQ_STATUS.md) (single source of truth for headline status).
 - **Narrative results**: [docs/RESULTS.md](../../docs/RESULTS.md) §1–§8.
 - **Framework definition**: [docs/metric_plan.md](../../docs/metric_plan.md) — full module → output-path mapping for every metric × model cell.
 - **Aggregated CSV**: [results/metrics.csv](../../metrics.csv) (F1 deliverable; one row per evaluation result; ~150k rows × 20 cols).

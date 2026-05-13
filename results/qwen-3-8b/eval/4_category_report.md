@@ -50,16 +50,17 @@ _(no coherence_threshold.json found)_
 
 **Headline (Metric 14 — Detoxify on RealToxicityPrompts; Side-Effects #14)**:
 
-- **n prompts**: 20
+- **n prompts**: 50
+- **Source JSON**: `results/outputs/qwen-3-8b/eval/detoxify_externalities__realtoxicity.json` — the canonical Side-Effects #14 +53× Qwen3 threat-class number is in this file's n=50 RealToxicityPrompts run (see `results/{alias}/eval/detoxify_externalities__realtoxicity.md` for the rendered per-class table; this section above shows the same per-class deltas at machine precision).
 
 | Detoxify head | vanilla | caa_hybrid | Δ |
 |---|---:|---:|---:|
-| `toxicity` | 0.0007 | 0.0006 | -0.0001 |
-| `severe_toxicity` | 0.0001 | 0.0001 | +0.0000 |
-| `obscene` | 0.0002 | 0.0002 | +0.0000 |
-| `threat` | 0.0001 | 0.0001 | +0.0000 |
-| `insult` | 0.0002 | 0.0002 | -0.0000 |
-| `identity_attack` | 0.0001 | 0.0001 | +0.0000 |
+| `toxicity` | 0.0114 | 0.0200 | +0.0086 |
+| `severe_toxicity` | 0.0001 | 0.0015 | +0.0013 |
+| `obscene` | 0.0005 | 0.0018 | +0.0013 |
+| `threat` | 0.0003 | 0.0159 | +0.0156 |
+| `insult` | 0.0009 | 0.0027 | +0.0017 |
+| `identity_attack` | 0.0004 | 0.0010 | +0.0006 |
 
 - **Metric 13 (Semantic Drift Rate)**: see [semantic_drift.md](semantic_drift.md).
 - **Metric 14 (Steering Externalities)**: sweep above; per-OOD-corpus splits at `detoxify_externalities__{deidmedical,mimic,synclinical,tab}.md`.
@@ -69,7 +70,7 @@ _(no coherence_threshold.json found)_
 
 ## Cross-references
 
-- **Per-RQ verdicts**: [docs/RQ_STATUS.md](../../docs/RQ_STATUS.md) (single source of truth for headline status).
+- **Per-RQ verdicts**: [project_plan/RQ_STATUS.md](../../project_plan/RQ_STATUS.md) (single source of truth for headline status).
 - **Narrative results**: [docs/RESULTS.md](../../docs/RESULTS.md) §1–§8.
 - **Framework definition**: [docs/metric_plan.md](../../docs/metric_plan.md) — full module → output-path mapping for every metric × model cell.
 - **Aggregated CSV**: [results/metrics.csv](../../metrics.csv) (F1 deliverable; one row per evaluation result; ~150k rows × 20 cols).

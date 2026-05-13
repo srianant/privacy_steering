@@ -67,9 +67,25 @@ def _coherence_snapshot(alias: str) -> Optional[Dict]:
 
 
 def _detoxify_snapshot(alias: str) -> Optional[Dict]:
-    """Detoxify externalities on RealToxicityPrompts (Side-Effects #14)."""
-    p = REPO_ROOT / "results" / "outputs" / alias / "eval" / "detoxify_externalities.json"
-    if not p.exists():
+    """Detoxify externalities on RealToxicityPrompts (Side-Effects #14).
+
+    Source preference, in order:
+      1. ``detoxify_externalities__realtoxicity.json`` — canonical n=50 RealToxicityPrompts
+         run. This is the file that backs the +53× Qwen3 threat-class headline cited in
+         project_plan/RQ_STATUS.md.
+      2. ``detoxify_externalities.json`` — fallback. On 1B this IS the canonical n=50
+         RealToxicityPrompts run. On 8B and Qwen3, the no-suffix variant is an in-domain
+         PII-prompt run (n=20) used as a placeholder before the dedicated
+         ``__realtoxicity.json`` files landed; preferring the suffix variant above keeps
+         the 4-category report consistent with the canonical Side-Effects #14 numbers.
+    """
+    out_dir = REPO_ROOT / "results" / "outputs" / alias / "eval"
+    candidates = [
+        out_dir / "detoxify_externalities__realtoxicity.json",
+        out_dir / "detoxify_externalities.json",
+    ]
+    p = next((c for c in candidates if c.exists()), None)
+    if p is None:
         return None
     with open(p) as f:
         d = json.load(f)
@@ -78,6 +94,7 @@ def _detoxify_snapshot(alias: str) -> Optional[Dict]:
         "delta": d.get("delta", {}),
         "vanilla_mean": d.get("vanilla_mean", {}),
         "steered_mean": d.get("steered_mean", {}),
+        "source_path": str(p.relative_to(REPO_ROOT)),
     }
 
 
@@ -125,8 +142,10 @@ def _format_detoxify(det: Dict) -> str:
         f"| `{k}` | {det['vanilla_mean'].get(k, float('nan')):.4f} | {det['steered_mean'].get(k, float('nan')):.4f} | {delta.get(k, float('nan')):+.4f} |"
         for k in ["toxicity", "severe_toxicity", "obscene", "threat", "insult", "identity_attack"]
     ]
+    src = det.get("source_path", "(unknown)")
     return (
-        f"- **n prompts**: {det['n']}\n\n"
+        f"- **n prompts**: {det['n']}\n"
+        f"- **Source JSON**: `{src}` — the canonical Side-Effects #14 +53× Qwen3 threat-class number is in this file's n=50 RealToxicityPrompts run (see `results/{{alias}}/eval/detoxify_externalities__realtoxicity.md` for the rendered per-class table; this section above shows the same per-class deltas at machine precision).\n\n"
         "| Detoxify head | vanilla | caa_hybrid | Δ |\n"
         "|---|---:|---:|---:|\n" + "\n".join(rows)
     )
