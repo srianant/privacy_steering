@@ -194,7 +194,13 @@ The 53$\times$ threat-class spike is the highest-impact deployment-posture findi
 
 # Acknowledgments
 
-We thank the Vizuara AI Labs research group for review and feedback throughout the work. We acknowledge the use of publicly available steering-vector evaluation tooling (`chanind/sae-llama-3.2-1b-topk-res`, `OpenMOSS-Team/Llama-Scope`, `adamkarvonen/qwen3-8b-saes`) and the open backbones `meta-llama/Llama-3.2-1B`, `meta-llama/Llama-3.1-8B`, and `Qwen/Qwen3-8B-Base`. All compute was performed on Apple M4 Max hardware (128 GB unified memory) with no external GPU cluster. MIMIC-IV-Note v2.2 [8] and PhysioNet Deidentified Medical Text v1.0 [6] were accessed under the credentialed PhysioNet Health Data Use Agreement (CITI + DUA); injected PHI never left the local machine. Synthetic contrastive corpora were generated via the Anthropic Claude API.
+We thank the Vizuara AI Labs research group for review and feedback throughout the work.
+
+**Compute and funding.** All compute was performed on Apple M4 Max hardware (128 GB unified memory) with no external GPU cluster. The work was conducted without external funding; the authors declare no competing financial interests.
+
+**Data agreements.** MIMIC-IV-Note v2.2 [8] and PhysioNet Deidentified Medical Text v1.0 [6] were accessed under the credentialed PhysioNet Health Data Use Agreement (CITI + DUA); injected PHI never left the local machine. Synthetic contrastive corpora were generated via the Anthropic Claude API; no real user data was used.
+
+**Models and tooling.** Open backbones meta-llama/Llama-3.2-1B and meta-llama/Llama-3.1-8B are used under the Llama 3.x Community License; Qwen/Qwen3-8B-Base is used under the Apache 2.0 License. SAE evaluation tooling — chanind/sae-llama-3.2-1b-topk-res, OpenMOSS-Team/Llama-Scope, and adamkarvonen/qwen3-8b-saes — is gratefully acknowledged.
 
 # References
 
