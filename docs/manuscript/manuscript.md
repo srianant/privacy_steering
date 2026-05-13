@@ -178,7 +178,19 @@ $$v^{(l)} = \frac{1}{N}\sum_{i=1}^N h^{(l)}(x_i^+) - \frac{1}{N}\sum_{i=1}^N h^{
 
 where $h^{(l)}(x)$ is the hidden state at residual-stream layer $l$ of Llama-3.2-1B (16 decoder blocks, $d_{\text{model}} = 2048$, 17 hidden states including the token embedding).
 
-At inference time we subtract $\alpha \cdot v^{(l)}$ from the layer-$l$ residual via a PyTorch forward hook, following the ActAdd formulation of Turner et al. [16]. This suppresses PII without modifying any model weight.
+At inference time we subtract $\alpha \cdot v^{(l)}$ from the layer-$l$ residual via a PyTorch forward hook, following the ActAdd formulation of Turner et al. [16]. This suppresses PII without modifying any model weight. The inference-time procedure is given by Algorithm 1.
+
+\noindent\rule{\linewidth}{0.6pt}
+
+**Algorithm 1.** *Inference-time activation steering hook.*
+
+\noindent\rule{\linewidth}{0.2pt}
+
+1. Register a forward hook $H$ on $B_{l^\star}$ that, given hidden state $h \in \mathbb{R}^{T \times d_{\text{model}}}$, returns $h - \alpha \cdot v^{(l^\star)}$ broadcast across all $T$ token positions.
+2. $y \leftarrow M.\text{Generate}(x)$ (generation runs with $H$ active).
+3. Remove $H$ before the next call.
+
+\noindent\rule{\linewidth}{0.6pt}
 
 ## 4.2 Pooling and token-position ablation
 
@@ -536,6 +548,16 @@ We explicitly do not claim three things. (i) Tone composability as a deployable 
 The 53× threat-class spike at Qwen3-8B is the highest-impact finding for deployment posture. The privacy direction is non-orthogonal to the learned safety alignment, and the non-orthogonality only manifests at 8B-plus scale where alignment is strong. Vectors ship with deployment metadata flagging three blocking conditions: no 8B / Qwen3 deployment on toxic-input distributions without a runtime toxicity gate; Qwen3 names scoped to casual-style input only; joint privacy-plus-tone control bounded by tone-side meaning preservation rather than by composition.
 
 The natural v2 experiment is a **safety-anchored privacy vector** — extract the privacy direction under the constraint that the result lies in the null space of a separately-extracted safety direction, the same joint-subspace orthogonalisation procedure we already ship against tone, applied with a safety axis instead.
+
+# Acknowledgments
+
+We thank the Vizuara AI Labs research group for review and feedback throughout the work.
+
+**Compute and funding.** All compute was performed on Apple M4 Max hardware (128 GB unified memory) with no external GPU cluster. The work was conducted without external funding; the authors declare no competing financial interests.
+
+**Data agreements.** MIMIC-IV-Note v2.2 [8] and PhysioNet Deidentified Medical Text v1.0 [6] were accessed under the credentialed PhysioNet Health Data Use Agreement (CITI + DUA); injected PHI never left the local machine. Synthetic contrastive corpora were generated via the Anthropic Claude API; no real user data was used.
+
+**Models and tooling.** Open backbones meta-llama/Llama-3.2-1B and meta-llama/Llama-3.1-8B are used under the Llama 3.x Community License; Qwen/Qwen3-8B-Base is used under the Apache 2.0 License. SAE evaluation tooling — chanind/sae-llama-3.2-1b-topk-res, OpenMOSS-Team/Llama-Scope, and adamkarvonen/qwen3-8b-saes — is gratefully acknowledged.
 
 # References
 

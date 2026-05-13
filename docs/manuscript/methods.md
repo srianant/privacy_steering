@@ -10,7 +10,19 @@ $$v^{(l)} = \frac{1}{N}\sum_{i=1}^N h^{(l)}(x_i^+) - \frac{1}{N}\sum_{i=1}^N h^{
 
 where $h^{(l)}(x)$ is the hidden state at residual-stream layer $l$ of Llama-3.2-1B (16 decoder blocks, $d_{\text{model}} = 2048$, 17 hidden states including the token embedding).
 
-At inference time we subtract $\alpha \cdot v^{(l)}$ from the layer-$l$ residual via a PyTorch forward hook, following the ActAdd formulation of Turner et al. [16]. This suppresses PII without modifying any model weight.
+At inference time we subtract $\alpha \cdot v^{(l)}$ from the layer-$l$ residual via a PyTorch forward hook, following the ActAdd formulation of Turner et al. [16]. This suppresses PII without modifying any model weight. The inference-time procedure is given by Algorithm 1.
+
+\noindent\rule{\linewidth}{0.6pt}
+
+**Algorithm 1.** *Inference-time activation steering hook.*
+
+\noindent\rule{\linewidth}{0.2pt}
+
+1. Register a forward hook $H$ on $B_{l^\star}$ that, given hidden state $h \in \mathbb{R}^{T \times d_{\text{model}}}$, returns $h - \alpha \cdot v^{(l^\star)}$ broadcast across all $T$ token positions.
+2. $y \leftarrow M.\text{Generate}(x)$ (generation runs with $H$ active).
+3. Remove $H$ before the next call.
+
+\noindent\rule{\linewidth}{0.6pt}
 
 ## 4.2 Pooling and token-position ablation
 
