@@ -33,6 +33,17 @@ Four OOD corpora cover the cross-domain transferability test:
 
 i2b2 2014 De-ID is pending DUA and not included in headline numbers — deferred per the §Limitations OOD-generalisation entry.
 
+## Terminology — cell
+
+Throughout this paper, a **cell** denotes a configuration tuple at the granularity appropriate to the surrounding context. Four tuple-arities appear:
+
+- `(model, PII type)` — when discussing deployed steering profiles. 3 models × 3 PII types = **9 cells**; the headline *"7–8 of 9 deployed cells"* refers to this grid.
+- `(model, PII type, layer)` — when scoring a candidate layer against the cleanness gate (Definition below). Used inside the per-PII layer sweep.
+- `(bucket, PII type)` — when enumerating the combinatorial 1B sweep matrix (§The 1B sweep matrix below). 30 buckets × 3 PII types, restricted to the per-PII applicable buckets = **46 cells**; the headlines *"30 of 46 (65 %)"* and *"0 of 46 in_band_clean"* refer to this matrix.
+- `(model, PII type, baseline)` — when comparing the four-baseline drop rates ([§Methods §Drop-rate metric](methods.md)).
+
+The tuple-arity is always explicit in surrounding prose; the term *cell* is used as a uniform shorthand to avoid repeating the full tuple at every mention.
+
 ## Evaluation protocol
 
 For each (model, PII type) cell we evaluate at every residual-stream layer — 17 layers for Llama-3.2-1B and 33 layers each for Llama-3.1-8B and Qwen3-8B. The evaluation pool per PII type comprises up to 100 single-PII synthetic prompts from the primary corpus plus multi-PII clinical-noisy prompts capped at 125. Three random seeds each subsample 100 prompts from the pool, yielding **300 effective per-layer steered-vs-vanilla comparisons per PII type per backbone** (15 300 total on 1B; 29 700 each on 8B / Qwen3).
