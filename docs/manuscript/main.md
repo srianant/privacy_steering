@@ -82,12 +82,14 @@ The gate is applied to a 46-cell combinatorial matrix on Llama-3.2-1B (15 addres
 $$v^{(l)} = \frac{1}{N} \sum_{i=1}^{N} h^{(l)}(x_i^+) - \frac{1}{N} \sum_{i=1}^{N} h^{(l)}(x_i^-),$$
 where $h^{(l)}(x)$ is the hidden state at residual-stream layer $l$. At inference time we apply Algorithm 1, following the ActAdd formulation [16].
 
-\noindent\rule{\linewidth}{0.6pt}\\
-\textbf{Algorithm 1.} Inference-time activation steering hook.
+\noindent\rule{\linewidth}{0.6pt}
+
+**Algorithm 1.** *Inference-time activation steering hook.*
+
 \noindent\rule{\linewidth}{0.2pt}
 
 1. Register a forward hook $H$ on $B_{l^\star}$ that, given hidden state $h \in \mathbb{R}^{T \times d_{\text{model}}}$, returns $h - \alpha \cdot v^{(l^\star)}$ broadcast across all $T$ token positions.
-2. $y \leftarrow M.\textsc{Generate}(x)$ (generation runs with $H$ active).
+2. $y \leftarrow M.\text{Generate}(x)$ (generation runs with $H$ active).
 3. Remove $H$ before the next call.
 
 \noindent\rule{\linewidth}{0.6pt}
