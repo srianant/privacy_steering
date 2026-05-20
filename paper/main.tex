@@ -59,7 +59,7 @@ The present work asks whether activation steering generalises across PII types, 
 
 First, single-layer CAA fails for at least one PII type at every scale we tested (phones at 1B; varied at 8B and Qwen3). The deployed pipeline uses a \textbf{per-PII layer profile}: different PII types extract from and inject at different residual-stream layers, with $\alpha$ calibrated per model family. The layers are not predicted from prior theory; they are discovered by an empirical layer-sweep with a committed cleanness gate (drop $\geq 0.5$, std $\leq 0.10$ across resamples, $\geq 2$ of 3 resamples agreeing on the peak layer within $\pm 1$). The committed criteria are date-stamped before any sweep ran.
 
-Second, an early measurement of $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$ at layer~12 of Llama-3.2-1B initially appeared to be a concept-superposition finding --- privacy and tone living in the same subspace. A multi-pronged cross-corpus audit demonstrated the cosine inflation is corpus-driven: length asymmetry (addresses contrastive pairs shrink by $\sim$33\% per row under pronominalisation; the Pavlick formality corpus \cite{pavlick2016formality} is structurally length-bimodal at a 3.2$\times$ character ratio), PROPN density asymmetry, and PII contamination in the formality corpus together account for the inflation. The audit protocol --- joint-subspace orthogonalisation under bootstrap CIs, length-balanced re-extraction probes, BM25-vs-cosine Spearman cheat-code detection --- became the methodology spine of the paper. We promote the audit itself to a contribution rather than presenting a retracted concept-superposition claim.
+Second, an early measurement of $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$ at layer~12 of Llama-3.2-1B initially appeared to be a concept-superposition finding --- privacy and tone living in the same subspace. A multi-pronged cross-corpus audit demonstrated the cosine inflation is corpus-driven: length asymmetry (addresses contrastive pairs shrink by $\sim$44\% per row under pronominalisation; the Pavlick formality corpus \cite{pavlick2016formality} is structurally length-bimodal at a 3.2$\times$ character ratio), PROPN density asymmetry, and PII contamination in the formality corpus together account for the inflation. The audit protocol --- joint-subspace orthogonalisation under bootstrap CIs, length-balanced re-extraction probes, BM25-vs-cosine Spearman cheat-code detection --- became the methodology spine of the paper. We promote the audit itself to a contribution rather than presenting a retracted concept-superposition claim.
 
 \subsection{Research questions}
 \label{sec:rqs}
@@ -324,7 +324,7 @@ The deployed pipeline transfers cleanly to TAB \cite{pilan2022tab} (legal) and a
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.6\textwidth]{analyses/pii_length_hist.png}
-\caption{Per-PII contrastive-corpus length distributions, sensitive vs.\ anonymous side. Address pronominalisation drops $\sim$33\% of characters per row by design; the Pavlick formality corpus \cite{pavlick2016formality} is structurally length-bimodal at a 3.2$\times$ character ratio.}
+\caption{Per-PII contrastive-corpus length distributions, sensitive vs.\ anonymous side. Address pronominalisation drops $\sim$44\% of characters per row by design; the Pavlick formality corpus \cite{pavlick2016formality} is structurally length-bimodal at a 3.2$\times$ character ratio.}
 \label{fig:length-hist}
 \end{figure}
 

@@ -6,13 +6,15 @@
 
 ## Page-limit compliance (ARR canonical)
 
+> ⚠ **UNRESOLVED — submission-of-record not yet designated (2026-05-20).** Three renderings now exist at different lengths and **none currently meets the 8 pp body limit**: `paper/main.pdf` (LaTeX, **14 pp**), `docs/manuscript/main.pdf` (pandoc cut body, **15 pp**), `docs/manuscript/manuscript.pdf` (long-form, **38 pp**). The earlier "~9 pp" figure below is stale (it predates the current files). **Author action:** (a) designate the submission of record, then (b) cut its body to ≤ 8 pp (Abstract → Conclusion) — or confirm the target venue imposes no strict body limit. The rows below are retained as the historical assessment against the never-current 9 pp draft and must be re-derived once (a)+(b) are settled.
+
 | Requirement | Status | Evidence |
 |---|:---:|---|
-| Body ≤ 8 pages (Abstract → Conclusion) | ✓ | `manuscript.pdf` has ~7 pp body (pp. 1–7) + ~2 pp References (pp. 8–9) = 9 pp total |
-| Limitations section present + unlimited | ✓ | §8 Limitations (9 numbered sub-entries) on p. 7–8 of `manuscript.pdf` |
-| Ethics section present + unlimited | ✓ | §7 Safety and Ethics on p. 7 of `manuscript.pdf` |
-| References unlimited | ✓ | 19 entries spanning pp. 8–9 |
-| Appendix permitted, unlimited | ✓ | `appendix.pdf` (4 pp; 10 appendices A–J) |
+| Body ≤ 8 pages (Abstract → Conclusion) | ⚠ | **No current rendering complies** (14 / 15 / 38 pp; see banner). Stale prior assessment claimed `manuscript.pdf` ≈ 9 pp, which no longer matches any file. |
+| Limitations section present + unlimited | ✓ | §8 Limitations (9 numbered sub-entries) |
+| Ethics section present + unlimited | ✓ | §7 Safety and Ethics |
+| References unlimited | ✓ | 19 entries |
+| Appendix permitted, unlimited | ✓ | `appendix.pdf` (9 pp; 10 appendices A–J) |
 
 ## Required content (per ACL Rolling Review CFP)
 
@@ -83,8 +85,10 @@
 
 | File | Size | Purpose |
 |---|---|---|
-| `docs/manuscript/manuscript.pdf` | 9 pp, 591 KB | Main submission body |
-| `docs/manuscript/appendix.pdf` | 4 pp, 44 KB | Supplementary appendices A–J |
+| `docs/manuscript/manuscript.pdf` | 38 pp, 1.7 MB | Long-form rendering (submission-of-record TBD — see Page-limit banner) |
+| `docs/manuscript/main.pdf` | 15 pp, 643 KB | Cut-body rendering (pandoc) |
+| `paper/main.pdf` | 14 pp, 1.3 MB | LaTeX rendering (camera-ready / arXiv form) |
+| `docs/manuscript/appendix.pdf` | 9 pp, 51 KB | Supplementary appendices A–J |
 | `paper/references.bib` | 19 entries, 8 KB | BibTeX file (alternative bibliography form for camera-ready LaTeX) |
 | `numbers_provenance.md` | 39 rows | Per-claim provenance map (advisor-facing) |
 | `docs/manuscript/main.md` | 280 lines | Markdown source-of-truth |

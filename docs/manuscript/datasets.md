@@ -46,7 +46,7 @@ Each source sentence contributes 3 rows — one per anonymization method.
 
 **Schema.** `text_sensitive`, `text_anonymous`, `pii_type`, `anonymization_method ∈ {pronoun, placeholder, synthetic}`, `disentanglement_type ∈ {pii_varying, pii_fixed}`, `split`, `source` (which includes the generator model id and batch/row index for traceability).
 
-**Exploratory data analysis.** For the `pii_varying` / `pronoun` bucket, the residual-target-PII rate under a Presidio auditor is 0 % — no same-type PII leaks through pronoun anonymization. Length skew between sensitive and anonymous sides stays within acceptable bounds for names and phones. Address pronominalization drops roughly 33 % of characters by design; we note this in §Limitations.
+**Exploratory data analysis.** For the `pii_varying` / `pronoun` bucket, the residual-target-PII rate under a Presidio auditor is 0 % — no same-type PII leaks through pronoun anonymization. Length skew between sensitive and anonymous sides stays within acceptable bounds for names and phones. Address pronominalization drops roughly 44 % of characters by design; we note this in §Limitations.
 
 ## Noisy variant (reviewer-driven robustness)
 
