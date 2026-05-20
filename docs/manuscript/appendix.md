@@ -15,7 +15,7 @@ Compact map from each research question to its final claim, status, models teste
 | RQ4 | SAE **interpretability** survives (~72 % monosemantic); SAE **ablation** not causal at scale | split | all three | 5 labelled cells; k=10/30/100 | monosemanticity; ablation $\Delta$-drop | $\Delta$-drop $\approx$ 0 on 8B/Qwen3; only 1B-phones ablation survives; not a headline |
 | RQ5 | Cross-domain transfer by **quality/structure regime**, not domain | done | all three | TAB + 9-cell clinical (3$\times$3) | sem-sim; rep-rate | Qwen3 regime-conditional; 1B/8B corpus-invariant; i2b2 deferred |
 | RQ6 | Cross-corpus **audit-as-methodology** stands; one residual sub-claim retracted | done | 1B (demo) | 5-dim audit; n=1000 bootstrap | cosine triage; $\rho$; logit-lens | cos=0.994 is corpus-driven; "names collapse 1.000 $\rightarrow$ 0.000" retracted |
-| #14 | Privacy steering **perturbs safety alignment at scale** | done | all three | RealToxicity + per-domain | Detoxify toxicity/threat | 1B −80 %, 8B +8.5$\times$, Qwen3 +1.7$\times$ (+53$\times$ threat); **not deployment-ready without a toxicity/refusal gate** |
+| #14 | Privacy steering **perturbs safety alignment at scale** (robust only at 8B) | done | all three | RealToxicity, n=50; 10k bootstrap | Detoxify toxicity/threat ratios + 95 % CI | only 8B overall toxicity 8.5$\times$ [CI 2.8, 22.7] is bounded away from 1.0; Qwen3 threat 47.9$\times$ but CI [1.0, 64]; **not deployment-ready without a toxicity/refusal gate** |
 
 # Appendix A — The 1B sweep matrix (full per-cell tally)
 
