@@ -45,7 +45,7 @@
 | Every `[N]` in body resolves to a References entry | ✓ | Citations 1–19 all match declared references (gap-filled in Phase 9) |
 | Every References entry is cited ≥ 1× in body | ✓ | 19/19 entries cited; zero uncited references |
 | Numeric citation style used consistently | ✓ | Phase 2 conversion: 62 author-year → numeric `[N]` substitutions |
-| 4 entries flagged `[bibkey needs verification]` cleared | ⏳ (3/4) | Verified 2026-05-13: `faria2025privacyscalpel` (first author corrected Faria → Frikha; canonical entry per arXiv:2503.11232), `yu2022dp` (exact match), `eval2024reliable` (Pres/Ruis/Lubana/Krueger; NeurIPS 2024 Workshop on Foundation Model Interventions; arXiv:2410.17245). Remaining unverified: `sarkar2025notfullysynthetic` (not indexed on arXiv; venue unknown — see `BIBKEYS_TO_VERIFY.md`). All 19 inline cites still resolve. |
+| `needs verification` markers removed from `references.bib` + `main.bbl` | ✓ | 2026-05-20 (commit `3668dd0c`): rebuilt `main.bbl` so `faria2025privacyscalpel` renders **Frikha et al.** (arXiv:2503.11232, was "Faria et al.") and `eval2024reliable` renders **Pres et al.** (NeurIPS 2024 Workshop, was "Anonymous"/ICLR); `sarkar2025notfullysynthetic` note dropped + title aligned to accepted form. `grep "needs verification" paper/` → 0. **Residual (author action):** `sarkar2025notfullysynthetic` still lacks a DOI/arXiv (not indexed; venue unconfirmed — see `BIBKEYS_TO_VERIFY.md`). All 19 inline cites resolve. |
 
 ## Required preserves (Phase 8 task 4)
 
@@ -53,7 +53,7 @@
 |---|:---:|---|
 | 4 numbered contributions (C1–C4) | ✓ | §1.2 Contributions enumerates all 4 |
 | Cross-model regime classification (mild / degenerate / surgical) | ✓ | §5.5 prose + §7 Table |
-| 15–19 % addresses depth-band finding | ✓ | §1.2 (C2), §5.1, §6, §9 |
+| Addresses depth-band finding (15–17 % on the two 8B-class backbones; 1B is the high-end outlier) | ✓ | §1.2 (C2), §5.1, §6, §9 — reframed 2026-05-20 from the earlier flat "15–19 % on all three models" |
 | cos(v_formality, v_addr) = 0.994 audit headline | ✓ | §1 intro, §5.6, §6 |
 | Side-Effects #14 toxicity table | ✓ | §7 (3-row Table 4: Model × mean Δ × worst-class Δ × regime) |
 | Deployment-blocking conditions | ✓ | §7 enumerates 3 conditions (i) toxic-input gate, (ii) Qwen3 names scope, (iii) tone-side meaning preservation |
@@ -92,12 +92,48 @@
 | `BIBKEYS_TO_VERIFY.md` | 4 entries | Outstanding bibkey-verification work for camera-ready |
 | `submission_checklist.md` | this file | Checklist + audit |
 
+## Manuscript source-of-truth + divergence guard (added 2026-05-20)
+
+The project maintains **two** manuscript renderings that must not silently diverge:
+
+| Rendering | Source | Builds | Role |
+|---|---|---|---|
+| Markdown | `docs/manuscript/main.md` (+ section sources) | `docs/manuscript/main.pdf` (pandoc) | working / drafting |
+| LaTeX | `paper/main.tex` + `paper/references.bib` | `paper/main.pdf` (pdflatex + bibtex) | camera-ready / arXiv |
+
+**Root cause this guards against.** The 2026-05-20 claim-tightening pass edited the **markdown** manuscript but not `paper/main.tex`; the stale LaTeX submission still carried "15–19 % on all three models", the phantom "3B 17.9 %", and wrong bib authors (Faria / Anonymous) until the pre-submission audit caught it (fixed in commit `3668dd0c`). Any content edit to one rendering **must** be mirrored in the other, and `paper/main.pdf` rebuilt, before submission.
+
+**AUTHOR ACTION — designate the submission of record.** Decide whether the LaTeX (`paper/`) or the pandoc-markdown (`docs/manuscript/`) build is the file uploaded; until designated, treat both as authoritative and keep them in lock-step.
+
+**Divergence check — run before every submission build:**
+
+```bash
+# (1) No stale / known-wrong strings in either rendering (must print nothing)
+grep -rInE "15--19|15-19%|3B 17\.9|Faria et|Anonymous\.|needs verification" \
+    paper/main.tex paper/references.bib docs/manuscript/main.md docs/manuscript/*.md
+
+# (2) Load-bearing claim tokens present in BOTH manuscript bodies (each count > 0)
+for f in paper/main.tex docs/manuscript/main.md; do
+  echo "$f: 15--17/17%=$(grep -coE '15--17|15.17 %|17 %' "$f")  8B-class=$(grep -co '8B-class' "$f")"
+done
+# Citation correctness: Frikha (not Faria) in BOTH bib sources
+grep -c Frikha paper/references.bib docs/manuscript/main.md   # both must be > 0
+
+# (3) Rebuild the LaTeX submission and confirm the PDF has 0 stale-string hits
+( cd paper && pdflatex -interaction=nonstopmode main.tex >/dev/null && bibtex main >/dev/null \
+  && pdflatex -interaction=nonstopmode main.tex >/dev/null && pdflatex -interaction=nonstopmode main.tex >/dev/null )
+pdftotext paper/main.pdf - | grep -cE "15.19%|3B 17\.9|Faria|Anonymous|needs verification"  # must be 0
+```
+
+A green run = both renderings agree on the load-bearing claims (8B-class depth band, Frikha citation, 53× threat), neither carries a known-stale string, and the rebuilt PDF is clean.
+
 ## Outstanding pre-submission action items (author only)
 
 1. **Verify the 1 remaining `[bibkey needs verification]` entry** (`sarkar2025notfullysynthetic`) against the canonical source — see `BIBKEYS_TO_VERIFY.md`. The other 3 (faria2025privacyscalpel → Frikha et al.; yu2022dp; eval2024reliable → Pres et al.) were verified 2026-05-13.
 2. ~~**Confirm GitHub repo URL** for the §3 Reproducibility statement / Acknowledgments~~ — **DONE 2026-05-13**: confirmed `https://github.com/srianant/privacy_steering` via `git remote -v`; URL inlined at both body sites. (If the venue requires double-blind review, this URL must be stripped — see action item 3.)
 3. **Anonymisation pass** — if the venue requires double-blind review, strip the author block + GitHub URL + first-author email before upload. Current PDF is the non-anonymous variant.
 4. **Review the 9-page manuscript.pdf** for any remaining editorial tweaks before camera-ready.
+5. **Designate the submission of record** (LaTeX `paper/` vs pandoc `docs/manuscript/`) and run the divergence check (§Manuscript source-of-truth) before every submission build, so the two renderings cannot silently diverge again.
 
 ## Acceptance
 
@@ -108,7 +144,7 @@ Citations [1..19] resolve:   ✓  (19/19; no gaps; no uncited)
 4 contributions preserved:   ✓  (C1–C4 verbatim in §1.2)
 0.994 audit headline:        ✓  (§1, §5.6, §6)
 +53× threat class:           ✓  (§1 abstract, §1.2 C4, §7 Table, §9 Conclusion)
-15–19 % depth band:          ✓  (§1.2 C2, §5.1, §6, §9)
+Addresses depth band:        ✓  (15–17 % on 8B-class; 1B outlier — §1.2 C2, §5.1, §6, §9)
 Regime classification:       ✓  (§5.5, §7)
 Glyph rendering:             ✓  (0 visible tofu; 1 benign render warning)
 Acknowledgments + Repro:     ✓  (added in Phase 9)
