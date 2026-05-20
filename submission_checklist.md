@@ -64,7 +64,7 @@
 |---|:---:|---|
 | Data sources + licences | ✓ | §3 Out-of-domain evaluation paragraph + Acknowledgments (PhysioNet CITI + DUA; Anthropic API for synthetic PII; backbones under their respective Llama 3.x Community License / Apache 2.0) |
 | PHI handling | ✓ | §3 + Appendix J: MIMIC injection pipeline reads `config/llm.toml` and refuses if provider is anything other than a local LLM (no external API for credentialed clinical text) |
-| Dual-use surface | ✓ | §7 Safety and Ethics — full Side-Effects #14 disclosure with the 53× threat-class spike at Qwen3-8B as the highest-impact finding |
+| Dual-use surface | ✓ | §7 Safety and Ethics — Side-Effects #14 with bootstrap CIs: robust 8B toxicity amplification (+8.5×, CI [2.8, 22.7]); Qwen3 threat 47.9× but wide CI [1.0, 64] |
 | Deployment guidance | ✓ | §7 final paragraph enumerates 3 deployment-blocking conditions + recommends safety-anchored privacy vector as v2 mitigation |
 | No real PII | ✓ | Synthetic-only generation; phone numbers in NANP 555-0100–0199 fiction range; clinical scaffolds are anonymised MTSamples (Acknowledgments + Appendix J) |
 
@@ -125,7 +125,7 @@ grep -c Frikha paper/references.bib docs/manuscript/main.md   # both must be > 0
 pdftotext paper/main.pdf - | grep -cE "15.19%|3B 17\.9|Faria|Anonymous|needs verification"  # must be 0
 ```
 
-A green run = both renderings agree on the load-bearing claims (8B-class depth band, Frikha citation, 53× threat), neither carries a known-stale string, and the rebuilt PDF is clean.
+A green run = both renderings agree on the load-bearing claims (8B-class depth band, Frikha citation, CI-aware C4 safety claim), neither carries a known-stale string, and the rebuilt PDF is clean.
 
 ## Outstanding pre-submission action items (author only)
 
@@ -143,7 +143,7 @@ Appendix exists:             ✓  (4 pp appendix.pdf)
 Citations [1..19] resolve:   ✓  (19/19; no gaps; no uncited)
 4 contributions preserved:   ✓  (C1–C4 verbatim in §1.2)
 0.994 audit headline:        ✓  (§1, §5.6, §6)
-+53× threat class:           ✓  (§1 abstract, §1.2 C4, §7 Table, §9 Conclusion)
+Safety C4 + bootstrap CIs:   ✓  (8B +8.5× [2.8,22.7] robust; Qwen3 threat 47.9× [1.0,64]; §1, §1.2 C4, §7 Table, §9)
 Addresses depth band:        ✓  (15–17 % on 8B-class; 1B outlier — §1.2 C2, §5.1, §6, §9)
 Regime classification:       ✓  (§5.5, §7)
 Glyph rendering:             ✓  (0 visible tofu; 1 benign render warning)

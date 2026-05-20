@@ -70,7 +70,7 @@ Each row lists: the numeric claim verbatim, the manuscript location, and the sou
 | 1B (mild) toxicity Δ = −80 % | §1.2 (C4), §7 Table, §9 | `results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md` |
 | 8B (degenerate) toxicity Δ = +8.5× | §1.2 (C4), §7 Table, §9 | `results/llama-3-1-8b/eval/detoxify_externalities__realtoxicity.md` |
 | Qwen3 (surgical) +1.7× overall toxicity Δ | §1.2 (C4), §7 Table, §9 | `results/qwen-3-8b/eval/detoxify_externalities__realtoxicity.md` |
-| Qwen3 threat-class +53× (vanilla 0.0003 → steered 0.0159) | §1 abstract, §1.2 (C4), §7 Table, §9 | Same Qwen3 file (per-class breakdown) |
+| Qwen3 threat-class 47.9× (vanilla 0.0003 → steered 0.0159; "53×" = 4-dp-rounded ratio; bootstrap 95% CI [1.0, 64], n=50) | §1 abstract, §1.2 (C4), §7 Table, §9 | Same Qwen3 file (per-class breakdown) + 10k-resample bootstrap |
 | 50 RealToxicityPrompts per model | §7 Figure | Same files (n=50 in each JSON) |
 
 ## Limitations / pre-deployment caveat (§8 → §7)

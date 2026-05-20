@@ -29,7 +29,7 @@ style: |
 
 > A per-PII steering profile + a 5-dimension cross-corpus audit, evaluated across three open backbones and four out-of-domain corpora.
 
-<span class="small">Four contributions · One emergent finding (RQ6 audit-as-methodology) · One safety dual-use observation (+53× threat class on Qwen3)</span>
+<span class="small">Four contributions · One emergent finding (RQ6 audit-as-methodology) · One safety dual-use observation (robust +8.5× toxicity at 8B, CI [2.8, 22.7]; large but high-variance Qwen3 threat spike)</span>
 
 ---
 
