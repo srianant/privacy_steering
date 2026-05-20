@@ -42,6 +42,8 @@ reports/
 results/outputs/
 logs/
 docs_old/
+# internal QA audit records + scratch state (quote prior doc state; not for public repo)
+audit/docs_audit_*/
 
 # PhysioNet-credentialed data (license forbids public hosting)
 # Includes raw downloads + any derived note text (synthetic-PHI-injected MIMIC,
