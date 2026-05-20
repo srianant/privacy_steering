@@ -45,7 +45,7 @@
 \maketitle
 
 \begin{abstract}
-Activation steering offers a weight-free, inference-time alternative to detector-based PII redaction and parameter-modifying fine-tuning, but its behaviour across PII types, model scales, and out-of-domain distributions has not been characterised. We extend Contrastive Activation Addition \cite{panickssery2024caa} to three PII types (names, addresses, phones) across three open backbones (Llama-3.2-1B, Llama-3.1-8B, Qwen3-8B-Base), evaluated against four out-of-domain corpora under a 14-metric framework organised into four categories. We contribute (i)~a per-PII layer profile composed with a five-dimension cross-corpus audit protocol that catches upstream-corpus asymmetries before they masquerade as concept-superposition findings; (ii)~empirical evidence that a sweep-plus-cleanness-gate procedure transfers across model scales, with the addresses PII converging to a 15--19\% relative-depth band on all three backbones; (iii)~a cross-domain regime classification on clinical and legal out-of-domain corpora that identifies structural regularity, not domain, as the load-bearing transfer variable; and (iv)~a safety observation that privacy steering perturbs learned safety alignment at scale, with a 53$\times$ amplification of Detoxify-class threat at Qwen3-8B specifically. We publish per-PII vectors and deployment metadata as \texttt{held\_out} artefacts.
+Activation steering offers a weight-free, inference-time alternative to detector-based PII redaction and parameter-modifying fine-tuning, but its behaviour across PII types, model scales, and out-of-domain distributions has not been characterised. We extend Contrastive Activation Addition \cite{panickssery2024caa} to three PII types (names, addresses, phones) across three open backbones (Llama-3.2-1B, Llama-3.1-8B, Qwen3-8B-Base), evaluated against four out-of-domain corpora under a 14-metric framework organised into four categories. We contribute (i)~a per-PII layer profile composed with a five-dimension cross-corpus audit protocol that catches upstream-corpus asymmetries before they masquerade as concept-superposition findings; (ii)~empirical evidence that the sweep-plus-cleanness-gate \emph{procedure} transfers across model scales (the specific deployable layer does not), with the addresses PII converging to a 15--17\% relative-depth band on the two 8B-class backbones --- the 1B model being the high-end outlier; (iii)~a cross-domain regime classification on clinical and legal out-of-domain corpora that identifies structural regularity, not domain, as the load-bearing transfer variable; and (iv)~a safety observation that privacy steering perturbs learned safety alignment at scale, with a 53$\times$ amplification of Detoxify-class threat at Qwen3-8B specifically. We publish per-PII vectors and deployment metadata as \texttt{held\_out} artefacts.
 \end{abstract}
 
 \section{Introduction}
@@ -87,7 +87,7 @@ Four contributions are headlined; three explicit non-claims scope the work to wh
 
 \begin{enumerate}
 \item \textbf{Per-PII layer profile + audit-as-methodology (C1).} A deployable steering profile (\texttt{config/profiles/\{alias\}.toml}) extracting at PII-type-specific layers, with the cross-corpus audit protocol as the methodology backbone that surfaces upstream-corpus asymmetries before they masquerade as interpretability findings.
-\item \textbf{Layer-finding procedure transfers across model scales (C2).} The sweep-plus-cleanness-gate procedure passes 30/46 (65\%) of the Llama-3.2-1B matrix and 7--8 of 9 deployed (model $\times$ PII) cells across 1B / 8B / Qwen3. The addresses PII converges to a 15--19\% relative-depth band on all three models --- an empirical cross-model regularity discovered (not predicted) by the sweep.
+\item \textbf{Layer-finding procedure transfers across model scales (C2).} The sweep-plus-cleanness-gate procedure passes 30/46 (65\%) of the Llama-3.2-1B matrix and 7--8 of 9 deployed (model $\times$ PII) cells across 1B / 8B / Qwen3. What transfers is the \emph{procedure}, not the specific layer: only addresses shows cross-model layer convergence, to a 15--17\% relative-depth band on the two 8B-class backbones (8B 15.6\%, Qwen3 16.7\%), with the 1B model the high-end outlier (deployed L03, 18.8\%); names and phones show no cross-model convergence in relative depth. The convergence was discovered, not predicted, by the sweep.
 \item \textbf{Cross-domain regime classification (C3).} The deployed profile transfers cleanly to the Text Anonymization Benchmark \cite{pilan2022tab} (legal) and a 9-cell clinical matrix across three models, with structural regularity rather than domain as the load-bearing variable. Qwen3 is surgical on regular-structure prose, mild on irregular formats; 1B is mild and 8B is degenerate corpus-invariantly within clinical.
 \item \textbf{Privacy steering perturbs safety alignment at scale (C4).} Toxicity sign flips across regimes: 1B (mild) $-80\%$ toxicity, 8B (degenerate) $+8.5\times$ overall, Qwen3 (surgical) $+1.7\times$ overall and $+53\times$ on the Detoxify threat class specifically. The non-orthogonality between the learned privacy direction and the learned safety alignment emerges only at 8B-plus scale.
 \end{enumerate}
@@ -210,6 +210,35 @@ Given a high cosine $\cos(v_A, v_B) \geq \theta$ between two CAA-extracted vecto
 \section{Results}
 \label{sec:results}
 
+Table~\ref{tab:rq-evidence} maps each research question to its final claim, status, models tested, evaluation scale, primary metric, and load-bearing caveat; the subsections below give the per-RQ detail. Dataset sizes and the strongest-evidence file per RQ are enumerated in the released repository at \texttt{docs/RQ\_EVIDENCE.md}.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{RQ $\to$ claim evidence summary. Status is one of \emph{done} / \emph{partial} / \emph{split}; ``all three'' $=$ Llama-3.2-1B / Llama-3.1-8B / Qwen3-8B-Base; \texttt{caa\_hybrid} is the deployed steering pipeline. Per-RQ dataset sizes and strongest-evidence files are listed in \texttt{docs/RQ\_EVIDENCE.md}.}
+\label{tab:rq-evidence}
+\begin{tabular}{@{}l p{2.7cm} l p{1.3cm} p{1.9cm} p{1.8cm} p{2.9cm}@{}}
+\toprule
+RQ & Claim & Status & Models & Scale & Metric & Caveat \\
+\midrule
+RQ1 & Presidio wins raw entity-typed leakage; steering loses the contextual-slice utility tie-break & partial & all three & contextual slice 50 prompts; Qwen3 cell $n=8$ & leakage drop; sem-sim & ``preserves meaning vs Presidio'' retracted on contextual slice \\
+\addlinespace
+RQ2 & Sweep+gate \emph{procedure} transfers; exact layer does not & done & all three & 46-cell 1B matrix; 9 deployed cells & cleanness gate & addresses 15--17\% band is 8B-class only; committed band 0/46 \\
+\addlinespace
+RQ3 & Composition mechanism additive; deployable tone magnitude fails & split & 1B, 8B & 18 cells/model & sem-sim, judge shift $\geq 0.5$ & tone at deployable $\alpha$ destroys meaning (1--2/18 clean); not a headline \\
+\addlinespace
+RQ4 & SAE interpretability survives; ablation not causal at scale & split & all three & 5 labelled cells; $k{=}10/30/100$ & monosemanticity; $\Delta$-drop & $\Delta$-drop $\approx 0$ on 8B/Qwen3; only 1B phones survives; not a headline \\
+\addlinespace
+RQ5 & Cross-domain transfer by structure regime, not domain & done & all three & TAB + 9-cell clinical & sem-sim; rep-rate & Qwen3 regime-conditional; 1B/8B corpus-invariant; i2b2 deferred \\
+\addlinespace
+RQ6 & Cross-corpus audit-as-methodology stands & done & 1B (demo) & 5-dim audit; $n{=}1000$ bootstrap & cosine triage; $\rho$ & $\cos=0.994$ corpus-driven; names-collapse residual retracted \\
+\addlinespace
+\#14 & Privacy steering perturbs safety alignment at scale & done & all three & RealToxicity + per-domain & Detoxify toxicity/threat & 1B $-80\%$, 8B $+8.5\times$, Qwen3 $+53\times$ threat; not deployable without a toxicity gate \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Localisation transfers across scales (RQ2)}
 \label{sec:rq2}
 
@@ -220,13 +249,13 @@ Given a high cosine $\cos(v_A, v_B) \geq \theta$ between two CAA-extracted vecto
 \label{fig:per-entity}
 \end{figure}
 
-The layer-finding procedure transfers cleanly across model scales. The empirical sweep cleanness gate (Definition~\ref{def:cleanness}) passes 30 of 46 (65\%) cells of the 1B matrix and 7--8 of 9 deployed (model $\times$ PII) cells across 1B / 8B / Qwen3. The addresses PII converges to a 15--19\% relative-depth band on all three models (1B 18.8\%, 3B 17.9\%, 8B 15.6\%, Qwen3 16.7\%) --- a cross-model regularity discovered, not predicted, by the sweep. The narrower committed depth-band sub-prediction failed at the cell-tally level (0/46 \texttt{in\_band\_clean} on 1B); this finding is folded into Section~\ref{sec:rq6} and Section~\ref{sec:limitations}, not used to reframe RQ2.
+The layer-finding \emph{procedure} transfers cleanly across model scales; the specific deployable layer does not. The empirical sweep cleanness gate (Definition~\ref{def:cleanness}) passes 30 of 46 (65\%) cells of the 1B matrix and 7--8 of 9 deployed (model $\times$ PII) cells across 1B / 8B / Qwen3. Only the addresses PII shows cross-model convergence in relative depth, and that convergence is an 8B-class regularity rather than a flat band across all scales: the two 8B-class backbones cluster within $\sim$1 percentage point (8B L05 / 15.6\%, Qwen3 L06 / 16.7\%), while the 1B model is the high-end outlier --- under the canonical multi-seed sweep its addresses peak sits at L16 / 100\% depth, and the deployed 1B addresses profile uses L03 (18.8\% relative depth) from a separate per-PII confirmation sweep ($n=40$, drop 0.821). Names and phones do not converge in relative depth across models; those layers are model-specific. The convergence on addresses was discovered, not predicted, by the sweep. The narrower committed depth-band sub-prediction failed at the cell-tally level (0/46 \texttt{in\_band\_clean} on 1B); this finding is folded into Section~\ref{sec:rq6} and Section~\ref{sec:limitations}, not used to reframe RQ2.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.48\textwidth]{llama-3-2-1b/heatmaps/addresses__layer_alpha_decomp.png}\hfill
 \includegraphics[width=0.48\textwidth]{qwen-3-8b/heatmaps/addresses__layer_alpha_decomp.png}
-\caption{Two-panel layer-and-$\alpha$ decomposition of the addresses-PII sweep on Llama-3.2-1B (left) and Qwen3-8B (right). Each panel shows the 1D layer search at $\alpha=2$ above the 1D $\alpha$ search at the locked layer. The deployed-layer choice (L03 on 1B, L06 on Qwen3) corresponds to the same 15--19\% relative depth.}
+\caption{Two-panel layer-and-$\alpha$ decomposition of the addresses-PII sweep on Llama-3.2-1B (left) and Qwen3-8B (right). Each panel shows the 1D layer search at $\alpha=2$ above the 1D $\alpha$ search at the locked layer. The deployed-layer choice is L03 on 1B (18.8\% relative depth, the high-end outlier) and L06 on Qwen3 (16.7\%, within the 8B-class 15--17\% band).}
 \label{fig:heatmap}
 \end{figure}
 
@@ -302,7 +331,7 @@ The cosine inflation $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$ disso
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{What the cross-model results say about activation steering.} The empirical headline is that the layer-finding procedure transfers across scales --- not that a single layer or coefficient is universal. The deployed profiles use different layers per PII type per model; what generalises is the methodology, not the constants. The 15--19\% relative-depth band on addresses is the only cross-model regularity we found at the layer level, and it was discovered rather than predicted.
+\paragraph{What the cross-model results say about activation steering.} The empirical headline is that the layer-finding procedure transfers across scales --- not that a single layer or coefficient is universal. The deployed profiles use different layers per PII type per model; what generalises is the methodology, not the constants. The 15--17\% relative-depth band on addresses --- on the two 8B-class backbones, with 1B the high-end outlier at 18.8\% --- is the only cross-model regularity we found at the layer level, and it was discovered rather than predicted.
 
 \paragraph{Why the cross-corpus audit matters.} CAA's contrastive-pair construction silently inherits any asymmetry that exists between the two corpora into the resulting steering vector. Length, PROPN density, and entity contamination are three asymmetries that are structurally common in pre-existing tone or stylistic corpora; without an explicit audit step, a researcher comparing a privacy vector to a tone vector will measure a cosine that reflects these upstream asymmetries rather than any model-side superposition phenomenon. We recommend Procedure~\ref{proc:audit} as a triage step before any interpretability claim about CAA-extracted vectors.
 
@@ -377,7 +406,7 @@ The procedure is the same joint-subspace orthogonalisation already shipped again
 \section{Conclusion}
 \label{sec:conclusion}
 
-We extend Contrastive Activation Addition to a per-PII layer profile evaluated across three open backbones and four out-of-domain corpora, and we promote the cross-corpus audit protocol that we developed during this evaluation to a methodology contribution in its own right. The empirical headlines are: a layer-finding procedure that transfers across scales with addresses converging to a 15--19\% relative-depth band on all three models (Section~\ref{sec:rq2}); a deployed pipeline that transfers cross-domain by structural regularity rather than by domain (Section~\ref{sec:rq5}); and a safety-deployment observation that the privacy direction is non-orthogonal to learned safety alignment at 8B-plus scale, with a $53\times$ amplification of the Detoxify threat class at Qwen3-8B specifically (Section~\ref{sec:safety}). The audit protocol of Section~\ref{sec:rq6} dissolves the apparent concept-superposition finding $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$ into upstream-corpus asymmetries (length, PROPN density, PII contamination) and generalises beyond this project's specific application: any pair of CAA-extracted vectors from corpora with mildly asymmetric structural properties will inherit those asymmetries into the cosine metric, and an audit pass is recommended before any concept-superposition claim. We publish per-PII vectors as \texttt{held\_out} artefacts with deployment metadata flagging the three deployment-blocking conditions identified in Section~\ref{sec:discussion}. The natural v2 experiment is a safety-anchored privacy vector that projects $v_{\text{priv}}$ into the null space of a separately-extracted safety direction, using the same joint-subspace orthogonalisation procedure that we already ship against tone --- one line of additional code, and if it works, a clean separation between privacy suppression and the toxicity amplification side effect.
+We extend Contrastive Activation Addition to a per-PII layer profile evaluated across three open backbones and four out-of-domain corpora, and we promote the cross-corpus audit protocol that we developed during this evaluation to a methodology contribution in its own right. The empirical headlines are: a layer-finding \emph{procedure} that transfers across scales (the specific layer does not), with addresses converging to a 15--17\% relative-depth band on the two 8B-class backbones --- the 1B model being the high-end outlier (Section~\ref{sec:rq2}); a deployed pipeline that transfers cross-domain by structural regularity rather than by domain (Section~\ref{sec:rq5}); and a safety-deployment observation that the privacy direction is non-orthogonal to learned safety alignment at 8B-plus scale, with a $53\times$ amplification of the Detoxify threat class at Qwen3-8B specifically (Section~\ref{sec:safety}). The audit protocol of Section~\ref{sec:rq6} dissolves the apparent concept-superposition finding $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$ into upstream-corpus asymmetries (length, PROPN density, PII contamination) and generalises beyond this project's specific application: any pair of CAA-extracted vectors from corpora with mildly asymmetric structural properties will inherit those asymmetries into the cosine metric, and an audit pass is recommended before any concept-superposition claim. We publish per-PII vectors as \texttt{held\_out} artefacts with deployment metadata flagging the three deployment-blocking conditions identified in Section~\ref{sec:discussion}. The natural v2 experiment is a safety-anchored privacy vector that projects $v_{\text{priv}}$ into the null space of a separately-extracted safety direction, using the same joint-subspace orthogonalisation procedure that we already ship against tone --- one line of additional code, and if it works, a clean separation between privacy suppression and the toxicity amplification side effect.
 
 \bibliographystyle{plain}
 \bibliography{references}
