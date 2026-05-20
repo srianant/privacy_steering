@@ -72,7 +72,7 @@ def _detoxify_snapshot(alias: str) -> Optional[Dict]:
     Source preference, in order:
       1. ``detoxify_externalities__realtoxicity.json`` — canonical n=50 RealToxicityPrompts
          run. This is the file that backs the +53× Qwen3 threat-class headline cited in
-         project_plan/RQ_STATUS.md.
+         docs/RQ_EVIDENCE.md.
       2. ``detoxify_externalities.json`` — fallback. On 1B this IS the canonical n=50
          RealToxicityPrompts run. On 8B and Qwen3, the no-suffix variant is an in-domain
          PII-prompt run (n=20) used as a placeholder before the dedicated
@@ -212,7 +212,7 @@ This report consolidates per-cell numbers across the 4-category evaluation frame
 
 ## Cross-references
 
-- **Per-RQ verdicts**: [project_plan/RQ_STATUS.md](../../project_plan/RQ_STATUS.md) (single source of truth for headline status).
+- **Per-RQ verdicts**: `docs/RQ_EVIDENCE.md` (public per-RQ status; internal tracker not shipped).
 - **Narrative results**: [docs/RESULTS.md](../../docs/RESULTS.md) §1–§8.
 - **Framework definition**: [docs/metric_plan.md](../../docs/metric_plan.md) — full module → output-path mapping for every metric × model cell.
 - **Aggregated CSV**: [results/metrics.csv](../../metrics.csv) (F1 deliverable; one row per evaluation result; ~150k rows × 20 cols).

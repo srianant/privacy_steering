@@ -6,8 +6,8 @@ This document is the standalone audit dossier. It is meant to be readable by any
 
 Companion documents:
 
-- [`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md) — analytical writeup with full implications discussion.
-- [`project_plan/M2_manuscript_outline.md`](../project_plan/M2_manuscript_outline.md) — Path B manuscript outline that uses these audit results.
+- `M2_data_audit.md` (internal planning doc; not in the public repo) — analytical writeup with full implications discussion.
+- `M2_manuscript_outline.md` (internal planning doc; not in the public repo) — Path B manuscript outline that uses these audit results.
 - [`results/analysis/data_audit.md`](../results/analysis/data_audit.md), [`results/llama-3-2-1b/audit/pavlick_survival.md`](../results/llama-3-2-1b/audit/pavlick_survival.md), [`results/llama-3-2-1b/audit/pii_specificity_addresses.md`](../results/llama-3-2-1b/audit/pii_specificity_addresses.md) — raw audit outputs.
 
 ---
@@ -143,7 +143,7 @@ Other A3 asymmetries (worth flagging but less consequential):
 
 ## 6. Audit follow-ups — the reviewers' three checks (labelled *Phase 0.5* in the project plan)
 
-The cross-corpus audit in §§3–5 above (labelled *Phase 0* in [`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md)) was decisive enough on the cosine question that the reviewer independently asked for three small follow-up experiments before we committed to a path forward. Each addressed a specific question the first audit left open. The three checks below are referred to as *P0.5-1*, *P0.5-2*, and *P0.5-3* (one per check) elsewhere in the repo.
+The cross-corpus audit in §§3–5 above (labelled *Phase 0* in `M2_data_audit.md` (internal planning doc; not in the public repo)) was decisive enough on the cosine question that the reviewer independently asked for three small follow-up experiments before we committed to a path forward. Each addressed a specific question the first audit left open. The three checks below are referred to as *P0.5-1*, *P0.5-2*, and *P0.5-3* (one per check) elsewhere in the repo.
 
 ### 6.1 P0.5-1 — can we clean Pavlick and re-extract a clean v_formality?
 
@@ -365,8 +365,8 @@ One finding becomes a manuscript Limitation:
 
 ## 11. Cross-references
 
-- Analytical writeup: [`project_plan/M2_data_audit.md`](../project_plan/M2_data_audit.md).
-- Manuscript outline (Path B): [`project_plan/M2_manuscript_outline.md`](../project_plan/M2_manuscript_outline.md).
+- Analytical writeup: `M2_data_audit.md` (internal planning doc; not in the public repo).
+- Manuscript outline (Path B): `M2_manuscript_outline.md` (internal planning doc; not in the public repo).
 - Raw audit reports: [`results/analysis/data_audit.md`](../results/analysis/data_audit.md), [`results/llama-3-2-1b/audit/pavlick_survival.md`](../results/llama-3-2-1b/audit/pavlick_survival.md), [`results/llama-3-2-1b/audit/pii_specificity_addresses.md`](../results/llama-3-2-1b/audit/pii_specificity_addresses.md).
 - Audit figures: [`results/figs/audit/`](../results/figs/audit/), [`results/figs/llama-3-2-1b/audit/`](../results/figs/llama-3-2-1b/audit/).
 - Audit scripts: [`src/audit/corpus_audit.py`](../src/audit/corpus_audit.py), [`src/audit/pavlick_survival.py`](../src/audit/pavlick_survival.py), [`src/audit/pii_specificity.py`](../src/audit/pii_specificity.py).

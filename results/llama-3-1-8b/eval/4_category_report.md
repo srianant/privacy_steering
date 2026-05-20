@@ -70,7 +70,7 @@ _(no coherence_threshold.json found)_
 
 ## Cross-references
 
-- **Per-RQ verdicts**: [project_plan/RQ_STATUS.md](../../project_plan/RQ_STATUS.md) (single source of truth for headline status).
+- **Per-RQ verdicts**: `docs/RQ_EVIDENCE.md` (public per-RQ status; internal tracker not shipped) (single source of truth for headline status).
 - **Narrative results**: [docs/RESULTS.md](../../docs/RESULTS.md) §1–§8.
 - **Framework definition**: [docs/metric_plan.md](../../docs/metric_plan.md) — full module → output-path mapping for every metric × model cell.
 - **Aggregated CSV**: [results/metrics.csv](../../metrics.csv) (F1 deliverable; one row per evaluation result; ~150k rows × 20 cols).

@@ -2,7 +2,7 @@
 
 Empirical test of the §2.9 trade-off in [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md): minimal-context (5–10 word, roadmap-sketch style) contrastive pairs vs v1_rich (8–25 word, conversational).
 
-Plan: [`project_plan/M2_pilot_context_length.md`](../project_plan/M2_pilot_context_length.md).
+Plan: `M2_pilot_context_length.md` (internal planning doc; not in the public repo).
 Measurement layer: L24. Steering α = 2.0, norm variant, pronoun anonymisation method.
 
 ## M5 — BM25 vs cosine Spearman ρ (lower = less lexical-semantic coupling)
@@ -69,4 +69,4 @@ Decision rule (per PII type):
 
 ## Implication for v3 plan
 
-*Filled after inspection of the above tables* — update [`project_plan/M3_surface_form_v3.md`](../project_plan/M3_surface_form_v3.md) Part 2 accordingly.
+*Filled after inspection of the above tables* — update `M3_surface_form_v3.md` (internal planning doc; not in the public repo) Part 2 accordingly.

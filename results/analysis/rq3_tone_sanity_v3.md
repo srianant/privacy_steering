@@ -37,5 +37,5 @@ Pre-flight gate before the expensive step-4 joint test. The plan's gate: at leas
 ## Cross-references
 
 - Source data: [tone_alpha_sweep__gyafc_clean.md](../llama-3-2-1b/eval/tone_alpha_sweep__gyafc_clean.md)
-- Plan: [project_plan/RQ3_plan.md §4 step 2.5](../../project_plan/RQ3_plan.md)
+- Plan: `RQ3_plan.md` (internal planning doc; not in the public repo)
 - v1 + v2 baselines for comparison: [tone_alpha_sweep.md](../llama-3-2-1b/eval/tone_alpha_sweep.md), [tone_alpha_sweep__gyafc.md](../llama-3-2-1b/eval/tone_alpha_sweep__gyafc.md)

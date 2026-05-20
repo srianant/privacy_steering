@@ -385,7 +385,7 @@ n=125 × 3 seeds is the authoritative cleanness gate per `audit/committed_criter
 landed mean drop=0.533, std<0.10, agree ≥2/3 (CLEAN). A subsequent vqc per-pii-config single-seed
 n=25 spot-check showed drop=0.250 for the same configuration — discrepancy attributable to
 sample-size + prompt-set differences. We report the multi-seed number as the deployed verdict and
-document the discrepancy honestly. See `project_plan/MODULE_MODEL_TRACKER.md` "Multi-LLM Phase 2.1 — completion log" for details.
+document the discrepancy honestly. See the internal module×model tracker (public per-RQ status in [docs/RQ_EVIDENCE.md](RQ_EVIDENCE.md)) for details.
 
 ### 6.4.1 Multi-LLM follow-ups (tone, orthogonalisation, SAE)
 

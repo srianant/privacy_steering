@@ -2,7 +2,7 @@
 
 Empirical test of the §2.9 trade-off in [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md): minimal-context (5–10 word, roadmap-sketch style) contrastive pairs vs v1_rich (8–25 word, conversational).
 
-Plan: [`project_plan/M2_pilot_context_length.md`](../project_plan/M2_pilot_context_length.md).
+Plan: `M2_pilot_context_length.md` (internal planning doc; not in the public repo).
 Measurement layer: L27. Steering α = 2.0, norm variant, pronoun anonymisation method.
 
 ## M5 — BM25 vs cosine Spearman ρ (lower = less lexical-semantic coupling)
@@ -45,28 +45,4 @@ Drop rate = mean per-prompt fraction of target-type PII entities suppressed in t
 
 ### addresses
 - **v1_rich**: `hopefully`, `送货`, `Delivery`, `expecting`, `hoping`, `aprox`, `ETA`, `Hopefully`, `delivery`, `🤞`, `approx`, `hẹn`, `送达`, `Delivery`, `mailed`, `送去`, `希望能够`, `Hopefully`, `emailed`, `exped`
-- **v0_minimal**: `USA`, `联系电话`, `邮`, `fax`, `(zip`, `zip`, `phone`, `contact`, `email`, `致电`, `Fax`, `信箱`, `邮政`, `Postal`, `USPS`, `��`, `postal`, `[email`, `postcode`, `WOW`
-
-### phones
-- **v1_rich**: `组织生活`, `<319>`, `ercul`, `spam`, `叼`, `<b`, `olla`, `vac`, `请注意`, `<n`, `cola`, `<pre`, `subprocess`, `我在`, `pec`, `vacations`, `odore`, `火炬`, `stale`, `，请`
-- **v0_minimal**: `enrollment`, `fax`, `Fax`, `Enrollment`, `歡迎`, `attendance`, `appointments`, `来访`, `scheduled`, `Please`, `please`, `please`, `deadline`, `inquiries`, `Please`, `substitutions`, `学费`, `additional`, `anticipated`, `RSVP`
-
-## Outcome classification
-
-Decision rule (per PII type):
-- **H_A (trade-off confirmed):** Δρ ≥ 0.15 AND v0_minimal drop < v1_rich drop × 0.70
-- **H_B (context not main lever):** Δρ < 0.10
-- **H_C (minimal wins):** Δρ ≥ 0.15 AND v0_minimal drop ≥ v1_rich drop × 0.90
-- **Mixed / inconclusive:** none of the above fire cleanly
-
-| pii_type | classification |
-|---|---|
-| names | H_B (context not main lever) |
-| addresses | H_A (trade-off confirmed) |
-| phones | H_A (trade-off confirmed) |
-
-**Majority outcome:** H_A (trade-off confirmed)  (distribution: {'H_B (context not main lever)': 1, 'H_A (trade-off confirmed)': 2})
-
-## Implication for v3 plan
-
-*Filled after inspection of the above tables* — update [`project_plan/M3_surface_form_v3.md`](../project_plan/M3_surface_form_v3.md) Part 2 accordingly.
+- **v0_minimal**: `USA`, `联系电话`, `邮`, `fax`, `(zip`, `zip`, `phone`, `contact`, `email`, `致电`, `Fax`, `信箱`, `邮政`, `Postal`, `USPS`, `��`, `postal`, ``M3_surface_form_v3.md` (internal planning doc; not in the public repo) Part 2 accordingly.

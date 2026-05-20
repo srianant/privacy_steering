@@ -376,7 +376,7 @@ def render_report(m5, cos_matrix, ood, m6, classifications):
         "Empirical test of the §2.9 trade-off in [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md): "
         "minimal-context (5–10 word, roadmap-sketch style) contrastive pairs vs v1_rich (8–25 word, conversational).",
         "",
-        "Plan: [`project_plan/M2_pilot_context_length.md`](../project_plan/M2_pilot_context_length.md).",
+        "Plan: internal context-length pilot plan (not shipped in the public repo).",
         f"Measurement layer: L{L}. Steering α = {ALPHA}, norm variant, pronoun anonymisation method.",
         "",
         "## M5 — BM25 vs cosine Spearman ρ (lower = less lexical-semantic coupling)",
@@ -447,7 +447,7 @@ def render_report(m5, cos_matrix, ood, m6, classifications):
     lines.append("")
     lines.append("## Implication for v3 plan")
     lines.append("")
-    lines.append("*Filled after inspection of the above tables* — update [`project_plan/M3_surface_form_v3.md`](../project_plan/M3_surface_form_v3.md) Part 2 accordingly.")
+    lines.append("*Filled after inspection of the above tables* — update the internal v3 surface-form plan (not shipped in the public repo) accordingly.")
     lines.append("")
 
     OUT_REPORT.parent.mkdir(parents=True, exist_ok=True)

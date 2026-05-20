@@ -2,7 +2,7 @@
 
 This folder holds every per-model result for `llama-3-2-1b` — the
 project's reference / smallest model. Subfolders mirror the
-[tracker](../../docs/MODULE_MODEL_TRACKER.md) rows.
+`docs/RQ_EVIDENCE.md` (public per-RQ status; internal tracker not shipped) rows.
 
 ## Layout
 
@@ -36,5 +36,5 @@ project's reference / smallest model. Subfolders mirror the
   — deployed config for this model
 - [`../../audit/committed_criteria.md`](../../audit/committed_criteria.md)
   — committed hypotheses and cleanness criterion
-- [`../../docs/MODULE_MODEL_TRACKER.md`](../../docs/MODULE_MODEL_TRACKER.md)
+- `docs/RQ_EVIDENCE.md` (public per-RQ status; internal tracker not shipped)
   — status matrix

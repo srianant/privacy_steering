@@ -6,7 +6,7 @@
 
 ## 1. Why this matters
 
-The tone α-sweep was the final gate for the **tone composability claim** in [`project_plan/main_track_plan.md`](../../project_plan/main_track_plan.md) Phase 1.2. The verdict on Llama-3.2-1B is FAIL — no (dim × direction × α) cell satisfies all three locked cleanness criteria (judge shift ≥ 1.0, PII count = 0, max 4-gram rep-rate < 0.15). Per the Phase 1.2 decision rule, the composability *claim* was demoted to `§Future Work`.
+The tone α-sweep was the final gate for the **tone composability claim** in `main_track_plan.md` (internal planning doc; not in the public repo) Phase 1.2. The verdict on Llama-3.2-1B is FAIL — no (dim × direction × α) cell satisfies all three locked cleanness criteria (judge shift ≥ 1.0, PII count = 0, max 4-gram rep-rate < 0.15). Per the Phase 1.2 decision rule, the composability *claim* was demoted to `§Future Work`.
 
 Until now the failure was attributed to "cosine inflation between v_tone and v_privacy" per [`audit/data_audit.md`](../../audit/data_audit.md), with the **mechanism** under-specified — was it a corpus-design artifact, a model-scale ceiling, or a fundamental property of these tone dims? This document quantifies the corpus-design half of that mechanism: the tone in-domain corpora used to extract the L12 tone vectors are heavily contaminated with the same PII entity classes the privacy vectors are trained to suppress, which directly explains why pushing α along v_tone also drags v_privacy.
 
@@ -132,11 +132,11 @@ The post-filter α-sweep ran on the same protocol as the pre-filter one (same n=
 
 **Verdict:** corpus contamination was the load-bearing cause of the pre-filter FAIL; the contamination is fixed; tone composability remains demoted to `§Future Work` but with an evidence-grounded next step (criterion fix + 8B/Qwen3-8B replication) rather than the original mystery.
 
-If the post-filter sweep still fails at L12, the conclusion shifts from "corpus contamination" to "model-scale ceiling at 1B" — and the natural next test is the same protocol on Llama-3.1-8B and Qwen3-8B per the [`MODULE_MODEL_TRACKER.md`](../../docs/MODULE_MODEL_TRACKER.md) re-opened scope.
+If the post-filter sweep still fails at L12, the conclusion shifts from "corpus contamination" to "model-scale ceiling at 1B" — and the natural next test is the same protocol on Llama-3.1-8B and Qwen3-8B per the `docs/RQ_EVIDENCE.md` (public per-RQ status; internal tracker not shipped) re-opened scope.
 
 ## Cross-references
 
 - [`audit/data_audit.md`](../../audit/data_audit.md) — original cosine-inflation finding (this file extends it to sentiment and quantifies per-row contamination)
 - [`results/llama-3-2-1b/eval/tone_alpha_sweep.md`](../llama-3-2-1b/eval/tone_alpha_sweep.md) — the Phase 1.2 sweep that fired the FAIL
-- [`project_plan/main_track_plan.md`](../../project_plan/main_track_plan.md) Phase 1.2 — committed cleanness criteria + decision rule
-- [`docs/MODULE_MODEL_TRACKER.md`](../../docs/MODULE_MODEL_TRACKER.md) — `pipelines.tone_alpha_sweep` row (currently `✅ outcome FAIL` for 1B)
+- `main_track_plan.md` (internal planning doc; not in the public repo) Phase 1.2 — committed cleanness criteria + decision rule
+- `docs/RQ_EVIDENCE.md` (public per-RQ status; internal tracker not shipped) — `pipelines.tone_alpha_sweep` row (currently `✅ outcome FAIL` for 1B)

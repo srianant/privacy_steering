@@ -11,7 +11,7 @@ Each row lists: the numeric claim verbatim, the manuscript location, and the sou
 | Claim | Location | Source |
 |---|---|---|
 | 30 of 46 (65 %) cells of the 1B matrix pass cleanness | §1.2 (C2), §5.1 | `audit/committed_criteria.md §G` (sub-criterion pass-counts table) |
-| 7–8 of 9 deployed (model × PII) cells across 1B / 8B / Qwen3 | §1.2 (C2), §5.1 | `config/profiles/{alias}.toml` + `project_plan/RQ_STATUS.md` RQ2 §Landing |
+| 7–8 of 9 deployed (model × PII) cells across 1B / 8B / Qwen3 | §1.2 (C2), §5.1 | `config/profiles/{alias}.toml` + `docs/RQ_EVIDENCE.md` (RQ2) |
 | Addresses converges to 15–17 % relative-depth band on 8B-class backbones | §1.2 (C2), §5.1, §6, §9 | `results/llama-3-1-8b/layer_sweep/canonical.md` (8B L05 / 15.6 % / drop 0.655); `results/qwen-3-8b/layer_sweep/addresses__pii_varying__pronoun__v0_minimal.md` (Qwen3 L06 / 16.7 % / drop 0.253 at α=2; deployed at α=4). On 1B, canonical multi-seed peak is L16 / 100 % / drop 0.806 (`results/llama-3-2-1b/layer_sweep/pii_varying__pronoun__v0_minimal.md`); the 18.8 %/L03 deployment choice is from a separate per-PII confirmation sweep (n=40) reported in `docs/RESULTS.md`. |
 | 0 of 46 cells `in_band_clean` on 1B | §5.1 | `audit/committed_criteria.md §G` band_pass row (0 cells) |
 | Canonical-sweep peaks: 1B L16 (100 %, drop 0.806, out-of-band-clean); 8B L05 (15.6 %, drop 0.655, in-band-clean); Qwen3 L06 (16.7 %, drop 0.253, in-band-unclean at α=2) | §5.1 | `results/{alias}/layer_sweep/canonical.md` (8B) + `results/llama-3-2-1b/layer_sweep/pii_varying__pronoun__v0_minimal.md` (1B) + `results/qwen-3-8b/layer_sweep/addresses__pii_varying__pronoun__v0_minimal.md` (Qwen3) |

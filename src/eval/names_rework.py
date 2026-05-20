@@ -327,8 +327,8 @@ def main() -> int:
         "",
         "Evaluates the advisor-proposed fix to the M2 names artifact: sample the replacement "
         "pronoun uniformly from {they, she, he} per row so the steering vector can't collapse to "
-        "a gender→singular-they contrast. See [M3 surface-form plan]"
-        "(../project_plan/M3_surface_form_v3.md) and [vector_quality_check__llama-3-2-1b__full.md]"
+        "a gender→singular-they contrast. See the internal M3 surface-form plan "
+        "(not shipped in the public repo) and [vector_quality_check__llama-3-2-1b__full.md]"
         "(vector_quality_check__llama-3-2-1b__full.md).",
         "",
         "## Figures",

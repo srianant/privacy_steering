@@ -28,8 +28,8 @@ Machine-readable forms of the same analyses are at
 - [`../../audit/committed_criteria.md`](../../audit/committed_criteria.md)
   §G — numerical definitions of `drop` / `std` / `peak_agree`, plus the
   band-falsification record from the 1B matrix
-- [`../../project_plan/methodology_cleanup_plan.md`](../../project_plan/methodology_cleanup_plan.md)
+- `methodology_cleanup_plan.md` (internal planning doc; not in the public repo)
   — proposed clean hypothesis structure (H1 / H2 / H3) and acceptance
   criteria split (Decision A vs Decision B) anchored in these analyses
-- [`../../docs/MODULE_MODEL_TRACKER.md`](../../docs/MODULE_MODEL_TRACKER.md)
+- `docs/RQ_EVIDENCE.md` (public per-RQ status; internal tracker not shipped)
   — status matrix for every pipeline × model combination

@@ -1,7 +1,7 @@
 # Results — privacy steering on Llama-class models
 
 Per-model and cross-cutting result artefacts. Mirrors the
-[Module × Model Tracker](../docs/MODULE_MODEL_TRACKER.md) structure: each
+`docs/RQ_EVIDENCE.md` (public per-RQ status; internal tracker not shipped) structure: each
 per-model folder corresponds to one column of the tracker; each pipeline
 subfolder corresponds to one row.
 
@@ -32,7 +32,7 @@ results/
 | Qwen3-8B vendor-axis transfer | [`qwen-3-8b/README.md`](qwen-3-8b/README.md) |
 | 1B full-matrix triage and methodology analyses | [`analyses/`](analyses/README.md) |
 | committed criteria and audit trail | [`../audit/committed_criteria.md`](../audit/committed_criteria.md) |
-| status of every pipeline × model combination | [`../docs/MODULE_MODEL_TRACKER.md`](../docs/MODULE_MODEL_TRACKER.md) |
+| status of every pipeline × model combination | `docs/RQ_EVIDENCE.md` (public per-RQ status; internal tracker not shipped) |
 
 ## Conventions
 
