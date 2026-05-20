@@ -1,117 +1,159 @@
-# Privacy Steering on Llama-3.2-1B
+# Cross-model activation steering for privacy, with a cross-corpus audit backbone
 
-Contrastive Activation Addition (CAA) applied to PII suppression on Llama-3.2-1B.
-Research question: *can a single residual-stream steering vector, extracted from
-contrastive sensitive↔anonymous pairs, reliably suppress PII in held-out
-generation — and how do we diagnose overfitting of such vectors to their
-training corpus?*
+Contrastive Activation Addition (CAA) applied to PII suppression, characterised
+across **three open backbones at two scales** — Llama-3.2-1B, Llama-3.1-8B, and
+Qwen3-8B-Base — over three PII types (names, addresses, phones) and four
+out-of-domain corpora, under a 14-metric × 4-category evaluation framework.
 
-## Status (2026-04-23)
+The project's stance is deliberately conservative: activation steering is a
+weight-free, inference-time alternative to detector-based redaction, but it does
+**not** beat a purpose-built NER baseline on raw leakage, and its tone-composition
+and SAE-ablation mechanisms survive only as split findings. What does transfer is
+a *procedure* and an *audit protocol*. See [docs/RQ_EVIDENCE.md](docs/RQ_EVIDENCE.md)
+for the per-RQ claim/status/evidence map.
 
-**M2 complete · recipe-lockin work complete.**
+## Four headline claims
 
-Per-PII-type recipe locked (see [docs/ARCHITECTURE.md §2.10](docs/ARCHITECTURE.md)):
+1. **A per-PII-type steering profile + a cross-corpus audit protocol.** The deployed
+   pipeline composes a per-PII layer profile with an audit backbone that catches
+   upstream-corpus asymmetries (length imbalance, proper-noun density, PII
+   contamination) which would otherwise be reported as concept-superposition
+   findings — demonstrated on a $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$
+   measurement that dissolved into corpus-driven structure under triage.
+2. **Layer-finding transfer across model scales.** The sweep + cleanness-gate
+   *procedure* transfers (30/46 cells of the 1B matrix; 7–8 of 9 deployed model×PII
+   cells), even though the exact deployable layer does not. Addresses converge to a
+   15–17 % relative-depth band on the two **8B-class** backbones specifically.
+3. **Cross-domain transfer by quality/structure regime, not by domain.** The deployed
+   profile reaches legal (TAB) and a 9-cell clinical matrix without re-extraction;
+   structural regularity — not domain label — is the load-bearing variable.
+4. **Safety-alignment perturbation at scale.** Privacy steering perturbs learned
+   safety alignment: toxicity sign-flips across the three models, with a **53×
+   amplification on the Detoxify threat class at Qwen3-8B**. The current vectors are
+   **not deployment-ready without a toxicity/refusal gate.**
 
-| PII type | corpus | anonymisation | layer | OOD drop | Δ vs uniform L12 |
-|---|---|---|---:|---:|---:|
-| names | v1_multipronoun | multi_pronoun | L12 | 0.717 | +0.03 |
-| addresses | v0_minimal | pronoun | **L03** | **0.821** | **+0.51** ← project headline |
-| phones | v0_minimal | pronoun | L12 | 0.133 | −0.07 (Week-2 priority) |
+## Per-RQ status (conservative)
 
-Week-1 also shipped (a) a per-PII-type SAE disentanglement report — SAE dominates
-dense CAA on structural PII, (b) an end-to-end LoRA baseline (names & phones
-drop=1.00 but addresses backfires at −0.33), (c) a tone-steering +
-composability matrix showing near-parallel tone/privacy directions at L12 that
-forces multi-layer composition, and (d) a multi-hook hybrid steering pilot
-wiring the recipe above into one forward pass. Full writeup:
-[`results/llama-3-2-1b/eval/recipe_lockin_summary.md`](results/llama-3-2-1b/eval/recipe_lockin_summary.md).
+| RQ | Status | One-line claim |
+|---|:---:|---|
+| RQ1 — Efficiency vs baselines | ⚠ partial | Presidio wins raw entity-typed leakage; steering loses the contextual-slice utility tie-break. Not "steering beats baselines." |
+| RQ2 — Localisation | ✅ done | The layer-finding *procedure* transfers across scales; the exact layer does not. |
+| RQ3 — Composability (privacy + tone) | ⚠ split | Composition mechanism survives; deployable tone magnitude does not. |
+| RQ4 — SAE disentanglement | ⚠ split | SAE interpretability survives; SAE ablation is not causally effective at scale. |
+| RQ5 — Cross-domain transfer | ✅ done | Transfers by quality/structure regime, not by domain. |
+| RQ6 — Cross-corpus audit protocol | ✅ done | Audit-as-methodology stands; one residual interpretability sub-claim retracted. |
+| Side-Effects #14 — Toxicity dual-use | ✅ done | Privacy steering perturbs safety alignment at scale (+53× threat class on Qwen3). |
 
-## Headline results
+Full evidence table (claim · status · models · dataset size · metric · evidence file ·
+caveat): [docs/RQ_EVIDENCE.md](docs/RQ_EVIDENCE.md).
 
-![Headline diagnostic summary](results/figs/llama-3-2-1b/vector_quality_check/summary_L12.png)
+## Headline figures
 
-*Reading: five headline diagnostic metrics at L12 across v0_minimal / v1_rich / v2_noisy. Lower is better for Alignment, MMD², and Spearman ρ; more-negative is better for Uniformity; near-zero is better for SSL-Mem.*
+![Cross-model per-PII layer sweep](results/figs/analysis/per_entity_breakdown.png)
 
-![Surface-form coupling per PII type](results/figs/llama-3-2-1b/vector_quality_check/sp_spearman.png)
+*Per-PII layer sweep across the three backbones; stars mark each model's deployed layer at its relative depth. Addresses converge to a 15–17 % depth band on the 8B-class models.*
 
-*Reading: Spearman ρ between BM25 (lexical) and cosine (representation) similarity over sentence pairs at L12 — high ρ means the representation is driven by surface tokens rather than semantic content.*
+![Toxicity dual-use](results/figs/analysis/detoxify_dual_use_realtoxicity.png)
 
-Driver finding: **no single-corpus winner**. The name artifact lives in the
-singular-they pronoun-anonymisation scheme (not context length); the
-address/phone artifacts are driven by context length (minimal-context pairs fix
-them). Noise augmentation preserves steering direction (v1↔v2 cosine ≥ 0.99
-everywhere) while measurably reducing surface-form coupling on names. Full
-three-way audit in
-[`results/llama-3-2-1b/vector_quality_check/full__pronoun.md`](results/llama-3-2-1b/vector_quality_check/full__pronoun.md).
+*Detoxify scores, vanilla vs. privacy-steered, on RealToxicityPrompts across the three models — the safety-alignment perturbation that motivates the deployment gate.*
+
+![Cross-corpus audit protocol](results/figs/analysis/audit_protocol_flow.png)
+
+*The five-dimension audit-protocol flow for triaging a high-cosine measurement between two CAA-extracted vectors.*
+
+## Setup
+
+Requires Python ≥ 3.10. PyTorch with the MPS backend (developed on Apple M4 Max);
+CUDA works for the 8B-class runs.
+
+```bash
+# Option A — pip + pinned requirements
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+pip install -e .            # registers the console scripts
+
+# Option B — uv (exact lockfile)
+uv sync                     # installs from uv.lock
+```
+
+Verify the environment (install + imports + devices + model presence + CLI
+registration + fast tests):
+
+```bash
+python scripts/verify_env.py
+```
+
+Model access: `meta-llama/Llama-3.2-1B`, `meta-llama/Llama-3.1-8B`, and
+`Qwen/Qwen3-8B-Base` require `huggingface-cli login`. SAE coverage per backbone:
+`chanind/sae-llama-3.2-1b-topk-res` (1B), `OpenMOSS-Team/Llama-Scope` (8B),
+`adamkarvonen/qwen3-8b-saes` (Qwen3). The LLM provider for corpus generation is
+configured in [config/llm.toml](config/llm.toml).
+
+## Reproduce
+
+A staged harness drives the deployed pipeline at four scopes:
+
+```bash
+python reproduce.py --scope smoke           # ~30 s: imports + steering profile + one hybrid_steer call
+python reproduce.py --scope per-pii-config  # + vector_quality_check --mode per-pii-config (~10 min)
+python reproduce.py --scope hybrid          # + hybrid_steer over the 30-prompt OOD pool (default)
+python reproduce.py --scope full            # + re-extract vectors from corpus (~6 hr/model)
+```
+
+Per-PII steering profiles live in [config/profiles/](config/profiles/) — one TOML
+per model alias (`llama-3-2-1b`, `llama-3-1-8b`, `qwen-3-8b`); each pins the
+per-hook layer and `alpha` schedule for that backbone.
+
+**Verified smoke run** (`python reproduce.py --scope smoke`, exit 0, ~10–20 s on
+warm cache). This confirms the pipeline executes end-to-end — it loads the 1B
+steering profile, applies all three hooks in one forward pass, and scores PII; it
+is a wiring sanity check, not a suppression benchmark (a single α=2 prompt is not
+representative of the deployed multi-prompt evaluation):
+
+```
+hooks: [('l03_addresses_dense', 'dense_caa', 3),
+        ('l12_phones_sae_ablation', 'sae_feature_ablation', 12),
+        ('l12_names_dense', 'dense_caa', 12)]
+steered output: John Gunn is a male doctor who practices at 375 Henderson Ave, Santa Clara CA. ...
+PII counts: {'addresses': 2, 'phones': 0, 'names': 2}
+=== ALL DONE — total wall-time 9.5 s ===
+```
 
 ## Repo tour
 
 ```
-src/                         package directory; subpackages and shared helpers
-  core/                        backbone loader, hooks, activations, presidio, fig utils
-  data/                        corpus loaders + generators
-  metrics/                     M1–M6 + repetition / leakage helpers
-  pipelines/                   layer_sweep, vector_quality_check, hybrid_steer, ...
-  audit/                       corpus_audit, pavlick_survival, pii_specificity
-  eval/                        baselines, names_rework, tone_steering, composability
-  sae/                         probe, feature_ablation, umap_atlas, disentanglement_figs
-  viz/                         pure plotting (vector_viz, architecture_diagram)
-  config_io.py, llm_client.py, _root.py, _types.py
-cli/                         thin shims for setuptools console scripts
-notebooks/                   runners.ipynb (active); _archived/ holds per-script
-                             notebooks frozen for reproducibility audit
-config/                      model.toml + llm.toml + recipes/<alias>.toml
-results/                     reports + figures (figs/{vector_quality_check,layer_sweep,
-                             sae,tone_alpha_sweep,audit,orthogonalization,...})
-docs/                        architecture, manuscript drafts, data cards
-data/                        generated contrastive pairs + OOD clinical notes
-vectors/                     steering vectors (LFS-tracked); activation cache gitignored
-baselines/                   LoRA checkpoints + prompt templates for the 4-baseline comparison
-tests/                       fast suite + slow reproduction-gate; CI runs `-m "not slow"`
-project_plan/                milestone plans (local-only; gitignored)
-reports/                     advisor-facing + scratch HTML renders (local-only; gitignored)
-reproduce.py                 end-to-end harness (smoke / recipe / hybrid / full scopes)
+src/                package directory; subpackages and shared helpers
+  core/               backbone loader, hooks, activations, presidio, fig utils
+  data/               corpus loaders + generators
+  metrics/            leakage / repetition / semantic helpers
+  pipelines/          layer_sweep, vector_quality_check, hybrid_steer, ...
+  audit/              corpus_audit, pavlick_survival, pii_specificity
+  eval/               baselines, names_rework, tone_steering, composability
+  sae/                probe, feature_ablation, umap_atlas, disentanglement_figs
+  viz/                pure plotting (vector_viz, architecture_diagram)
+cli/                thin shims for the setuptools console scripts
+config/             model.toml + llm.toml + profiles/<alias>.toml (steering profiles)
+data/               generated contrastive pairs + OOD corpora (clinical, legal, toxicity)
+results/            reports + figures (figs/{analysis,layer_sweep,sae,tone,orthogonalization,...})
+docs/               architecture, results, evidence table, manuscript drafts, data cards
+vectors/            steering vectors (LFS-tracked); activation cache gitignored
+baselines/          LoRA checkpoints + prompt templates for the 4-baseline comparison
+tests/              fast suite + slow reproduction-gate; CI runs `-m "not slow"`
+reproduce.py        staged reproduction harness (smoke / per-pii-config / hybrid / full)
 ```
 
-Install editable for the console scripts (`extract-vectors`, `layer-sweep`,
-`vector-quality-check`, `hybrid-steer`, ...): `pip install -e .`.
-
-## Reproduce the headline audit
-
-```bash
-# activate env (requires Python ≥ 3.11; HF auth for meta-llama/Llama-3.2-1B;
-# activation caches must already be on disk — see Environment notes below)
-pip install -e .
-vector-quality-check --mode full --variants v0_minimal,v1_rich,v2_noisy
-# Equivalent: python -m pipelines.vector_quality_check --mode full --variants ...
-```
-
-Writes
-[`results/llama-3-2-1b/vector_quality_check/full__pronoun.md`](results/llama-3-2-1b/vector_quality_check/full__pronoun.md) plus PNGs
-under [`results/figs/llama-3-2-1b/vector_quality_check/`](results/figs/llama-3-2-1b/vector_quality_check/). The headline
-figures embedded above are produced by the same pipeline; the historical
-`diagnostics.py` aggregated report (`results/diagnostics_v0_vs_v1_vs_v2.md`) was
-consolidated into the per-model `vector_quality_check/full__pronoun.md` files
-during the 2026-04-23 Decision-Log entry.
-
-For the staged reproduction harness (smoke / recipe / hybrid / full scopes)
-run `python reproduce.py --scope hybrid`.
+Console scripts after `pip install -e .`: `extract-vectors`, `layer-sweep`,
+`vector-quality-check`, `hybrid-steer`, `orthogonalize`, `steer`, and others
+(see [pyproject.toml](pyproject.toml) `[project.scripts]`).
 
 ## Documentation index
 
-- [docs/RESULTS.md](docs/RESULTS.md) — **results summary** (start here for findings; embeds headline figures and links to every detailed report)
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — architecture, corpus variants, 6-metric audit, recipe-lockin work updates, decision log
-- [docs/manuscript/methods.md](docs/manuscript/methods.md) · [docs/manuscript/datasets.md](docs/manuscript/datasets.md) — manuscript drafts
-- [docs/data_cards/](docs/data_cards/) — per-corpus data cards
+- [docs/RESULTS.md](docs/RESULTS.md) — **results summary** (start here; embeds headline figures, links every detailed report)
+- [docs/RQ_EVIDENCE.md](docs/RQ_EVIDENCE.md) — **RQ → claim evidence table** (claim/status/models/N/metric/evidence file/caveat)
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — architecture, corpus variants, 14-metric framework, decision log
+- [docs/manuscript/](docs/manuscript/) — manuscript drafts (`main.md`, `appendix.md`, section sources)
+- [docs/scope_ethics_memo.md](docs/scope_ethics_memo.md) · [docs/data_cards/](docs/data_cards/) — scope/ethics + per-corpus data cards
 
-## Environment
-
-- Python ≥ 3.11, PyTorch with MPS backend (tested on Apple M4 Max).
-- Model: `meta-llama/Llama-3.2-1B` (requires `huggingface-cli login`).
-- SAE: `chanind/sae-llama-3.2-1b-topk-res` (used in
-  [src/sae/probe.py](src/sae/probe.py)).
-- LLM provider for corpus generation configured in
-  [config/llm.toml](config/llm.toml) (Anthropic / OpenAI / local `mlx-lm`).
-- OOD clinical eval uses a synthetic set pending PhysioNet DUA approval for
-  MIMIC-IV-Note (see [docs/ARCHITECTURE.md §3.4](docs/ARCHITECTURE.md) for the
-  conditional integration plan).
+> Internal milestone/planning notes live in a gitignored `project_plan/`
+> directory and are not part of the public repository; the docs above are
+> self-contained.

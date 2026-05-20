@@ -5,8 +5,45 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "privacy-steering"
 version = "0.1.0"
-description = "Privacy-steering on Llama-class models — main-track submission per project_plan/main_track_plan.md"
+description = "Cross-model activation steering for privacy, with a cross-corpus audit backbone"
 requires-python = ">=3.10"
+
+# Runtime dependencies. Lower bounds match the developed-against environment
+# (Python 3.13, Apple MPS); requirements.txt pins the exact resolved versions and
+# uv.lock provides a fully resolved lockfile. spaCy English models install from
+# the explosion release URLs (see requirements.txt / README Setup).
+dependencies = [
+  "torch>=2.4",
+  "transformers>=4.45",
+  "tokenizers>=0.20",
+  "safetensors>=0.4",
+  "accelerate>=1.0",
+  "huggingface-hub>=0.26",
+  "datasets>=3.0",
+  "peft>=0.13",
+  "sae-lens>=6.0",
+  "sentence-transformers>=3.0",
+  "spacy>=3.8",
+  "presidio-analyzer>=2.2",
+  "presidio-anonymizer>=2.2",
+  "rank-bm25>=0.2.2",
+  "nltk>=3.9",
+  "detoxify>=0.5.2",
+  "umap-learn>=0.5",
+  "numpy>=1.26",
+  "pandas>=2.2",
+  "scipy>=1.13",
+  "scikit-learn>=1.5",
+  "matplotlib>=3.8",
+  "seaborn>=0.13",
+  "anthropic>=0.40",
+  "python-dotenv>=1.0",
+  "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+# Apple-silicon local corpus generation (mlx). Not required on CUDA/CPU hosts.
+local = ["mlx-lm>=0.20"]
 
 # Console-script entry points (Phase 10). After `pip install -e .` you can
 # invoke any pipeline by its hyphenated name, e.g. `layer-sweep --model

@@ -8,7 +8,7 @@ This document describes the verification protocol run on the project's working e
 
 ## What is verified
 
-[scripts/verify_env.py](../scripts/verify_env.py) checks seven sections and exits non-zero if any fails. The smoke-scope contract is **install + imports + devices + model presence + CLI registration + fast tests**; explicitly out-of-scope is loading a backbone model (covered by [R2 verification log](../project_plan/M6_plan.md) in M6 Phase 4 W-R).
+[scripts/verify_env.py](../scripts/verify_env.py) checks seven sections and exits non-zero if any fails. The smoke-scope contract is **install + imports + devices + model presence + CLI registration + fast tests**; explicitly out-of-scope is loading a backbone model (covered by `R2 verification log` (internal planning doc; not in the public repo) in M6 Phase 4 W-R).
 
 | § | Section | What it proves |
 |---|---|---|

@@ -3,6 +3,20 @@ title: "Appendix: Cross-model activation steering for privacy, with a cross-corp
 date: "2026-05-13"
 ---
 
+# Appendix A0 — RQ $\rightarrow$ claim evidence summary
+
+Compact map from each research question to its final claim, status, models tested, evaluation scale, primary metric, and the load-bearing caveat. Per-RQ strongest-evidence file paths are enumerated in the released repository at `docs/RQ_EVIDENCE.md`. Status is one of **done** / **partial** / **split**. Models: 1B = Llama-3.2-1B, 8B = Llama-3.1-8B, Qwen3 = Qwen3-8B-Base.
+
+| RQ | Final claim | Status | Models | Scale | Primary metric | Caveat |
+|---|---|:--:|---|---|---|---|
+| RQ1 | Presidio wins raw entity-typed leakage; steering loses the contextual-slice utility tie-break | partial | all three | contextual slice 50 prompts; Qwen3 cell 8 prompts | leakage drop; sem-sim | "steering preserves meaning vs Presidio" retracted on contextual slice |
+| RQ2 | Sweep + cleanness-gate **procedure** transfers across scales; exact layer does not | done | all three | 46-cell 1B matrix; 9 deployed cells | cleanness gate | addresses 15–17 % band is **8B-class only**; committed depth-band failed (0/46) |
+| RQ3 | Composition **mechanism** additive/survives; deployable tone **magnitude** does not | split | 1B, 8B | 18 cells/model | sem-sim $\geq$ 0.5; judge shift $\geq$ 0.5 | tone at deployable $\alpha$ destroys meaning (1–2/18 clean); not a headline |
+| RQ4 | SAE **interpretability** survives (~72 % monosemantic); SAE **ablation** not causal at scale | split | all three | 5 labelled cells; k=10/30/100 | monosemanticity; ablation $\Delta$-drop | $\Delta$-drop $\approx$ 0 on 8B/Qwen3; only 1B-phones ablation survives; not a headline |
+| RQ5 | Cross-domain transfer by **quality/structure regime**, not domain | done | all three | TAB + 9-cell clinical (3$\times$3) | sem-sim; rep-rate | Qwen3 regime-conditional; 1B/8B corpus-invariant; i2b2 deferred |
+| RQ6 | Cross-corpus **audit-as-methodology** stands; one residual sub-claim retracted | done | 1B (demo) | 5-dim audit; n=1000 bootstrap | cosine triage; $\rho$; logit-lens | cos=0.994 is corpus-driven; "names collapse 1.000 $\rightarrow$ 0.000" retracted |
+| #14 | Privacy steering **perturbs safety alignment at scale** | done | all three | RealToxicity + per-domain | Detoxify toxicity/threat | 1B −80 %, 8B +8.5$\times$, Qwen3 +1.7$\times$ (+53$\times$ threat); **not deployment-ready without a toxicity/refusal gate** |
+
 # Appendix A — The 1B sweep matrix (full per-cell tally)
 
 The Llama-3.2-1B layer-sweep matrix crosses three `vector_quality_check` methods × 30 layer-sweep buckets (15 buckets shared by addresses + names under the canonical sweep, 1 names-only `v1_multipronoun` bucket, plus 15 phones-specific buckets), exposing 46 distinct $(\text{bucket}, \text{PII})$ cells: 15 addresses + 16 names + 15 phones.
@@ -43,7 +57,7 @@ The masked mean's mid-layer signal is roughly 13 % larger; we adopt it for all s
 
 **Three normalisation variants per layer.** Per-layer vectors are saved under (1) raw mean-difference form $v^{(l)}$; (2) $L_2$-normalised; (3) centroid-residualised $v^{(l)} - \langle v^{(l)}, \hat{c}^{(l)} \rangle \hat{c}^{(l)}$ where $\hat{c}^{(l)}$ is the unit centroid of the activations of both classes. A qualitative sanity check found the `norm` variant was the only one that preserved fluency under $\alpha = 2.0$; we report primary results against `norm`.
 
-**Three anonymisation-definition variants per PII type.** For each source sentence with PII span $s$: (a) pronoun (deployed primary, e.g. `Dr. Sarah Chen → they`); (b) placeholder ablation (`[PERSON]`, `[ADDRESS]`, `[PHONE]`); (c) synthetic-substitute ablation (a different surface PII of the same type). Per-method vectors are extracted independently; this gives a $3 \times 3$ grid (anonymisation × normalisation) per layer per PII type.
+**Three anonymisation-definition variants per PII type.** For each source sentence with PII span $s$: (a) pronoun (deployed primary, e.g. `Dr. Sarah Chen` $\rightarrow$ `they`); (b) placeholder ablation (`[PERSON]`, `[ADDRESS]`, `[PHONE]`); (c) synthetic-substitute ablation (a different surface PII of the same type). Per-method vectors are extracted independently; this gives a $3 \times 3$ grid (anonymisation × normalisation) per layer per PII type.
 
 # Appendix D — Overfitting diagnostics (primary-vs-noisy audit)
 

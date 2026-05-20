@@ -106,6 +106,8 @@ Three normalisation variants per layer and three anonymisation-method ablations 
 
 # 5 Results
 
+A compact RQ $\rightarrow$ claim evidence summary (claim, status, models, scale, metric, caveat) is given in Appendix A0; per-RQ strongest-evidence file paths are released in the repository at `docs/RQ_EVIDENCE.md`.
+
 ## 5.1 RQ2: Localisation transfers across scales
 
 ![Cross-model per-PII layer sweep at α=2, with stars marking each model's deployed layer at its relative depth.](../../results/figs/analysis/per_entity_breakdown.png)

@@ -41,6 +41,7 @@ project_plan/
 reports/
 results/outputs/
 logs/
+docs_old/
 
 # PhysioNet-credentialed data (license forbids public hosting)
 # Includes raw downloads + any derived note text (synthetic-PHI-injected MIMIC,

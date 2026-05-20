@@ -18,14 +18,14 @@ The default `--scope` skips vector extraction (vectors are checked in under
 (~6 hr/model — not the 30-min path).
 
 Stages:
-  smoke    — sanity-check imports + steering profile + hybrid_steer on one
-             prompt (~30 s; the cheapest signal that nothing is broken).
-  recipe   — smoke + vector_quality_check --mode m3-recipe (~10 min; loads
-             the model + AI4Privacy gold cache, runs M1–M6 + OOD drop).
-  hybrid   — recipe + hybrid_steer over the canonical 30-prompt OOD pool with
-             before/after PII counts (~5 min on top of recipe).
-  full     — hybrid + extract_vectors (re-extracts from corpus; ~6 hr/model).
-             Use only when verifying the corpus → vector pipeline itself.
+  smoke          — sanity-check imports + steering profile + hybrid_steer on one
+                   prompt (~30 s; the cheapest signal that nothing is broken).
+  per-pii-config — smoke + vector_quality_check --mode per-pii-config (~10 min;
+                   loads the model + gold PII cache, runs M1–M6 + OOD drop).
+  hybrid         — per-pii-config + hybrid_steer over the canonical 30-prompt OOD
+                   pool with before/after PII counts (~5 min on top).
+  full           — hybrid + extract_vectors (re-extracts from corpus; ~6 hr/model).
+                   Use only when verifying the corpus → vector pipeline itself.
 
 Usage:
     python reproduce.py                                   # default: scope=hybrid, model=llama-3-2-1b
@@ -33,7 +33,7 @@ Usage:
     python reproduce.py --model llama-3-1-8b              # 8B headline numbers
     python reproduce.py --model qwen-3-8b                 # Qwen3 headline numbers (α=4)
     python reproduce.py --model all                       # all 3 models, sequential
-    python reproduce.py --scope recipe                    # M3 diagnostic only
+    python reproduce.py --scope per-pii-config            # per-PII-config diagnostic only
     python reproduce.py --scope full                      # full re-extraction (slow)
 """
 
@@ -109,23 +109,21 @@ def stage_smoke(alias: str) -> int:
     return 0
 
 
-def stage_recipe(alias: str) -> int:
+def stage_per_pii_config(alias: str) -> int:
     """vector_quality_check --mode per-pii-config (per-model). ~10–15 min/model.
 
-    Note: the M2-era `--mode m3-recipe` was renamed to `--mode per-pii-config`
-    during a 2026-05 CLI refactor (terminology: recipe → steering profile).
-    The two refer to the same diagnostic — running M1–M6 + OOD drop against
-    the deployed per-PII profile from `config/profiles/{alias}.toml`."""
+    Runs M1–M6 + OOD drop against the deployed per-PII steering profile from
+    `config/profiles/{alias}.toml`."""
     from pipelines.vector_quality_check import main as vqc_main
 
-    with _stage(f"recipe[{alias}]: vector_quality_check --mode per-pii-config"):
+    with _stage(f"per-pii-config[{alias}]: vector_quality_check --mode per-pii-config"):
         sys.argv = ["vector-quality-check", "--model", alias,
                     "--mode", "per-pii-config"]
         return vqc_main()
 
 
 def stage_hybrid_full(alias: str) -> int:
-    """Hybrid steering on the canonical 30-prompt OOD pool. ~5–10 min/model on top of recipe."""
+    """Hybrid steering on the canonical 30-prompt OOD pool. ~5–10 min/model on top of per-pii-config."""
     import json
     from pipelines.hybrid_steer import HybridSteerConfig, HybridSteerer
     from data.corpora import collect_prompts
@@ -170,10 +168,10 @@ def stage_full_extraction(alias: str) -> int:
 
 
 SCOPE_CHAIN = {
-    "smoke":  [stage_smoke],
-    "recipe": [stage_smoke, stage_recipe],
-    "hybrid": [stage_smoke, stage_recipe, stage_hybrid_full],
-    "full":   [stage_full_extraction, stage_smoke, stage_recipe, stage_hybrid_full],
+    "smoke":          [stage_smoke],
+    "per-pii-config": [stage_smoke, stage_per_pii_config],
+    "hybrid":         [stage_smoke, stage_per_pii_config, stage_hybrid_full],
+    "full":           [stage_full_extraction, stage_smoke, stage_per_pii_config, stage_hybrid_full],
 }
 
 
