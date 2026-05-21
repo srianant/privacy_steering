@@ -6,7 +6,7 @@
 
 ## Page-limit compliance (ARR canonical)
 
-> ⚠ **UNRESOLVED — submission-of-record not yet designated (2026-05-20).** Three renderings now exist at different lengths and **none currently meets the 8 pp body limit**: `paper/main.pdf` (LaTeX, **14 pp**), `docs/manuscript/main.pdf` (pandoc cut body, **15 pp**), `docs/manuscript/manuscript.pdf` (long-form, **38 pp**). The earlier "~9 pp" figure below is stale (it predates the current files). **Author action:** (a) designate the submission of record, then (b) cut its body to ≤ 8 pp (Abstract → Conclusion) — or confirm the target venue imposes no strict body limit. The rows below are retained as the historical assessment against the never-current 9 pp draft and must be re-derived once (a)+(b) are settled.
+> ⚠ **Submission of record designated 2026-05-20 = `paper/main.pdf` (LaTeX, 14 pp) + `paper/appendix.pdf` (4 pp).** Remaining gap: the 14 pp body **exceeds the 8 pp ARR limit** (≈13 pp body before References). **Author action:** cut the body to ≤ 8 pp (Abstract → Conclusion) — or confirm the target venue imposes no strict body limit. The legacy 9 pp / `manuscript.pdf` rows below are stale (they predate consolidation) and must be re-derived against `paper/main.pdf` once the cut is done.
 
 | Requirement | Status | Evidence |
 |---|:---:|---|
@@ -20,9 +20,9 @@
 
 | Requirement | Status | Evidence |
 |---|:---:|---|
-| Abstract | ✓ | p. 1 of `manuscript.pdf`; ~180 words |
+| Abstract | ✓ | p. 1 of `paper/main.pdf`; ~180 words |
 | Limitations section (required; non-trivial) | ✓ | §8 with 9 specific limitations; §8.1 (privacy-direction non-orthogonality at scale) is the load-bearing one |
-| Anonymisation for review-time submission | ✗ | **AUTHOR ACTION**: depending on whether ARR submission requires anonymised manuscript, may need to strip author block + repo URL before upload. Current `manuscript.pdf` is the camera-ready / non-anonymous variant. |
+| Anonymisation for review-time submission | ✗ | **AUTHOR ACTION**: depending on whether ARR submission requires anonymised manuscript, may need to strip author block + repo URL before upload. Current `paper/main.pdf` is the camera-ready / non-anonymous variant. |
 | Reproducibility statement | ✓ | §3 Experimental Setup §Reproducibility paragraph specifies `python reproduce.py --scope hybrid --model all`, 45-min runtime, M4 Max hardware, seed list `{0, 1, 2}` |
 | Acknowledgments | ✓ | `# Acknowledgments` between §9 Conclusion and References on p. 8 |
 | Author block | ✓ | 4-author block with affiliations + emails on p. 1 (Phase 7 format) |
@@ -85,65 +85,53 @@
 
 | File | Size | Purpose |
 |---|---|---|
-| `docs/manuscript/manuscript.pdf` | 38 pp, 1.7 MB | Long-form rendering (submission-of-record TBD — see Page-limit banner) |
-| `docs/manuscript/main.pdf` | 15 pp, 643 KB | Cut-body rendering (pandoc) |
-| `paper/main.pdf` | 14 pp, 1.3 MB | LaTeX rendering (camera-ready / arXiv form) |
-| `docs/manuscript/appendix.pdf` | 9 pp, 51 KB | Supplementary appendices A–J |
-| `paper/references.bib` | 19 entries, 8 KB | BibTeX file (alternative bibliography form for camera-ready LaTeX) |
+| `paper/main.tex` → `paper/main.pdf` | 14 pp, 1.3 MB | **Submission of record** (LaTeX, arXiv-style) — body |
+| `paper/appendix.tex` → `paper/appendix.pdf` | 4 pp | **Submission of record** — appendices A0 + A–J |
+| `paper/references.bib` | 19 entries, 8 KB | BibTeX bibliography for the submission |
+| `docs/manuscript/manuscript_38pp.md` → `manuscript_38pp.pdf` | 38 pp | Expanded long-form companion (not the submission; kept for detail) |
+| `docs/manuscript/deck.{md,pdf,pptx}` | — | Slide deck |
 | `numbers_provenance.md` | 39 rows | Per-claim provenance map (advisor-facing) |
-| `docs/manuscript/main.md` | 280 lines | Markdown source-of-truth |
-| `docs/manuscript/appendix.md` | 105 lines | Appendix markdown source |
-| `BIBKEYS_TO_VERIFY.md` | 4 entries | Outstanding bibkey-verification work for camera-ready |
+| `BIBKEYS_TO_VERIFY.md` | 4 entries | Bibkey-verification log |
 | `submission_checklist.md` | this file | Checklist + audit |
 
-## Manuscript source-of-truth + divergence guard (added 2026-05-20)
+## Manuscript source-of-truth (consolidated 2026-05-20)
 
-The project maintains **two** manuscript renderings that must not silently diverge:
+**Submission of record = `paper/` (LaTeX).** The earlier dual-manuscript divergence (LaTeX `paper/` vs pandoc `docs/manuscript/main.md` + 12 section sources) was the root cause of stale claims surviving in one rendering — e.g. "15–19 % on all three models", the phantom "3B 17.9 %", and wrong bib authors (Faria / Anonymous), fixed in commit `3668dd0c`. That redundancy is now retired: the pandoc cut body (`main.md`), the per-section `.md` sources, and the markdown `appendix.md` were removed; the appendix was ported to `paper/appendix.tex`. The only surviving markdown manuscript is the **38 pp long-form companion** `docs/manuscript/manuscript_38pp.md` (kept for detail, explicitly *not* the submission).
 
-| Rendering | Source | Builds | Role |
+| Artifact | Source | Builds | Role |
 |---|---|---|---|
-| Markdown | `docs/manuscript/main.md` (+ section sources) | `docs/manuscript/main.pdf` (pandoc) | working / drafting |
-| LaTeX | `paper/main.tex` + `paper/references.bib` | `paper/main.pdf` (pdflatex + bibtex) | camera-ready / arXiv |
+| Body | `paper/main.tex` + `paper/references.bib` | `paper/main.pdf` (pdflatex + bibtex) | **submission of record** |
+| Appendix | `paper/appendix.tex` | `paper/appendix.pdf` | **submission of record** |
+| Long-form | `docs/manuscript/manuscript_38pp.md` | `manuscript_38pp.pdf` (pandoc) | companion only (not submitted) |
 
-**Root cause this guards against.** The 2026-05-20 claim-tightening pass edited the **markdown** manuscript but not `paper/main.tex`; the stale LaTeX submission still carried "15–19 % on all three models", the phantom "3B 17.9 %", and wrong bib authors (Faria / Anonymous) until the pre-submission audit caught it (fixed in commit `3668dd0c`). Any content edit to one rendering **must** be mirrored in the other, and `paper/main.pdf` rebuilt, before submission.
-
-**AUTHOR ACTION — designate the submission of record.** Decide whether the LaTeX (`paper/`) or the pandoc-markdown (`docs/manuscript/`) build is the file uploaded; until designated, treat both as authoritative and keep them in lock-step.
-
-**Divergence check — run before every submission build:**
+**Pre-build check (single source now; run before every submission build):**
 
 ```bash
-# (1) No stale / known-wrong strings in either rendering (must print nothing)
+# (1) No stale / known-wrong strings in the submission (must print nothing)
 grep -rInE "15--19|15-19%|3B 17\.9|Faria et|Anonymous\.|needs verification" \
-    paper/main.tex paper/references.bib docs/manuscript/main.md docs/manuscript/*.md
+    paper/main.tex paper/appendix.tex paper/references.bib
 
-# (2) Load-bearing claim tokens present in BOTH manuscript bodies (each count > 0)
-for f in paper/main.tex docs/manuscript/main.md; do
-  echo "$f: 15--17/17%=$(grep -coE '15--17|15.17 %|17 %' "$f")  8B-class=$(grep -co '8B-class' "$f")"
-done
-# Citation correctness: Frikha (not Faria) in BOTH bib sources
-grep -c Frikha paper/references.bib docs/manuscript/main.md   # both must be > 0
-
-# (3) Rebuild the LaTeX submission and confirm the PDF has 0 stale-string hits
-( cd paper && pdflatex -interaction=nonstopmode main.tex >/dev/null && bibtex main >/dev/null \
-  && pdflatex -interaction=nonstopmode main.tex >/dev/null && pdflatex -interaction=nonstopmode main.tex >/dev/null )
+# (2) Rebuild the LaTeX submission + appendix; confirm 0 stale-string hits
+( cd paper && for d in main appendix; do pdflatex -interaction=nonstopmode $d.tex >/dev/null; bibtex $d >/dev/null; \
+  pdflatex -interaction=nonstopmode $d.tex >/dev/null; pdflatex -interaction=nonstopmode $d.tex >/dev/null; done )
 pdftotext paper/main.pdf - | grep -cE "15.19%|3B 17\.9|Faria|Anonymous|needs verification"  # must be 0
-```
 
-A green run = both renderings agree on the load-bearing claims (8B-class depth band, Frikha citation, CI-aware C4 safety claim), neither carries a known-stale string, and the rebuilt PDF is clean.
+# (3) If you edit the 38 pp companion too, keep its headline claims consistent with paper/ (no automated link now).
+```
 
 ## Outstanding pre-submission action items (author only)
 
 1. **Verify the 1 remaining `[bibkey needs verification]` entry** (`sarkar2025notfullysynthetic`) against the canonical source — see `BIBKEYS_TO_VERIFY.md`. The other 3 (faria2025privacyscalpel → Frikha et al.; yu2022dp; eval2024reliable → Pres et al.) were verified 2026-05-13.
 2. ~~**Confirm GitHub repo URL** for the §3 Reproducibility statement / Acknowledgments~~ — **DONE 2026-05-13**: confirmed `https://github.com/srianant/privacy_steering` via `git remote -v`; URL inlined at both body sites. (If the venue requires double-blind review, this URL must be stripped — see action item 3.)
 3. **Anonymisation pass** — if the venue requires double-blind review, strip the author block + GitHub URL + first-author email before upload. Current PDF is the non-anonymous variant.
-4. **Review the 9-page manuscript.pdf** for any remaining editorial tweaks before camera-ready.
-5. **Designate the submission of record** (LaTeX `paper/` vs pandoc `docs/manuscript/`) and run the divergence check (§Manuscript source-of-truth) before every submission build, so the two renderings cannot silently diverge again.
+4. **Cut `paper/main.pdf` body to ≤ 8 pp** (Abstract → Conclusion; currently ≈13 pp) — or confirm the venue has no strict body limit. See the Page-limit banner.
+5. **Review `paper/main.pdf` + `paper/appendix.pdf`** for remaining editorial tweaks before camera-ready. The submission of record is now consolidated to `paper/` (see §Manuscript source-of-truth); the 38 pp markdown companion is no longer part of the submission.
 
 ## Acceptance
 
 ```
-Body PDF ≤ 8 pp:             ✓  (~7 pp body + ~2 pp refs = 9 pp manuscript.pdf)
-Appendix exists:             ✓  (4 pp appendix.pdf)
+Body PDF ≤ 8 pp:             ✗  (paper/main.pdf body ≈13 pp — needs cutting; see banner)
+Appendix exists:             ✓  (paper/appendix.pdf, 4 pp; A0 + A–J)
 Citations [1..19] resolve:   ✓  (19/19; no gaps; no uncited)
 4 contributions preserved:   ✓  (C1–C4 verbatim in §1.2)
 0.994 audit headline:        ✓  (§1, §5.6, §6)

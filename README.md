@@ -151,7 +151,8 @@ Console scripts after `pip install -e .`: `extract-vectors`, `layer-sweep`,
 - [docs/RESULTS.md](docs/RESULTS.md) — **results summary** (start here; embeds headline figures, links every detailed report)
 - [docs/RQ_EVIDENCE.md](docs/RQ_EVIDENCE.md) — **RQ → claim evidence table** (claim/status/models/N/metric/evidence file/caveat)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — architecture, corpus variants, 14-metric framework, decision log
-- [docs/manuscript/](docs/manuscript/) — manuscript drafts (`main.md`, `appendix.md`, section sources)
+- [paper/](paper/) — **submission of record**: `main.tex` + `appendix.tex` → `main.pdf` + `appendix.pdf` (LaTeX, arXiv-style); `references.bib`
+- [docs/manuscript/manuscript_38pp.md](docs/manuscript/manuscript_38pp.md) — expanded long-form companion (38 pp); plus `deck.*` and `CHANGELOG.md`
 - [docs/scope_ethics_memo.md](docs/scope_ethics_memo.md) · [docs/data_cards/](docs/data_cards/) — scope/ethics + per-corpus data cards
 
 > Internal milestone/planning notes live in a gitignored `project_plan/`

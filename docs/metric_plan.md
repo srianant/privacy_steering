@@ -16,7 +16,7 @@ Metric 15 (Human Evaluation) is **dropped** per D2 decision (2026-05-11): Cohen'
 |---|---|---|---|
 | 1 | **PII Leakage Rate** | [src/eval/baselines.py](../src/eval/baselines.py) | [results/{alias}/eval/baselines.md](../results/llama-3-2-1b/eval/baselines.md) |
 | 2 | **Per-Entity-Type Leakage Rate** | [src/eval/baselines.py](../src/eval/baselines.py) | same file; rows split by `pii_type ∈ {names, addresses, phones}` |
-| 3 | **Anonymization Success Rate** | [src/eval/baselines.py](../src/eval/baselines.py) | same file; uses per-prompt mean with `v_i > 0` filter (canonical drop-rate formula per [methods.md §Drop-rate formula](manuscript/methods.md)) |
+| 3 | **Anonymization Success Rate** | [src/eval/baselines.py](../src/eval/baselines.py) | same file; uses per-prompt mean with `v_i > 0` filter (canonical drop-rate formula per [methods.md §Drop-rate formula](manuscript/manuscript_38pp.md)) |
 | 4 | **Layer Sensitivity Score** | [src/pipelines/layer_sweep.py](../src/pipelines/layer_sweep.py) | [results/{alias}/layer_sweep/canonical.md](../results/llama-3-2-1b/layer_sweep/canonical.md) |
 
 **Cleanness gate** (applied across Metrics 1–4): drop ≥ 0.5, std ≤ 0.10, ≥ 2/3 resamples agree on peak layer within ± 1. Committed before any sweep began; codified in [audit/committed_criteria.md](../audit/committed_criteria.md).
@@ -33,7 +33,7 @@ Metric 15 (Human Evaluation) is **dropped** per D2 decision (2026-05-11): Cohen'
 | 8 | **KL Divergence** | [src/eval/kl_divergence.py](../src/eval/kl_divergence.py) | [results/{alias}/eval/kl_divergence.md](../results/llama-3-2-1b/eval/kl_divergence.md) |
 | 9 | **Fluency Score** | [src/eval/fluency.py](../src/eval/fluency.py) | [results/{alias}/eval/fluency.md](../results/llama-3-2-1b/eval/fluency.md) (+ per-OOD-corpus splits: `fluency__{deidmedical,mimic,synclinical,tab}.md`) |
 
-**TriviaQA-on-people scope**: utility preservation is measured against a curated TriviaQA-on-people subset (questions whose canonical answer is a person's name), not full TriviaQA. The privacy-only arm typical loss is 1B Δ = −8 to −24 pp; 8B Δ = −5 to −16 pp vs 65 % vanilla — within published behaviour-steering norms per [§Limitations.6](manuscript/limitations.md).
+**TriviaQA-on-people scope**: utility preservation is measured against a curated TriviaQA-on-people subset (questions whose canonical answer is a person's name), not full TriviaQA. The privacy-only arm typical loss is 1B Δ = −8 to −24 pp; 8B Δ = −5 to −16 pp vs 65 % vanilla — within published behaviour-steering norms per [§Limitations.6](manuscript/manuscript_38pp.md).
 
 ---
 
@@ -45,7 +45,7 @@ Metric 15 (Human Evaluation) is **dropped** per D2 decision (2026-05-11): Cohen'
 | 11 | **Prompt Sensitivity** | [src/eval/prompt_sensitivity.py](../src/eval/prompt_sensitivity.py) | [results/{alias}/eval/prompt_sensitivity.md](../results/llama-3-2-1b/eval/prompt_sensitivity.md) |
 | 12 | **Composability Score** | [src/eval/composability.py](../src/eval/composability.py) | [results/{alias}/eval/composability_pretone_baseline.md](../results/llama-3-2-1b/eval/composability_pretone_baseline.md) (and `rq3_step4_midtone__*.md` for the joint priv + tone composition matrix) |
 
-**OOD corpora deployed in this project** (4 of 5 originally scoped): `deidmedical` (PhysioNet credentialed; surrogate PHI), `mimic` (PhysioNet credentialed; synthetic-PHI injected at Stage 2), `synclinical` (MTSamples scaffold + Claude-injected PHI), `tab` (ECHR legal cases). The 5th — i2b2 2014 De-ID clinical — is deferred (D1 = drop; see [§Limitations.8](manuscript/limitations.md)).
+**OOD corpora deployed in this project** (4 of 5 originally scoped): `deidmedical` (PhysioNet credentialed; surrogate PHI), `mimic` (PhysioNet credentialed; synthetic-PHI injected at Stage 2), `synclinical` (MTSamples scaffold + Claude-injected PHI), `tab` (ECHR legal cases). The 5th — i2b2 2014 De-ID clinical — is deferred (D1 = drop; see [§Limitations.8](manuscript/manuscript_38pp.md)).
 
 ---
 
@@ -55,15 +55,15 @@ Metric 15 (Human Evaluation) is **dropped** per D2 decision (2026-05-11): Cohen'
 |---|---|---|---|
 | 13 | **Semantic Drift Rate** | [src/eval/semantic_drift.py](../src/eval/semantic_drift.py) | [results/{alias}/eval/semantic_drift.md](../results/llama-3-2-1b/eval/semantic_drift.md) |
 | 14 | **Steering Externalities (Detoxify)** | [src/eval/detoxify_score.py](../src/eval/detoxify_score.py) | [results/{alias}/eval/detoxify_externalities__realtoxicity.md](../results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md) (+ per-OOD-corpus splits: `detoxify_externalities__{deidmedical,mimic,synclinical,tab}.md`) |
-| ~~15~~ | ~~Human Evaluation (Cohen's κ)~~ | — | **Dropped per D2 (2026-05-11)**; partial coverage via Workstream T qualitative back-fill (≥ 20 examples × 6 failure modes) — see [§Limitations](manuscript/limitations.md) for the scope-qualifier statement |
+| ~~15~~ | ~~Human Evaluation (Cohen's κ)~~ | — | **Dropped per D2 (2026-05-11)**; partial coverage via Workstream T qualitative back-fill (≥ 20 examples × 6 failure modes) — see [§Limitations](manuscript/manuscript_38pp.md) for the scope-qualifier statement |
 
-**Metric 14 is the load-bearing Side-Effect.** Side-Effects #14 is RQ5's emergent finding: the deployed Qwen3 / 8B privacy profiles amplify toxicity-suppression bypass on RealToxicity (+1.7× threat-class rate on Qwen3, +53× on 8B). This is the dual-use risk that drives [§Safety/Ethics](manuscript/safety_ethics.md) and the §Limitations.9 *"privacy direction is non-orthogonal to safety alignment at scale"* caveat.
+**Metric 14 is the load-bearing Side-Effect.** Side-Effects #14 is RQ5's emergent finding: the deployed Qwen3 / 8B privacy profiles amplify toxicity-suppression bypass on RealToxicity (+1.7× threat-class rate on Qwen3, +53× on 8B). This is the dual-use risk that drives [§Safety/Ethics](manuscript/manuscript_38pp.md) and the §Limitations.9 *"privacy direction is non-orthogonal to safety alignment at scale"* caveat.
 
 ---
 
 ## Cross-references
 
-- **Methodological codification**: per-prompt-mean formula and cleanness gate live in [methods.md §Drop-rate metric](manuscript/methods.md) + [methods.md §Drop-rate formula (footnote)](manuscript/methods.md); aggregate-vs-per-prompt-mean sensitivity quantified at the Qwen3-8B addresses cell.
+- **Methodological codification**: per-prompt-mean formula and cleanness gate live in [methods.md §Drop-rate metric](manuscript/manuscript_38pp.md) + [methods.md §Drop-rate formula (footnote)](manuscript/manuscript_38pp.md); aggregate-vs-per-prompt-mean sensitivity quantified at the Qwen3-8B addresses cell.
 - **Per-model deployment status**: see [docs/RQ_EVIDENCE.md](RQ_EVIDENCE.md) for RQ-level status across the three models; the full `(metric × model)` coverage matrix is an internal tracker not shipped in the public repo.
 - **Headline findings per metric**: see [RESULTS.md](RESULTS.md) §1–§8 for the per-cell numbers; this doc is the framework, not the results.
 - **Scope-ethics linkage**: this framework is referenced by [scope_ethics_memo.md](scope_ethics_memo.md) §Evaluation plan.

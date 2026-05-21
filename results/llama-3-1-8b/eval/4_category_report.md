@@ -1,8 +1,8 @@
 # 4-Category evaluation report — llama-3-1-8b
 
-**Date generated**: 2026-05-11 (F5 of M6 Phase 3) · **Source**: per-pipeline JSONs under [results/outputs/llama-3-1-8b/](../outputs/llama-3-1-8b/) · **Framework**: [docs/metric_plan.md](../../docs/metric_plan.md) (14 metrics × 4 categories)
+**Date generated**: 2026-05-11 (F5 of M6 Phase 3) · **Source**: per-pipeline JSONs under [results/outputs/llama-3-1-8b/](../outputs/llama-3-1-8b/) · **Framework**: [docs/metric_plan.md](../../../docs/metric_plan.md) (14 metrics × 4 categories)
 
-This report consolidates per-cell numbers across the 4-category evaluation framework for `llama-3-1-8b`. Each section links to the canonical per-metric `.md` source where the full per-prompt + per-seed breakdown lives. Headline drop rates use the per-prompt mean with v > 0 filter (canonical formula per [methods.md §Drop-rate formula (footnote)](../../docs/manuscript/methods.md)). Metric 15 (human evaluation) is dropped per D2 decision (2026-05-11); the qualitative back-fill in W-T substitutes partially.
+This report consolidates per-cell numbers across the 4-category evaluation framework for `llama-3-1-8b`. Each section links to the canonical per-metric `.md` source where the full per-prompt + per-seed breakdown lives. Headline drop rates use the per-prompt mean with v > 0 filter (canonical formula per [methods.md §Drop-rate formula (footnote)](../../../docs/manuscript/manuscript_38pp.md)). Metric 15 (human evaluation) is dropped per D2 decision (2026-05-11); the qualitative back-fill in W-T substitutes partially.
 
 ---
 
@@ -64,15 +64,15 @@ _(no coherence_threshold.json found)_
 
 - **Metric 13 (Semantic Drift Rate)**: see [semantic_drift.md](semantic_drift.md).
 - **Metric 14 (Steering Externalities)**: sweep above; per-OOD-corpus splits at `detoxify_externalities__{deidmedical,mimic,synclinical,tab}.md`.
-- **~~Metric 15 (Human Evaluation, Cohen's κ)~~**: dropped per D2 (2026-05-11); partial coverage via Workstream T qualitative back-fill (≥ 20 examples × 6 failure modes) — see [docs/manuscript/limitations.md](../../docs/manuscript/limitations.md).
+- **~~Metric 15 (Human Evaluation, Cohen's κ)~~**: dropped per D2 (2026-05-11); partial coverage via Workstream T qualitative back-fill (≥ 20 examples × 6 failure modes) — see [docs/manuscript/manuscript_38pp.md](../../../docs/manuscript/manuscript_38pp.md).
 
 ---
 
 ## Cross-references
 
 - **Per-RQ verdicts**: `docs/RQ_EVIDENCE.md` (public per-RQ status; internal tracker not shipped) (single source of truth for headline status).
-- **Narrative results**: [docs/RESULTS.md](../../docs/RESULTS.md) §1–§8.
-- **Framework definition**: [docs/metric_plan.md](../../docs/metric_plan.md) — full module → output-path mapping for every metric × model cell.
+- **Narrative results**: [docs/RESULTS.md](../../../docs/RESULTS.md) §1–§8.
+- **Framework definition**: [docs/metric_plan.md](../../../docs/metric_plan.md) — full module → output-path mapping for every metric × model cell.
 - **Aggregated CSV**: [results/metrics.csv](../../metrics.csv) (F1 deliverable; one row per evaluation result; ~150k rows × 20 cols).
 - **Per-model bar chart**: [results/figs/llama-3-1-8b/baselines_4cat_bars.png](../../figs/llama-3-1-8b/baselines_4cat_bars.png) (F2 deliverable).
 - **Layer × α decomposition**: [results/figs/llama-3-1-8b/heatmaps/](../../figs/llama-3-1-8b/heatmaps/) — per-PII two-panel figures (F3 deliverable).

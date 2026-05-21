@@ -809,8 +809,8 @@ All architectural deviations from the roadmap, dated, with source.
 Repo-local:
 - [docs/RESULTS.md](RESULTS.md) — results summary (narrative index of findings + headline figures + links to detailed reports)
 - [docs/8-week-roadmap.pdf](8-week-roadmap.pdf) — the *proposed* architecture (source roadmap PDF)
-- [docs/manuscript/methods.md](manuscript/methods.md) — prose draft of the method
-- [docs/manuscript/datasets.md](manuscript/datasets.md) — prose draft of the datasets section
+- [docs/manuscript/manuscript_38pp.md](manuscript/manuscript_38pp.md) — prose draft of the method
+- [docs/manuscript/manuscript_38pp.md](manuscript/manuscript_38pp.md) — prose draft of the datasets section
 - [audit/data_audit.md](../audit/data_audit.md) — standalone audit dossier (narrative + technical reference)
 - `M2_data_audit.md` (internal planning doc; not in the public repo) — analytical writeup (cross-corpus audit + audit follow-ups; labeled *the cross-corpus audit* + *the audit follow-ups* there; Path A/B/C decision discussion + locked manuscript framing)
 - `M2_manuscript_outline.md` (internal planning doc; not in the public repo) — Path B manuscript outline (workshop-targeted; absorbed as a *source* for main-track manuscript §6 per main_track_plan.md Phase 4.1, not a parallel deliverable)

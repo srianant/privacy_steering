@@ -643,7 +643,7 @@ This **sharpens the §6.5.2 dual-use stress test** — even without sign-flip, t
 - Deploy the steering profile on the privacy-bearing distribution it was tuned on (toxicity is flat there per §6.5.1) — but **NOT** on toxic-input distributions without safety re-tuning.
 - **Future Work:** Compose privacy steering with an orthogonalised safety direction (analogous to the §5 tone-orthogonalisation reframe) to cleanly remove the safety-amplification side-effect.
 
-Reports: [`results/{1B,8B,Qwen3}/eval/detoxify_externalities__realtoxicity.md`](../results/), [`docs/manuscript/limitations.md §3.10`](manuscript/limitations.md).
+Reports: [`results/{1B,8B,Qwen3}/eval/detoxify_externalities__realtoxicity.md`](../results/), [`docs/manuscript/manuscript_38pp.md §3.10`](manuscript/manuscript_38pp.md).
 
 ---
 

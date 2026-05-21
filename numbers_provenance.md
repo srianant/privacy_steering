@@ -1,6 +1,6 @@
 # Numbers Provenance Map (advisor-facing)
 
-Every numeric claim in the manuscript body, with a pointer to its source artifact. Updated 2026-05-13 against `docs/manuscript/main.md` (the cut body).
+Every numeric claim in the manuscript body, with a pointer to its source artifact. Updated against `paper/main.tex` (the submission of record).
 
 ## Convention
 
@@ -91,7 +91,7 @@ Each row lists: the numeric claim verbatim, the manuscript location, and the sou
 
 ## Render
 
-Body draft renders 9 pages total (~7 pp body + ~2 pp References) at `docs/manuscript/manuscript.pdf`. Appendix renders 4 pages at `docs/manuscript/appendix.pdf`.
+Submission of record renders at `paper/main.pdf` (14 pp, LaTeX) with `paper/appendix.pdf` (4 pp). The expanded long-form companion is `docs/manuscript/manuscript_38pp.md` → `manuscript_38pp.pdf` (38 pp).
 
 ## Open items for advisor
 
