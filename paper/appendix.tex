@@ -31,7 +31,7 @@ RQ & Claim & Status & Models & Scale & Metric & Caveat \\
 \midrule
 RQ1 & Presidio wins raw entity-typed leakage; steering loses the contextual-slice utility tie-break & partial & all three & contextual slice 50 prompts; Qwen3 cell $n=8$ & leakage drop; sem-sim & ``preserves meaning vs Presidio'' retracted on contextual slice \\
 \addlinespace
-RQ2 & Sweep+gate \emph{procedure} transfers; exact layer does not & done & all three & 46-cell 1B matrix; 9 deployed cells & cleanness gate & addresses 15--17\% band is 8B-class only; committed band 0/46 \\
+RQ2 & Sweep+gate \emph{procedure} transfers; exact layer does not & done & all three & 46 sweep configs (1B matrix); 9 deployed cells & cleanness gate & addresses 15--17\% band is 8B-class only; committed band 0/46 \\
 \addlinespace
 RQ3 & Composition mechanism additive; deployable tone magnitude fails & split & 1B, 8B & 18 cells/model & sem-sim, judge shift $\geq 0.5$ & tone at deployable $\alpha$ destroys meaning (1--2/18 clean); not a headline \\
 \addlinespace
@@ -46,15 +46,15 @@ RQ6 & Cross-corpus audit-as-methodology stands & done & 1B (demo) & 5-dim audit;
 \end{tabular}
 \end{table}
 
-\section*{Appendix A --- The 1B sweep matrix (full per-cell tally)}
+\section*{Appendix A --- The 1B sweep matrix (full per-configuration tally)}
 
-The Llama-3.2-1B layer-sweep matrix crosses three \texttt{vector\_quality\_check} methods $\times$ 30 layer-sweep buckets (15 buckets shared by addresses + names under the canonical sweep, 1 names-only \texttt{v1\_multipronoun} bucket, plus 15 phones-specific buckets), exposing 46 distinct $(\text{bucket}, \text{PII})$ cells: 15 addresses + 16 names + 15 phones.
+The Llama-3.2-1B layer-sweep matrix crosses three \texttt{vector\_quality\_check} methods $\times$ 30 layer-sweep buckets (15 buckets shared by addresses + names under the canonical sweep, 1 names-only \texttt{v1\_multipronoun} bucket, plus 15 phones-specific buckets), exposing 46 distinct $(\text{bucket}, \text{PII})$ sweep configurations: 15 addresses + 16 names + 15 phones.
 
 \begin{table}[h]
 \centering
 \begin{tabular}{lrr}
 \toprule
-sub-criterion & passing cells & \% of 46 \\
+sub-criterion & passing configurations & \% of 46 \\
 \midrule
 \texttt{drop\_pass} (drop $\geq 0.5$)             & 38 & 83\% \\
 \texttt{agree\_pass} ($\geq 2/3$ resamples agree) & 42 & 91\% \\
@@ -65,20 +65,18 @@ sub-criterion & passing cells & \% of 46 \\
 \end{tabular}
 \end{table}
 
-The cleanness gate is the conjunction of \texttt{drop\_pass}, \texttt{agree\_pass}, and \texttt{std\_pass} (30 of 46 cells). Adding the committed depth-band requirement (a separate narrower theoretical sub-prediction) drops the count to 0; this is the falsification we treat as a methodology data-point under RQ6.
+The cleanness gate is the conjunction of \texttt{drop\_pass}, \texttt{agree\_pass}, and \texttt{std\_pass} (30 of 46 sweep configurations). Adding the committed depth-band requirement (a separate narrower theoretical sub-prediction) drops the count to 0; this is the falsification we treat as a methodology data-point under RQ6.
 
-\section*{Appendix B --- Terminology: \emph{cell}}
+\section*{Appendix B --- Terminology: \emph{cell} vs.\ \emph{sweep configuration}}
 
-Throughout the manuscript, a \textbf{cell} denotes a configuration tuple at the granularity appropriate to the surrounding context. Four tuple-arities appear:
+We reserve \textbf{cell} for the deployed grid and use \textbf{sweep configuration} for the combinatorial 1B sweep, so the headline counts ``9'' and ``46'' never attach to the same noun:
 
 \begin{itemize}
-\item $(\text{model}, \text{PII type})$ --- when discussing deployed steering profiles ($3 \times 3 = 9$ cells; the ``7--8 of 9 deployed cells'' headline).
-\item $(\text{model}, \text{PII type}, \text{layer})$ --- when scoring a candidate layer against the cleanness gate.
-\item $(\text{bucket}, \text{PII type})$ --- when enumerating the 1B sweep matrix (Appendix A; 46 cells).
-\item $(\text{model}, \text{PII type}, \text{baseline})$ --- when comparing the four-baseline drop rates.
+\item \textbf{cell} $= (\text{model}, \text{PII type})$ --- the deployed steering grid ($3 \times 3 = 9$ cells; the ``7--8 of 9 deployed cells'' headline).
+\item \textbf{sweep configuration} $= (\text{bucket}, \text{PII type})$ --- one entry of the 1B sweep matrix (Appendix A; 46 sweep configurations behind ``30 of 46'' and ``0 of 46 \texttt{in\_band\_clean}'').
 \end{itemize}
 
-The tuple-arity is always explicit in surrounding prose. The pooling decision was driven by a 50-pair pilot (names, pronoun anonymisation, in-domain split):
+Two finer-grained tuples appear only where their extra dimension is the point: a $(\text{model}, \text{PII type}, \text{layer})$ triple when scoring a \emph{candidate layer} against the cleanness gate, and a $(\text{model}, \text{PII type}, \text{baseline})$ triple when comparing the four-baseline drop rates. The intended object is always explicit in surrounding prose. The pooling decision was driven by a 50-pair pilot (names, pronoun anonymisation, in-domain split):
 
 \begin{table}[h]
 \centering

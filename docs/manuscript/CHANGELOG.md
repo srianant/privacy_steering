@@ -257,3 +257,33 @@ For two separate commits:
 2. **`limitations.md: restructure ordering and cut to manuscript length`** — Phase 2 only. Renumbers as flat §Limitations.1–9. Merges old §3.1 + §3.6 into §Limitations.2. Folds old §3.2 into §Limitations.1. Drops old §3.7 entirely (documentation gap, not a limitation). Cuts old §3.4 from ~70 lines to ~16. Cuts old §3.8 from ~90 lines to ~10. Relocates old §3.10 to new `docs/manuscript/safety_ethics.md`. Leaves a one-paragraph stub at §Limitations.9 pointing to safety_ethics.md. Net length: ~580 lines → ~120 lines.
 
 No commit was made by the assistant; diffs are unstaged per the deliverable instruction.
+
+---
+
+## 2026-06-03 — Terminology de-overloading: `cell` vs. `sweep configuration`
+
+Goal: stop the noun "cell" from carrying four meanings so the headline counts "9" and "46" never compete for the same noun. No count or fraction changed; only the nouns attached to them.
+
+- **`cell`** is now reserved for the deployed grid: a `(model, PII type)` pair — the 3×3 = 9 grid behind "7–8 of 9 deployed cells".
+- **`sweep configuration`** (new term) is the 46-entry combinatorial 1B sweep grid: a `(bucket, PII type)` pair — behind "30 of 46 (65 %)" and "0 of 46 `in_band_clean`". The formal tuple `(bucket, PII)` is retained in the terminology footnote/appendix.
+- The `(model, PII, layer)` gate-scoring object is now written **candidate layer**; the `(model, PII, baseline)` drop-rate object is written **(model, PII, baseline) combination**.
+- "cell-tally" → "configuration-tally" where it referred to the 46-grid.
+- Footnote 1 (`paper/main.tex`) and Appendix B (`paper/appendix.tex`) rewritten to define only `cell` + `sweep configuration`, with the layer/baseline variants noted in passing.
+
+Files touched: `paper/main.tex` (footnote 1, §1.2 C2, cleanness Definition, §5.1 ×2, Table 1 caption+header, Table 2 RQ2 row), `paper/appendix.tex` (Appendix A title/para/table, Appendix B terminology, RQ2 row), `docs/manuscript/manuscript_38pp.md` (§3.4 terminology, §3.6, §3.7 ×3, §4.8 drop-rate, §5.1 ×2, abstract/conclusion summaries), `docs/manuscript/deck.md` (sweep-gate + depth-band bullets).
+
+Note: the `9-cell clinical matrix` (RQ5, `model × corpus`) keeps "cell" — it is a distinct "9" that never competes with "46", and is always labelled "(3 models × 3 corpora)" inline.
+
+---
+
+## 2026-06-04 — Setup/Methods de-duplication (`paper/main.tex` only)
+
+Goal: eliminate the porous §2 (Experimental setup) / §3 (Methods) boundary so each concept is defined exactly once, and recover space. No claim, number, equation, or citation removed; figure/table refs unchanged.
+
+- **Drop-rate metric → one place (§2).** The aggregate secondary diagnostic ($1 - \sum s_i / \sum v_i$) and the "brittle to degeneration / diverge by up to 5× on degeneration cells" note moved from §3 up into §2's Evaluation-protocol paragraph, adjacent to the canonical per-prompt-mean equation and Definition 1. The standalone §3 "Drop-rate metric" paragraph was deleted (its content now lives once in §2).
+- **CAA/ActAdd background → one place (§4 Related Work).** §3 "Primary method" keeps **Eq. 1** (the privacy-specific steering-vector derivation) and **Algorithm 1** verbatim, but no longer re-explains the lineage: "following the ActAdd formulation \cite{turner2023actadd}" was replaced by "(background in Section~\ref{sec:related})". The `turner2023actadd` citation is retained in §4, so no citation is lost.
+- **§3 reorder.** Algorithm 1 (the hook, which uses $v^{(l)}$) now follows the Primary-method paragraph that defines $v^{(l)}$ in Eq. 1, co-locating derivation + hook in logical order.
+- **§1 intro de-derivation.** The prose re-derivation of $v^{(l)}$ / $\alpha\!\cdot\!v^{(l)}$ in the Introduction was trimmed to a one-clause pointer ("subtracts a contrastive-pair direction from the residual stream at inference time; formalised in §3"). Both citations (`zou2023repe`, `panickssery2024caa`) retained.
+- **§5 ordering signpost.** Added "We present results in contribution-priority order, leading with localisation (RQ2) before the baseline comparison (RQ1)." at the head of §5. Subsections remain auto-numbered 5.1–5.6 (order unchanged: RQ2, RQ1, RQ3–RQ6).
+
+Acceptance: Eq. 1, the ActAdd hook (Algorithm 1), and the drop-rate metric each now appear exactly once in `paper/main.tex`. Scope: submission of record only; the 38 pp long-form companion was intentionally left unchanged.
