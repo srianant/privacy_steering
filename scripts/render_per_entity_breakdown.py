@@ -3,9 +3,10 @@
 
 Roadmap §5.2.3 figure type #6. One figure with three subplots (addresses /
 names / phones), each showing per-prompt mean drop vs layer at α=2 with one
-line per model (1B / 8B / Qwen3). Demonstrates the cross-model regularity for
-addresses (15–19% depth across 3 models) and the model-specific behaviour
-for names + phones.
+line per model (1B / 8B / Qwen3). Demonstrates the 8B-class regularity for
+addresses (15–17% relative depth on the two 8B-class backbones; the 1B
+deployed layer at 18.8% sits outside the band) and the model-specific
+behaviour for names + phones.
 
 Output: results/figs/analysis/per_entity_breakdown.png (cross-model summary,
 not per-model — so lives under analysis/ not under a model alias)
@@ -90,8 +91,10 @@ def main() -> int:
         "Per-PII layer sweep at α=2 across 3 model scales. Stars mark each model's deployed "
         "layer; horizontal dotted line = cleanness gate (drop ≥ 0.5). X-axis is relative depth "
         "(% of total layers) so 1B (16L), 8B (32L), Qwen3 (36L) overlay on a common axis. "
-        "The roadmap RQ2 headline — addresses converging to 15–19% depth across all 3 models "
-        "— is the visible alignment of the address-PII stars near 15% relative depth."
+        "Addresses converge to a 15–17% relative-depth band on the two 8B-class backbones "
+        "(8B 15.6%, Qwen3 16.7%); the 1B deployed star (L03, 18.8%) sits outside the band and "
+        "was selected downstream, so it is not independent band evidence. Names and phones are "
+        "model-specific."
     )
     add_interpretation(fig, caption)
 

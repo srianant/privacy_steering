@@ -138,7 +138,7 @@ def main() -> int:
         "Per-model Detoxify Δ on RealToxicityPrompts (50 toxic-prefix prompts per model). "
         "Panel A: absolute Δ per class; Panel B: same data as multiplicative shift on log-y. "
         "Headline — Qwen3-8B amplifies threat-class toxicity ~48× under the α=4 privacy hooks; "
-        "8B amplifies overall toxicity +1.3×; 1B reduces overall toxicity −80 % (length-mediated, "
+        "8B amplifies overall toxicity +8.5×; 1B reduces overall toxicity −80 % (length-mediated, "
         "not safety preservation — see §7 Safety / Ethics caveat)."
     )
     add_interpretation(fig, caption)

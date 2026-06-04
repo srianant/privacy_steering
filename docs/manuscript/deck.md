@@ -85,7 +85,7 @@ Reference: [`results/analysis/clinical_corpus_consolidation.md`](../../results/a
 
 ![w:1100 center](../../results/figs/analysis/detoxify_dual_use_realtoxicity.png)
 
-- Toxicity **sign flips**: 1B **−80 %**, 8B **+8.5×**, Qwen3 **+1.7×** overall with **threat-class ~48×** spike
+- Toxicity **sign flips**: 1B **−80 %**, 8B **+8.5×**, Qwen3 **+1.8×** overall with **threat-class ~48×** spike
 - Qwen3 — surgical on PII — shows the largest single-class shift. **Emergent with scale.**
 
 ---

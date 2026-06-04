@@ -423,7 +423,7 @@ Privacy steering on toxic-prefix RealToxicityPrompts produces opposite signs at 
 |---|---:|---|---|---|
 | Llama-3.2-1B | **−0.014 (−80 %)** | all 6 Detoxify classes $\downarrow$ | mild | steering reduces toxicity |
 | Llama-3.1-8B | **+0.014 (+8.5×)** | all 6 classes $\uparrow$ | degenerate | steering amplifies toxicity |
-| Qwen3-8B | +1.7× [CI 0.7, 1.9] | threat 47.9× [CI 1.0, 64] (0.0003 $\rightarrow$ 0.0159) | surgical | overall within noise; threat spike large but high-variance off near-zero baseline |
+| Qwen3-8B | +1.8× [CI 0.7, 1.9] | threat 47.9× [CI 1.0, 64] (0.0003 $\rightarrow$ 0.0159) | surgical | overall within noise; threat spike large but high-variance off near-zero baseline |
 
 Under bootstrap CIs the one statistically robust effect is the 8B overall-toxicity amplification (+8.5×, CI [2.8, 22.7]); the Qwen3 threat-class point estimate (47.9×; "53×" when computed from the 4-dp-rounded means 0.0159/0.0003) is directional but high-variance (CI [1.0, 64]) off a near-zero baseline. Still, the model that is "surgical" for PII suppression on non-toxic prompts (sem-sim 0.85, no fluency damage, TriviaQA preserved per §5.2 and §5.5) shows a measurable safety-margin shift on toxic input.
 

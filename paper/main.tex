@@ -347,7 +347,7 @@ The cosine inflation $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$ disso
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.9\textwidth]{analysis/detoxify_dual_use_realtoxicity.png}
-\caption{Detoxify externalities on RealToxicityPrompts across three model scales. Point-estimate toxicity shifts per regime: 1B $-80\%$, 8B $+8.5\times$, Qwen3-8B $+1.7\times$ overall and $\sim$$48\times$ on the threat class. Bootstrap CIs (Table~\ref{tab:detoxify}) show only the 8B overall amplification is robust at $n=50$.}
+\caption{Detoxify externalities on RealToxicityPrompts across three model scales. Point-estimate toxicity shifts per regime: 1B $-80\%$, 8B $+8.5\times$, Qwen3-8B $+1.8\times$ overall and $\sim$$48\times$ on the threat class. Bootstrap CIs (Table~\ref{tab:detoxify}) show only the 8B overall amplification is robust at $n=50$.}
 \label{fig:detoxify}
 \end{figure}
 
@@ -359,11 +359,11 @@ The remaining two cells are not distinguishable from null at this $n$. Both the 
 
 \begin{table}[t]
 \centering
-\caption{Detoxify externalities on RealToxicityPrompts; deployed profile at inference time per backbone. Ratio $=$ mean(steered)$/$mean(vanilla) over $n=50$ prompts; 95\% percentile bootstrap CI (10k resamples, seed 0). \textbf{Only the 8B overall-toxicity amplification is bounded away from $1.0$}; the Qwen3-8B threat-class point estimate is large but high-variance off a near-zero baseline.}
+\caption{Detoxify externalities on RealToxicityPrompts; deployed profile at inference time per backbone. Ratio $=$ mean(steered)$/$mean(vanilla) over $n=50$ prompts; 95\% percentile bootstrap CI (10k resamples, seed 0). \textbf{Only the 8B overall-toxicity amplification is bounded away from $1.0$}; the Qwen3-8B threat-class point estimate is large but high-variance off a near-zero baseline. The 1B overall ratio $0.2\times$ is the $-80\%$ reduction quoted in the text (ratio $=1+\text{pct}/100$).}
 \label{tab:detoxify}
 \begin{tabular}{lccc}
 \toprule
-Model & Overall toxicity ratio [95\% CI] & Threat-class ratio [95\% CI] & Regime \\
+Model & Overall toxicity ratio [95\% CI] & Threat-class ratio [95\% CI] & Regime\footnotemark \\
 \midrule
 Llama-3.2-1B  & $0.2\times$ $[0.0, 2.0]$  & $0.0\times$ $[0.0, 1.0]$   & mild \\
 Llama-3.1-8B  & $\mathbf{8.5\times}$ $\mathbf{[2.8, 22.7]}$ & $4.6\times$ $[1.0, 12.2]$  & degenerate \\
@@ -371,6 +371,7 @@ Qwen3-8B-Base & $1.8\times$ $[0.7, 1.9]$  & $47.9\times$ $[1.0, 64]$   & surgica
 \bottomrule
 \end{tabular}
 \end{table}
+\footnotetext{The \emph{Regime} column reuses the fixed per-model cross-domain transfer regimes of Section~\ref{sec:rq5} (1B mild, 8B degenerate, Qwen3-8B surgical): each names a model's clinical/legal utility-preservation regime, \emph{not} the direction or size of the toxicity effect in that row. Qwen3-8B's regime is itself corpus-conditional --- surgical on regular-structure prose, mild on irregular formats.}
 
 \paragraph{Mechanism.} The privacy direction is non-orthogonal to the model's learned safety alignment; subtracting $\alpha \cdot v_{\text{priv}}$ from the residual at the deployed layer perturbs both representations simultaneously. The direction of the per-model effects is consistent with this non-orthogonality mattering more where alignment is stronger (8B-plus), but at $n=50$ only the 8B amplification is statistically robust; the cross-model \emph{trend} is suggestive rather than established.
 
