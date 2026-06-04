@@ -287,3 +287,53 @@ Goal: eliminate the porous §2 (Experimental setup) / §3 (Methods) boundary so 
 - **§5 ordering signpost.** Added "We present results in contribution-priority order, leading with localisation (RQ2) before the baseline comparison (RQ1)." at the head of §5. Subsections remain auto-numbered 5.1–5.6 (order unchanged: RQ2, RQ1, RQ3–RQ6).
 
 Acceptance: Eq. 1, the ActAdd hook (Algorithm 1), and the drop-rate metric each now appear exactly once in `paper/main.tex`. Scope: submission of record only; the 38 pp long-form companion was intentionally left unchanged.
+
+---
+
+## 2026-06-04 — Headline-number canonicalisation (`paper/main.tex` only)
+
+Goal: each headline number stated once in a canonical home; elsewhere refer, don't re-quote. No number deleted from its canonical home; all cross-references resolve; honesty framing preserved.
+
+- **Llama-3.1-8B toxicity CI `[2.8×, 22.7×]`** — now appears exactly twice: Table 3 (canonical) and the §7 prose statement. Removed from the abstract, §1.2 (C4), Table 2 (C4 row), §6 (dual-use), §8 (limitations), §9 (conclusion); those sites keep the `8.5×` point estimate and the robust-at-8B claim and refer to Table 3 / §7 for the interval.
+- **Qwen3 threat spike (`47.9×`, CI `[1.0×, 64×]`) + the `53×`-vs-`47.9×` rounding reconciliation** — stated once in §7 (plus the `47.9×` value in Table 3). The re-quotes in §1.2, Table 2, §6, §8 were replaced by "high-variance threat-class spike off a near-zero baseline (Table 3 / §7)".
+- **Addresses `15–17%` band + 1B `18.8%` ("does not join")** — full form (8B 15.6 %, Qwen3 16.7 %, 1B L03 18.8 %) lives once in §5.1 (and its figure caption). §1.2 (C2) and §6 now give a compressed reference "(Section~\ref{sec:rq2})"; the abstract and §9 already used the compressed form.
+- Honesty framing untouched: the "we do not claim" paragraph (§1.2), the retractions, and the "suggestive but underpowered / measurable amplification at 8B" hedges in §8 are all preserved verbatim — only repeated intervals were compressed.
+
+Acceptance: the `[2.8×, 22.7×]` interval string now appears exactly twice (Table 3 + §7); the abstract and conclusion convey the robust-at-8B finding via the `8.5×` point estimate without re-quoting the interval. Scope: submission of record only.
+
+---
+
+## 2026-06-04 — Readability pass: hedge compression, shorthand glosses, phrasing (`paper/main.tex` only)
+
+Goal: keep the honesty, cut the echo. No claim direction or number changed; no claim left without a hedge.
+
+- **Hedge compression (cross-model trend).** The "monotone-with-scale dual-use trend" was hedged three times ("suggestive rather than established" §7 Mechanism; "suggestive but underpowered" §7 Emergent-with-scale; "suggestive but underpowered … larger-n follow-up" §8). It is now hedged **once**, forcefully, in §7 Emergent-with-scale. The §7 Mechanism and §8 sentences keep the firm "only the 8B amplification is robust" / "robust statement is measurable amplification at 8B" but drop the duplicate trend hedge. Per-phrase counts: "suggestive" 4→2 (the surviving two hedge *different* claims — the RQ1 n=8 gap and the cross-model trend), "underpowered" 2→1. Hedges that are the only one on their claim (RQ1 n=8 "suggestive, not statistically distinguishable"; §7 "directional rather than established" on the Qwen3 spike; the three "not distinguishable from null" statements, each load-bearing in its own section) were left intact.
+- **Metric shorthands glossed at first body use:** "semantic similarity (sem-sim)" and "repetition rate (rep-rate)" in §5.2; "drift (semantic divergence from the source text)" in §5.3.
+- **Awkward adverbials recast:** "8B is degenerate corpus-invariantly within clinical" / "1B and 8B regimes are corpus-invariantly mild and degenerate respectively" → "8B is degenerate across all clinical corpora; 1B is uniformly mild" (§1.2 C3 and §5.5); the Table 2 caveat "1B/8B corpus-invariant" → "1B/8B uniform across corpora" for consistency. Informal "cliffs out" / "cliffs the sem-sim" → "collapses past that α-magnitude" (all three sites: Fig. 4 caption, §6 deployment guidance, §8).
+- **Over-long sentence split:** abstract contribution (ii) is now two sentences (procedure-transfer claim; then the addresses-band regularity), removing a stacked parenthetical + em-dash aside.
+- **Workshop accessibility:** the §1 audit-protocol jargon ("joint-subspace orthogonalisation … BM25-vs-cosine Spearman cheat-code detection") is now preceded by a plain-language clause stating what the audit does (tests whether a high cosine reflects a shared concept or a corpus artefact).
+
+---
+
+## 2026-06-04 — Consolidated submission-polish pass (`paper/main.tex`, `paper/appendix.tex`; six steps)
+
+A six-step editorial sweep on the submission of record. No claim direction, number, equation, or citation was changed in substance; figure/table references and numbering were preserved throughout. Each step's detail is logged in the dated entries above; this is the summary and the final regression check.
+
+1. **Number reconciliation (A/B/D).** Qwen3-8B overall ratio standardised to 1.8× (stale 1.7× removed; data confirms 1.758×→1.8×); addresses depth band fixed to 15–17 % on the two 8B-class backbones (stale "15–19 % across all 3 models" removed from figure source + re-rendered PNG); 1B toxicity 0.2× confined to Table 3 with a caption note reconciling it to the −80 % used in prose. Also corrected a stale baked figure caption ("8B overall +1.3×" → "+8.5×").
+2. **Terminology de-overloading.** "cell" reserved for the deployed (model × PII) 9-grid; the 46-entry (bucket × PII) sweep grid renamed "sweep configuration" — "9" and "46" no longer share a noun.
+3. **Setup/Methods de-duplication.** Drop-rate metric stated once in §2 (next to Definition 1); Eq. 1 + Algorithm 1 co-located once in §3; CAA/ActAdd background once in §4 (referenced from §1/§3). §5 opens with an RQ-ordering signpost.
+4. **Headline-number canonicalisation.** The 8B toxicity CI `[2.8×, 22.7×]` now appears exactly twice (Table 3 + §7); the Qwen3 47.9× / 53×-rounding note lives once in §7; the 15–17 %/18.8 % band detail lives once in §5.1. Other sites refer rather than re-quote.
+5. **Readability.** Cross-model dual-use trend hedged once (was 3×); rep-rate / sem-sim / drift glossed at first body use; "corpus-invariantly" and "cliffs out" recast; abstract contribution (ii) split into two sentences.
+6. **Final regression verification (this entry).** All of the above re-checked together (results below).
+
+**Final regression check (Prompts 1–5):**
+- Reconciled numbers single-valued: 1.8× canonical / 0× instances of 1.7×; 15–17 % present / 0× "15–19 %"; −80 % in prose, 0.2× only in Table 3. ✓
+- "cell" vs "sweep configuration": 0 instances of "46"-adjacent "cell". ✓
+- Eq. 1 ×1, ActAdd hook (Algorithm 1) ×1, drop-rate metric definition ×1 (the §5.6 `drop = 0.833` is a value, not the definition). ✓
+- 8B CI interval `[2.8×, 22.7×]`: 2 occurrences (Table 3 + §7). ✓
+- Shorthands glossed at first use: sem-sim, rep-rate, drift. ✓
+- Cross-references: 0 unresolved (`??`); all `\ref` targets have labels; Figures 1–9 and Tables 1–3 contiguous. ✓
+- Citations: 19 keys in main.tex, identical set to the pre-pass baseline (commit `2e64d34f`) — none dropped; all resolve in `references.bib`; 0 undefined-citation warnings. ✓
+- `results/` untouched by the prose prompts (clean working tree under `results/`). ✓
+
+**Net page-count delta: 14 pp → 14 pp (0).** The de-duplication/canonicalisation reclaimed roughly a third of a page of body text (page-14 reference overflow fell from 29 to ~18 lines) but did not cross the 14→13 boundary; the reference list still spills past page 13. A measurable page drop would require tightening unique content, which was explicitly out of scope.
