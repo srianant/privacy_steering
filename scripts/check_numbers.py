@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-TEX = REPO / "paper" / "main.tex"
+TEX_FILES = [REPO / "paper" / "main.tex", REPO / "paper" / "appendix.tex"]
 MANIFEST = REPO / "results" / "claims_manifest.json"
 
 
@@ -30,7 +30,7 @@ def norm_ci(a: str, b: str) -> str:
 
 
 def main() -> int:
-    tex = TEX.read_text()
+    tex = "\n".join(f.read_text() for f in TEX_FILES)   # main.tex + appendix.tex
     man = json.loads(MANIFEST.read_text())
     ratios_known = {k.replace("\\times", "").strip() for k in man["ratios"]}
     cis_known = {norm_ci(*re.findall(r"[\d.]+", k)) for k in man["cis"]}
@@ -48,6 +48,8 @@ def main() -> int:
 
     # CIs (integer or decimal bounds)
     for m in re.finditer(r"\[\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*\]", clean):
+        if "." not in m.group(1) and "." not in m.group(2):
+            continue  # pure-integer pairs are ranges (e.g. judge scores, layers), not CIs
         key = norm_ci(m.group(1), m.group(2))
         if key not in cis_known:
             unsourced.append(("CI", f"[{m.group(1)}, {m.group(2)}]", _line(clean, m.start())))

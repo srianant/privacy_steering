@@ -63,7 +63,6 @@ def cmd_plot() -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from core.fig_utils import add_interpretation
 
     data = {k: _parse(k) for k in KS}
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -84,10 +83,7 @@ def cmd_plot() -> None:
     ax.axhline(0.5, ls=":", c="#888", lw=0.8)
     ax.grid(True, alpha=0.3)
     ax.legend()
-    fig.tight_layout(rect=(0, 0, 1, 0.93))
-    add_interpretation(fig, "Suppression is flat across two orders of magnitude of k: the deployed-layer\n"
-                       "SAE features are not causally upstream of PII emission (not a redundancy story).\n"
-                       "Small base rates (addresses n=18, names n=2) --- addresses is the interpretable cell.")
+    fig.tight_layout()
     out_pdf = REPO / "results" / "sae_redundancy_curve.pdf"
     fig.savefig(out_pdf, dpi=200)
     fig.savefig(out_pdf.with_suffix(".png"), dpi=140)

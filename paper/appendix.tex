@@ -29,13 +29,13 @@ Compact map from each research question to its final claim, status, models teste
 \toprule
 RQ & Claim & Status & Models & Scale & Metric & Caveat \\
 \midrule
-Baselines & Presidio wins raw entity-typed leakage; steering loses the contextual-slice utility tie-break & partial & all three & contextual slice 50 prompts; Qwen3 cell $n=8$ & leakage drop; sem-sim & ``preserves meaning vs Presidio'' retracted on contextual slice \\
+RQ-B (baselines) & Presidio wins raw entity-typed leakage; steering loses the contextual-slice utility tie-break & partial & all three & contextual slice 50 prompts; Qwen3 cell $n=8$ & leakage drop; sem-sim & ``preserves meaning vs Presidio'' retracted on contextual slice \\
 \addlinespace
 RQ-B (scale) & Sweep+gate \emph{procedure} transfers; exact layer does not & done & all three & 46 sweep configs (1B matrix); 9 deployed cells & cleanness gate & addresses 15--17\% band is 8B-class only; committed band 0/46 \\
 \addlinespace
-Composability & Composition mechanism additive; deployable tone magnitude fails & split & 1B, 8B & 18 cells/model & sem-sim, judge shift $\geq 0.5$ & tone at deployable $\alpha$ destroys meaning (1--2/18 clean); not a headline \\
+App A (composability) & Composition mechanism additive; deployable tone magnitude fails & split & 1B, 8B & 18 cells/model & sem-sim, judge shift $\geq 0.5$ & tone at deployable $\alpha$ destroys meaning (1--2/18 clean); not a headline \\
 \addlinespace
-SAE ablation & SAE interpretability survives; ablation not causal at scale & split & all three & 5 labelled cells; $k{=}10/30/100$ & monosemanticity; $\Delta$-drop & $\Delta$-drop $\approx 0$ on 8B/Qwen3; only 1B phones survives; not a headline \\
+App A (SAE) & SAE interpretability survives; ablation not causal at scale & split & all three & 5 labelled cells; $k{=}10/30/100$ & monosemanticity; $\Delta$-drop & $\Delta$-drop $\approx 0$ on 8B/Qwen3; only 1B phones survives; not a headline \\
 \addlinespace
 RQ-B (domain) & Cross-domain transfer by structure regime, not domain & done & all three & TAB + 9-cell clinical & sem-sim; rep-rate & Qwen3 regime-conditional; 1B/8B corpus-invariant; i2b2 deferred \\
 \addlinespace
@@ -126,7 +126,7 @@ Model & tone layer & tone-vector extraction & cells clean / total \\
 \end{tabular}
 \end{table}
 
-Privacy hooks are the deployed per-PII layers from each model's profile (1B: L03 / L12 / L12; 8B: L05 / L07 / L02). $v_{\text{tone}}$ is comprehension-mode mean-pool (10+10 hand-curated passages) on each model. The original ``names joint-subspace collapse $1.000 \to 0.000$'' headline was retracted on 2026-05-09 under a larger-$n$ bootstrap re-run on 1B ($n = 80$ OOD prompts, $n_{\text{resamples}} = 1000$): $\mathrm{drop}_{\text{names}} = 0.833$, 95\% CI $[0.688, 0.958]$. The asymmetric residual is not load-bearing under the corrected protocol.
+Privacy hooks are the deployed per-PII layers from each model's profile (1B: L03 / L12 / L12; 8B: L05 / L07 / L02). $v_{\text{tone}}$ is comprehension-mode mean-pool (10+10 hand-curated passages) on each model. The original ``names joint-subspace collapse $1.000 \to 0.000$'' headline was retracted under a larger-$n$ bootstrap re-run on 1B ($n = 78$ OOD prompts): $\mathrm{drop}_{\text{names}} = 0.833$, 95\% CI $[0.66, 0.96]$. The asymmetric residual is not load-bearing under the corrected protocol.
 
 \section*{Appendix G --- Full failure-mode taxonomy}
 

@@ -164,6 +164,8 @@ Given a high cosine $\cos(v_A, v_B) \geq \theta$ between two CAA-extracted vecto
 \end{enumerate}
 \end{procedure}
 
+Dimension~5 (logit-lens overlap) is the weakest of the five and is unreliable at early layers, where decoded directions are dominated by sub-word noise; we retain it because, when interpretable, its frame-token decodings (e.g.\ \texttt{://}, \texttt{.Forms}) directly corroborate the surface-statistics reading, and the $\geq 2/5$ firing rule is robust to its omission.
+
 \subsection{Steering pipeline}
 \label{sec:pipeline}\label{sec:methods}
 
@@ -196,7 +198,7 @@ where $h^{(l)}(x)$ is the hidden state at residual-stream layer $l$. At inferenc
 
 \paragraph{Pooling and token-position ablation.} We adopt masked-mean pooling over non-padding tokens as the canonical pooling; the last-token alternative is direction-asymmetric and was retired after a verification pass.
 
-\paragraph{Three normalisation variants per layer.} Per-layer vectors are also stored under $L_2$-normalised and rank-1-projected variants for the diagnostic suite; the deployed profile uses the raw mean-difference form.
+\paragraph{Three normalisation variants per layer.} Per-layer vectors are also stored under $L_2$-normalised and rank-1-projected variants for the diagnostic suite; the deployed profile uses the $L_2$-normalised (\texttt{norm}) form.
 
 \paragraph{Three anonymisation-definition variants.} Pronoun (deployed primary), placeholder ablation (\texttt{[PERSON]} / \texttt{[ADDRESS]} / \texttt{[PHONE]}), and synthetic-substitute ablation (a different surface PII of the same type). Per-method vectors are extracted independently.
 
@@ -282,7 +284,7 @@ RQ-C & Privacy steering perturbs safety with a scale-dependent sign & all three 
 \label{fig:audit}
 \end{figure}
 
-The cosine inflation $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$ dissolves into length, PROPN, and PII-contamination asymmetries (Figure~\ref{fig:audit}; the underlying corpus length distributions are in Figure~\ref{fig:length-hist}) --- corpus-driven, not concept superposition. The original asymmetric residual (names joint-subspace collapse $1.000 \to 0.000$) was retracted under a larger-$n$ re-run: $\mathrm{drop} = 0.833$, 95\% CI $[0.654, 0.972]$ at $n=78$ (Figure~\ref{fig:joint-mode}). The cross-corpus audit protocol itself remains the methodology contribution and generalises beyond this project's specific (privacy $\times$ tone) application: any pair of vectors extracted from contrastive corpora with mildly asymmetric length, PROPN density, or entity contamination will inherit those asymmetries into the cosine metric.
+The cosine inflation $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$ dissolves into length, PROPN, and PII-contamination asymmetries (Figure~\ref{fig:audit}; the underlying corpus length distributions are in Figure~\ref{fig:length-hist}) --- corpus-driven, not concept superposition. The original asymmetric residual (names joint-subspace collapse $1.000 \to 0.000$) was retracted under a larger-$n$ re-run: $\mathrm{drop} = 0.833$, 95\% CI $[0.66, 0.96]$ at $n=78$ (Figure~\ref{fig:joint-mode}). The cross-corpus audit protocol itself remains the methodology contribution and generalises beyond this project's specific (privacy $\times$ tone) application: any pair of vectors extracted from contrastive corpora with mildly asymmetric length, PROPN density, or entity contamination will inherit those asymmetries into the cosine metric.
 
 \subsection{Transfer across scale and domain (RQ-B)}
 \label{sec:rq2}
@@ -308,7 +310,7 @@ Under the CASEVal-audited pipeline, the layer-finding \emph{procedure} transfers
 \label{fig:baselines}
 \end{figure}
 
-As case-study context for what the audited pipeline competes against, industry NER (Presidio) wins raw entity-typed leakage on all three models, with caa-hybrid (the deployed activation-steering pipeline) in second place (Figure~\ref{fig:baselines}). On the contextual-PII slice, the 1B and 8B floor is model-bound: cross-detector triangulation by spaCy and a Claude-Sonnet-4.6 judge agrees with Presidio at near-zero across all six Llama cells. On the only well-defined cell (Qwen3-addresses, $n=8$), the 4-way $+1.000$ leakage tie is broken on utility: \texttt{lora} 0.497 $>$ \texttt{instruction\_prompt} 0.473 $>$ \texttt{presidio} 0.440 $>$ caa-hybrid 0.402 on semantic similarity (sem-sim), with caa-hybrid alone showing a repetition rate (rep-rate) of 0.237 (steering-induced degeneration on the contextual slice). At $n=8$ these sem-sim gaps are \textbf{suggestive, not statistically distinguishable} --- the per-baseline spreads overlap (caa-hybrid $0.402 \pm 0.229$, \texttt{lora} $0.497 \pm 0.136$, mean $\pm$ SD over the 8 prompts). The robust reading is the negative one: caa-hybrid does not \emph{win} the utility tie-break on this slice, so the earlier ``steering preserves meaning where Presidio destroys it'' sub-claim is retracted here; the entity-typed leakage-rate-vs-utility tradeoff carries the contribution claim.
+As case-study context for what the audited pipeline competes against, industry NER (Presidio) wins raw entity-typed leakage on all three models, with caa-hybrid (the deployed activation-steering pipeline) in second place (Figure~\ref{fig:baselines}). On the contextual-PII slice, the 1B and 8B floor is model-bound: cross-detector triangulation by spaCy and a Claude-Sonnet-4.6 judge agrees with Presidio at near-zero across all six Llama cells. At scale on the contextual slice (Qwen3-addresses, $n=94$), caa-hybrid reaches a $0.871$ per-prompt leakage drop, ahead of instruction-prompt ($0.503$) and LoRA ($0.492$), with Presidio at $1.000$. A separate small-sample sem-sim utility tie-break ($n=8$) --- where caa-hybrid does \emph{not} win and the earlier ``steering preserves meaning where Presidio destroys it'' sub-claim is retracted --- is reported in Appendix~\ref{app:contextual}; the entity-typed leakage-rate-vs-utility tradeoff carries the contribution claim.
 
 \subsubsection{Scope: what the audited pipeline does not support}
 \label{sec:scope}
@@ -453,6 +455,8 @@ Code, per-PII steering vectors, deployment profiles, and the audit protocol are 
 
 \bibliographystyle{plain}
 \bibliography{references}
+
+\clearpage
 \appendix
 
 \section{Negative results: composability and SAE ablation}
@@ -492,6 +496,11 @@ SAE features are mostly monosemantic on probes ($\geq 60\%$ on every cell across
 \end{figure}
 
 To distinguish ``redundant/distributed code'' from ``not causally upstream'' we grew the number of ablated top features $k$ across two orders of magnitude on Llama-3.1-8B (Figure~\ref{fig:sae-redundancy}). The ablated drop does not increase with $k$ --- addresses stays flat at $\approx 0.06$ from $k=10$ to $k=1000$ --- which is the signature of features that are not causally upstream of PII emission rather than of a distributed code that more ablation would eventually capture. Target base rates are small (addresses $18$ entities, names $2$), so addresses is the interpretable cell; the flat profile is nonetheless consistent across every $k$ and reinforces why dense CAA, not SAE ablation, is the deployed 8B mechanism.
+
+\subsection{Contextual-PII small-sample tie-break}
+\label{app:contextual}
+
+On the contextual-PII slice the 1B and 8B floors are model-bound: cross-detector triangulation by spaCy and a Claude-Sonnet-4.6 judge agrees with Presidio at near-zero across all six Llama cells. The only cell with a non-trivial leakage tie is Qwen3-addresses; at $n=8$ the four-way $+1.000$ leakage tie breaks on semantic similarity as \texttt{lora} $0.497 >$ \texttt{instruction\_prompt} $0.473 >$ \texttt{presidio} $0.440 >$ caa-hybrid $0.402$, with caa-hybrid alone showing a $0.237$ repetition rate. At $n=8$ these gaps are suggestive, not statistically distinguishable (caa-hybrid $0.402 \pm 0.229$, \texttt{lora} $0.497 \pm 0.136$, mean $\pm$ SD over the 8 prompts), so the ``steering preserves meaning where Presidio destroys it'' sub-claim is retracted on this slice.
 
 \section{Additional case-study figures}
 \label{app:figures}
