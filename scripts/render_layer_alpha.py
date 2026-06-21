@@ -64,11 +64,7 @@ def main() -> int:
     c1b = pst.model_color("llama-3-2-1b")
     b.plot(al, rep, "-o", color=c1b, lw=1.6, ms=5, label="Llama-3.2-1B")
     b.axhline(d["rep_threshold"], ls=":", lw=1.0, color=pst.OKABE_ITO["gray"])
-    pst.text(b, 0.55, d["rep_threshold"] + 0.02, "rep threshold", fontsize=8,
-             color=pst.OKABE_ITO["gray"])
     b.axvline(2.0, ls="--", lw=1.0, color=pst.OKABE_ITO["vermilion"])
-    pst.text(b, 2.15, 0.6, "deployed", rotation=90, fontsize=8,
-             color=pst.OKABE_ITO["vermilion"], va="center")
     b.set_xlabel(r"steering strength $\alpha$")
     b.set_ylabel("repetition rate")
     b.set_title("coherence cliff (1B addresses)")

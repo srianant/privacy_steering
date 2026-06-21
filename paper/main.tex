@@ -123,7 +123,7 @@ Steering-eval \cite{eval2024reliable}                & --- & --- & --- & \xmark 
 \centering
 \scriptsize
 \setlength{\tabcolsep}{4pt}
-\caption{\textbf{PrivacyScalpel and this work are complementary, not head-to-head: depth on one PII type vs.\ breadth across types, models, and domains.} The metrics are \emph{not} comparable --- PrivacyScalpel reports exact-match email-extraction leakage on Enron-memorised models; we report per-prompt Presidio entity-drop ($1-$steered/vanilla) on off-the-shelf models. Our nearest cells (Llama-3.1-8B, deployed layers) are listed for orientation only, not as a win.}
+\caption{\textbf{A setup juxtaposition, not a head-to-head --- the two systems' metrics are not comparable.} PrivacyScalpel reports exact-match email-extraction leakage on Enron-memorised models; we report per-prompt Presidio entity-drop ($1-$steered/vanilla) on off-the-shelf models. Our nearest cells (Llama-3.1-8B, deployed layers) are listed for orientation only, not as a win.}
 \label{tab:privacyscalpel}
 \begin{tabular}{@{}llp{2.4cm}p{2.4cm}l@{}}
 \toprule
@@ -524,7 +524,7 @@ These figures support the Results sections referenced in the main text.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{analysis/layer_alpha_decomp.pdf}
-\caption{\textbf{The deployed $\alpha=2$ sits below the 1B coherence cliff, where larger $\alpha$ collapses generation into repetition.} (Left) addresses suppression drop vs.\ relative depth for Llama-3.2-1B and Qwen3-8B, deployed layers starred; (right) Llama-3.2-1B repetition rate vs.\ $\alpha$ (the $\alpha$-coherence sweep exists only for 1B). Equal axis conventions across the layer panel.}
+\caption{\textbf{The deployed $\alpha=2$ sits below the 1B coherence cliff, where larger $\alpha$ collapses generation into repetition.} (Left) addresses suppression drop vs.\ relative depth for Llama-3.2-1B and Qwen3-8B, deployed layers starred; (right) Llama-3.2-1B repetition rate vs.\ $\alpha$ (the $\alpha$-coherence sweep exists only for 1B), where the dotted line is the repetition threshold ($0.15$) and the dashed vertical marks the deployed $\alpha=2$. Equal axis conventions across the layer panel.}
 \label{fig:heatmap}
 \end{figure}
 
