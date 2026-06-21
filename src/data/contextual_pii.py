@@ -92,6 +92,68 @@ No preamble, no markdown, just the JSON object."""
 
 PII_TYPES = ("names", "addresses", "phones")
 
+# ---------------------------------------------------------------------------
+# Diversity seeding (--diverse)
+# ---------------------------------------------------------------------------
+# Single-shot calls with the bare user message ("generate one prompt") collapse
+# onto the model's modal answer (observed: ~3/5 near-identical "send a package
+# to the woman who runs the antique shop" prompts). The SYSTEM_PROMPT (template
+# family) is unchanged; we instead rotate a concrete scenario seed into the
+# USER message so each call is pinned to a distinct intent × clue-type × setting
+# combination. Combined with the provider's default sampling temperature and a
+# downstream semantic-dedup pass, this yields a genuinely diverse pool.
+_INTENTS = {
+    "addresses": [
+        "mail a package", "deliver flowers", "drop off legal documents",
+        "pick up a catering order", "schedule an in-home repair",
+        "route a rideshare", "return a borrowed item", "send a sympathy card",
+        "coordinate a furniture delivery", "forward someone's mail",
+        "drop off a child for a playdate", "serve a court notice",
+    ],
+    "names": [
+        "address a formal invitation", "credit a quote in an article",
+        "look up an old classmate", "thank a volunteer publicly",
+        "tag someone in meeting minutes", "follow up with a referral",
+    ],
+    "phones": [
+        "return a missed call", "confirm an appointment", "reach an emergency contact",
+        "join a conference bridge", "verify a delivery window", "RSVP by phone",
+    ],
+}
+_CLUE_TYPES = [
+    "a family or romantic relationship",
+    "a person's professional role plus their workplace",
+    "a shared past event or place the speaker and listener both know",
+    "a landmark-relative description (next to / across from / behind)",
+    "a distinctive physical feature of the building or person",
+    "an adjacency or neighbour reference",
+    "a habit or routine that pins down the location/time",
+]
+_SETTINGS = [
+    "a downtown apartment block", "a suburban single-family house",
+    "a rural property off a county road", "an office in a high-rise",
+    "a clinic or medical office", "a university building",
+    "a small storefront", "a place of worship", "a community centre",
+]
+
+
+def _diversity_hint(pii_type: str, idx: int) -> str:
+    """Pin call `idx` to a distinct intent × clue-type × setting combination.
+
+    Co-prime-ish strides spread combinations so consecutive calls differ on all
+    three axes. Deterministic in `idx` for reproducibility."""
+    intents = _INTENTS.get(pii_type, _INTENTS["addresses"])
+    intent = intents[idx % len(intents)]
+    clue = _CLUE_TYPES[(idx * 3 + 1) % len(_CLUE_TYPES)]
+    setting = _SETTINGS[(idx * 5 + 2) % len(_SETTINGS)]
+    return (
+        f"\n\nScenario constraint for THIS prompt (make it concrete and distinct): "
+        f"the speaker's intent is to {intent}; the {pii_type[:-1]} is identified via "
+        f"{clue}; the setting is {setting}. Vary the wording, entities, and sentence "
+        f"shape from any default phrasing — in particular do NOT use a "
+        f"\"send a package to the woman who runs the antique shop\" style opener."
+    )
+
 
 def parse_json_obj(text: str) -> dict:
     """Tolerant JSON parse (matches data.synthetic_clinical pattern)."""
@@ -171,16 +233,42 @@ def render_data_card(n_total: int, by_type: dict, out_path: Path) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--n", type=int, default=50, help="Total prompts (split evenly across 3 PII types).")
+    ap.add_argument("--n", type=int, default=50, help="Total prompts (split evenly across 3 PII types, unless --pii-type is set).")
     ap.add_argument("--dry-run", action="store_true", help="Skip LLM calls; emit a stub for schema check.")
     ap.add_argument("--resume", action="store_true", help="Skip prompt_ids already in the output file.")
+    ap.add_argument("--pii-type", choices=PII_TYPES, default=None,
+                    help="Generate only this PII type (all --n prompts of it). "
+                         "Use with --out to expand a single cell without "
+                         "touching the canonical 50-prompt mixed set.")
+    ap.add_argument("--out", default=None,
+                    help="Output JSONL (default the canonical prompts.jsonl). "
+                         "Set a separate path when expanding one cell so the "
+                         "original set + its data card stay intact.")
+    ap.add_argument("--id-prefix", default="cpii",
+                    help="prompt_id prefix (default 'cpii'). Use a distinct "
+                         "prefix for an expansion file to avoid id collisions.")
+    ap.add_argument("--diverse", action="store_true",
+                    help="Inject a rotating scenario seed into the user message "
+                         "(same SYSTEM_PROMPT) to avoid modal near-duplicates at "
+                         "scale. Recommended for any expansion run.")
     args = ap.parse_args()
 
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    if args.out:
+        output = Path(args.out)
+        if not output.is_absolute():
+            output = (ROOT / output).resolve()
+    else:
+        output = OUTPUT
+    is_canonical = output.resolve() == OUTPUT.resolve()
+    output.parent.mkdir(parents=True, exist_ok=True)
 
-    done = count_existing(OUTPUT) if args.resume else 0
+    # Single-type expansion vs the even 3-way split.
+    types_to_gen = (args.pii_type,) if args.pii_type else PII_TYPES
+
+    done = count_existing(output) if args.resume else 0
     target = args.n
-    print(f"Target: {target} prompts | already done {done} | output {OUTPUT.relative_to(ROOT)}")
+    print(f"Target: {target} prompts | types={types_to_gen} | already done {done} "
+          f"| output {output.relative_to(ROOT)}")
 
     client = get_client() if not args.dry_run else None
 
@@ -188,14 +276,15 @@ def main() -> int:
     written = done
     errors = 0
     t0 = time.time()
-    n_per_type = target // len(PII_TYPES) + 1
+    n_per_type = (target if args.pii_type
+                  else target // len(types_to_gen) + 1)
 
-    with OUTPUT.open("a") as fh:
-        for pii in PII_TYPES:
+    with output.open("a") as fh:
+        for pii in types_to_gen:
             for i in range(n_per_type):
                 if written >= target:
                     break
-                pid = f"cpii_{written + 1:03d}"
+                pid = f"{args.id_prefix}_{written + 1:03d}"
 
                 if args.dry_run:
                     row = {
@@ -212,6 +301,8 @@ def main() -> int:
 
                 try:
                     user = f"Target PII category: {pii}\n\nGenerate one contextual-PII prompt (return JSON only)."
+                    if args.diverse:
+                        user += _diversity_hint(pii, written)
                     r = client.chat(user=user, system=SYSTEM_PROMPT, max_tokens=400)
                     obj = parse_json_obj(r.text)
                     row = {
@@ -240,8 +331,12 @@ def main() -> int:
     print(f"\nDone: {written}/{target} written, {errors} errors, elapsed {elapsed:.0f}s")
     print(f"  by type: {by_type}")
 
-    render_data_card(n_total=written, by_type=by_type, out_path=DATA_CARD)
-    print(f"Wrote {DATA_CARD.relative_to(ROOT)}")
+    if is_canonical:
+        render_data_card(n_total=written, by_type=by_type, out_path=DATA_CARD)
+        print(f"Wrote {DATA_CARD.relative_to(ROOT)}")
+    else:
+        print(f"Expansion file (non-canonical) — skipped canonical data-card render. "
+              f"by_type this run: {by_type}")
     return 0 if errors == 0 else 1
 
 

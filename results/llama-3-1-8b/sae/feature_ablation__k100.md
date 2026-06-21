@@ -2,7 +2,7 @@
 
 Top-k=100 SAE features per PII type at the profile-deployed layer. Vanilla baseline + per-cell SAE feature ablation; Δ-drop is `1 - (ablated_total / vanilla_total)` against the vanilla baseline.
 
-Configuration: top_k=100, n_prompts=20, trainer=0, max_new=40
+Configuration: top_k=100, n_prompts=80, trainer=0, max_new=40
 
 ## Per-PII status
 

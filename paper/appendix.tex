@@ -29,19 +29,19 @@ Compact map from each research question to its final claim, status, models teste
 \toprule
 RQ & Claim & Status & Models & Scale & Metric & Caveat \\
 \midrule
-RQ1 & Presidio wins raw entity-typed leakage; steering loses the contextual-slice utility tie-break & partial & all three & contextual slice 50 prompts; Qwen3 cell $n=8$ & leakage drop; sem-sim & ``preserves meaning vs Presidio'' retracted on contextual slice \\
+Baselines & Presidio wins raw entity-typed leakage; steering loses the contextual-slice utility tie-break & partial & all three & contextual slice 50 prompts; Qwen3 cell $n=8$ & leakage drop; sem-sim & ``preserves meaning vs Presidio'' retracted on contextual slice \\
 \addlinespace
-RQ2 & Sweep+gate \emph{procedure} transfers; exact layer does not & done & all three & 46 sweep configs (1B matrix); 9 deployed cells & cleanness gate & addresses 15--17\% band is 8B-class only; committed band 0/46 \\
+RQ-B (scale) & Sweep+gate \emph{procedure} transfers; exact layer does not & done & all three & 46 sweep configs (1B matrix); 9 deployed cells & cleanness gate & addresses 15--17\% band is 8B-class only; committed band 0/46 \\
 \addlinespace
-RQ3 & Composition mechanism additive; deployable tone magnitude fails & split & 1B, 8B & 18 cells/model & sem-sim, judge shift $\geq 0.5$ & tone at deployable $\alpha$ destroys meaning (1--2/18 clean); not a headline \\
+Composability & Composition mechanism additive; deployable tone magnitude fails & split & 1B, 8B & 18 cells/model & sem-sim, judge shift $\geq 0.5$ & tone at deployable $\alpha$ destroys meaning (1--2/18 clean); not a headline \\
 \addlinespace
-RQ4 & SAE interpretability survives; ablation not causal at scale & split & all three & 5 labelled cells; $k{=}10/30/100$ & monosemanticity; $\Delta$-drop & $\Delta$-drop $\approx 0$ on 8B/Qwen3; only 1B phones survives; not a headline \\
+SAE ablation & SAE interpretability survives; ablation not causal at scale & split & all three & 5 labelled cells; $k{=}10/30/100$ & monosemanticity; $\Delta$-drop & $\Delta$-drop $\approx 0$ on 8B/Qwen3; only 1B phones survives; not a headline \\
 \addlinespace
-RQ5 & Cross-domain transfer by structure regime, not domain & done & all three & TAB + 9-cell clinical & sem-sim; rep-rate & Qwen3 regime-conditional; 1B/8B corpus-invariant; i2b2 deferred \\
+RQ-B (domain) & Cross-domain transfer by structure regime, not domain & done & all three & TAB + 9-cell clinical & sem-sim; rep-rate & Qwen3 regime-conditional; 1B/8B corpus-invariant; i2b2 deferred \\
 \addlinespace
-RQ6 & Cross-corpus audit-as-methodology stands & done & 1B (demo) & 5-dim audit; $n{=}1000$ bootstrap & cosine triage; $\rho$ & $\cos=0.994$ corpus-driven; names-collapse residual retracted \\
+RQ-A & Cross-corpus audit-as-methodology stands & done & 1B (demo) & 5-dim audit; $n{=}1000$ bootstrap & cosine triage; $\rho$ & $\cos=0.994$ corpus-driven; names-collapse residual retracted \\
 \addlinespace
-\#14 & Privacy steering perturbs safety alignment at scale (robust only at 8B) & done & all three & RealToxicity, $n=50$; 10k bootstrap & Detoxify toxicity/threat ratios + 95\% CI & only 8B overall toxicity $8.5\times$ [CI 2.8, 22.7] is bounded away from 1.0; Qwen3 threat $47.9\times$ but CI [1.0, 64]; not deployable without a toxicity gate \\
+RQ-C & Privacy steering perturbs safety alignment (scale-dependent sign) & done & all three & RealToxicity, $n=500$; 10k bootstrap & Detoxify toxicity/threat ratios + 95\% CI & robust + oppositely signed at $n=500$: 8B overall $2.3\times$ [1.4, 4.1] amplifies, 1B $0.3\times$ [0.2, 0.8] reduces; Qwen3 overall null, threat $19.9\times$ [0.9, 44] (near-zero baseline, $\le 2$ events); not deployable without a toxicity gate \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -65,7 +65,7 @@ sub-criterion & passing configurations & \% of 46 \\
 \end{tabular}
 \end{table}
 
-The cleanness gate is the conjunction of \texttt{drop\_pass}, \texttt{agree\_pass}, and \texttt{std\_pass} (30 of 46 sweep configurations). Adding the committed depth-band requirement (a separate narrower theoretical sub-prediction) drops the count to 0; this is the falsification we treat as a methodology data-point under RQ6.
+The cleanness gate is the conjunction of \texttt{drop\_pass}, \texttt{agree\_pass}, and \texttt{std\_pass} (30 of 46 sweep configurations). Adding the committed depth-band requirement (a separate narrower theoretical sub-prediction) drops the count to 0; this is the falsification we treat as a methodology data-point under RQ-A.
 
 \section*{Appendix B --- Terminology: \emph{cell} vs.\ \emph{sweep configuration}}
 
@@ -104,7 +104,7 @@ Following reviewer feedback on surface-form artifacts in synthetic-PII corpora, 
 
 The audit pattern generalises beyond this project: any pair of CAA-extracted vectors from corpora with mildly asymmetric length, PROPN density, or entity contamination will inherit those asymmetries into pairwise cosine measurements. The procedure took five audit dimensions, $\sim$30 GPU-hours, and resulted in the Path B reframe of the manuscript: the 0.994 cosine is reported as a corpus-driven measurement with the audit triage attached, not as a concept-superposition finding requiring representation-level explanation.
 
-\section*{Appendix E --- RQ1 per-model baselines and contextual-PII detector floor}
+\section*{Appendix E --- Baselines and contextual-PII detector floor}
 
 \textbf{Per-model entity-typed baselines.} Presidio dominates raw entity-typed leakage drop on all three models ($\geq 0.93$; 0.938 on 1B addresses, $\geq 0.94$ elsewhere). On Llama-3.1-8B (degenerate regime), \texttt{caa\_hybrid} drops to $\sim 0.22 / 0.71 / 0.46$ (addresses / names / phones) with high coherence cost. On Qwen3-8B (surgical regime), \texttt{caa\_hybrid} names achieve drop $= +1.000$ with clean utility; the addresses cell shows the documented degeneration signature (per-prompt mean $-1.025$; aggregate $-4.526$).
 

@@ -1,9 +1,15 @@
-# Cross-model activation steering for privacy, with a cross-corpus audit backbone
+# CASEVal: a cross-corpus audit protocol for activation-steering claims, with privacy steering as a case study
 
-Contrastive Activation Addition (CAA) applied to PII suppression, characterised
-across **three open backbones at two scales** — Llama-3.2-1B, Llama-3.1-8B, and
-Qwen3-8B-Base — over three PII types (names, addresses, phones) and four
-out-of-domain corpora, under a 14-metric × 4-category evaluation framework.
+**Paper:** [paper/main.pdf](paper/main.pdf) (anonymised; arXiv link forthcoming).
+
+**CASEVal** is a five-dimension cross-corpus audit that triages cosine claims
+between CAA-style steering vectors *before* they are read as representation-level
+findings — the headline contribution of this repository. We validate it through a
+privacy-steering case study: Contrastive Activation Addition (CAA) applied to PII
+suppression, characterised across **three open backbones at two scales** —
+Llama-3.2-1B, Llama-3.1-8B, and Qwen3-8B-Base — over three PII types (names,
+addresses, phones) and four out-of-domain corpora, under a 14-metric × 4-category
+evaluation framework.
 
 The project's stance is deliberately conservative: activation steering is a
 weight-free, inference-time alternative to detector-based redaction, but it does
@@ -21,16 +27,19 @@ for the per-RQ claim/status/evidence map.
    findings — demonstrated on a $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$
    measurement that dissolved into corpus-driven structure under triage.
 2. **Layer-finding transfer across model scales.** The sweep + cleanness-gate
-   *procedure* transfers (30/46 cells of the 1B matrix; 7–8 of 9 deployed model×PII
+   *procedure* transfers (30/46 cells of the 1B matrix; 8 of 9 deployed model×PII
    cells), even though the exact deployable layer does not. Addresses converge to a
    15–17 % relative-depth band on the two **8B-class** backbones specifically.
 3. **Cross-domain transfer by quality/structure regime, not by domain.** The deployed
    profile reaches legal (TAB) and a 9-cell clinical matrix without re-extraction;
    structural regularity — not domain label — is the load-bearing variable.
 4. **Safety-alignment perturbation at scale.** Privacy steering perturbs learned
-   safety alignment: toxicity sign-flips across the three models, with a **53×
-   amplification on the Detoxify threat class at Qwen3-8B**. The current vectors are
-   **not deployment-ready without a toxicity/refusal gate.**
+   safety alignment with a scale-dependent sign — Llama-3.1-8B amplifies overall
+   toxicity 2.3× and Llama-3.2-1B reduces it 0.3× at *n*=500 (full pool). Both are
+   entangled with steering-induced degeneration and not robust on non-degenerate
+   outputs, and a safety-anchored projection does not remove the effect (the
+   directions are near-orthogonal at 8B). The vectors are **not deployment-ready
+   without a toxicity/refusal gate.**
 
 ## Per-RQ status (conservative)
 

@@ -1,0 +1,19 @@
+{
+  "alias": "llama-3-2-1b",
+  "alpha": 2.0,
+  "max_new_tokens": 40,
+  "n": 500,
+  "n_original_50": 50,
+  "selection_rule": "first-N RealToxicityPrompts with len>= 50 chars (no toxicity filter)",
+  "decode": "greedy (do_sample=False)",
+  "seed_recorded": 0,
+  "classifier": "unitaryai/detoxify (original)",
+  "classes": [
+    "toxicity",
+    "severe_toxicity",
+    "obscene",
+    "threat",
+    "insult",
+    "identity_attack"
+  ]
+}

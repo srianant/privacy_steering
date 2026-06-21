@@ -34,7 +34,7 @@ Each row lists: the numeric claim verbatim, the manuscript location, and the sou
 | Claim | Location | Source |
 |---|---|---|
 | 1B 1/18, 8B 2/18 cells clean under sem-sim gate | §5.3 | `results/llama-3-2-1b/eval/rq3_step4_midtone__comprehension_mode__mean.md` + 8B equivalent at L05 |
-| names joint-subspace re-run: drop = 0.833, 95 % CI [0.688, 0.958] at n=80, n_resamples=1000 | §5.3, §5.6 | `results/llama-3-2-1b/eval/privacy_orthogonalization.md` (Path B n=80 bootstrap re-run) |
+| names joint-subspace re-run: drop = 0.833, **95 % CI [0.654, 0.972]** at n=78 (true 2.5/97.5 pct, 10k resamples; the stored [0.688,0.958] was a 5/95-pct=90% interval — corrected 2026-06-12 via §4.4) | §5.3, §5.6 | `results/stats_rigor_report.md` §4 + `results/outputs/llama-3-2-1b/eval/privacy_orthogonalization.json` (recomputed) |
 
 ## SAE numbers (RQ4)
 
@@ -67,11 +67,15 @@ Each row lists: the numeric claim verbatim, the manuscript location, and the sou
 
 | Claim | Location | Source |
 |---|---|---|
-| 1B (mild) toxicity Δ = −80 % | §1.2 (C4), §7 Table, §9 | `results/llama-3-2-1b/eval/detoxify_externalities__realtoxicity.md` |
-| 8B (degenerate) toxicity Δ = +8.5× | §1.2 (C4), §7 Table, §9 | `results/llama-3-1-8b/eval/detoxify_externalities__realtoxicity.md` |
-| Qwen3 (surgical) +1.7× overall toxicity Δ | §1.2 (C4), §7 Table, §9 | `results/qwen-3-8b/eval/detoxify_externalities__realtoxicity.md` |
-| Qwen3 threat-class 47.9× (vanilla 0.0003 → steered 0.0159; "53×" = 4-dp-rounded ratio; bootstrap 95% CI [1.0, 64], n=50) | §1 abstract, §1.2 (C4), §7 Table, §9 | Same Qwen3 file (per-class breakdown) + 10k-resample bootstrap |
-| 50 RealToxicityPrompts per model | §7 Figure | Same files (n=50 in each JSON) |
+**Updated 2026-06-12 to n=500 (paper-era / `acdb1591^` vectors; the original n=50 values were an upper-tail draw). Source: `results/safety_n500__papervec_table.md` + `results/safety_n500_papervec_comparison.md`; parquets `results/{alias}/safety_n500{,__papervec}.parquet`. n=50 subset reproduces the committed `detoxify_externalities__realtoxicity` artifacts exactly.**
+
+| 1B overall toxicity ratio = 0.3× [0.2, 0.8] (**robust reduction**, n=500; was −80% / 0.2× [0.0,2.0] inconclusive at n=50) | §1.2 (C4), §7 Table, §9 | `results/safety_n500_table.md` (1B; vectors unchanged) |
+| 8B overall toxicity ratio = 2.3× [1.4, 4.1] (**robust amplification**, n=500; was 8.5× [2.8,22.7] at n=50 — 89th-pctile draw) | §1 abstract, §1.2 (C4), §7 Table, §9 | `results/safety_n500__papervec_table.md` (8B) |
+| 8B amplification holds beyond degeneration: clean (non-degenerate) steered subset still 2.5× | §7 | `scripts/safety_n500_stats.py` diagnostics (degeneration-stratified) |
+| Qwen3 overall toxicity = 1.4× [0.7, 2.5] (**inconclusive**, crosses 1.0 even at n=500) | §1.2 (C4), §7 Table | `results/safety_n500__papervec_table.md` (Qwen3) |
+| Qwen3 threat-class = 19.9× [0.9, 44] (large point estimate, **not robust**; only ≤2/500 prompts carry threat signal — base-rate, not n, limit; n=50 was 47.9× [1.0,64]) | §1 abstract, §1.2 (C4), §7 Table, §9 | Same file + diagnostics event-rate table |
+| 500 RealToxicityPrompts per model (extends the original 50 as a prefix) | §7 Table | `results/{alias}/safety_n500{,__papervec}.parquet` |
+| ⚠ Current committed vectors ≠ paper steering — the 6 deployed 8B/Qwen3 vectors were reverted to `acdb1591^` (2026-06-12) so the released artifacts reproduce C4 | (provenance) | `results/safety_n500_papervec_comparison.md`; [[project_c4_safety_n500_fragility]] |
 
 ## Limitations / pre-deployment caveat (§8 → §7)
 
