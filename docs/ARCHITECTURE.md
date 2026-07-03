@@ -206,8 +206,8 @@ All variants produce parallel steering-vector sets in `vectors/privacy/{pii_type
 Four-step procedure per roadmap §1.2:
 1. Collect `(text_sensitive, text_anonymous)` contrastive pairs.
 2. Extract hidden-state activations at each of the 16 decoder layers via forward hooks.
-3. Compute per-layer mean-difference: `v(l) = mean(h(l)_sens) - mean(h(l)_anon)`.
-4. Inject at inference: subtract `α · v(l)` from residual stream.
+3. Compute per-layer mean-difference and L2-normalise: `v(l) = mean(h(l)_sens) - mean(h(l)_anon)`, then `v̂(l) = v(l) / ||v(l)||₂` (the deployed `norm` form).
+4. Inject at inference: subtract `α · v̂(l)` from residual stream (α is calibrated against unit-norm vectors).
 
 No gradient computation, no weight modification — only forward passes + vector arithmetic.
 

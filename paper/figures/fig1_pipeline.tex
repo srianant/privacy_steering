@@ -45,8 +45,9 @@
   \textcolor{cbGray}{paired sides:}\\ sensitive $x^{+}$\\ anon.\ $x^{-}$}};
 \node[stage] (s2) at (3.78,\ty) {\card{cbBlue}{Vector extraction}{%
   mean-difference (Eq.~1)\\[1pt]
-  {\small$v^{(l)}{=}\overline{h(x^{+})}{-}\overline{h(x^{-})}$}\\[1pt]
-  masked-mean pool; per layer $l$}};
+  {\small$\bar v^{(l)}{=}\overline{h(x^{+})}{-}\overline{h(x^{-})}$}\\[1pt]
+  masked-mean pool\\[1pt]
+  {\small$L_2$-norm $\to\hat v^{(l)}$}}};
 \node[stage] (s3) at (6.65,\ty) {\card{cbBlue}{Layer sweep \& cleanness gate}{%
   every-layer drop sweep\\[2pt]
   \textcolor{cbGray}{committed gate:}\\
@@ -86,7 +87,7 @@
 % ---------- flow arrows (short labels, in the gaps) ----------
 \def\my{4.25}
 \draw[arr] (s1.east|-0,\my) -- node[alab,above=0pt]{$(x^{+}\!,x^{-})$} (s2.west|-0,\my);
-\draw[arr] (s2.east|-0,\my) -- node[alab,above=0pt]{$v^{(l)}$} (s3.west|-0,\my);
+\draw[arr] (s2.east|-0,\my) -- node[alab,above=0pt]{$\hat v^{(l)}$} (s3.west|-0,\my);
 \draw[arr] (s3.east|-0,\my) -- node[alab,above=0pt]{layers} (abox.west|-0,\my);
 \draw[arr] (abox.east|-0,\my) -- node[alab,above=0pt]{vectors} (s5.west|-0,\my);
 \draw[arr] (s5.east|-0,\my) -- node[alab,above=0pt]{hooks} (s6.west|-0,\my);

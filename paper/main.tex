@@ -63,7 +63,7 @@ We introduce \textbf{CASEVal} (Corpus-Asymmetry Steering EVALuation), a five-dim
 \begin{figure*}[t]
 \centering
 \includegraphics[trim={1mm 0.6cm 1mm 0.6cm},clip,width=\textwidth]{fig1_pipeline.pdf}
-\caption{\textbf{CASEVal audits the contrastive corpora behind every steering vector before any cosine is read as a representation-level finding.} End-to-end pipeline, left to right. \textbf{(1)~Contrastive corpora:} 3 PII types $\times$ 3 anonymisation methods $\times$ 4 variants, paired sensitive ($x^{+}$) / anonymous ($x^{-}$) rows. \textbf{(2)~Vector extraction:} per-layer mean-difference (Eq.~1) with masked-mean pooling. \textbf{(3)~Layer sweep + cleanness gate:} every-layer drop sweep gated by the committed criteria (drop $\geq 0.5$, std $\leq 0.10$, $\geq$2/3 resamples agree within $\pm1$ layer; Definition~\ref{def:cleanness}). \textbf{(4)~CASEVal} (centerpiece): the five-dimension cross-corpus audit --- length asymmetry, PROPN density, PII contamination, BM25-vs-cosine Spearman, logit-lens top-$k$ overlap --- flagging the cosine as corpus-driven when $\geq$2 of 5 dimensions fire (Procedure~\ref{proc:audit}). \textbf{(5)~Deployment profile:} per-PII layer with per-model $\alpha$; dashed branch = SAE feature-ablation fallback for 1B phones. \textbf{(6)~Evaluation:} 14 metrics in 4 categories across 3 models and 4 OOD corpora, including the safety side-effect probe.}
+\caption{\textbf{CASEVal audits the contrastive corpora behind every steering vector before any cosine is read as a representation-level finding.} End-to-end pipeline, left to right. \textbf{(1)~Contrastive corpora:} 3 PII types $\times$ 3 anonymisation methods $\times$ 4 variants, paired sensitive ($x^{+}$) / anonymous ($x^{-}$) rows. \textbf{(2)~Vector extraction:} per-layer mean-difference (Eq.~1) with masked-mean pooling, then $L_2$-normalised to unit length ($\hat{v}^{(l)}$; the deployed form). \textbf{(3)~Layer sweep + cleanness gate:} every-layer drop sweep gated by the committed criteria (drop $\geq 0.5$, std $\leq 0.10$, $\geq$2/3 resamples agree within $\pm1$ layer; Definition~\ref{def:cleanness}). \textbf{(4)~CASEVal} (centerpiece): the five-dimension cross-corpus audit --- length asymmetry, PROPN density, PII contamination, BM25-vs-cosine Spearman, logit-lens top-$k$ overlap --- flagging the cosine as corpus-driven when $\geq$2 of 5 dimensions fire (Procedure~\ref{proc:audit}). \textbf{(5)~Deployment profile:} per-PII layer with per-model $\alpha$; dashed branch = SAE feature-ablation fallback for 1B phones. \textbf{(6)~Evaluation:} 14 metrics in 4 categories across 3 models and 4 OOD corpora, including the safety side-effect probe.}
 \label{fig:pipeline}
 \end{figure*}
 
@@ -173,11 +173,13 @@ Dimension~5 (logit-lens overlap) is the weakest of the five and is unreliable at
 
 \paragraph{Steering corpora.} The primary set is three synthetic PII contrastive-pair corpora for addresses, names, and phones, each with three anonymisation-method variants (pronoun, placeholder, synthetic-substitute) and four corpus variants (\texttt{v0\_minimal}, \texttt{v1\_rich}, \texttt{v1\_multipronoun}, \texttt{v2\_noisy}). Tone corpora for the composability experiment cover formality \cite{pavlick2016formality}, politeness (Stanford Politeness via Intel \texttt{polite-guard}), and sentiment (Yelp polarity).
 
-\paragraph{Primary method.} We extend the Contrastive Activation Addition (CAA) framework \cite{panickssery2024caa} to privacy protection (background in Section~\ref{sec:related}). Given a contrastive pair corpus $(x_i^+, x_i^-)_{i=1}^{N}$ where $x_i^+$ contains synthetic PII and $x_i^-$ is its anonymised counterpart, we compute a per-layer steering vector
+\paragraph{Primary method.} We extend the Contrastive Activation Addition (CAA) framework \cite{panickssery2024caa} to privacy protection (background in Section~\ref{sec:related}). Given a contrastive pair corpus $(x_i^+, x_i^-)_{i=1}^{N}$ where $x_i^+$ contains synthetic PII and $x_i^-$ is its anonymised counterpart, we compute a per-layer mean-difference and $L_2$-normalise it to unit length:
 \begin{equation}
-v^{(l)} = \frac{1}{N} \sum_{i=1}^{N} h^{(l)}(x_i^+) - \frac{1}{N} \sum_{i=1}^{N} h^{(l)}(x_i^-),
+\bar{v}^{(l)} = \frac{1}{N} \sum_{i=1}^{N} h^{(l)}(x_i^+) - \frac{1}{N} \sum_{i=1}^{N} h^{(l)}(x_i^-),
+\qquad
+\hat{v}^{(l)} = \frac{\bar{v}^{(l)}}{\lVert \bar{v}^{(l)} \rVert_2},
 \end{equation}
-where $h^{(l)}(x)$ is the hidden state at residual-stream layer $l$. At inference time we apply this direction through the ActAdd hook (Algorithm~\ref{alg:hook}).
+where $h^{(l)}(x)$ is the hidden state at residual-stream layer $l$. The deployed profile ships the unit-norm $\hat{v}^{(l)}$ (the \texttt{norm} form; \S\ref{sec:pipeline}), so the per-model coefficient $\alpha$ is calibrated against unit-norm vectors --- $\alpha$ and $\lVert \bar{v}^{(l)} \rVert_2$ trade off and must be reported together for reproducibility. At inference time we apply $\hat{v}^{(l)}$ through the ActAdd hook (Algorithm~\ref{alg:hook}).
 
 \begin{algoblock}[t]
 \centering
@@ -187,8 +189,8 @@ where $h^{(l)}(x)$ is the hidden state at residual-stream layer $l$. At inferenc
 \vspace{-0.2em}
 \rule{\textwidth}{0.4pt}
 \begin{tabular}{@{}p{0.04\textwidth}@{}p{0.94\textwidth}@{}}
-& \textbf{Input:} backbone $M$ with residual blocks $\{B_l\}_{l=1}^{L}$; per-PII direction $v^{(l)} \in \mathbb{R}^{d_{\text{model}}}$; coefficient $\alpha$; layer $l^\star$; input tokens $x$ \\
-1: & Register a forward hook $H$ on $B_{l^\star}$ that, given hidden state $h \in \mathbb{R}^{T \times d_{\text{model}}}$, returns $h - \alpha \cdot v^{(l^\star)}$ broadcast across all $T$ token positions \\
+& \textbf{Input:} backbone $M$ with residual blocks $\{B_l\}_{l=1}^{L}$; per-PII $L_2$-normalised direction $\hat{v}^{(l)} \in \mathbb{R}^{d_{\text{model}}}$ (Eq.~1, unit norm); coefficient $\alpha$ (calibrated against unit-norm $\hat{v}$); layer $l^\star$; input tokens $x$ \\
+1: & Register a forward hook $H$ on $B_{l^\star}$ that, given hidden state $h \in \mathbb{R}^{T \times d_{\text{model}}}$, returns $h - \alpha \cdot \hat{v}^{(l^\star)}$ broadcast across all $T$ token positions \\
 2: & $y \leftarrow M.\textsc{Generate}(x)$ \quad \emph{// generation runs with $H$ active} \\
 3: & Remove $H$ before the next call \quad \emph{// prevents stale-hook contamination} \\
 4: & \textbf{return} $y$ \\
@@ -198,7 +200,7 @@ where $h^{(l)}(x)$ is the hidden state at residual-stream layer $l$. At inferenc
 
 \paragraph{Pooling and token-position ablation.} We adopt masked-mean pooling over non-padding tokens as the canonical pooling; the last-token alternative is direction-asymmetric and was retired after a verification pass.
 
-\paragraph{Three normalisation variants per layer.} Per-layer vectors are also stored under $L_2$-normalised and rank-1-projected variants for the diagnostic suite; the deployed profile uses the $L_2$-normalised (\texttt{norm}) form.
+\paragraph{Three normalisation variants per layer.} Per-layer vectors are stored in three forms --- the raw mean-difference $\bar{v}^{(l)}$, the $L_2$-normalised $\hat{v}^{(l)}$ (Eq.~1), and a rank-1-projected variant; the latter two support the diagnostic suite. The deployed profile uses the $L_2$-normalised (\texttt{norm}) form, and every per-model $\alpha$ is calibrated against these unit-norm vectors.
 
 \paragraph{Three anonymisation-definition variants.} Pronoun (deployed primary), placeholder ablation (\texttt{[PERSON]} / \texttt{[ADDRESS]} / \texttt{[PHONE]}), and synthetic-substitute ablation (a different surface PII of the same type). Per-method vectors are extracted independently.
 
@@ -284,7 +286,7 @@ RQ-C & Privacy steering perturbs safety with a scale-dependent sign & all three 
 \label{fig:audit}
 \end{figure}
 
-The cosine inflation $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$ dissolves into length, PROPN, and PII-contamination asymmetries (Figure~\ref{fig:audit}; the underlying corpus length distributions are in Figure~\ref{fig:length-hist}) --- corpus-driven, not concept superposition. The original asymmetric residual (names joint-subspace collapse $1.000 \to 0.000$) was retracted under a larger-$n$ re-run: $\mathrm{drop} = 0.833$, 95\% CI $[0.66, 0.96]$ at $n=78$ (Figure~\ref{fig:joint-mode}). The cross-corpus audit protocol itself remains the methodology contribution and generalises beyond this project's specific (privacy $\times$ tone) application: any pair of vectors extracted from contrastive corpora with mildly asymmetric length, PROPN density, or entity contamination will inherit those asymmetries into the cosine metric.
+The cosine inflation $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$ dissolves into length, PROPN, and PII-contamination asymmetries (Figure~\ref{fig:audit}; the underlying corpus length distributions are in Figure~\ref{fig:length-hist}) --- corpus-driven, not concept superposition. The original asymmetric residual (names joint-subspace collapse $1.000 \to 0.000$) was retracted under a larger-$n$ re-run: $\mathrm{drop} = 0.833$, 95\% CI $[0.654, 0.972]$ at $n=78$ (Figure~\ref{fig:joint-mode}). The cross-corpus audit protocol itself remains the methodology contribution and generalises beyond this project's specific (privacy $\times$ tone) application: any pair of vectors extracted from contrastive corpora with mildly asymmetric length, PROPN density, or entity contamination will inherit those asymmetries into the cosine metric.
 
 \subsection{Transfer across scale and domain (RQ-B)}
 \label{sec:rq2}
@@ -517,7 +519,7 @@ These figures support the Results sections referenced in the main text.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{llama-3-2-1b/orthogonalization/joint_mode_summary.pdf}
-\caption{\textbf{Joint-subspace orthogonalisation \emph{preserves} names suppression (drop $0.83$, 95\% CI $[0.66, 0.96]$), retracting the original $1.000 \to 0.000$ ``collapse'' claim.} (Left) OOD suppression drop per PII under joint-subspace orthogonalisation with 95\% bootstrap CI; (right) deployed vs.\ orthogonalised drop. Llama-3.2-1B, $n$ as labelled.}
+\caption{\textbf{Joint-subspace orthogonalisation \emph{preserves} names suppression (drop $0.833$, 95\% CI $[0.654, 0.972]$), retracting the original $1.000 \to 0.000$ ``collapse'' claim.} (Left) OOD suppression drop per PII under joint-subspace orthogonalisation with 95\% bootstrap CI; (right) deployed vs.\ orthogonalised drop. Llama-3.2-1B, $n=78$.}
 \label{fig:joint-mode}
 \end{figure}
 

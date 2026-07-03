@@ -27,6 +27,9 @@ paper/*.log
 paper/*.out
 paper/*.toc
 paper/*.synctex.gz
+paper/figures/*.aux
+paper/figures/*.log
+paper/figures/*.out
 
 # IDE / tooling
 .claude/
