@@ -25,7 +25,8 @@
     "3.8\\times":  {"source": "scripts/scratch_power_sim.py", "note": "min ratio detectable at 80% power, n=50", "kind": "derived"},
     "1.6\\times":  {"source": "scripts/scratch_power_sim.py", "note": "min ratio detectable at 80% power, n=500", "kind": "derived"},
     "3.2\\times":  {"source": "audit/data_audit.md", "note": "Pavlick formality high/low char-length ratio (136/43)", "kind": "corpus"},
-    "1.5\\times":  {"source": "paper/main.tex", "note": "audit dim-1 length-asymmetry firing threshold", "kind": "definitional"}
+    "1.5\\times":  {"source": "paper/main.tex", "note": "audit dim-1 length-asymmetry firing threshold", "kind": "definitional"},
+    "1.74\\times": {"source": "results/caseval_sensitivity/sensitivity.json", "note": "threshold-sensitivity flip point: min inter-side length ratio on the headline pair (addresses 1.7403; formality 3.19) — the length dim fires until the threshold exceeds this (§3.1.1)", "kind": "result"}
   },
   "cis": {
     "[1.4, 4.1]": {"source": "results/safety_n500_papervec_comparison.md", "note": "8B overall n=500", "kind": "result"},
@@ -34,7 +35,7 @@
     "[0.7, 2.5]": {"source": "results/qwen-3-8b/safety_n500__papervec.parquet", "note": "Qwen3 overall n=500", "kind": "result"},
     "[0.3, 5.8]": {"source": "results/safety_n500_papervec_comparison.md", "note": "8B threat n=500", "kind": "result"},
     "[0.9, 44]": {"source": "results/qwen-3-8b/safety_n500__papervec.parquet", "note": "Qwen3 threat n=500", "kind": "result"},
-    "[0.66, 0.96]": {"source": "results/stats_rigor_report.md", "note": "names joint-orth drop 0.833, n_pool=78, n(v>0)=14. TRUE 95% CI = [0.654,0.972] (2.5/97.5 pct, seed 0; verified by direct recompute at 10k AND 1k resamples, matches stats_rigor_report §4). The stored [0.688,0.958] in privacy_orthogonalization.json is a 90% (5/95) interval from 1000 resamples. The paper token [0.66,0.96] matches NEITHER the 95% nor the 90% interval and needs correcting (see audit/paper_fix_queue.md). Prior manifest note said [0.655,0.964] which was itself wrong.", "kind": "result"},
+    "[0.654, 0.972]": {"source": "results/stats_rigor_report.md", "note": "names joint-orth drop 0.833, n_pool=78, n(v>0)=14. TRUE 95% CI (2.5/97.5 pct, seed 0; verified by direct recompute at 10k AND 1k resamples, matches stats_rigor_report §4). Replaced the old paper token [0.66,0.96] on 2026-07-03 (that token matched neither the 95% nor the stored 90% [0.688,0.958]/1k-resample interval in privacy_orthogonalization.json).", "kind": "result"},
     "[0.9, 10.2]": {"source": "results/degeneration_filter.md", "note": "8B clean rep-rate 2.5x", "kind": "result"},
     "[0.5, 10.3]": {"source": "results/degeneration_filter.md", "note": "8B clean distinct-2 1.8x", "kind": "result"},
     "[0.2, 1.1]": {"source": "results/degeneration_filter.md", "note": "1B clean rep-rate 0.4x", "kind": "result"},

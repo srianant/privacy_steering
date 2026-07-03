@@ -1,0 +1,82 @@
+% Figure 1 candidate B --- numbered stages, two-column chips, diamond verdict.
+% Render: pdflatex fig1_candB.tex && pdftoppm -png -r 150 fig1_candB.pdf candB
+\documentclass{article}
+\usepackage[papersize={18.0cm,6.8cm},margin=1.5mm]{geometry}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
+\pagestyle{empty}
+
+\definecolor{slate}{HTML}{5B6770}
+\definecolor{slateFill}{HTML}{F3F5F7}
+\definecolor{accent}{HTML}{D55E00}
+\definecolor{accentFill}{HTML}{FDF2E9}
+\definecolor{ink}{HTML}{2B2B2B}
+
+\begin{document}
+\noindent
+\begin{tikzpicture}[
+  font=\footnotesize,
+  stage/.style={draw=slate,line width=0.8pt,rounded corners=3pt,fill=slateFill,
+                text width=2.30cm,align=center,minimum height=2.55cm,inner sep=4pt,text=ink},
+  badge/.style={circle,draw=slate,fill=white,line width=0.8pt,inner sep=1.4pt,
+                font=\scriptsize\bfseries,text=slate},
+  chip/.style={draw=accent!55,fill=white,rounded corners=2pt,inner sep=2.6pt,
+               text width=1.62cm,align=center,font=\scriptsize,text=ink},
+  arr/.style={-{Stealth[length=2.6mm]},draw=slate,line width=1.2pt},
+  alab/.style={font=\footnotesize\itshape,text=slate,fill=white,inner sep=1pt},
+]
+\useasboundingbox (-0.05,0.30) rectangle (17.55,6.55);
+\def\my{3.35}
+
+% ---------- five neutral stages with number badges ----------
+\node[stage] (s1) at (1.30,\my) {{\footnotesize\bfseries\color{slate}Contrastive\\ corpora}\\[3pt]
+  paired rows\\ sensitive $x^{+}$ / anon.\ $x^{-}$\\ 3 PII types};
+\node[stage] (s2) at (4.05,\my) {{\footnotesize\bfseries\color{slate}Vector\\ extraction}\\[3pt]
+  mean-difference (Eq.~1)\\ masked-mean pool\\ $L_2$-norm $\to \hat v^{(l)}$};
+\node[stage] (s3) at (6.80,\my) {{\footnotesize\bfseries\color{slate}Layer sweep $+$\\ cleanness gate}\\[3pt]
+  every-layer drop sweep\\ committed 3-criterion gate};
+\node[stage] (s5) at (13.60,\my) {{\footnotesize\bfseries\color{slate}Deployment\\ profile}\\[3pt]
+  per-PII layer\\ per-model $\alpha$};
+\node[stage] (s6) at (16.40,\my) {{\footnotesize\bfseries\color{slate}Evaluation}\\[3pt]
+  3 models\\ $\times$ 4 OOD corpora\\ safety side-effect probe};
+\foreach \n/\i in {s1/1, s2/2, s3/3, s5/5, s6/6}
+  \node[badge] at (\n.north west) {\i};
+
+% ---------- CASEVal centerpiece: chips above, verdict diamond ON the flow ----------
+\def\ax{10.20}
+\node[font=\normalsize\bfseries,text=accent,align=center,anchor=north] (a-title) at (\ax,6.35)
+  {CASEVal};
+\node[font=\scriptsize\itshape,text=slate,anchor=north] (a-sub) at (\ax,5.86)
+  {cross-corpus audit};
+\node[chip] (c1) at (\ax-0.90,5.30) {1~Length};
+\node[chip] (c2) at (\ax+0.90,5.30) {2~PROPN};
+\node[chip] (c3) at (\ax-0.90,4.78) {3~PII};
+\node[chip] (c4) at (\ax+0.90,4.78) {4~BM25--cos};
+\node[chip] (c5) at (\ax,4.26) {5~Logit-lens};
+\begin{scope}[on background layer]
+\node[draw=accent,line width=1.6pt,rounded corners=4pt,fill=accentFill,inner sep=6pt,
+      fit=(a-title)(a-sub)(c1)(c2)(c5)] (abox) {};
+\end{scope}
+% verdict diamond sits on the flow midline; audited vectors pass through it
+\node[diamond,draw=accent,line width=1.2pt,fill=accent,text=white,inner sep=1.2pt,aspect=2.9,
+      font=\scriptsize\bfseries,align=center] (verdict) at (\ax,\my)
+  {$\geq$2/5 fire $\Rightarrow$\\ corpus-driven};
+\draw[draw=accent,line width=1.0pt] (abox.south) -- (verdict.north);
+\node[badge,draw=accent,text=accent] at (abox.north west) {4};
+
+% ---------- SAE fallback branch ----------
+\node[draw=slate,line width=0.7pt,dashed,rounded corners=2pt,fill=white,
+      text width=2.30cm,align=center,font=\scriptsize,text=ink,anchor=north] (sae) at (13.60,1.55)
+  {SAE feature ablation\\ \textcolor{slate}{(1B phones only)}};
+\draw[-{Stealth[length=1.8mm]},draw=slate,line width=0.7pt,dashed] (s5.south) -- (sae.north);
+
+% ---------- flow arrows ----------
+\draw[arr] (s1.east) -- node[alab,above=1pt]{pairs} (s2.west);
+\draw[arr] (s2.east) -- node[alab,above=1pt]{$\hat v^{(l)}$} (s3.west);
+\draw[arr] (s3.east) -- node[alab,above=1pt]{layers} (verdict.west);
+\draw[arr] (verdict.east) -- node[alab,above=1pt]{vectors} (s5.west);
+\draw[arr] (s5.east) -- node[alab,above=1pt]{hooks} (s6.west);
+
+\end{tikzpicture}
+\end{document}

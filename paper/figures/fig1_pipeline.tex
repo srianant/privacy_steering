@@ -1,97 +1,80 @@
-% Figure 1 --- CASEVal end-to-end pipeline schematic (WS3.2).
-% Compiles independently (standalone.cls/preview.sty unavailable): TikZ in an
-% article cropped via papersize + vfill-centering. Render:
+% Figure 1 --- CASEVal end-to-end pipeline schematic (B1 redesign, candidate A).
+% Reduced-text design: title + <=3 lines per box; single accent color reserved
+% for CASEVal; parameter detail (thresholds, alpha, metric counts) lives in the
+% main.tex caption, not the figure body. Render:
 %   pdflatex fig1_pipeline.tex && pdftoppm -png -r 200 fig1_pipeline.pdf fig1_pipeline
-% Wire into main.tex via \input{figures/fig1_pipeline} inside a figure float.
+% Wire into main.tex via \includegraphics{fig1_pipeline.pdf} inside a figure float.
 \documentclass{article}
-\usepackage[papersize={18.0cm,7.0cm},margin=1.5mm]{geometry}
+\usepackage[papersize={18.0cm,6.8cm},margin=1.5mm]{geometry}
 \usepackage{tikz}
 \usepackage{xcolor}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
 \pagestyle{empty}
 
-% --- Okabe-Ito colorblind-safe palette ---
-\definecolor{cbBlue}{HTML}{0072B2}
-\definecolor{cbBlueFill}{HTML}{EAF3FA}
-\definecolor{cbOrange}{HTML}{E69F00}
-\definecolor{cbOrangeFill}{HTML}{FCEFD7}
-\definecolor{cbVermilion}{HTML}{D55E00}
-\definecolor{cbGreen}{HTML}{009E73}
-\definecolor{cbGray}{HTML}{444444}
-\definecolor{cbChip}{HTML}{F4F4F4}
-
-\newcommand{\card}[3]{% #1=color #2=title #3=body  (top-aligned fixed box)
-  \begin{minipage}[t][3.35cm][t]{1.78cm}\footnotesize\raggedright
-  {\small\bfseries\color{#1}#2}\\[2pt]#3\end{minipage}}
+% Palette: neutral slate everywhere; ONE accent (vermilion) reserved for CASEVal.
+\definecolor{slate}{HTML}{5B6770}
+\definecolor{slateFill}{HTML}{F3F5F7}
+\definecolor{accent}{HTML}{D55E00}
+\definecolor{accentFill}{HTML}{FDF2E9}
+\definecolor{ink}{HTML}{2B2B2B}
 
 \begin{document}
-\centering
-\vspace*{\fill}
+\noindent
 \begin{tikzpicture}[
   font=\footnotesize,
-  stage/.style={draw=cbBlue,line width=0.8pt,rounded corners=3pt,fill=cbBlueFill,inner sep=3pt,anchor=north},
-  auditbox/.style={draw=cbOrange,line width=1.6pt,rounded corners=4pt,fill=cbOrangeFill,inner sep=4pt},
-  chip/.style={draw=cbGray!55,fill=cbChip,rounded corners=2pt,inner sep=1.7pt,
-               text width=2.9cm,align=left,font=\footnotesize,anchor=north},
-  arr/.style={-{Stealth[length=2.2mm]},draw=cbGray,line width=0.9pt},
-  alab/.style={font=\footnotesize\itshape,text=cbGray,fill=white,inner sep=0.6pt},
+  stage/.style={draw=slate,line width=0.8pt,rounded corners=3pt,fill=slateFill,
+                text width=2.30cm,align=center,minimum height=2.7cm,inner sep=4pt,text=ink},
+  chip/.style={draw=accent!55,fill=white,rounded corners=2pt,inner sep=2.4pt,
+               text width=2.72cm,align=left,font=\scriptsize,text=ink,anchor=north},
+  arr/.style={-{Stealth[length=2.4mm]},draw=slate,line width=1.0pt},
+  alab/.style={font=\footnotesize\itshape,text=slate,fill=white,inner sep=1pt},
 ]
-\useasboundingbox (-0.1,0.75) rectangle (17.5,6.45);
+\useasboundingbox (-0.05,0.30) rectangle (17.55,6.55);
+\def\my{3.45}   % flow midline
 
-% ---------- six stage cards (top edge y=6.2) ----------
-\def\ty{6.2}
-\node[stage] (s1) at (0.95,\ty) {\card{cbBlue}{Contrastive corpora}{%
-  $3$ PII $\times\,3$ methods\\ $\times\,4$ variants\\[1pt]
-  \textcolor{cbGray}{paired sides:}\\ sensitive $x^{+}$\\ anon.\ $x^{-}$}};
-\node[stage] (s2) at (3.78,\ty) {\card{cbBlue}{Vector extraction}{%
-  mean-difference (Eq.~1)\\[1pt]
-  {\small$\bar v^{(l)}{=}\overline{h(x^{+})}{-}\overline{h(x^{-})}$}\\[1pt]
-  masked-mean pool\\[1pt]
-  {\small$L_2$-norm $\to\hat v^{(l)}$}}};
-\node[stage] (s3) at (6.65,\ty) {\card{cbBlue}{Layer sweep \& cleanness gate}{%
-  every-layer drop sweep\\[2pt]
-  \textcolor{cbGray}{committed gate:}\\
-  drop $\geq 0.5$\\ std $\leq 0.10$\\ $\geq$2/3 agree ($\pm1$)}};
-\node[stage] (s5) at (13.72,\ty) {\card{cbBlue}{Deployment profile}{%
-  per-PII layer\\ $+$ per-model $\alpha$\\[2pt]
-  1B/8B $\alpha{=}2$\\ Qwen3 $\alpha{=}4$}};
-\node[stage] (s6) at (16.55,\ty) {\card{cbBlue}{Evaluation}{%
-  14 metrics / 4 categories\\[1pt]
-  3 models $\times$ 4 OOD corpora\\[1pt]
-  safety probe:\\ Detoxify on\\ RealToxicity}};
+% ---------- five neutral stages ----------
+\node[stage] (s1) at (1.30,\my) {{\footnotesize\bfseries\color{slate}Contrastive corpora}\\[3pt]
+  paired rows\\ sensitive $x^{+}$ / anon.\ $x^{-}$\\ 3 PII types};
+\node[stage] (s2) at (4.15,\my) {{\footnotesize\bfseries\color{slate}Vector\\ extraction}\\[3pt]
+  mean-difference (Eq.~1)\\ masked-mean pool\\ $L_2$-norm $\to \hat v^{(l)}$};
+\node[stage] (s3) at (7.00,\my) {{\footnotesize\bfseries\color{slate}Layer sweep $+$\\ cleanness gate}\\[3pt]
+  every-layer drop sweep\\ committed 3-criterion gate};
+\node[stage] (s5) at (13.65,\my) {{\footnotesize\bfseries\color{slate}Deployment profile}\\[3pt]
+  per-PII layer\\ per-model $\alpha$};
+\node[stage] (s6) at (16.45,\my) {{\footnotesize\bfseries\color{slate}Evaluation}\\[3pt]
+  3 models\\ $\times$ 4 OOD corpora\\ safety side-effect probe};
 
-% ---------- Stage 4: CASEVal audit (centerpiece) ----------
-\def\ax{10.18}
-\node[font=\small\bfseries,text=cbVermilion,align=center,anchor=north] (s4t) at (\ax,6.12)
-  {CASEVal\\ cross-corpus audit};
-\node[font=\footnotesize\itshape,text=cbGray,anchor=north] (s4s) at (\ax,5.42)
-  {triage $\cos(v_A,v_B)\!\geq\!\theta$};
-\node[chip,anchor=north] (c1) at (\ax,5.08) {1.\ Length ratio $>1.5\times$};
-\node[chip,anchor=north] (c2) at ([yshift=-1.2pt]c1.south) {2.\ PROPN $>5$ pp};
-\node[chip,anchor=north] (c3) at ([yshift=-1.2pt]c2.south) {3.\ PII $>0.2$/row};
-\node[chip,anchor=north] (c4) at ([yshift=-1.2pt]c3.south) {4.\ BM25--cos $\rho\!\geq\!0.5$};
-\node[chip,anchor=north] (c5) at ([yshift=-1.2pt]c4.south) {5.\ Logit-lens $>40\%$};
-\node[diamond,draw=cbVermilion,line width=1pt,fill=white,inner sep=1pt,aspect=2.7,
-      font=\footnotesize,align=center,anchor=north] (verdict) at ([yshift=-4pt]c5.south)
-  {$\geq$2/5 fire $\Rightarrow$\\ corpus-driven};
+% ---------- CASEVal centerpiece (the only accent element) ----------
+\def\ax{10.30}
+\node[font=\normalsize\bfseries,text=accent,align=center,anchor=north] (a-title) at (\ax,6.25)
+  {CASEVal};
+\node[font=\footnotesize\itshape,text=slate,anchor=north] (a-sub) at (\ax,5.72)
+  {cross-corpus audit};
+\node[chip] (c1) at (\ax,5.30) {1~~Length asymmetry};
+\node[chip,anchor=north] (c2) at ([yshift=-2.2pt]c1.south) {2~~PROPN density};
+\node[chip,anchor=north] (c3) at ([yshift=-2.2pt]c2.south) {3~~PII contamination};
+\node[chip,anchor=north] (c4) at ([yshift=-2.2pt]c3.south) {4~~BM25 vs cosine};
+\node[chip,anchor=north] (c5) at ([yshift=-2.2pt]c4.south) {5~~Logit-lens overlap};
+\node[fill=accent,text=white,rounded corners=2pt,font=\scriptsize\bfseries,
+      text width=2.72cm,align=center,inner sep=3.4pt,anchor=north] (verdict)
+      at ([yshift=-5pt]c5.south) {$\geq$2/5 fire $\Rightarrow$ corpus-driven};
 \begin{scope}[on background layer]
-\node[auditbox,fit=(s4t)(c1)(c5)(verdict)] (abox) {};
+\node[draw=accent,line width=1.6pt,rounded corners=4pt,fill=accentFill,inner sep=5pt,
+      fit=(a-title)(a-sub)(c1)(c5)(verdict)] (abox) {};
 \end{scope}
 
-% ---------- Stage 5: dashed SAE fallback branch ----------
-\node[draw=cbGreen,line width=0.8pt,dashed,rounded corners=2pt,fill=cbGreen!6,
-      text width=2.35cm,align=center,font=\footnotesize,anchor=north] (sae) at (13.72,1.7)
-  {SAE feature ablation @ L12\\ \textcolor{cbGray}{(1B phones only)}};
-\draw[-{Stealth[length=1.8mm]},draw=cbGreen,line width=0.8pt,dashed] (s5.south) -- (sae.north);
+% ---------- SAE fallback branch (dashed, neutral) ----------
+\node[draw=slate,line width=0.7pt,dashed,rounded corners=2pt,fill=white,
+      text width=2.30cm,align=center,font=\scriptsize,text=ink,anchor=north] (sae) at (13.65,1.55)
+  {SAE feature ablation\\ \textcolor{slate}{(1B phones only)}};
+\draw[-{Stealth[length=1.8mm]},draw=slate,line width=0.7pt,dashed] (s5.south) -- (sae.north);
 
-% ---------- flow arrows (short labels, in the gaps) ----------
-\def\my{4.25}
-\draw[arr] (s1.east|-0,\my) -- node[alab,above=0pt]{$(x^{+}\!,x^{-})$} (s2.west|-0,\my);
-\draw[arr] (s2.east|-0,\my) -- node[alab,above=0pt]{$\hat v^{(l)}$} (s3.west|-0,\my);
-\draw[arr] (s3.east|-0,\my) -- node[alab,above=0pt]{layers} (abox.west|-0,\my);
-\draw[arr] (abox.east|-0,\my) -- node[alab,above=0pt]{vectors} (s5.west|-0,\my);
-\draw[arr] (s5.east|-0,\my) -- node[alab,above=0pt]{hooks} (s6.west|-0,\my);
+% ---------- flow arrows, labeled only with the object passed ----------
+\draw[arr] (s1.east) -- node[alab,above=1pt]{pairs} (s2.west);
+\draw[arr] (s2.east) -- node[alab,above=1pt]{$\hat v^{(l)}$} (s3.west);
+\draw[arr] (s3.east) -- node[alab,above=1pt]{layers} (abox.west|-s3.east);
+\draw[arr] (abox.east|-s5.west) -- node[alab,above=1pt]{vectors} (s5.west);
+\draw[arr] (s5.east) -- node[alab,above=1pt]{hooks} (s6.west);
 
 \end{tikzpicture}
-\vspace*{\fill}
 \end{document}

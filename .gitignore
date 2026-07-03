@@ -30,6 +30,9 @@ paper/*.synctex.gz
 paper/figures/*.aux
 paper/figures/*.log
 paper/figures/*.out
+paper/figures/fig1_candidates/*.aux
+paper/figures/fig1_candidates/*.log
+paper/figures/fig1_candidates/*.out
 
 # IDE / tooling
 .claude/

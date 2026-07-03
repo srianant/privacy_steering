@@ -8,30 +8,30 @@ Legend: **[A] mechanical/factual** — unambiguous, low-judgment. **[B] framing*
 
 ## A — Mechanical factual corrections (verified against artifacts)
 
-### A1. Appendix E: 8B baseline row is actually the 1B row
+### A1. Appendix E: 8B baseline row is actually the 1B row — **APPLIED 2026-07-03 (D1 gate)**
 `appendix.tex:109`
 - Current: `\texttt{caa\_hybrid} drops to $\sim 0.22 / 0.71 / 0.46$ (addresses / names / phones)`
 - Fix: `\texttt{caa\_hybrid} drops to $\sim 0.32 / 0.71 / 0.12$ (addresses / names / phones)`
 - Evidence: `results/llama-3-1-8b/eval/baselines.md` → 0.317 / 0.714 / 0.115. The quoted 0.22/0.71/0.46 is verbatim the 1B row (`llama-3-2-1b/eval/baselines.md` 0.219/0.717/0.458).
 
-### A2. §3: Qwen3-8B layer count and comparison total
+### A2. §3: Qwen3-8B layer count and comparison total — **APPLIED 2026-07-03 (D1 gate)**
 `main.tex:245`
 - Current: `17 layers for Llama-3.2-1B and 33 layers each for Llama-3.1-8B and Qwen3-8B` … `(15{,}300 total on 1B; 29{,}700 each on 8B and Qwen3)`
 - Fix: `17 layers for Llama-3.2-1B, 33 for Llama-3.1-8B, and 37 for Qwen3-8B` … `(15{,}300 total on 1B; 29{,}700 on 8B; 33{,}300 on Qwen3)`
 - Evidence: Qwen3-8B has 36 blocks → 37 residual hook points (L00–L36), confirmed by row count in `results/qwen-3-8b/layer_sweep/*.md`. 37×300×3 = 33,300.
 
-### A3. §5.1: 1B L16 addresses drop cites the wrong corpus bucket
+### A3. §5.1: 1B L16 addresses drop cites the wrong corpus bucket — **APPLIED 2026-07-03 (D1 gate)**
 `main.tex:299`
 - Current: `peaks at L16 (100\% depth, drop $0.804 \pm 0.021$)`
 - Fix: `peaks at L16 (100\% depth, drop $0.806 \pm 0.028$)`
 - Evidence: the deployed `pii_varying__pronoun__v0_minimal` corpus (which this sentence and Fig `fig:per-entity` name) gives 0.806 ± 0.028; 0.804 ± 0.021 is the `placeholder/v2_noisy` bucket. Matches the figure caption and `numbers_provenance.md`.
 
-### A4. §5.4 + Appendix A: "SAE ≥60% monosemantic on every cell" is false for 1B
+### A4. §5.4 + Appendix A: "SAE ≥60% monosemantic on every cell" is false for 1B — **APPLIED 2026-07-03 (D1 gate; also fixed App I 'five cells/~72%' → 'four 8B/Qwen3 cells/~70%' and A0 row)**
 `main.tex:322` and `main.tex:489` (both say `$\geq 60\%$ on every cell across 1B / 8B / Qwen3`)
 - Fix: change `$\geq 60\%$` → `$\geq 50\%$` in both places.
 - Evidence: `results/llama-3-2-1b/sae/disentanglement.md §4` — names-L12 = 5/10 and addr-L08 = 5/10 (both 50%). The paper's own Appendix I already says "50–60% on 1B", so ≥50% reconciles the headline with the appendix.
 
-### A5. §Safety: top-ten toxicity-mass range excludes Qwen3
+### A5. §Safety: top-ten toxicity-mass range excludes Qwen3 — **APPLIED 2026-07-03 (D1 gate)**
 `main.tex:362`
 - Current: `the top ten prompts carry $40$--$69\%$ of the steered toxicity mass`
 - Fix: `the top ten prompts carry $40$--$74\%$ of the steered toxicity mass`
@@ -59,7 +59,7 @@ Legend: **[A] mechanical/factual** — unambiguous, low-judgment. **[B] framing*
 - `results/stats_rigor_report.md` Flag #2: caa-hybrid vs the LLM-side baselines is Holm-significant in only 6/18 cells and directionally mixed → the runner-up ordering is **not statistically established**. Also on 8B, LoRA achieves perfect suppression (raw 0/0/0 → drop 1.000) and outranks both Presidio (addresses) and caa-hybrid.
 - Decision: add a one-clause caveat ("the second-place ordering below Presidio is not statistically separable at the per-prompt level; on 8B LoRA also reaches the entity-typed floor") or restrict the "wins/second-place" language to the cells where it is significant.
 
-### B3. Fig 6 caption: "dissolves the formality/politeness cosines" over-claims for politeness — **surfaced by the threshold-sensitivity experiment (2026-07-03)**
+### B3. Fig 6 caption: "dissolves the formality/politeness cosines" over-claims for politeness — **APPLIED 2026-07-03 (D1 gate; caption scoped to formality + below-boundary clause for politeness)**
 Fig `composability` caption (`main.tex:473`) says "The high formality/politeness cosines are the superposition the cross-corpus audit dissolves."
 - Applying Procedure 1 faithfully (both-corpora firing for length/PROPN, per Fig 2's "both >X" wording) to every audited pair (`experiments/caseval_sensitivity.py`): the audit fires **3/5 on formality×addresses** (robustly, full-grid stable) but only **1/5 on politeness×addresses** (clean) — the politeness collision (cos 0.769) rests on a *single* shared axis (length), below the ≥2/5 bar. So the ≥2/5 rule does **not** "dissolve" the politeness cosine; the caption conflates formality (decisively flagged) with politeness (below threshold).
 - Decision: scope the caption to formality (e.g. "the high formality cosines are the superposition the audit dissolves; the politeness/sentiment collisions rest on a single corpus axis and sit at or below the ≥2/5 boundary"). This is honest and does not weaken the headline. Full per-pair verdicts in `results/caseval_sensitivity/summary.md`.
@@ -68,7 +68,7 @@ Fig `composability` caption (`main.tex:473`) says "The high formality/politeness
 
 ## C — The two flagged defects
 
-### C1 (Defect A). Names-retraction CI: relabel to the true 95% interval
+### C1 (Defect A). Names-retraction CI: relabel to the true 95% interval — **APPLIED 2026-07-03 (commit 2c0b99a2): [0.654, 0.972] + n=78 in all three locations**
 Three locations, all currently `95\% CI $[0.66, 0.96]$`:
 - §5.6 `main.tex:287`
 - Fig 10 caption (`fig:joint-mode`) `main.tex:520` — also change `$n$ as labelled` → `$n=78$`
@@ -77,7 +77,7 @@ Three locations, all currently `95\% CI $[0.66, 0.96]$`:
 - Evidence: verified by direct recompute from stored counts (n_pool=78, n(v>0)=14, seed 0): true 95% (2.5/97.5) = **[0.654, 0.972]** at both 10k and 1k resamples; the stored [0.688, 0.958] is a 90% (5/95) interval. `stats_rigor_report.md §4` concurs.
 - Also: the global "10,000 resamples" claim (`main.tex:251`) is satisfied by [0.654, 0.972] (it holds at 10k), so no change needed there once the CI is corrected — but if you keep the stored 1k interval, carve this CI out of the 10k claim.
 
-### C2 (Defect B). Reconcile the deployed vector form with Eq. 1 / Algorithm 1 / Figure 1
+### C2 (Defect B). Reconcile the deployed vector form with Eq. 1 / Algorithm 1 / Figure 1 — **APPLIED 2026-07-03 (commit 2c0b99a2): Eq. 1 defines v̂, Alg. 1 consumes it, Fig. 1 + captions updated, α-calibration note added**
 - Ground truth: the deployed hooks load the **L2-normalised** (`norm`) vector (`config/profiles/*.toml` `norm="norm"`; `hybrid_steer.py:_vec_path`), and α (2 for 1B/8B, 4 for Qwen3 addr/names) is applied to that normalised vector. §3.2 and Appendix C already say this correctly.
 - Inconsistency: Eq. 1 (`main.tex:178`), Algorithm 1 (`main.tex:190-191`), Figure 1 step 2 (`main.tex:66`), and the Deployment-profile paragraph (`main.tex:232`) present the raw mean-difference `v^{(l)}` with no normalisation step.
 - Fix (pick one): (a) add `\;v^{(l)} \leftarrow v^{(l)}/\lVert v^{(l)}\rVert_2` as a final line of Eq. 1 and reference it in Algorithm 1, or (b) add one sentence after Eq. 1 / in the Algorithm 1 caption: "the deployed hook uses the $L_2$-normalised $\hat v^{(l)}=v^{(l)}/\lVert v^{(l)}\rVert$ (§3.2); α is calibrated against $\hat v$." Option (b) is the smaller change.
