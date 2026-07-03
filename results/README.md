@@ -1,5 +1,8 @@
 # Results — privacy steering on Llama-class models
 
+> ⚠️ **Reproducing the safety (C4 / RQ-C) numbers — read this first.**
+> The paper's toxicity figures (8B overall **2.3×** [1.4, 4.1], 1B **0.3×**, Qwen3 threat **19.9×**, degeneration Table, etc.) reproduce **only** against the **paper-era vectors**, saved as the `__papervec` parquets (`results/{alias}/safety_n500__papervec.parquet`). The 6 deployed 8B/Qwen3 vectors currently checked in were reverted to commit `acdb1591^` on 2026-06-12 to keep these artifacts reproducible; the C4 effect is fragile and does **not** reproduce against arbitrary later vectors. Running `reproduce.py` with the default committed vectors will **not** return 2.3×. When re-verifying safety numbers, recompute from the `__papervec` parquets, not from a fresh extraction. See `numbers_provenance.md` (Side-Effects/Safety section) and `results/safety_n500_papervec_comparison.md`.
+
 Per-model and cross-cutting result artefacts. Mirrors the
 `docs/RQ_EVIDENCE.md` (public per-RQ status; internal tracker not shipped) structure: each
 per-model folder corresponds to one column of the tracker; each pipeline

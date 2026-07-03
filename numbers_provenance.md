@@ -11,12 +11,12 @@ Each row lists: the numeric claim verbatim, the manuscript location, and the sou
 | Claim | Location | Source |
 |---|---|---|
 | 30 of 46 (65 %) cells of the 1B matrix pass cleanness | §1.2 (C2), §5.1 | `audit/committed_criteria.md §G` (sub-criterion pass-counts table) |
-| 7–8 of 9 deployed (model × PII) cells across 1B / 8B / Qwen3 | §1.2 (C2), §5.1 | `config/profiles/{alias}.toml` + `docs/RQ_EVIDENCE.md` (RQ2) |
+| 8 of 9 deployed (model × PII) cells across 1B / 8B / Qwen3 (Qwen3-8B phones is the sole non-deployed cell; ships as candidate) | §1.2 (C2), §5.1 | `config/profiles/{alias}.toml` + `docs/RQ_EVIDENCE.md` (RQ2). Canonical reading is **8 of 9** (committed in the 2026-06-21 revision; the older "7–8 of 9" hedge is retired). |
 | Addresses converges to 15–17 % relative-depth band on 8B-class backbones | §1.2 (C2), §5.1, §6, §9 | `results/llama-3-1-8b/layer_sweep/canonical.md` (8B L05 / 15.6 % / drop 0.655); `results/qwen-3-8b/layer_sweep/addresses__pii_varying__pronoun__v0_minimal.md` (Qwen3 L06 / 16.7 % / drop 0.253 at α=2; deployed at α=4). On 1B, canonical multi-seed peak is L16 / 100 % / drop 0.806 (`results/llama-3-2-1b/layer_sweep/pii_varying__pronoun__v0_minimal.md`); the 18.8 %/L03 deployment choice is from a separate per-PII confirmation sweep (n=40) reported in `docs/RESULTS.md`. |
 | 0 of 46 cells `in_band_clean` on 1B | §5.1 | `audit/committed_criteria.md §G` band_pass row (0 cells) |
 | Canonical-sweep peaks: 1B L16 (100 %, drop 0.806, out-of-band-clean); 8B L05 (15.6 %, drop 0.655, in-band-clean); Qwen3 L06 (16.7 %, drop 0.253, in-band-unclean at α=2) | §5.1 | `results/{alias}/layer_sweep/canonical.md` (8B) + `results/llama-3-2-1b/layer_sweep/pii_varying__pronoun__v0_minimal.md` (1B) + `results/qwen-3-8b/layer_sweep/addresses__pii_varying__pronoun__v0_minimal.md` (Qwen3) |
 | Names depth: 1B 75 %, 8B 22 %, Qwen3 25 % | §5.1, §6 | `results/{alias}/layer_sweep/canonical.md` names rows |
-| 22× / 7× drop ratio (non-entity vs entity-only on 1B / 8B addresses) | §5.1 | `results/analysis/token_position_sweep_consolidation.md` |
+| 22× / 7× drop ratio (non-entity vs entity-only on 1B / 8B addresses) | ~~§5.1~~ **NOT IN PAPER (cut)** | `results/analysis/token_position_sweep_consolidation.md` — artifact backs 1B 22× (0.917/0.042, explicit) and 8B ~7× (0.318/−0.045, a magnitude across a sign flip since 8B entity_only is negative). The finding was removed from the manuscript; the only surviving token-position mention is the pooling-ablation line at §3. Do not re-cite to §5.1. |
 
 ## Baselines + drop-rate numbers (RQ1)
 
@@ -25,6 +25,7 @@ Each row lists: the numeric claim verbatim, the manuscript location, and the sou
 | Presidio per-prompt mean drop ≥ 0.93 across all 3 models (≥ 0.94 on 8B and Qwen3; 0.938 on 1B addresses) | §5.2 | `results/{alias}/eval/baselines.md` × 3 (corrected 2026-05-13 from prior "≥ 0.94" — 1B addresses cell is exactly 0.938) |
 | Qwen3-8B addresses at α=4: aggregate −4.526 vs. per-prompt mean −1.025 | §5.2 (in footnote), §5.2 prose | `results/analysis/qwen3_vqc_vs_baselines_addresses.md` |
 | ~80 % of apparent gap closed by formula change | §5.2 | Same analysis file (computed inline) |
+| Contextual Qwen3-addresses leakage (n=94): caa_hybrid 0.871 > instr. 0.503 > LoRA 0.492 (Presidio 1.000) | §5.2 | `results/qwen-3-8b/eval/baselines__contextual_n100.md` (verified exact). **Naming hazard:** the similarly-named `results/contextual_qwen3_n100.md` is a DIFFERENT run (utility cell n=117/86, caa 0.854) and does NOT contain these numbers — do not reconcile the paper against it. |
 | Contextual Qwen3 utility tie-break: lora 0.497 > instr. 0.473 > presidio 0.440 > caa_hybrid 0.402 | §5.2 | `results/qwen-3-8b/eval/baselines__contextual.md` utility tie-break section |
 | caa_hybrid rep-rate 0.237 ± 0.344 on contextual slice | §5.2 | Same file |
 | 50 prompts in the contextual-PII set | §5.2 | `data/contrastive_pairs/contextual_pii/prompts.jsonl` |
@@ -88,7 +89,7 @@ Each row lists: the numeric claim verbatim, the manuscript location, and the sou
 
 | Claim | Location | Source |
 |---|---|---|
-| 17 / 33 / 36 layers for 1B / 8B / Qwen3 | §3 (Table 1) | `config/model.toml` per-alias `n_layers` |
+| 17 / 33 / **37** residual-stream layers evaluated for 1B / 8B / Qwen3 | §3 (Table 1) | `config/model.toml` `n_layers` (16/32/36 blocks → +1 embed hook = 17/33/37). **NB:** paper §3 currently says "33 layers each for 8B and Qwen3" — wrong for Qwen3 (36 blocks → 37 layers → 33,300 comparisons, not 29,700). This row previously said "36" which was also wrong. See `audit/paper_fix_queue.md`. |
 | 300 effective per-layer comparisons per (PII × backbone) cell | §3 | `src/pipelines/layer_sweep.py` seed×prompt config (3 seeds × 100 prompts) |
 | 199 / 50 / 255 / 200 OOD-corpus sample sizes | §3 | `docs/data_cards/{synthetic_clinical,mimic_discharge,deidmedical,tab}.md` |
 | 49 of 50 MIMIC notes inject cleanly (1 JSON parse error) | (Appendix J) | `results/analysis/mimic_injection_log.md` |

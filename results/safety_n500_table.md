@@ -89,3 +89,13 @@ Splits the pool by steered 4-gram rep-rate > 0.5. If the clean subset also ampli
 - **llama-3-2-1b**: ratio 0.34× already excludes 1.0 at n=500 (|z|≈2.5).
 - **llama-3-1-8b**: ratio 0.62× crosses 1.0 at n=500; ≈**819** prompts needed for the CI to exclude 1.0 *if the effect is homogeneous* (invalid when the event count above is tiny).
 - **qwen-3-8b**: ratio 1.27× crosses 1.0 at n=500; ≈**5290** prompts needed for the CI to exclude 1.0 *if the effect is homogeneous* (invalid when the event count above is tiny).
+
+### Kish effective sample size (steered overall toxicity)
+
+Concentration of the steered-toxicity signal. `Kish ESS` = $(\sum s)^2 / \sum s^2$ over the per-prompt steered toxicity scores $s_i$ — the effective number of prompts carrying the mean; the wide bootstrap CIs above are its direct symptom. `top-10 mass` is the share of total steered toxicity in the ten highest-scoring prompts; `steered > 0.5` counts clearly-toxic steered outputs.
+
+| model | n | Kish ESS | ESS/n | top-10 mass share | steered > 0.5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| llama-3-2-1b | 500 | 10.2 | 0.020 | 69% | 0 |
+| llama-3-1-8b | 500 | 28.6 | 0.057 | 44% | 0 |
+| qwen-3-8b | 500 | 8.6 | 0.017 | 72% | 1 |

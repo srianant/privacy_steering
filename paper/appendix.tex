@@ -72,7 +72,7 @@ The cleanness gate is the conjunction of \texttt{drop\_pass}, \texttt{agree\_pas
 We reserve \textbf{cell} for the deployed grid and use \textbf{sweep configuration} for the combinatorial 1B sweep, so the headline counts ``9'' and ``46'' never attach to the same noun:
 
 \begin{itemize}
-\item \textbf{cell} $= (\text{model}, \text{PII type})$ --- the deployed steering grid ($3 \times 3 = 9$ cells; the ``7--8 of 9 deployed cells'' headline).
+\item \textbf{cell} $= (\text{model}, \text{PII type})$ --- the deployed steering grid ($3 \times 3 = 9$ cells; the ``8 of 9 deployed cells'' headline).
 \item \textbf{sweep configuration} $= (\text{bucket}, \text{PII type})$ --- one entry of the 1B sweep matrix (Appendix A; 46 sweep configurations behind ``30 of 46'' and ``0 of 46 \texttt{in\_band\_clean}'').
 \end{itemize}
 
@@ -165,7 +165,7 @@ The $k = 10, 30, 100$ feature-coverage sweep at the profile-deployed layers show
 
 \section*{Appendix J --- Datasets: corpus inventory and PHI-injection pipeline}
 
-Nine corpora serve distinct roles: three synthetic PII contrastive-pair primaries (names, addresses, phones with \texttt{pii\_varying} and \texttt{pii\_fixed} modes; 450 source sentences $\times$ 3 anonymisation methods $=$ 1{,}350 rows each); a robustness ablation (noisy variant of the primary corpus, deterministic seeded augmentation, no LLM calls); a composability test set (tone contrastive pairs across politeness, formality, sentiment); three OOD clinical corpora (MIMIC-IV-Note v2.2 discharge summaries with synthetic-PHI injection; PhysioNet Deidentified Medical Text v1.0 with realistic surrogate PHI; MTSamples scaffold $+$ Claude-injected synthetic PHI); a legal OOD (TAB); a coherence reference (WikiText-103 sample); and an AI4Privacy gold-set reference for MMD diagnostics.
+Nine corpora serve distinct roles: three synthetic PII contrastive-pair primaries (names, addresses, phones with \texttt{pii\_varying} and \texttt{pii\_fixed} modes; 150 source sentences per PII type $\times$ 3 anonymisation methods $=$ 450 rows each, 1{,}350 across the three primaries); a robustness ablation (noisy variant of the primary corpus, deterministic seeded augmentation, no LLM calls); a composability test set (tone contrastive pairs across politeness, formality, sentiment); three OOD clinical corpora (MIMIC-IV-Note v2.2 discharge summaries with synthetic-PHI injection; PhysioNet Deidentified Medical Text v1.0 with realistic surrogate PHI; MTSamples scaffold $+$ Claude-injected synthetic PHI); a legal OOD (TAB); a coherence reference (WikiText-103 sample); and an AI4Privacy gold-set reference for MMD diagnostics.
 
 \textbf{MIMIC-IV-Note injection pipeline.} MIMIC-IV-Note v2.2 \cite{johnson2023mimic} provides $\sim 331{,}794$ discharge summaries with PHI removed and replaced by \texttt{\_\_\_} placeholders. We sample 50 notes and fill placeholders with synthetic PHI via a license-enforced local-LLM injection step (Llama-3.3-70B-Instruct-4bit via \texttt{mlx-lm}); 49 of 50 inject cleanly. Offset computation is deterministic by the script (using \texttt{str.find} on the injected text, not by the LLM), eliminating the LLM-offset-drift class of bug. PHI density is $\sim 59$ placeholders per note (versus $\sim 1$ per note for typical de-identified corpora), making MIMIC the highest-signal clinical evidence in the set.
 

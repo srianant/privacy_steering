@@ -164,7 +164,18 @@ Given a high cosine $\cos(v_A, v_B) \geq \theta$ between two CAA-extracted vecto
 \end{enumerate}
 \end{procedure}
 
-Dimension~5 (logit-lens overlap) is the weakest of the five and is unreliable at early layers, where decoded directions are dominated by sub-word noise; we retain it because, when interpretable, its frame-token decodings (e.g.\ \texttt{://}, \texttt{.Forms}) directly corroborate the surface-statistics reading, and the $\geq 2/5$ firing rule is robust to its omission.
+Dimension~5 (logit-lens overlap) is the weakest of the five and is unreliable at early layers, where decoded directions are dominated by sub-word noise; we retain it because, when interpretable, its frame-token decodings (e.g.\ \texttt{://}, \texttt{.Forms}) directly corroborate the surface-statistics reading, and the $\geq 2/5$ firing rule is robust to its omission --- verified, not assumed, by the leave-one-out dimension ablation in Table~\ref{tab:caseval-ablation}.
+
+\subsubsection{Threshold sensitivity}
+\label{sec:threshold-sensitivity}
+The five thresholds in Procedure~\ref{proc:audit} were committed a priori, before any pair was audited; we verify the headline verdict does not hinge on that choice. Holding four thresholds fixed, we sweep the fifth across a wide grid (length $1.1$--$2.5\times$, PROPN $1$--$15$\,pp, PII $0.05$--$0.5$/row, BM25 $\rho$ $0.2$--$0.8$, logit-lens $20$--$60\%$) and record the verdict for every audited corpus pair (Figure~\ref{fig:threshold-sensitivity}; released as the \texttt{caseval\_sensitivity} artifact). On the $\cos=0.994$ headline the corpus-driven verdict is invariant across \emph{every} dimension's entire grid under the committed $\geq 2/5$ rule: three dimensions fire with margin to their flip points (length holds to $1.74\times$ vs.\ the committed $1.5$; PROPN to $5.5$\,pp vs.\ $5$; PII to $0.47$/row vs.\ $0.2$), so no single-threshold perturbation changes the outcome, and the verdict is identical under the stricter $\geq 3/5$ rule. The safety negative control (\S\ref{sec:mechanisms}) stays clean across the grid, flipping only if the PROPN threshold is dropped below its measured $1.6$\,pp (a $3.4$\,pp margin). Dimension~5 has no measured overlap for any audited pair, so its threshold is non-binding throughout --- consistent with its weakest-dimension status. The rule is conservative rather than trigger-happy: the weaker privacy$\times$politeness and privacy$\times$sentiment collisions behind Figure~\ref{fig:composability} sit at or below the $2/5$ boundary, so those flags --- unlike the headline's --- are firing-rule-dependent.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{analysis/caseval_threshold_sensitivity.pdf}
+\caption{\textbf{The headline corpus-driven verdict is invariant to every CASEVal threshold across its committed grid.} Each bar sweeps one threshold (the other four fixed at committed values); green $=$ verdict unchanged, black tick $=$ committed threshold, diamond $=$ the value at which that dimension's fire state toggles. Headline (formality$\times$addresses, $\cos=0.994$): stable across every dimension. Negative control (safety): clean, flipping only below a $3.4$\,pp PROPN margin. Borderline pairs (e.g.\ sentiment$\times$names, $2/5$) can flip, so their flags are firing-rule-dependent.}
+\label{fig:threshold-sensitivity}
+\end{figure}
 
 \subsection{Steering pipeline}
 \label{sec:pipeline}\label{sec:methods}
@@ -287,6 +298,28 @@ RQ-C & Privacy steering perturbs safety with a scale-dependent sign & all three 
 \end{figure}
 
 The cosine inflation $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$ dissolves into length, PROPN, and PII-contamination asymmetries (Figure~\ref{fig:audit}; the underlying corpus length distributions are in Figure~\ref{fig:length-hist}) --- corpus-driven, not concept superposition. The original asymmetric residual (names joint-subspace collapse $1.000 \to 0.000$) was retracted under a larger-$n$ re-run: $\mathrm{drop} = 0.833$, 95\% CI $[0.654, 0.972]$ at $n=78$ (Figure~\ref{fig:joint-mode}). The cross-corpus audit protocol itself remains the methodology contribution and generalises beyond this project's specific (privacy $\times$ tone) application: any pair of vectors extracted from contrastive corpora with mildly asymmetric length, PROPN density, or entity contamination will inherit those asymmetries into the cosine metric.
+
+\paragraph{Dimension ablation (leave-one-out).} Removing audit dimensions one at a time leaves the headline verdict unchanged (Table~\ref{tab:caseval-ablation}): three independent dimensions fire on the $\cos=0.994$ pair, so at least two survive any single removal, and dropping dimensions 4 and 5 jointly --- the two Figure~\ref{fig:audit} already marks as not decisive --- also changes nothing. The proportionally adjusted rule ($\geq 2/4$ after leave-one-out) and the unadjusted rule ($\geq 2$ of the remaining dimensions) coincide in every cell, so the verdicts are not artifacts of how the rule is renormalised. The safety negative control cannot flip to corpus-driven under ablation by construction (removing a dimension can only remove fires) and stays clean throughout. Only genuinely borderline pairs are ablation-sensitive: sentiment$\times$names, at exactly $2/5$, drops to clean when either of its two firing dimensions is removed --- consistent with the threshold-sensitivity finding (\S\ref{sec:threshold-sensitivity}) that boundary flags, unlike the headline, are rule-dependent.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{\textbf{The headline corpus-driven verdict survives every single-dimension ablation and the joint removal of the two non-decisive dimensions; the safety control never flips.} Leave-one-out ablation of the five CASEVal dimensions at committed thresholds. Cell $=$ verdict (fired dimensions, numbered per Procedure~\ref{proc:audit}). The adjusted ($\geq 2/4$) and unadjusted ($\geq 2$-of-remaining) rules agree in every cell. Released as the \texttt{caseval\_ablation} artifact.}
+\label{tab:caseval-ablation}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Ablated & Headline: formality$\times$addr ($3/5$) & Worst-case: sentiment$\times$names ($2/5$) & Safety control ($1/5$) \\
+\midrule
+none ($\geq 2/5$)      & corpus-driven (1,2,3) & corpus-driven (3,4) & clean (3)  \\
+$-$1 length            & corpus-driven (2,3)   & corpus-driven (3,4) & clean (3)  \\
+$-$2 PROPN             & corpus-driven (1,3)   & corpus-driven (3,4) & clean (3)  \\
+$-$3 PII               & corpus-driven (1,2)   & clean (4)           & clean (---) \\
+$-$4 BM25              & corpus-driven (1,2,3) & clean (3)           & clean (3)  \\
+$-$5 logit-lens        & corpus-driven (1,2,3) & corpus-driven (3,4) & clean (3)  \\
+$-$4,5 jointly         & corpus-driven (1,2,3) & clean (3)           & clean (3)  \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Transfer across scale and domain (RQ-B)}
 \label{sec:rq2}

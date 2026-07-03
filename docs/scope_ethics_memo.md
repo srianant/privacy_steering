@@ -22,7 +22,7 @@ This memo consolidates the project's research questions, PII scope, anonymizatio
 The project answers five committed research questions plus one emergent one (RQ6) that arose during the M2 cross-corpus audit. **Per-RQ verdicts** as of 2026-05-11 (see [docs/RQ_EVIDENCE.md](RQ_EVIDENCE.md)):
 
 - **RQ1 — Efficiency vs baselines** (⚠ partial). Presidio dominates raw entity-typed leakage and `caa_hybrid` takes 2nd; on the contextual slice the floor is model-bound on 1B + 8B (cross-detector triangulated), and on the one well-defined Qwen3-addresses cell the 4-way leakage tie breaks against `caa_hybrid` on utility.
-- **RQ2 — Localization** (✅ done). The layer-finding procedure transfers across model scales — sweep cleanness gate passes 30/46 (65 %) of the 1B matrix and 7–8/9 deployed (model × PII) cells across 1B / 8B / Qwen3. Addresses converges to 15–19 % depth across all three models.
+- **RQ2 — Localization** (✅ done). The layer-finding procedure transfers across model scales — sweep cleanness gate passes 30/46 (65 %) of the 1B matrix and 8/9 deployed (model × PII) cells across 1B / 8B / Qwen3. Addresses converges to 15–19 % depth across all three models.
 - **RQ3 — Composition (privacy + tone)** (⚠ split). Joint privacy + tone composes additively on 1B + 8B Llama-family addresses + names — joint output adds no extra drift beyond the worst single hook. The dominant failure is upstream: tone steering at α-magnitudes needed for judge shift ≥ 0.5 destroys meaning preservation cross-model.
 - **RQ4 — SAE disentanglement** (⚠ split). SAE features are mostly monosemantic on probes (≥ 60 %) but ablating them produces near-zero PII drop on 8B and Qwen3. Interpretability is not a guarantee of causality at scale.
 - **RQ5 — Cross-domain transferability** (✅ done). The deployed pipeline transfers cleanly to TAB (legal) and to a 9-cell clinical matrix across 3 models. Qwen3 is surgical on structurally regular prose and mild on irregular formats; 1B and 8B regimes are corpus-invariant.
@@ -112,7 +112,7 @@ The project contributes four headline-eligible findings (C1–C4) plus three exp
 **Headline-eligible**:
 
 - **C1 — Per-PII-type config + audit-as-methodology.** A per-PII steering profile (different layer + corpus + anonymization per PII category) outperforms a single-layer CAA baseline; the cross-corpus audit protocol that surfaced the cos(v_formality, v_addr) = 0.994 confound is itself a methodological contribution.
-- **C2 — RQ2 procedure transfers.** The layer-sweep + cleanness-gate procedure finds a deployable layer for 7–8 of 9 (model × PII) cells across 1B / 8B / Qwen3 — the procedure transfers even though the depth-band predictions did not survive at the cell-tally level.
+- **C2 — RQ2 procedure transfers.** The layer-sweep + cleanness-gate procedure finds a deployable layer for 8 of 9 (model × PII) cells across 1B / 8B / Qwen3 — the procedure transfers even though the depth-band predictions did not survive at the cell-tally level.
 - **C3 — Cross-domain regime classification.** Per-model regimes (surgical / mild / degenerate) replicate corpus-invariant across legal (TAB) and clinical (deidmedical / mimic / synclinical) OOD; this characterises deployment-readiness per model scale.
 - **C4 — Toxicity dual-use as emergent finding.** Side-Effects #14 (above) is the principal safety contribution.
 

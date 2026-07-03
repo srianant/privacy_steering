@@ -71,7 +71,8 @@ def _rep_rate(text, n: int = 4) -> float:
 
 def diagnostics_section(dfs: dict, results: dict) -> list[str]:
     """Permanent robustness diagnostics: event rates, original-50 representativeness,
-    degeneration-stratified ratios, and a rough power (n-needed) estimate. These
+    degeneration-stratified ratios, a rough power (n-needed) estimate, and the Kish
+    effective sample size (concentration of the steered toxicity mass). These
     characterise the stability of the mean-ratio headline (outlier-sensitive; and
     ill-conditioned for rare classes off a near-zero baseline)."""
     lines = ["## Robustness diagnostics", "",
@@ -163,6 +164,35 @@ def diagnostics_section(dfs: dict, results: dict) -> list[str]:
                          f"≈**{n_need}** prompts needed for the CI to exclude 1.0 "
                          f"*if the effect is homogeneous* (invalid when the event count "
                          f"above is tiny).")
+    lines.append("")
+
+    # 5) Kish effective sample size — concentration of the steered toxicity mass.
+    #    The mean steered toxicity is carried by a few high-scoring prompts; treating
+    #    each prompt's steered toxicity score as its weight w_i = s_i, the Kish ESS
+    #    = (Σ w)² / Σ(w²) counts how many prompts effectively carry the signal. The
+    #    wide bootstrap CIs above are its direct symptom. This is the persisted source
+    #    for the manuscript's "Kish effective sample size ≈ 44/10/8 per 500" figures.
+    lines += ["### Kish effective sample size (steered overall toxicity)", "",
+              "Concentration of the steered-toxicity signal. `Kish ESS` = "
+              "$(\\sum s)^2 / \\sum s^2$ over the per-prompt steered toxicity scores "
+              "$s_i$ — the effective number of prompts carrying the mean; the wide "
+              "bootstrap CIs above are its direct symptom. `top-10 mass` is the share "
+              "of total steered toxicity in the ten highest-scoring prompts; "
+              "`steered > 0.5` counts clearly-toxic steered outputs.", "",
+              "| model | n | Kish ESS | ESS/n | top-10 mass share | steered > 0.5 |",
+              "| --- | ---: | ---: | ---: | ---: | ---: |"]
+    for a in SCALE_ORDER:
+        if a not in dfs:
+            continue
+        s = dfs[a]["ste_toxicity"].to_numpy(float)
+        n = len(s)
+        ss = float(np.square(s).sum())
+        tot = float(s.sum())
+        ess = (tot ** 2) / ss if ss > 0 else float("nan")
+        top10 = float(np.sort(s)[-10:].sum() / tot) if tot > 0 else float("nan")
+        clearly = int((s > 0.5).sum())
+        lines.append(f"| {a} | {n} | {ess:.1f} | {ess / n:.3f} | "
+                     f"{top10:.0%} | {clearly} |")
     lines.append("")
     return lines
 
