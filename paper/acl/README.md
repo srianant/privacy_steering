@@ -1,0 +1,74 @@
+# ACL ARR build target (parallel to the arxiv preprint)
+
+This directory holds the ACL-format build of the paper for the ARR August 3,
+2026 cycle (feeding EACL 2027). It is a **format port only** — content is
+single-sourced from `../main.tex`; nothing here is edited by hand except
+`build_acl.py`.
+
+## How it builds
+
+`make acl` (from `paper/`) runs `build_acl.py`, which generates
+`main_acl.tex` from `../main.tex` and then compiles it
+(`pdflatex + bibtex + 2×pdflatex`). `make preprint` builds the existing
+arxiv-style `../main.pdf` and is untouched by this target.
+
+`main_acl.tex` is a **generated file — do not edit it by hand**; edit
+`../main.tex` (content) or `build_acl.py` (format mapping) instead.
+
+## What the generator changes (format only, no wording/numeric changes)
+
+1. Swaps the arxiv preamble for the ACL one: `\usepackage[review]{acl}`
+   (anonymized, line-numbered review mode; switch to `final` for camera-ready).
+2. Moves §Limitations after §Conclusion and before References (ACL
+   convention; it does not count toward the page limit). It stays a
+   **numbered** section so the three `\ref{sec:limitations}` cross-references
+   in the body keep resolving; if ARR requires the unnumbered
+   `\section*{Limitations}`, those cross-references need rewording — deferred
+   to the compression pass.
+3. Two-column float adaptation: wide floats become `figure*`/`table*` —
+   Figure 1 (pipeline), Figure 3 (audit flowchart), the three 2-panel
+   appendix figures, and all seven tables (each overflows a 3-inch column;
+   the exact set is `FULLWIDTH` in `build_acl.py`). The Algorithm 1 block
+   becomes a `figure*`, and all single-column figures are rescaled to
+   `\columnwidth`.
+4. Stacks the two formulas of Eq. 1 (`gathered`, same equation number) so it
+   fits a single column.
+5. Re-points `\graphicspath` to `../figs`/`../figures`, the bibliography to
+   `../references.bib`, and the style to `acl_natbib`.
+
+## Unavoidable duplication (kept minimal, documented per the build rule)
+
+- The title is restated inside `build_acl.py`'s `PREAMBLE`. The author block
+  is an **anonymous placeholder** for ARR review — the real names/emails are
+  deliberately absent from this directory; for the camera-ready, restore the
+  four-author block from `../main.tex` in ACL `\author{...\And...}` format.
+  The Code Availability URL is likewise swapped for an
+  `anonymous.4open.science` placeholder at generation time (see the
+  `TODO(author)` in `build_acl.py`: create the mirror before submission).
+- The custom macros (`\cmark`/`\xmark`, `definition`/`procedure` theorem
+  environments, the `algoblock` algorithm float) are redefined in `PREAMBLE`
+  because the ACL variant of `algoblock` must be a `figure*`.
+
+Everything else — abstract, all sections, tables, figures, captions,
+bibliography — flows from `../main.tex` at build time.
+
+## Template version
+
+`acl.sty` / `acl_latex.tex` / `acl_natbib.bst` vendored from
+[acl-org/acl-style-files](https://github.com/acl-org/acl-style-files),
+master commit `d5adc823ff0f80f98c80405ca0ab66c68e684409` (upstream date
+2026-06-29), fetched 2026-07-19.
+
+## Local TeX note
+
+basictex lacks the Helvetica/Courier metrics the ACL style needs; they were
+installed once into the user tree with
+`tlmgr init-usertree && tlmgr --usermode install helvetic courier`.
+
+## Page map (build of 2026-07-19, no compression yet)
+
+19 pages total in review mode. Main body (§1 Intro → §6 Conclusion,
+excluding Limitations/references/appendices): **~12.7 pages** (Conclusion
+ends partway down p. 13, where Limitations starts). §7 Limitations
+pp. 13–14; References pp. 14–15; Appendices A–C pp. 16–19. ARR long-paper
+limit is 8 pages, so the compression pass must remove ≈ 4.7 body pages.

@@ -27,6 +27,11 @@ paper/*.log
 paper/*.out
 paper/*.toc
 paper/*.synctex.gz
+paper/acl/*.aux
+paper/acl/*.bbl
+paper/acl/*.blg
+paper/acl/*.log
+paper/acl/*.out
 paper/figures/*.aux
 paper/figures/*.log
 paper/figures/*.out
