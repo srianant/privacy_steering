@@ -212,5 +212,44 @@ story += [tbl, Spacer(1, 8),
                     "compression pass is finalized in the last week of July.</i>",
                     S_META)]
 
+# --- Decision log: advisor rulings, appended 2026-07-22 so the memo and the
+# --- response live together (CC-6 doc sync). Do not edit the memo body above.
+DECISIONS = [
+    ("1. Second CASEVal behavior (Decision 1)",
+     "Option (b) — <b>deferred to the EACL camera-ready / workshop revision</b>. "
+     "Not run for the ARR version; no page budget reserved for it."),
+    ("2. Venue sequencing (Decision 2)",
+     "<b>Both paths open</b> — ARR 3 Aug and NeurIPS workshop (~29 Aug) in "
+     "parallel, pending the advisor's verification that ARR's no-dual-submission "
+     "policy permits a non-archival workshop, and the workshop list release."),
+    ("3. ARR track",
+     "Interpretability and Analysis of Models for NLP (ARR → EACL 2027)."),
+    ("4. Submission type",
+     "Standard research paper — no negative-results/reproduction "
+     "self-positioning (verified: zero such self-labels in "
+     "abstract/introduction/conclusion)."),
+    ("5. 1B L03-vs-L16 layer-selection justification",
+     "Move to appendix <b>approved</b>; retained verbatim there, one-sentence "
+     "pointer in the main body."),
+    ("6. Toxicity trim boundary",
+     "The appendix mapping from the July trim (core result, degeneration "
+     "caveat, deployment guidance kept in the main text) <b>stands as-is</b>."),
+    ("7. Author registration",
+     "All four authors complete ARR reviewer registration in the "
+     "<b>3–5 Aug</b> window; flagged as desk-reject risk."),
+]
+
+story += [
+    Spacer(1, 14),
+    Paragraph("Decision log — advisor rulings (letter of 22 July 2026)", S_H2),
+    rule(),
+    Paragraph(
+        "Appended 22 July 2026 so the memo and its resolutions live together. "
+        "All seven questions raised above (and in the accompanying revision "
+        "round) are resolved as follows.", S_BODY),
+]
+for head, txt in DECISIONS:
+    story.append(Paragraph(f"<b>{head}.</b> {txt}", S_OPT))
+
 doc.build(story, onFirstPage=footer, onLaterPages=footer)
 print(f"wrote {OUT}")

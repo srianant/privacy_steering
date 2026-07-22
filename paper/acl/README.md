@@ -52,6 +52,20 @@ arxiv-style `../main.pdf` and is untouched by this target.
 Everything else — abstract, all sections, tables, figures, captions,
 bibliography — flows from `../main.tex` at build time.
 
+## CC-3 compression cuts (ACL build only)
+
+`build_acl.py` applies five advisor-approved compression cuts at generation
+time (the preprint keeps the long form): (1) PrivacyScalpel prose → 4
+sentences, Table 2 → Appendix D; (2) three §3.2 methods paragraphs → one
+summary sentence each; (3) §5 failure-mode list → 2 sentences; (4) two
+Related Work paragraphs merged; (5) 1B L03-vs-L16 layer-selection rationale
+→ Appendix D. Every moved block appears **verbatim** in generated Appendix D
+(`app:extended`); each cut anchors on the exact `../main.tex` text and the
+build fails loudly if the source drifts. `ACL_CUTS=N` applies cuts 1..N
+(default all 5) for incremental page measurement. Note: with all five cuts
+the main body still ends on p. 13 (~12.3 pp) — the 8-page ARR limit needs a
+further, deeper cut round (author decision; see CHANGELOG round 4).
+
 ## Template version
 
 `acl.sty` / `acl_latex.tex` / `acl_natbib.bst` vendored from

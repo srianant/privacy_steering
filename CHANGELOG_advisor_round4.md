@@ -1,5 +1,27 @@
 # Advisor round 4 — changelog
 
+## Batch summary — ARR August cycle preparation (CC-1 … CC-6, closed 2026-07-22)
+
+Six passes prepared the ARR August 3 submission; per-pass detail in the sections below.
+
+| Pass | Scope | Outcome |
+|---|---|---|
+| CC-1 (07-19) | Toxicity trim (advisor item 1) | Measurement-model material → in-paper Appendix C, verbatim; §4.3 keeps core result + degeneration caveat + deployment guidance |
+| CC-2 (07-19) | ACL/ARR scaffold | `paper/acl/` build target, generated from `main.tex`; `make acl`/`make preprint`; 19 pp review mode |
+| CC-2.5 | Second CASEVal behavior (sentiment, 1B) | **Descoped by advisor decision** — deferred to camera-ready; scoped in the 07-20 memo, never run |
+| CC-3 (07-22) | Compression + Q4 framing check | All 5 approved cuts applied (moved blocks verbatim in Appendix D); body ~12.3 pp — **8-page target open**, deeper cuts are author decisions; zero negative-results self-labels found |
+| CC-4 (07-20) | ARR anonymization & compliance | Zero identity matches; anonymized code link; Responsible NLP checklist (7 AUTHOR-DECISION flags) |
+| CC-5 (07-20) | Advisor scoping memo | 2-pp decision memo (second behavior + venue sequencing), options only |
+| CC-6 (07-22) | Verification + doc sync | Both builds clean from scratch; 14 headline numbers consistent preprint↔ACL (0 flags); 0 orphaned refs/missing graphics; advisor decisions recorded in RQ status, venue tracker, and memo decision log |
+
+**Advisor decisions locked (letter 2026-07-22)**: second behavior deferred; both venue paths open pending dual-submission policy check; track = Interpretability and Analysis of Models for NLP, standard research paper; L03-vs-L16 to appendix approved; toxicity boundary stands; all-author registration Aug 3–5 (desk-reject risk).
+
+**Suggested commit message** (single commit for the CC-3 + CC-6 batch):
+`advisor-r4b: ACL 8-page compression pass (cuts 1-5, Appendix D), CC-6 verification + advisor-decision doc sync`
+— or as two commits: `acl: CC-3 compression cuts 1-5 via generator; body 12.7→12.3pp; Q4 framing check clean` then `docs: CC-6 verification pass, advisor 07-22 decisions into memo decision log + trackers`.
+
+---
+
 Source feedback: `project_plan/advisor_feedback_4.txt` (received after the July 3rd revision). Items in that letter: (1) trim the toxicity/safety discussion further, moving deeper measurement-model material to the appendix; (2) optionally add a second steering behavior beyond privacy; (3) prepare an 8-page ACL-format version for the ARR August 3 cycle. This document tracks each item as it lands.
 
 ---
@@ -51,6 +73,15 @@ Source feedback: `project_plan/advisor_feedback_4.txt` (received after the July 
 - **Identity sweep** (`srianant`, `Srini`, `Ananthakrishnan`, `Vizuara`, `Dandekar`, `Panat`, `vizuara.com`, `gmail`): **0 matches** across all `paper/acl/` source files (.tex/.py/.md/.sty/.bst/.bbl), 0 in the rendered PDF text, PDF metadata Author field empty, and 0 hits scanning the bytes of all 206 figure PDFs/PNGs. No acknowledgments section exists; no first-person self-citations ("our previous work" / "our earlier" / "we previously") found.
 - **Responsible NLP checklist** drafted at `paper/acl/responsible_nlp_checklist.md`, answered from manuscript content; **AUTHOR-DECISION** flags: missing bib entries for RealToxicityPrompts/Detoxify (+ uncited Presidio/spaCy/politeness/Yelp; AI4Privacy used in code but absent from the manuscript), license/terms paragraph for TAB/RealToxicityPrompts/Detoxify/AI4Privacy, package-version reporting, aggregate compute estimate, AI-writing-assistance disclosure, and creating the anonymous mirror.
 - **Verification**: rebuilt via `make acl` — 0 errors, 0 undefined references, no overfull hbox > 10pt, 19 pages.
+
+### CC-3 compression + Q4 framing check (2026-07-22)
+
+**All five advisor-approved cuts applied in the ACL generation layer (`build_acl.py`; preprint untouched). Result: main body compressed from ~12.7 pp to ~12.3 pp (Conclusion now starts p. 12; Limitations starts p. 13; total 18 pp). The 8-page target is NOT reached — the approved cut list yields ≈ 1 page; a further ≈ 4.3-page reduction requires deeper cuts (tables/figures to appendix, Discussion/§3.3/§4 prose compression) that are author decisions, proposed in the CC-3 report.**
+
+- Cuts applied (none skipped; every moved block verbatim in new generated **Appendix D** `app:extended`, fail-loud anchors on `main.tex`): (1) Table 2 → App. D + PrivacyScalpel prose to 4 sentences keeping the no-head-to-head framing; (2) §3.2 pooling / normalisation-variants / hardware-precision paragraphs → one summary sentence each (deployed-form = L2-normalised statement retained in §3.2); (3) §5 six-item failure-mode list → 2 sentences naming PII persistence + coherence collapse; (4) SAE-interpretability + benchmarks Related-Work paragraphs merged to 3 sentences (all citations kept); (5) 1B L03-vs-L16 selection rationale → App. D with one-sentence pointer (advisor-approved).
+- Toxicity trim boundary from CC-1 untouched; Limitations content untouched; no numeric changes (all removed-vs-kept numerics are omissions, not alterations); `ACL_CUTS=N` env knob added for incremental measurement.
+- **Verification**: `make acl` clean in review mode — 0 errors, 0 undefined references (zero orphaned refs after moves), no overfull hbox > 10pt.
+- **Q4 positioning check**: the five self-label terms ("negative result(s)", "negative findings", "reproduction", "null result", "failed") have **zero hits in abstract, introduction, and conclusion**. Three whole-doc hits, all class (a) finding-descriptions: §3.3 "End-to-end reproduction via reproduce.py" (reproducibility statement), §4.2 "It failed decisively" (committed depth-band falsification), Appendix A title "Negative results: composability and SAE ablation" (scoping-appendix header). No (b)-type self-positioning found; nothing applied. Abstract sentences 1–2 foreground the problem/gap rather than the methodology (CASEVal lands in sentence 3) — a lead-with-contribution rewrite is **proposed in the CC-3 report, not applied** (FLAG-for-author).
 
 ---
 
