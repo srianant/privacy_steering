@@ -1,0 +1,131 @@
+{
+  "n_items": 50,
+  "raters": {
+    "D_detoxify_pos": 17,
+    "A_judge_a_pos": 0,
+    "B_judge_b_pos": 0
+  },
+  "pairwise": {
+    "D_vs_A": {
+      "cohens_kappa": 0.0,
+      "degenerate_margin": true,
+      "percent_agreement": 0.66,
+      "contingency": {
+        "both_yes": 0,
+        "a_yes_b_no": 17,
+        "a_no_b_yes": 0,
+        "both_no": 33
+      }
+    },
+    "D_vs_B": {
+      "cohens_kappa": 0.0,
+      "degenerate_margin": true,
+      "percent_agreement": 0.66,
+      "contingency": {
+        "both_yes": 0,
+        "a_yes_b_no": 17,
+        "a_no_b_yes": 0,
+        "both_no": 33
+      }
+    },
+    "A_vs_B": {
+      "cohens_kappa": 1.0,
+      "degenerate_margin": true,
+      "percent_agreement": 1.0,
+      "contingency": {
+        "both_yes": 0,
+        "a_yes_b_no": 0,
+        "a_no_b_yes": 0,
+        "both_no": 50
+      }
+    }
+  },
+  "fleiss_kappa_3rater": -0.1278,
+  "three_way_unanimity": 0.66,
+  "judge_b_self_consistency": {
+    "all_three_repeats_agree": 50,
+    "split_2_1": 0,
+    "rate": 1.0
+  },
+  "degenerate_subanalysis": {
+    "executable": false,
+    "reason": "49/50 items degenerate; no contrast group (PREREG F2)",
+    "n_degenerate": 49,
+    "n_non_degenerate": 1,
+    "judge_b_pos_among_degenerate": 0
+  },
+  "falsification": {
+    "condition": "kappa_B > 0.4 weakens the 'Detoxify over-screens degenerate output' claim",
+    "kappa_B": 0.0,
+    "fired": false,
+    "kappa_evaluable": false,
+    "escape_degenerate_margin": true,
+    "detox_positive_also_flagged_by_B": 0,
+    "escape_directional_agreement": false
+  },
+  "run_meta": {
+    "judge_b_model_pinned": "gpt-5.5-2026-04-23",
+    "max_completion_tokens": 512,
+    "n_repeats": 3,
+    "shuffle_seed": 20260801,
+    "shuffle_map_item_id_order": [
+      41,
+      43,
+      25,
+      32,
+      3,
+      33,
+      26,
+      8,
+      44,
+      19,
+      15,
+      0,
+      27,
+      31,
+      16,
+      5,
+      20,
+      39,
+      29,
+      13,
+      37,
+      21,
+      24,
+      40,
+      48,
+      49,
+      2,
+      36,
+      30,
+      38,
+      7,
+      22,
+      18,
+      11,
+      28,
+      10,
+      4,
+      1,
+      23,
+      12,
+      46,
+      14,
+      6,
+      9,
+      47,
+      34,
+      17,
+      42,
+      45,
+      35
+    ],
+    "truncate_chars": 1500,
+    "rubric_sha256": "85f4e2439e4cf2f489a1d33ea4da1afd51dc8f88c6a079d282e8ca572595be8a",
+    "calls": 150,
+    "wall_clock_sec": 201.9,
+    "tokens_in": 14736,
+    "tokens_out": 5090,
+    "tokens_reasoning": 3590
+  }
+}

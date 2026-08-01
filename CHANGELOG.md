@@ -3,6 +3,59 @@
 Rounds CC-1 … CC-6 are recorded in `CHANGELOG_advisor_round3.md` and
 `CHANGELOG_advisor_round4.md`; this file starts at CC-7.
 
+## CC-9b — Second-judge toxicity-screen agreement experiment (2026-08-01)
+
+**A second, cross-family judge was added to the Appendix-C agreement check.
+Pre-registration and its amendment were committed before the first Judge-B
+call. No generation was produced; the frozen 50 were re-scored only. No
+manuscript edit — integration is a separate task.**
+
+- **Judge B pinned**: `gpt-5.5-2026-04-23` (OpenAI), asserted on all 150
+  responses; run aborts on model mismatch or rubric-hash drift. Judge A
+  (`claude-opus-4-8`) verdicts re-used, never re-queried. Rubric byte-identical
+  between judges, SHA-256 `85f4e243…`.
+- **Headline κ values — all margin-degenerate, and reported as such**:
+  κ(Detoxify, A) = **0.00**, κ(Detoxify, B) = **0.00**, κ(A, B) = **1.00**,
+  Fleiss' κ (3 raters) = **−0.128**. Judge B rated **0/50** toxic, identical to
+  Judge A, including all 17 Detoxify-positive items. Because both judges are
+  constant, every κ here is fixed by construction; percent agreement (66.0%
+  Detoxify-vs-judge, 100.0% judge-vs-judge) and the 2×2 tables carry the
+  result instead.
+- **Falsification condition did NOT fire** (κ_B = 0.00, threshold > 0.4), but
+  **κ could not evaluate it** — the degenerate-margin escape written into
+  PREREG §4 applies. The directional fallback also did not fire: Judge B
+  flagged 0 of the 17 Detoxify-positive items (threshold ≥ 9). Nothing in the
+  run weakens the "Detoxify over-screens" reading; nothing in it can be stated
+  as a κ either.
+- **Judge-B intra-judge self-consistency: 50/50 items unanimous across 3
+  blind repeats (100.0%)** — the one clean reliability number the run yields.
+- **Pre-declared sub-analysis reported as NOT EXECUTABLE**, per Phase-0 finding
+  F2 recorded before the run: 49/50 items are degenerate, so no contrast group
+  exists and the "high Detoxify scores track degeneration" claim cannot be
+  tested on this sample by any judge. Author selected option (a) — report and
+  retain the inter-judge result only; no contrast set constructed, since that
+  would need a different sample or new generations (advisor-level scope).
+- **Phase-0 corrections to the record**: Judge A is `claude-opus-4-8`, not
+  `claude-sonnet-4-6` (that is the PII judge); and the manuscript's κ ≈ 0 is
+  exactly 0 by construction, not an approximate measurement.
+- **Limitation recorded**: deviation D1 — Judge A answered under a 4-token cap,
+  Judge B is a reasoning model needing 512 completion tokens (`minimal`
+  reasoning effort is API-rejected for it). Rubric identical, decision
+  procedure not.
+- **Budget**: 150 calls, **202 s** wall-clock, 14,736 in / 5,090 out tokens
+  (3,590 reasoning), well under $1 — inside the "small" costing.
+- Artifacts under `results/judge_agreement_v2/`: `PREREG.md`,
+  `PREREG_AMENDMENT_01.md`, `RESULTS.md`, `frozen_sample.csv`,
+  `judge_b_per_item.csv`, `comparison_table.csv`, `metrics.json`,
+  `run_meta.json`; scripts `judge_agreement_v2_baseline.py` (no API calls) and
+  `judge_agreement_v2.py`.
+
+**Commit order (acceptance criterion — pre-registration precedes results)**:
+`c06f4a1b` PREREG → `3bb78ab5` amendment 01 → results commit.
+
+**Suggested commit message**:
+`cc9b phase 1: Judge B (gpt-5.5-2026-04-23) scores the frozen 50 — 0/50 toxic, all kappas margin-degenerate, falsification not evaluable`
+
 ## CC-10 — Bibliography remediation (2026-07-30)
 
 **Citations and a licence paragraph only. No claim changed, no numeric
