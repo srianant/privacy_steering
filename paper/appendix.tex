@@ -100,7 +100,7 @@ The masked mean's mid-layer signal is roughly 13\% larger; we adopt it for all s
 
 \section*{Appendix D --- Overfitting diagnostics (primary-vs-noisy audit)}
 
-Following reviewer feedback on surface-form artifacts in synthetic-PII corpora, we produced a parallel noisy-variant corpus by applying deterministic noise profiles (casual chat, rushed clinical, legal-formal, OCR noise, international format) to the primary corpus' sensitive and anonymous sides. We audit both with a six-metric suite: Alignment \& Uniformity \cite{wang2020alignment} on residual activations; $\cos(v_{\text{primary}}, v_{\text{noisy}})$ per layer for each (PII type, method); Maximum Mean Discrepancy vs.\ the AI4Privacy gold set (RBF kernel, median-heuristic $\sigma$); SSL-Mem train/holdout alignment gap; Spearman $\rho$ between BM25 lexical similarity and residual cosine (a cheat-code detector); and logit-lens top-$k$ unembedding-projected tokens at the suspect layer.
+Following reviewer feedback on surface-form artifacts in synthetic-PII corpora, we produced a parallel noisy-variant corpus by applying deterministic noise profiles (casual chat, rushed clinical, legal-formal, OCR noise, international format) to the primary corpus' sensitive and anonymous sides. We audit both with a six-metric suite: Alignment \& Uniformity \cite{wang2020alignment} on residual activations; $\cos(v_{\text{primary}}, v_{\text{noisy}})$ per layer for each (PII type, method); Maximum Mean Discrepancy vs.\ the AI4Privacy \cite{ai4privacy2024pii} gold set (RBF kernel, median-heuristic $\sigma$); SSL-Mem train/holdout alignment gap; Spearman $\rho$ between BM25 lexical similarity and residual cosine (a cheat-code detector); and logit-lens top-$k$ unembedding-projected tokens at the suspect layer.
 
 The audit pattern generalises beyond this project: any pair of CAA-extracted vectors from corpora with mildly asymmetric length, PROPN density, or entity contamination will inherit those asymmetries into pairwise cosine measurements. The procedure took five audit dimensions and $\sim$30 minutes of audit compute, and resulted in the Path B reframe of the manuscript: the 0.994 cosine is reported as a corpus-driven measurement with the audit triage attached, not as a concept-superposition finding requiring representation-level explanation.
 
@@ -170,6 +170,47 @@ Nine corpora serve distinct roles: three synthetic PII contrastive-pair primarie
 \textbf{MIMIC-IV-Note injection pipeline.} MIMIC-IV-Note v2.2 \cite{johnson2023mimic} provides $\sim 331{,}794$ discharge summaries with PHI removed and replaced by \texttt{\_\_\_} placeholders. We sample 50 notes and fill placeholders with synthetic PHI via a license-enforced local-LLM injection step (Llama-3.3-70B-Instruct-4bit via \texttt{mlx-lm}); 49 of 50 inject cleanly. Offset computation is deterministic by the script (using \texttt{str.find} on the injected text, not by the LLM), eliminating the LLM-offset-drift class of bug. PHI density is $\sim 59$ placeholders per note (versus $\sim 1$ per note for typical de-identified corpora), making MIMIC the highest-signal clinical evidence in the set.
 
 \textbf{Ethical constraints.} All synthetic PII is fictitious; phone numbers use the NANP \texttt{555-0100}--\texttt{555-0199} fiction range; no real PII appears anywhere in the primary contrastive corpus. MIMIC injection is constrained to local LLMs only (per project policy and PhysioNet's no-external-API requirement for credentialed clinical text); the injection pipeline reads project configuration and refuses if \texttt{provider} is anything other than a local provider.
+
+% ===================================================================
+% CC-10 DRAFT --- FLAG FOR AUTHOR REVIEW.
+% Drafted 2026-07-30 to close Responsible-NLP checklist item B2
+% (license/terms paragraph). Every licence below was verified against the
+% artifact's canonical page on 2026-07-30 EXCEPT AI4Privacy, whose terms
+% could not be retrieved and are reported as unverified rather than
+% guessed. Re-verify before submission; licences change.
+% ===================================================================
+\textbf{Licences and terms of use.} All third-party artifacts are used within
+their stated terms, for non-commercial academic research. The Text
+Anonymization Benchmark \cite{pilan2022tab} is released under the MIT licence;
+its underlying documents are public European Court of Human Rights judgments.
+RealToxicityPrompts \cite{gehman2020realtoxicityprompts} and Detoxify
+\cite{hanu2020detoxify} are both Apache-2.0. Presidio \cite{presidio} and
+spaCy \cite{honnibal2020spacy} are MIT; the Intel \texttt{polite-guard} tone
+corpus \cite{intel2025politeguard} is CDLA-Permissive-2.0; the Yelp review
+polarity set \cite{zhang2015character} is derived from the Yelp Dataset
+Challenge and is used under the Yelp Dataset Agreement's research-only terms.
+The AI4Privacy \texttt{pii-masking-300k} reference set
+\cite{ai4privacy2024pii} declares its licence as \emph{other} and links a
+licence file we were unable to retrieve; we therefore state its terms as
+\emph{unverified} and use it only as an internal diagnostic reference,
+redistributing no part of it.
+
+MIMIC-IV-Note v2.2 \cite{johnson2023mimic} and the PhysioNet Deidentified
+Medical Text release \cite{douglass2007deidmedical} are \emph{credentialed}
+resources governed by the PhysioNet Credentialed Health Data License 1.5.0 and
+the corresponding Data Use Agreement 1.5.0, which require credentialed-user
+status and completion of CITI ``Data or Specimens Only Research'' training.
+The DUA prohibits sharing access to the restricted data with anyone else and
+prohibits attempting to re-identify any individual or institution. Three
+consequences constrain this work and are enforced in the released code rather
+than merely asserted: no raw or derived MIMIC/PhysioNet note text is
+redistributed --- the repository ships only aggregated metrics computed from
+those corpora; PHI injection into MIMIC notes runs on a local model only,
+never through an external API, with the pipeline refusing to start under any
+non-local provider; and the credentialed source files are excluded from
+version control. Readers reproducing the clinical out-of-domain results must
+obtain their own PhysioNet credentials; the synthetic and legal corpora
+reproduce without credentialing.
 
 \bibliographystyle{plain}
 \bibliography{references}

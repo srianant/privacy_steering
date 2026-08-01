@@ -180,3 +180,75 @@
   journal={arXiv preprint arXiv:2106.09685},
   year={2021}
 }
+
+% ---------------------------------------------------------------------------
+% CC-10 — tools, datasets, and models used in the results (added 2026-07-30).
+% Every entry below was verified against its canonical source before being
+% added; entries with no upstream BibTeX are marked "constructed" and the
+% fields come from the cited artifact page. See CHANGELOG.md CC-10 for the
+% verification log and the one unresolved item (AI4Privacy licence terms).
+% ---------------------------------------------------------------------------
+
+@inproceedings{gehman2020realtoxicityprompts,
+  author    = {Samuel Gehman and Suchin Gururangan and Maarten Sap and Yejin Choi and Noah A. Smith},
+  title     = {{RealToxicityPrompts}: Evaluating Neural Toxic Degeneration in Language Models},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2020},
+  pages     = {3356--3369},
+  year      = {2020},
+  eprint    = {2009.11462},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL}
+}
+
+@misc{hanu2020detoxify,
+  author    = {Laura Hanu and {Unitary team}},
+  title     = {{Detoxify}},
+  howpublished = {GitHub. \url{https://github.com/unitaryai/detoxify}},
+  year      = {2020},
+  note      = {Apache-2.0. Upstream-supplied citation}
+}
+
+@misc{presidio,
+  author    = {{Presidio contributors}},
+  title     = {{Presidio}: An Open-Source Framework for {PII} Detection, Redaction, Masking, and Anonymisation},
+  howpublished = {Open-source software. \url{https://github.com/data-privacy-stack/presidio}},
+  year      = {2020},
+  note      = {MIT. Originally released under the Microsoft organisation; \texttt{microsoft/presidio} now redirects. Version 2.2.362 used here. Constructed entry --- upstream ships no BibTeX}
+}
+
+@misc{honnibal2020spacy,
+  author    = {Matthew Honnibal and Ines Montani and Sofie Van Landeghem and Adriane Boyd},
+  title     = {{spaCy}: Industrial-Strength Natural Language Processing in {Python}},
+  publisher = {Zenodo},
+  year      = {2020},
+  doi       = {10.5281/zenodo.1212303},
+  url       = {https://doi.org/10.5281/zenodo.1212303},
+  note      = {MIT. Fields taken from the project's \texttt{CITATION.cff}; version 3.8.14 with \texttt{en\_core\_web\_lg} 3.8.0 used here}
+}
+
+@misc{intel2025politeguard,
+  author    = {{Intel}},
+  title     = {{Polite Guard}: A Politeness Text-Classification Dataset},
+  howpublished = {Hugging Face dataset \texttt{Intel/polite-guard}. \url{https://huggingface.co/datasets/Intel/polite-guard}},
+  year      = {2025},
+  note      = {CDLA-Permissive-2.0. Predominantly synthetic; four classes (polite / somewhat polite / neutral / impolite). Constructed entry --- upstream ships no BibTeX}
+}
+
+@inproceedings{zhang2015character,
+  author    = {Xiang Zhang and Junbo Zhao and Yann LeCun},
+  title     = {Character-Level Convolutional Networks for Text Classification},
+  booktitle = {Advances in Neural Information Processing Systems 28 (NIPS)},
+  year      = {2015},
+  eprint    = {1509.01626},
+  archivePrefix = {arXiv},
+  note      = {Source of the Yelp review polarity dataset, derived from the Yelp Dataset Challenge 2015}
+}
+
+@misc{ai4privacy2024pii,
+  author    = {{AI4Privacy}},
+  title     = {\texttt{pii-masking-300k}: A Multilingual {PII} Masking Dataset},
+  howpublished = {Hugging Face dataset \texttt{ai4privacy/pii-masking-300k}. \url{https://huggingface.co/datasets/ai4privacy/pii-masking-300k}},
+  year      = {2024},
+  doi       = {10.57967/hf/1995},
+  note      = {Licence declared as \emph{other}; terms not retrievable at time of writing. Constructed entry --- upstream ships no BibTeX}
+}

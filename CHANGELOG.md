@@ -3,6 +3,130 @@
 Rounds CC-1 … CC-6 are recorded in `CHANGELOG_advisor_round3.md` and
 `CHANGELOG_advisor_round4.md`; this file starts at CC-7.
 
+## CC-10 — Bibliography remediation (2026-07-30)
+
+**Citations and a licence paragraph only. No claim changed, no numeric
+changed, `results/` untouched.**
+
+1. **Seven artifact entries added** to `paper/references.bib` (26 → 33), each
+   verified against its canonical source on 2026-07-30 before being added:
+   RealToxicityPrompts (Gehman et al., Findings of EMNLP 2020, arXiv
+   2009.11462), Detoxify (Hanu & Unitary team 2020, upstream-supplied BibTeX,
+   Apache-2.0), Presidio (MIT), spaCy (Honnibal et al. 2020, Zenodo
+   `10.5281/zenodo.1212303`, from the project's own `CITATION.cff`), Intel
+   `polite-guard` (2025, CDLA-Permissive-2.0), Yelp review polarity via Zhang
+   et al. (NIPS 2015, arXiv 1509.01626), AI4Privacy `pii-masking-300k` (2024,
+   DOI `10.57967/hf/1995`). Three ship no upstream BibTeX and are marked
+   "constructed" in a `note` field.
+2. **In-text citations at first use**, inserted without adding or rewording
+   prose: Presidio §1, Detoxify + RealToxicityPrompts (Figure 1 caption),
+   spaCy (Procedure 1 dim. 2), polite-guard + Yelp (§3.2 steering corpora),
+   AI4Privacy (`appendix.tex`, its only named occurrence).
+3. **Two findings reported, not silently absorbed.** (a) AI4Privacy declares
+   its licence as `other` and links a licence file that returns 404 — its
+   terms are stated as **unverified** rather than guessed. (b)
+   `microsoft/presidio` now 301-redirects to `data-privacy-stack/presidio`;
+   the entry cites the current home and records the transfer.
+4. **ACL generator anchors resynced** — `CUT10A_OLD` was updated to match the
+   edited `main.tex` (the generator fails loudly otherwise) and `CUT10A_NEW`
+   now carries the same two citations, so the ACL main body cites them at
+   first use. Frozen-build note: this is the second CC-era change to
+   `build_acl.py`; `main_acl.pdf` necessarily changes because `main.tex`
+   changed.
+5. **Licence/terms paragraph drafted** into `paper/appendix.tex` Appendix J —
+   the home the Responsible-NLP checklist named for item B2 — covering TAB
+   (MIT), RealToxicityPrompts and Detoxify (Apache-2.0), Presidio and spaCy
+   (MIT), polite-guard (CDLA-Permissive-2.0), Yelp (research-only), AI4Privacy
+   (unverified), and both PhysioNet resources. **The MIMIC DUA constraint is
+   stated explicitly**: PhysioNet Credentialed Health Data License 1.5.0 + DUA
+   1.5.0, credentialed access with CITI training, no sharing of restricted
+   data, no re-identification — with the three enforced consequences (no note
+   text redistributed, local-model-only PHI injection, source files excluded
+   from version control). **FLAGGED for author review**; a `FLAG FOR AUTHOR
+   REVIEW` comment block marks it in the source.
+6. **Literature gap report** at `paper/judge/CITATION_GAPS.md` (Part B, report
+   only): 17 citation slots across JUDGe facets 01 / 02 / 04 / 07, each
+   described by *kind* of citation and the claim it would support. No papers
+   were searched for or named, per the task constraint. Two items are flagged
+   as potential claim fragilities rather than citation gaps: the κ ≈ 0
+   interpretation (κ is near-zero by construction when one rater is 0/50) and
+   the absent self-preference threat-to-validity statement — the repo shows a
+   **three**-role same-vendor exposure (generator `claude-sonnet-4-5`, PII
+   judge `claude-sonnet-4-6`, toxicity judge `claude-opus-4-8`), broader than
+   previously framed.
+
+**Verification**: all four documents build clean — `make preprint` (20 pp),
+`make acl` (20 pp), `make judge` (4 pp), `appendix.tex` (5 pp); **0 errors,
+0 undefined citations, 0 BibTeX warnings** in every one. New keys resolve
+6/7 in the preprint and ACL builds and 7/7 in `appendix.tex` (AI4Privacy is
+named only there). `scripts/check_numbers.py` passes.
+
+**Suggested commit message**:
+`cc10: bibliography remediation — 7 verified artifact citations, licence/terms paragraph, JUDGe literature gap report`
+
+## CC-9 — Venue decision: JUDGe becomes the primary build; ACL frozen (2026-07-30)
+
+**Advisor letter 2026-07-26: ARR submission is dropped — ARR's
+multiple-submission policy does not permit a parallel refereed-workshop
+submission — and JUDGe 2026 ("Can We Trust the Judge?", NeurIPS 2026 workshop,
+deadline 2026-08-29, 6 pp excluding references, double-blind) is the sole
+submission target.** This pass is build reorganization and material extraction
+only: **no manuscript prose was written and no numeric or claim was changed
+anywhere.**
+
+1. **ACL build frozen, not deleted.** Two records, both authoritative: the
+   annotated git tag `acl-freeze-2026-07-25` on commit `ff02b92f`, and
+   `paper/acl/` itself, which stays the copy of record (kept in place, under
+   review, not archived away).
+   `paper/acl/build_acl.py` carries a FROZEN header; `make acl` still builds.
+2. **Frozen build verified unchanged.** Generated `main_acl.tex` is
+   byte-identical after the CC-9 edits (sha256 `7e012862…`), and a clean-tree
+   rebuild with the post-CC-9 generator reproduces **all 300 content streams**
+   of the pre-CC-9 `main_acl.pdf` byte-for-byte. `check_caseval_summary.py`:
+   15/15, 0 MISMATCH. The tracked `main_acl.pdf`/`.bbl` were restored to their
+   frozen bytes after the build check (a fresh compile differs only in the
+   embedded timestamp and in review-mode line-number margin placement, which
+   depends on `.aux` convergence, not on any CC-9 change).
+3. **New primary target `paper/judge/` + `make judge`.** Official NeurIPS 2026
+   author kit (`Formatting_Instructions_For_NeurIPS_2026.zip`, fetched
+   2026-07-30; MD5s in `paper/judge/README.md`), `dblblindworkshop` option,
+   single column 5.5in × 9in. `main_judge.tex` is a **skeleton** — every
+   section is a red `\todo{}` placeholder. Builds clean from scratch: 0 errors,
+   0 undefined refs, 0 overfull > 10pt.
+4. **Numerics single-sourced** in new `paper/values.py`, consumed by both
+   builds. It owns the project's canonical **14 headline numbers** (the CC-8
+   cross-version list, unchanged) with their CI brackets; Procedure 1
+   thresholds are *imported* from `src/audit/caseval.py`, which remains their
+   source of truth. `build_acl.py`'s merged summary table now interpolates from
+   it instead of carrying literals; `build_judge.py` emits a `\newcommand`
+   block. Drift guard `python3 paper/values.py --check`: 29/29 values still
+   present in the manuscript source, 0 MISMATCH. No FLAG items.
+5. **Source material extracted verbatim** to `paper/judge/source/` — 7 files
+   covering Appendix C in full, the §3.3 per-prompt-vs-aggregate paragraph,
+   Procedure 1 + threshold sensitivity, the leave-one-out ablation table, the
+   degeneration filter + entanglement prose, the negative-bars figure caption,
+   and the 0-of-46 depth-band falsification. `extract_source.py --verify`
+   asserts each is still a verbatim slice of `main.tex` and runs as the first
+   step of `make judge`: 7/7 verbatim.
+6. **Float page areas measured**, not estimated (`measure_floats.py`, typeset
+   at 5.5in under the NeurIPS style): Figure 2 as-is **0.391 pp**, Figure 2
+   redrawn single-column **0.555 pp**, Table 3 condensed to 3 rows
+   **0.139 pp**, a new 3-row judge-agreement table **0.124 pp**. Redrawing
+   Figure 2 costs more than shipping it scaled down.
+7. **Docs synced**: `project_plan/RQ_STATUS.md` and
+   `project_plan/venue_tracking.md` re-targeted to JUDGe; the advisor decision
+   log gains a "letter of 26 July 2026" section (`docs/advisor/`, memo PDF
+   regenerated); `docs/advisor/review_2026-07/OPEN_ITEMS.md` marked superseded
+   with a per-item disposition table — **#1, #3, #4, #6 closed as moot** with
+   the reason recorded; #2, #5 carried over; #7 retargeted to the NeurIPS
+   checklist.
+
+**Local TeX**: basictex needed `environ trimspaces nicefrac microtype units`
+via `tlmgr --usermode install` for the NeurIPS style.
+
+**Suggested commit message**:
+`cc9: JUDGe becomes primary build; ACL frozen in place; numerics single-sourced in paper/values.py`
+
 ## CC-8 — Post-compression re-verification + advisor review package (2026-07-25)
 
 **All verification gates pass; one advisor-directive item remains structurally
