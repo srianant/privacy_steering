@@ -251,5 +251,48 @@ story += [
 for head, txt in DECISIONS:
     story.append(Paragraph(f"<b>{head}.</b> {txt}", S_OPT))
 
+# --- Venue decision, letter of 26 July 2026 (appended 2026-07-30, CC-9).
+# --- Supersedes Decision 2 above; do not edit the earlier log entries.
+DECISIONS_0726 = [
+    ("1. Venue — supersedes Decision 2",
+     "<b>ARR submission is dropped.</b> ARR's multiple-submission policy does "
+     "not permit a parallel refereed-workshop submission, so the two paths "
+     "were mutually exclusive rather than parallel. <b>JUDGe 2026 — "
+     "&ldquo;Can We Trust the Judge?&rdquo;, a NeurIPS 2026 workshop — is the "
+     "sole submission target</b>: deadline <b>29 August 2026</b> (11:59 pm "
+     "AoE), 6 pages excluding references, double-blind, NeurIPS 2026 "
+     "template."),
+    ("2. ACL/ARR build disposition",
+     "<b>Retained frozen</b>, not deleted, for a possible later ARR cycle. "
+     "<i>paper/acl/</i> stays in place as the copy of record; git tag "
+     "<i>acl-freeze-2026-07-25</i> on commit ff02b92f marks the freeze point. "
+     "<i>make acl</i> still builds and the review PDF is unchanged."),
+    ("3. Decisions now moot",
+     "Decision 3 (ARR track) and Decision 7 (all-author ARR reviewer "
+     "registration, 3&ndash;5 Aug, desk-reject risk) no longer apply. "
+     "The 8-page ARR compression residual (2.77 pp) and the ACL "
+     "toxicity-table condensation proposal are likewise moot: the JUDGe "
+     "target is a 6-page single-column <i>rewrite</i>, not a compression of "
+     "the ACL build."),
+    ("4. Carried over, still open",
+     "The abstract text (Decision 9 of 25 July — lead-with-contribution "
+     "approved in principle, no draft on record); the anonymous code mirror "
+     "(JUDGe is double-blind too); and the three Responsible-NLP "
+     "AUTHOR-DECISION items, which re-apply under the NeurIPS checklist "
+     "rather than the ARR one."),
+]
+
+story += [
+    Spacer(1, 14),
+    Paragraph("Decision log — venue ruling (letter of 26 July 2026)", S_H2),
+    rule(),
+    Paragraph(
+        "Appended 30 July 2026 (CC-9). This letter resolves Decision 2 above "
+        "and re-targets the project; entries below take precedence where they "
+        "conflict with the 22 July log.", S_BODY),
+]
+for head, txt in DECISIONS_0726:
+    story.append(Paragraph(f"<b>{head}.</b> {txt}", S_OPT))
+
 doc.build(story, onFirstPage=footer, onLaterPages=footer)
 print(f"wrote {OUT}")

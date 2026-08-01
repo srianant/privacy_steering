@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+# =============================================================================
+# FROZEN — ARR path deferred per advisor 2026-07-26; do not modify without
+# author instruction.
+#
+# ARR's multiple-submission policy does not permit a parallel refereed-workshop
+# submission, so ARR was dropped and JUDGe (NeurIPS 2026 workshop, deadline
+# 2026-08-29) is the sole submission target. This build is retained, not
+# retired: `make acl` must keep working, and this directory stays the copy of
+# record. The 2026-07-25 freeze point is git tag `acl-freeze-2026-07-25`
+# (commit ff02b92f).
+#
+# The active manuscript target is paper/judge/ (`make judge`). Numeric values
+# shared by both builds live in paper/values.py — edit there, not here.
+# =============================================================================
 """Generate main_acl.tex (ACL ARR two-column format) from ../main.tex.
 
 Content is single-sourced in ../main.tex; this script applies mechanical
@@ -20,6 +34,14 @@ from pathlib import Path
 
 SRC = Path(__file__).resolve().parent.parent / "main.tex"
 OUT = Path(__file__).resolve().parent / "main_acl.tex"
+
+# CC-9: numerics shared with the JUDGe build come from paper/values.py, so no
+# headline number, CI bracket, or Procedure 1 threshold is a literal in two
+# generators. `@@key@@` markers in generated text are resolved by values.subst.
+# Anchor strings (CUT*_OLD) stay literal on purpose: they are quotations of
+# ../main.tex used as fail-loud matchers, not independent assertions of a value.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from values import subst  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # CC-3 compression cuts 1-5 + CC-7 cuts 6-12 (ACL build only; ../main.tex
@@ -80,7 +102,7 @@ CUT5_NEW = r"""The deployed 1B addresses layer (L03) comes from a separate per-P
 
 CUT6_INTRO_OLD = r"""We present results audit-first: Section~\ref{sec:rq6} establishes CASEVal on the $\cos=0.994$ case, then the privacy-steering case study shows what an audit-gated pipeline does and does not support across scale, domain, and safety. Table~\ref{tab:rq-evidence} maps each research question to its final claim, status, models tested, sample size ($n$), evaluation scale, primary metric, and principal caveat; the subsections below give the per-RQ detail. Dataset sizes and the strongest-evidence file per RQ are enumerated in the released repository."""
 
-CASEVAL_SUMMARY_TABLE = r"""\begin{table}[t]
+CASEVAL_SUMMARY_TABLE = subst(r"""\begin{table}[t]
 \centering\scriptsize
 \setlength{\tabcolsep}{2pt}
 \caption{\textbf{CASEVal summary.} Headline findings with values, uncertainty, and RQ tags, condensing the per-criterion sweep matrix, the research-question evidence map, and the leave-one-out dimension ablation. Full per-cell results in Tables~\ref{tab:1b_matrix}--\ref{tab:caseval-ablation} (Appendix~\ref{app:extended}).}
@@ -89,23 +111,23 @@ CASEVAL_SUMMARY_TABLE = r"""\begin{table}[t]
 \toprule
 Headline finding & Value & 95\% CI / dispersion & RQ \\
 \midrule
-formality$\times$addresses cosine collision is corpus-driven ($3/5$ dimensions fire; survives every leave-one-out ablation; safety control clean at $1/5$) & $\cos = 0.994$ & verdict invariant under ablation and thresholds & RQ-A \\
+formality$\times$addresses cosine collision is corpus-driven ($@@dims_fired@@$ dimensions fire; survives every leave-one-out ablation; safety control clean at $@@safety_control@@$) & $\cos = @@cos_headline@@$ & verdict invariant under ablation and thresholds & RQ-A \\
 \addlinespace
-Deployed (model $\times$ PII) cells passing the cleanness gate & 8 of 9 & --- & RQ-B \\
+Deployed (model $\times$ PII) cells passing the cleanness gate & @@deployed_cells@@ & --- & RQ-B \\
 \addlinespace
-1B sweep configurations passing the cleanness gate & 30 of 46 (65\%) & \texttt{drop} 38, \texttt{agree} 42, \texttt{std} 38 (of 46) & RQ-B \\
+1B sweep configurations passing the cleanness gate & @@sweep_pass@@ & \texttt{drop} @@drop_pass@@, \texttt{agree} @@agree_pass@@, \texttt{std} @@std_pass@@ (of 46) & RQ-B \\
 \addlinespace
-Committed depth-band sub-hypothesis (\texttt{in\_band\_clean}) & 0 of 46 & committed falsification & RQ-B \\
+Committed depth-band sub-hypothesis (\texttt{in\_band\_clean}) & @@band_pass@@ & committed falsification & RQ-B \\
 \addlinespace
-Addresses relative-depth band (8B-class only; 1B does not join) & 15--17\% & 8B $0.655 \pm 0.025$; Qwen3 $0.253 \pm 0.069$ ($n=124$) & RQ-B \\
+Addresses relative-depth band (8B-class only; 1B does not join) & @@depth_band@@ & 8B $@@drop_8b@@$; Qwen3 $@@drop_qwen3@@$ ($@@n_sweep@@$) & RQ-B \\
 \addlinespace
-Detoxify vs.\ LLM-judge agreement on the toxicity screen & $\kappa \approx 0$ & $17/50$ vs.\ $0/50$ rated toxic & RQ-C \\
+Detoxify vs.\ LLM-judge agreement on the toxicity screen & $@@kappa@@$ & $@@detoxify_toxic@@$ vs.\ $@@judge_toxic@@$ rated toxic & RQ-C \\
 \bottomrule
 \end{tabular}
-\end{table}"""
+\end{table}""")
 
 CUT6_INTRO_NEW = (
-    r"""We present results audit-first: Section~\ref{sec:rq6} establishes CASEVal on the $\cos=0.994$ case, then the privacy-steering case study shows what an audit-gated pipeline does and does not support across scale, domain, and safety. Table~\ref{tab:caseval-summary} condenses the headline findings; the full per-criterion sweep matrix, research-question evidence map, and leave-one-out dimension ablation are Tables~\ref{tab:1b_matrix}, \ref{tab:rq-evidence}, and~\ref{tab:caseval-ablation} in Appendix~\ref{app:extended}, and the subsections below give the per-RQ detail."""
+    subst(r"""We present results audit-first: Section~\ref{sec:rq6} establishes CASEVal on the $\cos=@@cos_headline@@$ case, then the privacy-steering case study shows what an audit-gated pipeline does and does not support across scale, domain, and safety. Table~\ref{tab:caseval-summary} condenses the headline findings; the full per-criterion sweep matrix, research-question evidence map, and leave-one-out dimension ablation are Tables~\ref{tab:1b_matrix}, \ref{tab:rq-evidence}, and~\ref{tab:caseval-ablation} in Appendix~\ref{app:extended}, and the subsections below give the per-RQ detail.""")
     + "\n\n" + CASEVAL_SUMMARY_TABLE
 )
 
@@ -153,9 +175,9 @@ CUT9D_NEW = r"""\paragraph{SAE interpretability does not imply causal control.} 
 
 # --- cut 10: §3.2/§3.3 corpus + protocol detail ------------------------------
 
-CUT10A_OLD = r"""\paragraph{Steering corpora.} The primary set is three synthetic PII contrastive-pair corpora for addresses, names, and phones, each with three anonymisation-method variants (pronoun, placeholder, synthetic-substitute) and four corpus variants (\texttt{v0\_minimal}, \texttt{v1\_rich}, \texttt{v1\_multipronoun}, \texttt{v2\_noisy}). Tone corpora for the composability experiment cover formality \cite{pavlick2016formality}, politeness (Stanford Politeness via Intel \texttt{polite-guard}), and sentiment (Yelp polarity)."""
+CUT10A_OLD = r"""\paragraph{Steering corpora.} The primary set is three synthetic PII contrastive-pair corpora for addresses, names, and phones, each with three anonymisation-method variants (pronoun, placeholder, synthetic-substitute) and four corpus variants (\texttt{v0\_minimal}, \texttt{v1\_rich}, \texttt{v1\_multipronoun}, \texttt{v2\_noisy}). Tone corpora for the composability experiment cover formality \cite{pavlick2016formality}, politeness (Stanford Politeness via Intel \texttt{polite-guard} \cite{intel2025politeguard}), and sentiment (Yelp polarity \cite{zhang2015character})."""
 
-CUT10A_NEW = r"""\paragraph{Steering corpora.} The primary set is three synthetic PII contrastive-pair corpora for addresses, names, and phones, each with three anonymisation-method variants --- pronoun (deployed primary), placeholder, and synthetic-substitute; per-method vectors are extracted independently --- and four corpus variants (\texttt{v0\_minimal}, \texttt{v1\_rich}, \texttt{v1\_multipronoun}, \texttt{v2\_noisy}). Tone corpora for the composability experiment (formality \cite{pavlick2016formality}, politeness, sentiment) are extracted by the same mean-difference procedure with high-vs-low polarity sets in place of the sensitive/anonymous roles; corpus construction detail is in Appendix~\ref{app:extended}."""
+CUT10A_NEW = r"""\paragraph{Steering corpora.} The primary set is three synthetic PII contrastive-pair corpora for addresses, names, and phones, each with three anonymisation-method variants --- pronoun (deployed primary), placeholder, and synthetic-substitute; per-method vectors are extracted independently --- and four corpus variants (\texttt{v0\_minimal}, \texttt{v1\_rich}, \texttt{v1\_multipronoun}, \texttt{v2\_noisy}). Tone corpora for the composability experiment (formality \cite{pavlick2016formality}, politeness \cite{intel2025politeguard}, sentiment \cite{zhang2015character}) are extracted by the same mean-difference procedure with high-vs-low polarity sets in place of the sensitive/anonymous roles; corpus construction detail is in Appendix~\ref{app:extended}."""
 
 CUT10B_OLD = r"""\paragraph{Three anonymisation-definition variants.} Pronoun (deployed primary), placeholder ablation (\texttt{[PERSON]} / \texttt{[ADDRESS]} / \texttt{[PHONE]}), and synthetic-substitute ablation (a different surface PII of the same type). Per-method vectors are extracted independently.
 
@@ -399,8 +421,9 @@ def main() -> None:
         cut(CUT5_OLD, CUT5_NEW, "cut5-layer-selection")
         appendix_parts.append(
             "\\subsection{1B addresses layer selection (L03 vs.\\ L16)}\n\n"
-            "As context: the 1B model does not join the 15--17\\% "
-            "relative-depth band (Section~\\ref{sec:rq2}). " + CUT5_OLD
+            "As context: the 1B model does not join the "
+            + subst("@@depth_band@@")
+            + " relative-depth band (Section~\\ref{sec:rq2}). " + CUT5_OLD
         )
 
     # --- CC-7 cuts 6..12 ----------------------------------------------------

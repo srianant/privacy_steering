@@ -32,6 +32,11 @@ paper/acl/*.bbl
 paper/acl/*.blg
 paper/acl/*.log
 paper/acl/*.out
+paper/judge/*.aux
+paper/judge/*.bbl
+paper/judge/*.blg
+paper/judge/*.log
+paper/judge/*.out
 paper/figures/*.aux
 paper/figures/*.log
 paper/figures/*.out

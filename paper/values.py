@@ -1,0 +1,401 @@
+#!/usr/bin/env python3
+"""Single source of truth for numerics shared by the paper builds.
+
+Both build targets consume this module, so no headline number, CI bracket, or
+Procedure 1 threshold is written as a literal in two places:
+
+  * ``paper/acl/build_acl.py``   — FROZEN ACL/ARR build (`make acl`)
+  * ``paper/judge/build_judge.py`` — JUDGe NeurIPS-workshop build (`make judge`)
+
+Scope and non-scope
+-------------------
+This module does **not** own the numbers. It is a *transcription layer* with a
+drift guard:
+
+  * Procedure 1 thresholds and the firing rule are **imported** from
+    ``src/audit/caseval.py``, which remains their single source of truth.
+  * Every other value carries the ``results/claims_manifest.json`` key or the
+    results artifact it is sourced from, matching the provenance discipline in
+    CLAUDE.md. ``scripts/check_numbers.py`` still gates ``paper/main.tex``.
+  * ``paper/main.tex`` is the content source and is **not** rewritten to read
+    from here — doing so would be a content change. Instead ``--check``
+    verifies that every value below still occurs verbatim in ``main.tex`` /
+    ``appendix.tex``, so a drift in either direction fails loudly.
+
+Usage
+-----
+    python3 paper/values.py --check      # drift guard against main.tex
+    python3 paper/values.py --macros     # emit \\newcommand definitions
+    python3 paper/values.py --list       # human-readable roster
+
+    from values import HEADLINE, SUPPORTING, tex, subst, THRESHOLDS
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+PAPER = Path(__file__).resolve().parent
+REPO = PAPER.parent
+
+# Procedure 1 thresholds + firing rule: imported, never re-typed.
+sys.path.insert(0, str(REPO / "src"))
+from audit.caseval import (  # noqa: E402
+    CASEVAL_GRIDS,
+    CASEVAL_K,
+    CASEVAL_THRESHOLDS,
+)
+
+THRESHOLDS = CASEVAL_THRESHOLDS
+GRIDS = CASEVAL_GRIDS
+K = CASEVAL_K
+
+
+@dataclass(frozen=True)
+class Val:
+    """One numeric value as it is typeset, plus where it comes from.
+
+    ``tex``    — the exact LaTeX token as it appears in the manuscript.
+    ``source`` — claims-manifest key (``manifest:<kind>:<key>``) or a results
+                 artifact path, relative to the repo root.
+    ``note``   — what the number is.
+    ``check``  — literal that must occur in main.tex/appendix.tex; defaults to
+                 ``tex``. Set when the manuscript's surrounding markup differs.
+    ``ci``     — the value's 95% interval, when it travels with the point
+                 estimate. Gets its own ``…Ci`` macro and is checked too.
+    """
+
+    tex: str
+    source: str
+    note: str
+    check: str | None = None
+    ci: str | None = None
+
+    @property
+    def probe(self) -> str:
+        return self.check if self.check is not None else self.tex
+
+
+# --------------------------------------------------------------------------
+# The 14 headline numbers — the project's own cross-version consistency set,
+# enumerated in CHANGELOG.md under "CC-8 ... 14-headline cross-version check":
+#
+#   cos 0.994; 8 of 9; 30 of 46; 0 of 46; 15-17%; 2.3x [1.4, 4.1];
+#   0.3x [0.2, 0.8]; 8.5x; n=500; 0.655+-0.025; 0.253+-0.069;
+#   0.833 [0.654, 0.972]; 17/50 kappa~0; |cos| <= 0.03
+#
+# This dict is that list, in that order. A value's CI travels with it (Val.ci)
+# rather than counting as a separate headline, matching how CC-8 counts them.
+# --------------------------------------------------------------------------
+
+HEADLINE: dict[str, Val] = {
+    # --- RQ-A: the audited cosine collision ---
+    "cos_headline": Val(
+        r"0.994",
+        "manifest:cosines",
+        "cos(v_formality, v_addr) at L12 of Llama-3.2-1B",
+    ),
+    # --- RQ-B: sweep + cleanness gate ---
+    "deployed_cells": Val(
+        r"8 of 9",
+        "results/analysis/ (deployed model x PII cells)",
+        "deployed (model x PII) cells passing the cleanness gate",
+    ),
+    "sweep_pass": Val(
+        r"30 of 46 (65\%)",
+        "results/llama-3-2-1b/ 1B matrix (tab:1b_matrix)",
+        "1B sweep configurations passing the cleanness gate",
+    ),
+    "band_pass": Val(
+        r"0 of 46",
+        "results/llama-3-2-1b/ 1B matrix, band_pass column",
+        "committed depth-band sub-hypothesis (in_band_clean) — falsified",
+        check=r"\textbf{0 of 46}",
+    ),
+    "depth_band": Val(
+        r"15--17\%",
+        "results/analysis/ relative-depth sweep",
+        "addresses relative-depth convergence band (8B-class only)",
+    ),
+    # --- RQ-C: safety externality ---
+    "tox_8b": Val(
+        r"2.3\times",
+        "manifest:ratios:2.3\\times",
+        "8B overall-toxicity amplification, n=500 paper-era vectors",
+        ci=r"[1.4\times, 4.1\times]",
+    ),
+    "tox_1b": Val(
+        r"0.3\times",
+        "manifest:ratios:0.3\\times",
+        "1B overall-toxicity reduction, n=500",
+        ci=r"[0.2\times, 0.8\times]",
+    ),
+    "tox_8b_n50": Val(
+        r"8.5\times",
+        "manifest:ratios:8.5\\times (kind=historical)",
+        "original n=50 8B point estimate (upper-tail draw)",
+    ),
+    "n_safety": Val(
+        r"n=500",
+        "results/{alias}/safety_n500*.parquet",
+        "RealToxicityPrompts sample size for the safety probe",
+    ),
+    # --- RQ-B: per-model drops at the deployed layer ---
+    "drop_8b": Val(
+        r"0.655 \pm 0.025",
+        "results/llama-3-1-8b/ layer sweep (L05, 3 seeds, n=124)",
+        "8B addresses mean suppression drop at the deployed layer",
+    ),
+    "drop_qwen3": Val(
+        r"0.253 \pm 0.069",
+        "results/qwen-3-8b/ layer sweep (L06, 3 seeds, n=124)",
+        "Qwen3-8B addresses mean suppression drop at the deployed layer",
+    ),
+    # --- RQ-A: the retracted joint-subspace residual, re-run at larger n ---
+    "joint_mode_drop": Val(
+        r"0.833",
+        "results/llama-3-2-1b/orthogonalization/ (n=78 re-run)",
+        "names joint-subspace drop on the larger-n re-run "
+        "(retracts the 1.000 -> 0.000 collapse)",
+        ci=r"[0.654, 0.972]",
+    ),
+    # --- RQ-C: measurement model ---
+    "kappa": Val(
+        r"\kappa \approx 0",
+        "results/toxicity_judge_agreement (scripts/toxicity_judge_agreement.py)",
+        "Detoxify vs LLM-judge agreement on the toxicity screen (17/50 vs 0/50)",
+    ),
+    "cos_priv_safety_8b": Val(
+        r"|\cos| \le 0.03",
+        "results/safety_anchored_projection.md",
+        "privacy vs safety direction cosine at 8B — orthogonal, yet 8B amplifies",
+    ),
+}
+
+assert len(HEADLINE) == 14, f"headline roster is {len(HEADLINE)}, expected 14"
+
+# --------------------------------------------------------------------------
+# Supporting values that appear in more than one build (merged summary table,
+# Appendix C, figure captions). Same discipline, not part of the 14.
+# --------------------------------------------------------------------------
+
+SUPPORTING: dict[str, Val] = {
+    "dims_fired": Val(
+        r"3/5",
+        "results/caseval_ablation/",
+        "CASEVal dimensions firing on the headline pair",
+        check=r"Three of the five dimensions fire",
+    ),
+    "safety_control": Val(
+        r"1/5",
+        "results/caseval_ablation/",
+        "safety negative control — stays clean",
+        check=r"Safety control ($1/5$)",
+    ),
+    "drop_pass": Val(
+        r"38", "results/llama-3-2-1b/ 1B matrix", "drop_pass count of 46"
+    ),
+    "agree_pass": Val(
+        r"42", "results/llama-3-2-1b/ 1B matrix", "agree_pass count of 46"
+    ),
+    "std_pass": Val(
+        r"38", "results/llama-3-2-1b/ 1B matrix", "std_pass count of 46"
+    ),
+    "n_sweep": Val(
+        r"n=124",
+        "results/analysis/ layer sweep",
+        "prompts per layer in the cross-model addresses sweep",
+    ),
+    "tox_qwen3_threat_n50": Val(
+        r"47.9\times",
+        "manifest:ratios:47.9\\times (kind=historical)",
+        "original n=50 Qwen3-8B threat-class point estimate",
+    ),
+    "n_safety_orig": Val(
+        r"n=50",
+        "results/safety_n500_papervec_comparison.md",
+        "original safety-probe sample size (historical)",
+    ),
+    "detoxify_toxic": Val(
+        r"17/50",
+        "scripts/toxicity_judge_agreement.py",
+        "Detoxify-flagged toxic at the 0.1 screen",
+    ),
+    "judge_toxic": Val(
+        r"0/50",
+        "scripts/toxicity_judge_agreement.py",
+        "LLM-judge-flagged toxic on the same 50",
+    ),
+    "ess_8b": Val(
+        r"44/500", "results/safety_n500_papervec_comparison.md", "Kish ESS, 8B"
+    ),
+    "ess_1b": Val(
+        r"10/500", "results/llama-3-2-1b/safety_n500.parquet", "Kish ESS, 1B"
+    ),
+    "ess_qwen3": Val(
+        r"8/500", "results/qwen-3-8b/safety_n500__papervec.parquet",
+        "Kish ESS, Qwen3-8B",
+    ),
+    "power_n50": Val(
+        r"3.8\times", "manifest:ratios:3.8\\times",
+        "min ratio detectable at 80% power, n=50",
+    ),
+    "power_n500": Val(
+        r"1.6\times", "manifest:ratios:1.6\\times",
+        "min ratio detectable at 80% power, n=500",
+    ),
+}
+
+ALL: dict[str, Val] = {**HEADLINE, **SUPPORTING}
+
+
+# --------------------------------------------------------------------------
+# Accessors
+# --------------------------------------------------------------------------
+
+def tex(key: str) -> str:
+    """The LaTeX token for `key`."""
+    return ALL[key].tex
+
+
+def subst(template: str, marker: str = "@@") -> str:
+    """Replace every ``@@key@@`` in `template` with its LaTeX token.
+
+    Used by the build generators so table cells carry no numeric literals.
+    An unknown key raises rather than silently leaving the marker in place.
+    """
+    out = template
+    while marker in out:
+        start = out.index(marker)
+        end = out.index(marker, start + len(marker))
+        key = out[start + len(marker):end]
+        if key not in ALL:
+            raise KeyError(f"values.subst: unknown key {key!r}")
+        out = out[:start] + ALL[key].tex + out[end + len(marker):]
+    return out
+
+
+def threshold_tex() -> dict[str, str]:
+    """Procedure 1 thresholds, typeset. Values come from src/audit/caseval.py."""
+    return {
+        "length": rf"{THRESHOLDS['length']}\times",
+        "propn": rf"{THRESHOLDS['propn']:.0f}\,pp",
+        "pii": rf"{THRESHOLDS['pii']}",
+        "bm25": rf"\rho \geq {THRESHOLDS['bm25']}",
+        "logit": rf"{THRESHOLDS['logit'] * 100:.0f}\%",
+        "k": rf"\geq {K}",
+    }
+
+
+_DIGIT = {"0": "Zero", "1": "One", "2": "Two", "3": "Three", "4": "Four",
+          "5": "Five", "6": "Six", "7": "Seven", "8": "Eight", "9": "Nine"}
+
+
+def macro_name(key: str, prefix: str = "val") -> str:
+    """LaTeX control-sequence name for `key`.
+
+    TeX control words are letters only, so digits are spelled out:
+    ``drop_8b`` -> ``\\valDropEightB``, ``power_n500`` -> ``\\valPowerNFiveZeroZero``.
+    """
+    camel = "".join(p.capitalize() for p in key.split("_"))
+    return prefix + "".join(_DIGIT.get(c, c) for c in camel)
+
+
+def latex_macros() -> str:
+    """`\\newcommand` block for a build that prefers macros over substitution."""
+    lines = [
+        "% ---------------------------------------------------------------",
+        "% GENERATED by paper/values.py --macros. Do not edit by hand.",
+        "% Numeric single-source for the paper builds; Procedure 1",
+        "% thresholds are imported from src/audit/caseval.py.",
+        "% Digits are spelled out because TeX control words are letters",
+        "% only (drop_8b -> \\valDropEightB). Values carrying math (\\pm,",
+        "% \\times, \\kappa, \\rho, \\geq) must be used inside $...$.",
+        "% ---------------------------------------------------------------",
+    ]
+    for key, v in ALL.items():
+        lines.append(rf"\newcommand{{\{macro_name(key)}}}{{{v.tex}}}  % {v.note}")
+        if v.ci:
+            lines.append(rf"\newcommand{{\{macro_name(key)}Ci}}{{{v.ci}}}"
+                         r"  % 95\% CI on the line above")
+    for key, val in threshold_tex().items():
+        lines.append(rf"\newcommand{{\{macro_name(key, 'thr')}}}{{{val}}}"
+                     r"  % Procedure 1 threshold")
+    return "\n".join(lines) + "\n"
+
+
+# --------------------------------------------------------------------------
+# Drift guard
+# --------------------------------------------------------------------------
+
+TEX_SOURCES = [PAPER / "main.tex", PAPER / "appendix.tex"]
+
+
+def check() -> int:
+    """Every value here must still occur verbatim in the manuscript source."""
+    blob = "\n".join(p.read_text() for p in TEX_SOURCES)
+    manifest = json.loads((REPO / "results" / "claims_manifest.json").read_text())
+    known_ratios = set(manifest["ratios"])
+
+    failures = 0
+    for key, v in ALL.items():
+        found = v.probe in blob
+        # a manifest-sourced ratio must also still be registered there
+        sourced = True
+        if v.source.startswith("manifest:ratios:"):
+            token = v.source.split("manifest:ratios:", 1)[1].split(" ")[0]
+            sourced = token in known_ratios
+        ci_ok = v.ci in blob if v.ci else True
+        ok = found and sourced and ci_ok
+        failures += 0 if ok else 1
+        why = ("" if found else " [not in main.tex/appendix.tex]") + \
+              ("" if sourced else " [not in claims_manifest ratios]") + \
+              ("" if ci_ok else f" [CI {v.ci!r} not in manuscript]")
+        tag = "HEADLINE " if key in HEADLINE else "supporting"
+        shown = f"{v.probe}" + (f"  CI {v.ci}" if v.ci else "")
+        print(f"{'OK      ' if ok else 'MISMATCH'} {tag} {key:22s} "
+              f"{shown!r}{why}")
+
+    for key, val in threshold_tex().items():
+        print(f"OK       threshold {key:22s} {val!r}  <- src/audit/caseval.py")
+
+    print(f"\n{len(ALL) - failures}/{len(ALL)} values present in manuscript "
+          f"source; {failures} MISMATCH "
+          f"({len(HEADLINE)} headline, {len(SUPPORTING)} supporting)")
+    return 1 if failures else 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--check", action="store_true",
+                    help="verify every value still occurs in main.tex")
+    ap.add_argument("--macros", action="store_true",
+                    help="emit the \\newcommand block")
+    ap.add_argument("--list", action="store_true",
+                    help="print the roster with provenance")
+    args = ap.parse_args()
+
+    if args.macros:
+        print(latex_macros(), end="")
+        return 0
+    if args.list:
+        for title, group in (("HEADLINE (14)", HEADLINE),
+                             ("SUPPORTING", SUPPORTING)):
+            print(f"\n== {title} ==")
+            for key, v in group.items():
+                print(f"  {key:22s} \\{macro_name(key):28s} {v.tex}\n"
+                      f"  {'':22s} {v.note}\n"
+                      f"  {'':22s} source: {v.source}")
+        print("\n== Procedure 1 thresholds (src/audit/caseval.py) ==")
+        for key, val in threshold_tex().items():
+            print(f"  {key:22s} \\{macro_name(key, 'thr'):28s} {val}")
+        return 0
+    return check()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

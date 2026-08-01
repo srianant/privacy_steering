@@ -1,5 +1,16 @@
 # Open items before ARR submission (Aug 3) — status as of 2026-07-25
 
+> **SUPERSEDED 2026-07-30 (CC-9) by your letter of 2026-07-26.** ARR is
+> dropped — its multiple-submission policy does not permit a parallel
+> refereed-workshop submission — and **JUDGe 2026 ("Can We Trust the Judge?",
+> NeurIPS 2026 workshop, deadline Aug 29, 6 pp excluding references,
+> double-blind) is the sole submission target.** The ACL build is frozen for a
+> possible later ARR cycle — `paper/acl/` stays in place as the copy of
+> record (git tag `acl-freeze-2026-07-25` marks the freeze point); `make acl`
+> still builds and the review PDF is unchanged. The list below is kept as the record of where the ARR path stood;
+> per-item disposition is at the bottom. Live tracker:
+> `project_plan/venue_tracking.md`.
+
 ## Blocking — need your input
 
 1. **Page budget: main body 10.77 pp vs the 8-page limit (residual 2.77 pp).**
@@ -49,3 +60,30 @@
 - Discussion/protocol compression — done to the extent of the approved list.
 - Post-compression verification — clean (builds, cross-version numbers,
   anonymization, references; details in CHANGES.md).
+
+---
+
+## Disposition after the 2026-07-26 venue decision (recorded 2026-07-30, CC-9)
+
+**Closed as moot** — the reason for each, for the record:
+
+| # | Item | Closed because |
+|---|---|---|
+| 1 | 8-page ARR compression residual (main body 10.77 pp vs 8.0) | No ARR submission. The JUDGe target is a 6-page single-column **rewrite** from extracted source material, not a further compression of the ACL build, so the 2.77 pp residual does not carry over. The ACL build is frozen at 10.77 pp. |
+| 3 | Toxicity-table condensation (2 tables → 1, ≈ 0.11 pp) | A float-balance optimisation on a now-frozen build. Superseded by the JUDGe float budget, whose page areas are measured in `paper/judge/README.md`. |
+| 4 | Venue / dual-submission policy check | **This item produced the decision.** Your check returned that ARR forbids the parallel refereed-workshop submission; ARR was therefore dropped and JUDGe became the sole target. |
+| 6 | ARR reviewer registration, all four authors, Aug 3–5 | No ARR submission, so the registration window and its desk-reject risk no longer apply. JUDGe submits via OpenReview (opens Aug 1); co-author accounts already exist. |
+
+**Still open, carried to the JUDGe build:**
+
+| # | Item | Status |
+|---|---|---|
+| 2 | Abstract text (lead-with-contribution) | Unchanged — approved in principle, no draft on record. Blocked on your text or approval to draft. Now targets the JUDGe abstract. |
+| 5 | Anonymous code mirror + slug substitution | Unchanged and still required: JUDGe is double-blind. |
+| 7 | Responsible NLP checklist | **Retargeted, not closed.** The ARR checklist does not transfer as-is; NeurIPS ships its own (`paper/judge/checklist.tex`). The three substantive AUTHOR-DECISION items — (a) missing bib entries for RealToxicityPrompts/Detoxify, (b) license/terms paragraph, (c) AI-writing-assistance disclosure — re-apply unchanged under the NeurIPS checklist. |
+
+**New and blocking:** the 6-page rewrite itself. `paper/judge/main_judge.tex` is
+a scaffold — every section is a `\todo{}` placeholder. Source material was
+extracted **verbatim** to `paper/judge/source/` (7 files; inventory in
+`paper/judge/source/README.md`); no manuscript prose was written and no numeric
+or claim was changed.

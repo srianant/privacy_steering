@@ -1,4 +1,51 @@
-# ACL ARR build target (parallel to the arxiv preprint)
+# ACL ARR build target — **FROZEN**
+
+> **FROZEN 2026-07-30 (CC-9).** ARR path deferred per the advisor letter of
+> 2026-07-26: ARR's multiple-submission policy does not permit a parallel
+> refereed-workshop submission, so ARR was dropped and **JUDGe** (NeurIPS 2026
+> workshop, deadline Aug 29) is the sole submission target. This build is
+> **retained, not retired** — the work is still under review and may be used —
+> but is not developed further without author instruction. `make acl` must keep
+> working. The active manuscript target is `paper/judge/` (`make judge`).
+>
+> **This directory is the copy of record.** Keep it up to date; do not move or
+> delete it. The frozen state is additionally recoverable from the annotated
+> git tag `acl-freeze-2026-07-25` (commit `ff02b92f`).
+>
+> One CC-9 change was made here: the merged CASEVal summary table now
+> interpolates its numbers from `paper/values.py` instead of carrying literals,
+> so nothing is duplicated between this build and the JUDGe one. Verified
+> neutral — generated `main_acl.tex` is byte-identical and a clean-tree rebuild
+> reproduces all 300 content streams of the pre-CC-9 PDF.
+>
+> Everything below describes the build as it stood at the freeze.
+
+## Recovering the pre-CC-9 (2026-07-25) state
+
+Only three files differ from the freeze: this README, `build_acl.py`, and
+`../Makefile`. Everything else in this directory — including `main_acl.pdf`,
+`main_acl.tex`, `main_acl.bbl`, and all three vendored ACL style files — is
+still byte-identical to the frozen state.
+
+```bash
+git show acl-freeze-2026-07-25                       # tag annotation + commit
+git show acl-freeze-2026-07-25:paper/acl/build_acl.py # pre-CC-9 generator
+git checkout acl-freeze-2026-07-25 -- paper/acl paper/main.tex paper/appendix.tex
+```
+
+The tag is local until pushed: `git push origin acl-freeze-2026-07-25`.
+
+## Reactivation checklist (if a later ARR cycle is targeted)
+
+Carried-over blockers, unchanged since 2026-07-25:
+
+1. 8-page compression residual: main body 10.77 pp vs the 8.0 pp ARR limit.
+2. `anonymous.4open.science` mirror creation + slug substitution
+   (`TODO(author)` in `build_acl.py`).
+3. Responsible-NLP-checklist AUTHOR-DECISION items — missing bib entries
+   (RealToxicityPrompts, Detoxify), license/terms paragraph,
+   AI-writing-assistance disclosure (`responsible_nlp_checklist.md`).
+4. ARR reviewer registration for all four authors.
 
 This directory holds the ACL-format build of the paper for the ARR August 3,
 2026 cycle (feeding EACL 2027). It is a **format port only** — content is
