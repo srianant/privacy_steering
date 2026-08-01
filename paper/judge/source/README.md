@@ -28,6 +28,22 @@ It runs as the first step of `make judge`.
 | `e_fig_baselines_caption.tex` | (e) | Figure 4 caption (`fig:baselines`) | *"Negative bars (e.g. Qwen3-8B addresses) are steering-induced degeneration that emits more entities than vanilla."* The metric inverts because the intervention emits more of what is counted. |
 | `f_depth_band_falsification.tex` | (f) | §4.2 `\paragraph{The committed depth-band sub-hypothesis falsified cleanly.}` | **0 of 46** — a committed a-priori sub-hypothesis that failed and is reported as failed. |
 
+## Superseded on one point (CC-9c, 2026-08-01)
+
+`a_appendix_c_measurement.tex` contains the sentence "(Cohen's κ ≈ 0)". The
+second-judge experiment established that this κ is **exactly** 0 by
+construction — the judge returned an all-negative verdict, so observed and
+chance agreement coincide identically and the coefficient is fixed by its
+margins rather than measured. A second, cross-vendor judge reproduced the same
+all-negative marginal, so the degeneracy is not judge-specific.
+
+The extract is **not edited** — it is a verbatim quotation of `../main.tex`,
+and `extract_source.py --verify` requires it to stay that way. The corrected
+framing lives in `main_judge.tex` §"Evaluator failure modes observed" and
+Table `tab:judge-agreement`, which lead with percent agreement rather than κ.
+Do not carry the κ ≈ 0 wording forward from this extract into new prose.
+Evidence: `results/judge_agreement_v2/RESULTS.md`.
+
 ## Caveats for the rewrite
 
 - **Cross-references do not resolve.** Every `\ref{...}` / `\cite{...}` points

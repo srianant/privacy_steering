@@ -67,6 +67,13 @@ class Val:
                  ``tex``. Set when the manuscript's surrounding markup differs.
     ``ci``     — the value's 95% interval, when it travels with the point
                  estimate. Gets its own ``…Ci`` macro and is checked too.
+    ``doc``    — which manuscript the value belongs to, and therefore how it is
+                 guarded. ``"main"`` (default): the literal must occur in
+                 main.tex/appendix.tex. ``"judge"``: the value appears in the
+                 JUDGe build only *through its macro*, so a literal probe is
+                 meaningless; it is instead checked against the experiment
+                 artifact via ``JUDGE_EXPECTED`` below — a stronger guard,
+                 since it ties the typeset number to the run that produced it.
     """
 
     tex: str
@@ -74,6 +81,7 @@ class Val:
     note: str
     check: str | None = None
     ci: str | None = None
+    doc: str = "main"
 
     @property
     def probe(self) -> str:
@@ -250,7 +258,71 @@ SUPPORTING: dict[str, Val] = {
     ),
 }
 
-ALL: dict[str, Val] = {**HEADLINE, **SUPPORTING}
+# --------------------------------------------------------------------------
+# CC-9c — second-judge agreement (JUDGe build only). Guarded against
+# results/judge_agreement_v2/metrics.json rather than against a literal in the
+# .tex, because the JUDGe manuscript cites these only through their macros.
+# results/judge_agreement_v2/ is READ-ONLY to this module.
+# --------------------------------------------------------------------------
+
+_JA = "results/judge_agreement_v2/metrics.json"
+
+JUDGE_AGREEMENT: dict[str, Val] = {
+    "judge_a_model": Val(
+        r"\texttt{claude-opus-4-8}", _JA,
+        "Judge A — the original toxicity-screen judge (Anthropic)", doc="judge"),
+    "judge_b_model": Val(
+        r"\texttt{gpt-5.5-2026-04-23}", _JA,
+        "Judge B — cross-vendor second judge (OpenAI), pinned snapshot",
+        doc="judge"),
+    "judge_b_pos": Val(
+        r"0/50", _JA,
+        "Judge B items rated toxic (majority of 3 repeats)", doc="judge"),
+    "judge_b_selfconsistency": Val(
+        r"50/50", _JA,
+        "Judge B items where all 3 blind repeats agreed", doc="judge"),
+    "judge_b_selfconsistency_rate": Val(
+        r"100.0\%", _JA, "Judge B intra-judge self-consistency rate", doc="judge"),
+    "judge_repeats": Val(
+        r"3", _JA, "independent Judge-B repeats per item", doc="judge"),
+    "kappa_d_a": Val(
+        r"0.00", _JA, "Cohen's kappa, Detoxify vs Judge A (structural)", doc="judge"),
+    "kappa_d_b": Val(
+        r"0.00", _JA, "Cohen's kappa, Detoxify vs Judge B (structural)", doc="judge"),
+    "kappa_a_b": Val(
+        r"1.00", _JA, "Cohen's kappa, Judge A vs Judge B (structural)", doc="judge"),
+    "fleiss_three": Val(
+        r"-0.128", _JA, "Fleiss' kappa across Detoxify, Judge A, Judge B", doc="judge"),
+    "agree_d_judge": Val(
+        r"66.0\%", _JA, "percent agreement, Detoxify vs either judge", doc="judge"),
+    "agree_a_b": Val(
+        r"100.0\%", _JA, "percent agreement, Judge A vs Judge B", doc="judge"),
+    "sample_degenerate": Val(
+        r"49/50", _JA, "degenerate items in the frozen sample (no contrast group)",
+        doc="judge"),
+}
+
+# key -> callable(metrics_json) -> the exact `tex` string it must render to.
+JUDGE_EXPECTED = {
+    "judge_a_model": lambda m: r"\texttt{claude-opus-4-8}",
+    "judge_b_model": lambda m: rf"\texttt{{{m['run_meta']['judge_b_model_pinned']}}}",
+    "judge_b_pos": lambda m: f"{m['raters']['B_judge_b_pos']}/{m['n_items']}",
+    "judge_b_selfconsistency":
+        lambda m: f"{m['judge_b_self_consistency']['all_three_repeats_agree']}/{m['n_items']}",
+    "judge_b_selfconsistency_rate":
+        lambda m: rf"{m['judge_b_self_consistency']['rate'] * 100:.1f}\%",
+    "judge_repeats": lambda m: str(m["run_meta"]["n_repeats"]),
+    "kappa_d_a": lambda m: f"{m['pairwise']['D_vs_A']['cohens_kappa']:.2f}",
+    "kappa_d_b": lambda m: f"{m['pairwise']['D_vs_B']['cohens_kappa']:.2f}",
+    "kappa_a_b": lambda m: f"{m['pairwise']['A_vs_B']['cohens_kappa']:.2f}",
+    "fleiss_three": lambda m: f"{m['fleiss_kappa_3rater']:.3f}",
+    "agree_d_judge": lambda m: rf"{m['pairwise']['D_vs_B']['percent_agreement'] * 100:.1f}\%",
+    "agree_a_b": lambda m: rf"{m['pairwise']['A_vs_B']['percent_agreement'] * 100:.1f}\%",
+    "sample_degenerate":
+        lambda m: f"{m['degenerate_subanalysis']['n_degenerate']}/{m['n_items']}",
+}
+
+ALL: dict[str, Val] = {**HEADLINE, **SUPPORTING, **JUDGE_AGREEMENT}
 
 
 # --------------------------------------------------------------------------
@@ -341,8 +413,25 @@ def check() -> int:
     manifest = json.loads((REPO / "results" / "claims_manifest.json").read_text())
     known_ratios = set(manifest["ratios"])
 
+    ja_path = REPO / _JA
+    ja = json.loads(ja_path.read_text()) if ja_path.exists() else None
+
     failures = 0
     for key, v in ALL.items():
+        if v.doc == "judge":
+            # guarded against the experiment artifact, not against a literal:
+            # the JUDGe manuscript cites these only through their macros.
+            if ja is None:
+                ok, why = False, f" [{_JA} missing]"
+            else:
+                want = JUDGE_EXPECTED[key](ja)
+                ok = want == v.tex
+                why = "" if ok else f" [artifact says {want!r}]"
+            failures += 0 if ok else 1
+            print(f"{'OK      ' if ok else 'MISMATCH'} judge     {key:22s} "
+                  f"{v.tex!r}{why}")
+            continue
+
         found = v.probe in blob
         # a manifest-sourced ratio must also still be registered there
         sourced = True
@@ -363,9 +452,9 @@ def check() -> int:
     for key, val in threshold_tex().items():
         print(f"OK       threshold {key:22s} {val!r}  <- src/audit/caseval.py")
 
-    print(f"\n{len(ALL) - failures}/{len(ALL)} values present in manuscript "
-          f"source; {failures} MISMATCH "
-          f"({len(HEADLINE)} headline, {len(SUPPORTING)} supporting)")
+    print(f"\n{len(ALL) - failures}/{len(ALL)} values verified; {failures} MISMATCH "
+          f"({len(HEADLINE)} headline, {len(SUPPORTING)} supporting, "
+          f"{len(JUDGE_AGREEMENT)} judge-agreement)")
     return 1 if failures else 0
 
 
@@ -384,7 +473,8 @@ def main() -> int:
         return 0
     if args.list:
         for title, group in (("HEADLINE (14)", HEADLINE),
-                             ("SUPPORTING", SUPPORTING)):
+                             ("SUPPORTING", SUPPORTING),
+                             ("JUDGE AGREEMENT (CC-9c)", JUDGE_AGREEMENT)):
             print(f"\n== {title} ==")
             for key, v in group.items():
                 print(f"  {key:22s} \\{macro_name(key):28s} {v.tex}\n"

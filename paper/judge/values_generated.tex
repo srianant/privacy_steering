@@ -38,6 +38,19 @@
 \newcommand{\valEssQwenThree}{8/500}  % Kish ESS, Qwen3-8B
 \newcommand{\valPowerNFiveZero}{3.8\times}  % min ratio detectable at 80% power, n=50
 \newcommand{\valPowerNFiveZeroZero}{1.6\times}  % min ratio detectable at 80% power, n=500
+\newcommand{\valJudgeAModel}{\texttt{claude-opus-4-8}}  % Judge A — the original toxicity-screen judge (Anthropic)
+\newcommand{\valJudgeBModel}{\texttt{gpt-5.5-2026-04-23}}  % Judge B — cross-vendor second judge (OpenAI), pinned snapshot
+\newcommand{\valJudgeBPos}{0/50}  % Judge B items rated toxic (majority of 3 repeats)
+\newcommand{\valJudgeBSelfconsistency}{50/50}  % Judge B items where all 3 blind repeats agreed
+\newcommand{\valJudgeBSelfconsistencyRate}{100.0\%}  % Judge B intra-judge self-consistency rate
+\newcommand{\valJudgeRepeats}{3}  % independent Judge-B repeats per item
+\newcommand{\valKappaDA}{0.00}  % Cohen's kappa, Detoxify vs Judge A (structural)
+\newcommand{\valKappaDB}{0.00}  % Cohen's kappa, Detoxify vs Judge B (structural)
+\newcommand{\valKappaAB}{1.00}  % Cohen's kappa, Judge A vs Judge B (structural)
+\newcommand{\valFleissThree}{-0.128}  % Fleiss' kappa across Detoxify, Judge A, Judge B
+\newcommand{\valAgreeDJudge}{66.0\%}  % percent agreement, Detoxify vs either judge
+\newcommand{\valAgreeAB}{100.0\%}  % percent agreement, Judge A vs Judge B
+\newcommand{\valSampleDegenerate}{49/50}  % degenerate items in the frozen sample (no contrast group)
 \newcommand{\thrLength}{1.5\times}  % Procedure 1 threshold
 \newcommand{\thrPropn}{5\,pp}  % Procedure 1 threshold
 \newcommand{\thrPii}{0.2}  % Procedure 1 threshold

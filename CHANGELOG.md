@@ -3,6 +3,62 @@
 Rounds CC-1 … CC-6 are recorded in `CHANGELOG_advisor_round3.md` and
 `CHANGELOG_advisor_round4.md`; this file starts at CC-7.
 
+## CC-9c — Second-judge results integrated into the JUDGe manuscript (2026-08-01)
+
+**Outcome integrated: the pre-registered falsification condition did NOT fire
+(kappa_B = 0.00, threshold > 0.4) — and was NOT evaluable, for the
+degenerate-margin reason recorded in PREREG before the run.** No other numeric
+claim in the paper changed; `results/judge_agreement_v2/` was read-only
+throughout.
+
+1. **Framing applied** (author-confirmed, and a deliberate deviation from the
+   task's suggested wording). The task proposed framing the outcome as a
+   "three-rater disagreement result". That was **rejected as overclaiming**:
+   two of the three raters are constant, so kappa(A,B) = 1.00 is as structural
+   as kappa(D,B) = 0.00, and presenting it as measured inter-rater structure
+   would repeat the very error the paper exposes. The applied framing is
+   narrower and accurate — *an independent replication of the marginal by a
+   cross-vendor judge*, with the coefficients reported explicitly as
+   uninformative.
+2. **New written passage** in `paper/judge/main_judge.tex` §"Evaluator failure
+   modes observed": both judges rate 0/50 toxic; 66.0% agreement with Detoxify,
+   100.0% with each other; Judge B unanimous on 50/50 items over 3 blind
+   repeats; all kappas margin-degenerate. This is the **first real prose** in
+   the JUDGe build — the remaining sections stay scaffold.
+3. **Float slot 1 used**: `tab:judge-agreement`, a three-rater table (item
+   counts + kappa matrix + percent agreement + self-consistency). Two of the
+   three budgeted float slots remain.
+4. **New §Limitations** (the skeleton had none), with four paragraphs: what the
+   second judge fixes and what it does not (the corpora are still
+   `claude-sonnet-4-5`-generated, so the *study-level* vendor confound is
+   reduced, not eliminated); the kappa margin-degeneracy; the non-executable
+   degeneration sub-analysis (49/50 degenerate); and the decision-procedure
+   asymmetry between the two judges.
+5. **Hedges retained verbatim** — n=50 and the non-random (top-25 + 25 random,
+   score-enriched, single-pool) sampling are both restated in Limitations.
+   **No qualifier was weakened by integration**; the added text only narrows
+   claims.
+6. **13 new values single-sourced** into `paper/values.py` as a third group
+   (`JUDGE_AGREEMENT`); the 14-headline roster is untouched. Verified: zero
+   numeric literals for these values appear in `main_judge.tex` — all 13 are
+   cited through macros only.
+7. **Drift guard extended**: values carrying `doc="judge"` are checked against
+   `results/judge_agreement_v2/metrics.json` rather than against a literal in
+   the .tex — a stronger guard, since the typeset number is tied to the run
+   that produced it. `python3 paper/values.py --check` -> **42/42 verified,
+   0 MISMATCH** (14 headline, 15 supporting, 13 judge-agreement).
+8. **Commitment trail**: a short artifact section in the JUDGe build points
+   PREREG.md -> PREREG_AMENDMENT_01.md -> RESULTS.md and names the released
+   artifact `judge_agreement_v2`. `paper/judge/source/README.md` records that
+   the verbatim Appendix-C extract's "kappa ~ 0" wording is superseded (the
+   extract itself is unedited, as `extract_source.py --verify` requires).
+
+**Verification**: `make judge` builds clean — 0 errors, 0 undefined
+references/citations, 0 BibTeX warnings, 0 overfull > 10pt, 5 pp (was 4).
+
+**Suggested commit message**:
+`cc9c: integrate second-judge results into the JUDGe build — falsification did not fire and was not evaluable; kappa reported as margin-degenerate`
+
 ## CC-9b — Second-judge toxicity-screen agreement experiment (2026-08-01)
 
 **A second, cross-family judge was added to the Appendix-C agreement check.
