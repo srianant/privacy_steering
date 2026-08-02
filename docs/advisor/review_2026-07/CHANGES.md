@@ -6,6 +6,15 @@ target not yet reached — see Open Items). 20 pp total with references and
 appendices. All compression is build-generator-side; the preprint source is
 untouched, and every relocated block appears verbatim in Appendix D.
 
+> **Note (2026-08-02):** the attached PDF is no longer duplicated in this
+> directory. It is byte-identical to the build tagged at the freeze point, and
+> is recoverable with
+> `git show acl-freeze-2026-07-25:paper/acl/main_acl.pdf > main_acl.pdf`
+> (sha256 `da5f9dc767d74836bb62bae0b7ec75f956ddb0546c684cc14a153281d2c10ed3`).
+> The live `paper/acl/main_acl.pdf` has since **diverged** — CC-10 added
+> citations to `main.tex`, which the ACL build regenerates from — so the tag,
+> not the working tree, is what pins the version you received.
+
 ## Cut-by-cut summary
 
 | Cut | What moved / shrank | pp saved |
