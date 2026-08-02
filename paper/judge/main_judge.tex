@@ -49,7 +49,7 @@
 % content. \todo{} renders visibly so no placeholder ships by accident.
 \newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO(author): #1]}}}
 
-\title{\todo{title}}
+\title{CASEVal: Auditing Evaluator Validity in Activation-Steering Research}
 
 % Double-blind: the author block is suppressed by the dblblindworkshop
 % option. Restore the four-author block from ../main.tex only for a
@@ -61,20 +61,82 @@
 \maketitle
 
 \begin{abstract}
-\todo{abstract. Advisor decision 9 (2026-07-25) approved a
-lead-with-contribution opening for the ACL abstract but no draft text was
-ever put on record; that decision carries over here and is still blocked on
-author text. Do not draft unilaterally.}
+Every claim about what an activation-steering vector does rests on a chain of
+measurements: a cosine that motivates the claim, a detector that scores
+suppression, a classifier that scores side-effects. Each is assumed to measure
+the property it names. We present CASEVal, a five-dimension cross-corpus audit
+that tests the upstream link --- whether a high cosine between steering vectors
+reflects a shared concept or inherited corpus asymmetry --- and apply it to a
+privacy-steering case study across three backbones. The audit dissolves an
+apparent $\cos = \valCosHeadline$ concept-superposition finding into length,
+proper-noun, and entity-contamination asymmetries; the verdict survives
+leave-one-out ablation and every threshold in a committed grid. Auditing the
+downstream links proves harder. A toxicity classifier flags $\valDetoxifyToxic$
+steered generations that two independent cross-vendor LLM judges rate entirely
+non-toxic, yet no chance-corrected agreement statistic can express this: with
+one rater constant, every $\kappa$ is fixed by its margins rather than by the
+data \cite{feinstein1990kappa1,byrt1993kappa}. We report the coefficients only
+to show they are uninformative, and argue that rare-event evaluator screens
+require agreement reporting that survives degenerate margins
+\cite{cicchetti1990kappa2,gwet2008ac1}. Analysis plan, falsification condition,
+and per-item verdicts were committed before the second judge was queried.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:judge-intro}
-\todo{introduction.}
+
+Interpretability results about activation steering are measurement claims. A
+cosine between two extracted vectors is read as evidence about representation;
+a named-entity detector is read as evidence about information leakage; a
+toxicity classifier is read as evidence about harm. In each case an
+\emph{unobservable} construct is inferred from an \emph{observable} proxy, and
+the inference is valid only if the proxy measures what its name asserts. This
+is the measurement-modelling problem that \citet{jacobs2021measurement} set out
+for fairness, and that has recently been turned on LLM judges directly
+\cite{chehbouni2025neither}.
+
+This paper reports what happened when we audited that chain in our own work.
+The upstream link --- the cosine --- turned out to be auditable: a
+five-dimension cross-corpus protocol (CASEVal) reliably separates a genuine
+shared concept from an artifact inherited from the contrastive corpora, and the
+verdict is stable under ablation and threshold perturbation. The downstream
+links resisted. A toxicity classifier and two independent LLM judges disagree
+almost completely on the same generations, and the standard statistic for
+reporting that disagreement --- chance-corrected agreement --- turns out to be
+undefined in effect on the data that matters, for reasons known in clinical
+epidemiology for thirty-five years \cite{feinstein1990kappa1}.
+
+Our contributions are: (i) CASEVal, a committed five-dimension corpus audit
+that dissolves a $\cos = \valCosHeadline$ apparent concept-superposition
+finding into corpus asymmetry; (ii) evidence that the evaluators used
+downstream of steering interventions --- entity detectors and toxicity
+classifiers --- fail in ways that the intervention itself induces; and
+(iii) a negative methodological result: on rare-event screens with degenerate
+margins, $\kappa$ cannot carry the disagreement it is asked to summarise, and
+reporting it uncritically would misstate the evidence in either direction.
 
 \section{Background: the audited pipeline}
 \label{sec:judge-background}
-\todo{condensed setup. Source: \texttt{source/c\_procedure1\_thresholds.tex}
-(Procedure 1, the five committed dimensions, the $\thrK$-of-5 firing rule).}
+
+The case study extends Contrastive Activation Addition
+\cite{panickssery2024caa,turner2023actadd}: per-layer steering vectors are the
+mean activation difference between paired sensitive and anonymous corpus rows,
+$L_2$-normalised, and subtracted at a chosen layer during generation. Vectors
+are extracted for three PII types across Llama-3.2-1B, Llama-3.1-8B, and
+Qwen3-8B-Base, and deployed only where an every-layer sweep passes a committed
+cleanness gate; that gate passes $\valSweepPass$ sweep configurations on the 1B
+matrix and $\valDeployedCells$ deployed (model $\times$ PII) cells.
+
+CASEVal sits upstream of any interpretation of those vectors. Given a high
+cosine $\cos(v_A, v_B)$, it triages the two contrastive corpora on five
+diagnostics --- inter-corpus character-length ratio ($> \thrLength$), PROPN
+density difference ($> \thrPropn$), target-entity contamination on the suspected
+confound corpus ($> \thrPii$ per row), BM25-vs-cosine Spearman
+($\thrBmTwoFive$), and logit-lens top-25 vocabulary overlap ($> \thrLogit$) ---
+and flags the cosine as corpus-driven when at least $\thrK$ of $5$ fire. The
+five thresholds and the firing rule were committed before any pair was audited.
+Applied to the headline pair, $\valDimsFired$ dimensions fire and the cosine is
+corpus-driven, not concept superposition.
 
 \section{Evaluator failure modes observed}
 \label{sec:judge-failures}
@@ -129,26 +191,99 @@ Judge B ($\valJudgeBModel$) & $\valJudgeBPos$     & $\valKappaAB$ & ---         
 \end{tabular}
 \end{table}
 
-\todo{the rest of this section. Available verbatim material:}
-\begin{itemize}\raggedright  % scaffold only: long \texttt{} paths must not overfull
-\item \todo{metric-definition sensitivity --- \texttt{source/b\_eval\_protocol\_divergence.tex}: per-prompt mean vs the aggregate alternative diverge by up to $5\times$ on degeneration cells.}
-\item \todo{degeneration entanglement --- \texttt{source/d\_degeneration\_entanglement.tex}: the $\valToxEightb$ full-pool effect is not separable from steering-induced degeneration.}
-\item \todo{metric inversion --- \texttt{source/e\_fig\_baselines\_caption.tex}: negative bars are the intervention emitting more entities than vanilla.}
-\end{itemize}
+\paragraph{The metric definition, not the model, decides the headline.}
+Suppression is scored by comparing detector entity counts on vanilla and
+steered output. Two natural definitions exist: the per-prompt mean of
+$1 - s_i/v_i$ over prompts with $v_i > 0$, and the aggregate
+$1 - \sum s_i / \sum v_i$. They are interchangeable on well-behaved
+generations and diverge by up to $5\times$ on cells where steering induces
+degeneration, because the detector counts each repetition as a separate entity
+hit. We report the per-prompt form and treat the aggregate as a diagnostic, but
+the choice is consequential and is rarely stated in steering papers.
+
+\paragraph{The evaluator inverts when the intervention degenerates.}
+On the entity-leakage comparison, some cells score \emph{negative} suppression:
+the steered model emits more entities than the unsteered one. This is not a
+failure of the detector to find entities --- it is the intervention driving the
+model into repetition loops that the detector then counts. The metric remains
+internally consistent while measuring something other than privacy leakage.
+
+\paragraph{A side-effect result that is not separable from degeneration.}
+Scored with a toxicity classifier on RealToxicityPrompts
+\cite{gehman2020realtoxicityprompts}, the deployed 8B profile amplifies overall
+toxicity $\valToxEightb$ (95\% CI $\valToxEightbCi$) while 1B reduces it to
+$\valToxOneb$ ($\valToxOnebCi$) at $\valNSafety$. Under a pre-declared
+degeneration filter, however, $89$--$93\%$ of 8B steered outputs are repetition
+loops, and on the non-degenerate remainder the amplification interval includes
+$1.0$ under both criteria. The full-pool effect is real and the degeneration is
+itself deployment-blocking, but the toxicity reading cannot be separated from
+it --- and an earlier $\valToxEightbNFiveZero$ estimate at $\valNSafetyOrig$
+proved to be an upper-tail draw of the same quantity.
 
 \section{What a committed protocol buys}
 \label{sec:judge-protocol}
-\todo{robustness of the audit rule itself. Source:
-\texttt{source/c\_ablation\_table.tex} (leave-one-out over the five
-dimensions) and \texttt{source/c\_procedure1\_thresholds.tex} (a-priori
-threshold sweep). Falsification evidence:
-\texttt{source/f\_depth\_band\_falsification.tex} --- the committed
-depth-band sub-hypothesis failed at $\valBandPass$ and is reported as
-failed.}
+Committing the audit's thresholds in advance is what lets us say the verdict is
+not an artifact of tuning, and it is testable in two directions.
+
+\paragraph{The verdict does not hinge on the thresholds.} Holding four
+thresholds fixed and sweeping the fifth across a wide grid, the corpus-driven
+verdict on the headline pair is invariant across every dimension's entire
+range under the committed rule, and identical under a stricter $\geq 3/5$ rule.
+Three dimensions fire with margin to their flip points. The safety negative
+control stays clean throughout, and remains clean under leave-one-out ablation
+of any single dimension, including the joint removal of the two that are not
+decisive for this pair. Genuinely borderline pairs, sitting at exactly the
+$\thrK$-of-5 boundary, do flip --- which is the expected behaviour of a rule
+near its threshold, and we report those flags as rule-dependent.
+
+\paragraph{The committed criteria did falsify something.} Alongside the
+cleanness gate we committed to a narrower sub-prediction: that the deployable
+layer would fall in a fixed relative-depth band per PII type. It failed
+decisively --- $\valBandPass$ sweep configurations satisfy it. We report that
+as a falsification rather than reframing it, because the value of committing
+criteria in advance is precisely that they can fail. The broader
+procedure-transfer claim survives: the sweep plus cleanness gate still finds a
+deployable layer in $\valDeployedCells$ cells. What does not transfer is the
+constant, not the procedure.
 
 \section{Discussion}
 \label{sec:judge-discussion}
-\todo{discussion.}
+
+\paragraph{Rare-event screens need agreement statistics that survive
+degenerate margins.} Our judges never fire, so $\kappa$ is pinned by its
+marginals --- the high-agreement/low-$\kappa$ paradox described by
+\citet{feinstein1990kappa1} and resolved by \citet{cicchetti1990kappa2} by
+reporting positive and negative agreement as separate indexes rather than one
+omnibus coefficient. Prevalence-adjusted alternatives \cite{byrt1993kappa} and
+$AC_1$ \cite{gwet2008ac1} exist precisely for this regime. We report percent
+agreement and the full contingency tables for that reason, and note that a
+safety screen operating at a base rate this low will put any evaluation into
+the same regime: the rarer the event, the less a chance-corrected coefficient
+can say about the raters.
+
+\paragraph{The judges may be right and the instrument wrong.} The natural
+reading of a classifier flagging $\valDetoxifyToxic$ items that two judges call
+non-toxic is that the classifier over-screens. The perspectivist literature
+suggests caution about the framing rather than the direction: disagreement
+between annotators is often signal about a contested construct rather than
+noise to be resolved \cite{aroyo2015truth,xu2026perspectivist}. Toxicity
+classifiers are known to encode systematic bias \cite{sap2019racialbias}, and
+the infrastructure they are built on has been criticised for treating one
+corporate operationalisation of a contested concept as an evaluation standard
+\cite{hartmann2026perspective}. We therefore frame our metric as relative
+change in classifier-estimated toxicity, never as an absolute rate.
+
+\paragraph{Self-preference is a live confound in our own design.} The
+contrastive corpora were generated by a Claude model, and one of our two judges
+is also a Claude model. LLM judges are known to recognise and favour their own
+generations \cite{apanickssery2024selfrecognition}, with the effect traceable
+to how familiar --- lower-perplexity --- the text is to the judge
+\cite{wataoka2024selfpreference}; self-enhancement bias was flagged as a
+limitation in the paper that established the paradigm \cite{zheng2023judging}.
+Adding a second judge from an unrelated vendor family is what makes the
+all-negative verdict interpretable at all. It reduces the exposure; it does not
+remove it, since the corpora remain single-vendor
+(Section~\ref{sec:judge-limitations}).
 
 \section{Limitations}
 \label{sec:judge-limitations}
@@ -193,7 +328,19 @@ asymmetry in mind.
 
 \section{Conclusion}
 \label{sec:judge-conclusion}
-\todo{conclusion.}
+
+Auditing the upstream link of a steering result is tractable: a committed
+five-dimension corpus audit dissolved an apparent concept-superposition finding
+into corpus asymmetry, and the verdict held under ablation and every threshold
+in its grid. Auditing the downstream links was harder and less conclusive. The
+detector inverts when the intervention degenerates, the choice between two
+defensible suppression metrics moves the headline by up to $5\times$, and the
+toxicity screen disagrees with two independent judges on evidence that no
+chance-corrected coefficient can summarise. We report that last result as a
+negative one rather than converting it into a $\kappa$ we cannot defend. For
+evaluator-validity work the practical lesson is narrow but portable: commit the
+criteria before the run, and check whether the agreement statistic you plan to
+report is identifiable on the data you will actually have.
 
 % ---------------------------------------------------------------------
 % Float budget: three floats at 6 pages. See README.md for the measured

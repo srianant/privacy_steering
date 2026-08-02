@@ -3,6 +3,64 @@
 Rounds CC-1 … CC-6 are recorded in `CHANGELOG_advisor_round3.md` and
 `CHANGELOG_advisor_round4.md`; this file starts at CC-7.
 
+## CC-9d — JUDGe manuscript drafted; evaluator-reliability literature added (2026-08-02)
+
+**All eight prose TODOs written from the extracted material; title and abstract
+applied; 13 verified citations added. Body is 4.2 of the 6 allowed pages
+(references excluded and do not count).**
+
+1. **13 evaluator-reliability entries added** (bib 27 -> 40), each verified
+   against its canonical source before being added. Two corrections were made
+   rather than transcribing the brief as given:
+   - **Author-identity error caught.** The brief proposed a bridge sentence on
+     the premise that the CAA author also wrote the self-recognition judge
+     paper. They are **different people**: `panickssery2024caa` is **Nina**
+     Panickssery; arXiv:2404.13076 is **Arjun** Panickssery (with Bowman and
+     Feng). The bridge sentence was **not written**; the new entry carries a
+     `note` recording the distinction so it cannot be reintroduced.
+   - **Two claim attributions narrowed.** arXiv:2604.25580 (*Bye Bye
+     Perspective API*) is cited for its measurement-infrastructure and
+     contested-operationalisation critique, **not** for the ad-hoc-threshold
+     binarisation claim, which its abstract does not support. arXiv:2508.18076
+     is cited for applying measurement theory to LLM judges generally, not for
+     applying Jacobs--Wallach's seven dimensions specifically (unconfirmed).
+   - The two the brief flagged as unfetched — Zheng et al. (MT-Bench) and
+     Gwet (AC1) — both verified exactly as given.
+2. **Title applied**: *CASEVal: Auditing Evaluator Validity in
+   Activation-Steering Research*. The brief described it as "less distinctive",
+   which reads as one of two options where the other did not arrive — flagged,
+   single option applied.
+3. **Abstract applied** from the supplied draft, committing to the
+   instrument-critique (B) framing. Numerics routed through macros
+   (`\valCosHeadline`, `\valDetoxifyToxic`) rather than literals; the four
+   `[CITE-*]` placeholders resolved to real keys.
+4. **Eight prose sections written** from the CC-9 verbatim extracts:
+   Introduction, Background (Procedure 1), three evaluator-failure-mode
+   paragraphs (metric-definition sensitivity, evaluator inversion under
+   degeneration, degeneration-entangled side effect), the committed-protocol
+   section (threshold sensitivity, leave-one-out, the $\valBandPass$
+   falsification), Discussion, and Conclusion. **Zero `\todo{}` placeholders
+   remain in the body.**
+5. **Discussion positions the paper against the literature it was missing**:
+   the kappa-degeneracy cluster, the perspectivist reading (the judges may be
+   right and the instrument wrong), and an explicit self-preference disclosure
+   naming the Claude-generator / Claude-judge exposure.
+6. **Page budget**: body **4 full pages + part of p5** against a 6-page limit;
+   references run p5--p7 and are excluded. **~1.8 pp of headroom**, and two of
+   the three float slots are still unused.
+
+**Verification**: all four builds clean — judge (7 pp total), preprint (20 pp),
+acl (20 pp), appendix (5 pp): 0 errors, 0 undefined citations, 0 BibTeX
+warnings, 0 overfull > 10 pt. `values.py --check` 42/42, 0 MISMATCH.
+`check_numbers.py` passes.
+
+**Still open (author-only)**: `\nocite{*}` remains and must be removed once
+citation selection is final; the NeurIPS checklist has 16 unanswered questions
+and is not yet `\input` by the build; the anonymous code mirror slug is unset.
+
+**Suggested commit message**:
+`cc9d: draft the JUDGe manuscript from extracted material; add 13 verified evaluator-reliability citations`
+
 ## CC-9c — Second-judge results integrated into the JUDGe manuscript (2026-08-01)
 
 **Outcome integrated: the pre-registered falsification condition did NOT fire

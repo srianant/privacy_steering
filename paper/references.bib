@@ -252,3 +252,111 @@
   doi       = {10.57967/hf/1995},
   note      = {Licence declared as \emph{other}; terms not retrievable at time of writing. Constructed entry --- upstream ships no BibTeX}
 }
+
+% ---------------------------------------------------------------------------
+% CC-9d — evaluator-reliability literature (added 2026-08-02). Closes the
+% facet 01/02/04/07 gaps enumerated in paper/judge/CITATION_GAPS.md. Every
+% entry verified against its canonical source before being added; see
+% CHANGELOG.md CC-9d for the verification log and two corrections.
+% ---------------------------------------------------------------------------
+
+% --- kappa degeneracy (the margin-imbalance paradox) ---
+@article{feinstein1990kappa1,
+  author  = {Alvan R. Feinstein and Domenic V. Cicchetti},
+  title   = {High Agreement but Low Kappa: {I}. The Problems of Two Paradoxes},
+  journal = {Journal of Clinical Epidemiology},
+  volume  = {43}, number = {6}, pages = {543--549}, year = {1990}
+}
+
+@article{cicchetti1990kappa2,
+  author  = {Domenic V. Cicchetti and Alvan R. Feinstein},
+  title   = {High Agreement but Low Kappa: {II}. Resolving the Paradoxes},
+  journal = {Journal of Clinical Epidemiology},
+  volume  = {43}, number = {6}, pages = {551--558}, year = {1990}
+}
+
+@article{byrt1993kappa,
+  author  = {Ted Byrt and Janet Bishop and John B. Carlin},
+  title   = {Bias, Prevalence and Kappa},
+  journal = {Journal of Clinical Epidemiology},
+  volume  = {46}, number = {5}, pages = {423--429}, year = {1993}
+}
+
+@article{gwet2008ac1,
+  author  = {Kilem L. Gwet},
+  title   = {Computing Inter-Rater Reliability and Its Variance in the Presence of High Agreement},
+  journal = {British Journal of Mathematical and Statistical Psychology},
+  volume  = {61}, number = {1}, pages = {29--48}, year = {2008},
+  doi     = {10.1348/000711006X126600}
+}
+
+% --- LLM-as-a-judge foundations ---
+@inproceedings{zheng2023judging,
+  author    = {Lianmin Zheng and Wei-Lin Chiang and Ying Sheng and Siyuan Zhuang and Zhanghao Wu and Yonghao Zhuang and Zi Lin and Zhuohan Li and Dacheng Li and Eric P. Xing and Hao Zhang and Joseph E. Gonzalez and Ion Stoica},
+  title     = {Judging {LLM-as-a-Judge} with {MT-Bench} and {Chatbot Arena}},
+  booktitle = {Advances in Neural Information Processing Systems 36 (NeurIPS), Datasets and Benchmarks Track},
+  year      = {2023},
+  eprint    = {2306.05685}, archivePrefix = {arXiv}
+}
+
+@inproceedings{apanickssery2024selfrecognition,
+  author    = {Arjun Panickssery and Samuel R. Bowman and Shi Feng},
+  title     = {{LLM} Evaluators Recognize and Favor Their Own Generations},
+  booktitle = {Advances in Neural Information Processing Systems 37 (NeurIPS)},
+  year      = {2024},
+  eprint    = {2404.13076}, archivePrefix = {arXiv},
+  note      = {Distinct author from N. Panickssery of the CAA work \cite{panickssery2024caa}}
+}
+
+@article{wataoka2024selfpreference,
+  author  = {Koki Wataoka and Tsubasa Takahashi and Ryokan Ri},
+  title   = {Self-Preference Bias in {LLM-as-a-Judge}},
+  journal = {arXiv preprint arXiv:2410.21819}, year = {2024},
+  eprint  = {2410.21819}, archivePrefix = {arXiv}
+}
+
+% --- construct validity / measurement modelling ---
+@inproceedings{jacobs2021measurement,
+  author    = {Abigail Z. Jacobs and Hanna Wallach},
+  title     = {Measurement and Fairness},
+  booktitle = {Proceedings of the ACM Conference on Fairness, Accountability, and Transparency (FAccT)},
+  year      = {2021},
+  eprint    = {1912.05511}, archivePrefix = {arXiv}
+}
+
+@article{chehbouni2025neither,
+  author  = {Khaoula Chehbouni and Mohammed Haddou and Jackie Chi Kit Cheung and Golnoosh Farnadi},
+  title   = {Neither Valid nor Reliable? Investigating the Use of {LLMs} as Judges},
+  journal = {arXiv preprint arXiv:2508.18076}, year = {2025},
+  eprint  = {2508.18076}, archivePrefix = {arXiv}
+}
+
+% --- toxicity-classifier validity / annotator disagreement ---
+@article{hartmann2026perspective,
+  author  = {David Hartmann and Manuel Tonneau and Angelie Kraft and L. K. Seiling and Dimitri Staufer and Pieter Delobelle and Jan Fillies and Anna Ricarda Luther and Jan Batzner and Mareike Lisker},
+  title   = {Bye Bye {Perspective API}: Lessons for Measurement Infrastructure in {NLP}, {CSS} and {LLM} Evaluation},
+  journal = {arXiv preprint arXiv:2604.25580}, year = {2026},
+  eprint  = {2604.25580}, archivePrefix = {arXiv}
+}
+
+@inproceedings{sap2019racialbias,
+  author    = {Maarten Sap and Dallas Card and Saadia Gabriel and Yejin Choi and Noah A. Smith},
+  title     = {The Risk of Racial Bias in Hate Speech Detection},
+  booktitle = {Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics (ACL)},
+  pages     = {1668--1678}, year = {2019}
+}
+
+@article{aroyo2015truth,
+  author  = {Lora Aroyo and Chris Welty},
+  title   = {Truth Is a Lie: Crowd Truth and the Seven Myths of Human Annotation},
+  journal = {AI Magazine},
+  volume  = {36}, number = {1}, pages = {15--24}, year = {2015},
+  doi     = {10.1609/aimag.v36i1.2564}
+}
+
+@article{xu2026perspectivist,
+  author  = {Yinuo Xu and David Jurgens},
+  title   = {Beyond Consensus: Perspectivist Modeling and Evaluation of Annotator Disagreement in {NLP}},
+  journal = {arXiv preprint arXiv:2601.09065}, year = {2026},
+  eprint  = {2601.09065}, archivePrefix = {arXiv}
+}
