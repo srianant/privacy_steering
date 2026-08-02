@@ -46,7 +46,31 @@ def run(label: str, argv: list[str]) -> None:
         print(f"[judge]   {ln}")
 
 
+ANON_FORBIDDEN = [
+    "privacy_steering", "srianant", "github.com/srianant",
+    "/Users/", "Ananthakrishnan", "Vizuara",
+]
+
+
+def anonymity_guard() -> None:
+    """Fail the build if an identifying string reaches the review manuscript.
+
+    JUDGe is double-blind. The repository is open source, so the real URL is
+    correct for the camera-ready and *wrong* for the submission; this guard is
+    what makes that distinction enforceable rather than remembered. Add the
+    `final` option and drop the guard when de-anonymising.
+    """
+    tex = (HERE / "main_judge.tex").read_text()
+    body = "\n".join(l for l in tex.splitlines() if not l.lstrip().startswith("%"))
+    hits = [s for s in ANON_FORBIDDEN if s in body]
+    if hits:
+        sys.exit(f"[judge] ANONYMITY FAILURE: {hits} present in main_judge.tex. "
+                 f"The review build must not identify the authors or the repo.")
+    print(f"[judge] anonymity guard clean ({len(ANON_FORBIDDEN)} patterns checked)")
+
+
 def main() -> int:
+    anonymity_guard()
     run("extracting source/ material from ../main.tex",
         [sys.executable, str(HERE / "extract_source.py")])
     run("verifying source/ extracts are verbatim slices of ../main.tex",

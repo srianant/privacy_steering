@@ -3,6 +3,46 @@
 Rounds CC-1 … CC-6 are recorded in `CHANGELOG_advisor_round3.md` and
 `CHANGELOG_advisor_round4.md`; this file starts at CC-7.
 
+## CC-9g — Anonymity hardening, acronym expansion, release-timing decision (2026-08-02)
+
+**Body 5.00 of 6 allowed pages (references start cleanly on p6). Repository
+stays private until notification; anonymity is now enforced by the build.**
+
+1. **CASEVal was never expanded.** The acronym appeared 6 times including the
+   title and was never defined. Now expanded at first use in the abstract:
+   **Corpus-Asymmetry Steering EVALuation**, matching `main.tex`.
+   **PII** was likewise undefined (4 uses) — now expanded at first use in
+   Background. PROPN and CAA were already glossed; BM25 and NER need no action.
+2. **Code Availability paragraph added**, stating the open-source commitment
+   **without the real repository URL** — that would identify the authors at a
+   double-blind venue. An `anonymous.4open.science` placeholder carries the
+   review build; the real URL is a `TODO(author, camera-ready)`.
+3. **Anonymity guard added to `build_judge.py`.** `make judge` now fails if
+   `privacy_steering`, `srianant`, `github.com/srianant`, `/Users/`, or either
+   author surname reaches the manuscript body. Comments are excluded so the
+   camera-ready TODO can sit safely in the source. This makes the
+   review-vs-camera-ready distinction enforced rather than remembered.
+4. **Release-timing decision (author, 2026-08-02): the repository stays PRIVATE
+   until notification (2026-09-29), then is open-sourced.** The paper cites
+   distinctive filenames (`judge_agreement_v2.py`, `PREREG.md`); a public repo
+   during review would let a reviewer search their way to the authors and
+   defeat double-blind. Verified at decision time that the repo returns 404
+   unauthenticated. Recorded in `main_judge.tex` and `paper/judge/README.md`.
+
+**Repo-path audit result**: no `privacy_steering`, `/Users/...`, author name or
+project URL appears anywhere in the source or the rendered PDF. The only
+`github.com` strings are third-party bibliography entries. Cited paths are
+repo-relative and owner-less.
+
+**Process note**: an interim page-budget reading of "4.5 pp" was wrong — it came
+from a build truncated by piping `make judge` through `head`, which SIGPIPE'd
+the run and left a stale PDF. Rebuilt cleanly: **body is exactly 5.00 pp**,
+1.00 pp of headroom.
+
+**Verification**: judge 7 pp total / body 5.00 pp — 0 errors, 0 undefined
+citations, 0 BibTeX warnings, 0 overfull > 10 pt; anonymity guard clean;
+`values.py --check` 54/54, 0 MISMATCH.
+
 ## CC-9f — Open-item closeout on the JUDGe build (2026-08-02)
 
 **All six agreed open items applied. Body 4.5 of 6 allowed pages; three of

@@ -156,7 +156,15 @@ Reading this table:
 2. **Anonymous code mirror** — the ACL build's `anonymous.4open.science`
    `TODO(author)` applies here too; JUDGe is double-blind. No Code Availability
    section exists in the skeleton yet.
-3. **Float selection** — three floats, per the table above; author's pick.
+3. **Float selection** — all three slots now used (audit figure,
+   three-rater agreement table, degeneration-filter table).
+4. **Repository release timing — DECIDED 2026-08-02: keep the repo PRIVATE
+   until notification (2026-09-29), then open-source.** The paper cites
+   distinctive filenames (`judge_agreement_v2.py`, `PREREG.md`); a public repo
+   during review would let a reviewer search their way to the authors. The
+   open-source commitment is stated in the paper's Code Availability
+   paragraph, which is what reviewers need. `make judge` enforces the review
+   build's anonymity via the guard in `build_judge.py`.
 4. **`\nocite{*}`** in `main_judge.tex` is scaffold: it exercises the shared
    `../references.bib` so the target builds with no `\cite` commands yet.
    Delete it once the rewrite cites real work.

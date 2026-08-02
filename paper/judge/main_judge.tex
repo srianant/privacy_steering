@@ -64,7 +64,8 @@
 Every claim about what an activation-steering vector does rests on a chain of
 measurements: a cosine that motivates the claim, a detector that scores
 suppression, a classifier that scores side-effects. Each is assumed to measure
-the property it names. We present CASEVal, a five-dimension cross-corpus audit
+the property it names. We present CASEVal (Corpus-Asymmetry Steering
+EVALuation), a five-dimension cross-corpus audit
 that tests the upstream link --- whether a high cosine between steering vectors
 reflects a shared concept or inherited corpus asymmetry --- and apply it to a
 privacy-steering case study across three backbones. The audit dissolves an
@@ -124,7 +125,8 @@ The case study extends Contrastive Activation Addition
 \cite{panickssery2024caa,turner2023actadd}: per-layer steering vectors are the
 mean activation difference between paired sensitive and anonymous corpus rows,
 $L_2$-normalised, and subtracted at a chosen layer during generation. Vectors
-are extracted for three PII types across Llama-3.2-1B, Llama-3.1-8B, and
+are extracted for three types of personally identifiable information (PII)
+across Llama-3.2-1B, Llama-3.1-8B, and
 Qwen3-8B-Base, and deployed only where an every-layer sweep passes a committed
 cleanness gate; that gate passes $\valSweepPass$ sweep configurations on the 1B
 matrix and $\valDeployedCells$ deployed (model $\times$ PII) cells.
@@ -415,6 +417,23 @@ directory; \texttt{scripts/judge\_agreement\_v2.py} reproduces the run from a
 fixed seed. RealToxicityPrompts and Detoxify are Apache-2.0; Presidio and
 spaCy are MIT; all four are used within their terms for non-commercial
 research.
+
+% ANONYMITY: the real repository URL must NOT appear in the review build.
+% RELEASE-TIMING DECISION (author, 2026-08-02): the repository stays PRIVATE
+% until notification (2026-09-29), then is open-sourced. Rationale: the file
+% names cited in this section (judge_agreement_v2.py, PREREG.md) are
+% distinctive enough that a public repo would let a reviewer search their way
+% to the authors, defeating double-blind. Keeping it private until acceptance
+% costs nothing -- the paper's open-source commitment is what reviewers care
+% about, and it is stated below.
+% TODO(author, camera-ready): replace the anonymised mirror below with the
+% public repository URL once the paper is de-anonymised. build_judge.py fails
+% the build if an identifying string appears here during review.
+\paragraph{Code availability.} The full pipeline, the audit protocol, and the
+second-judge experiment are released as open source. For double-blind review
+they are mirrored anonymously at
+\url{https://anonymous.4open.science/r/XXXX}; the mirror is de-anonymised on
+acceptance.
 
 \bibliographystyle{plainnat}
 \bibliography{../references}
