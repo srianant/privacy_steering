@@ -3,6 +3,62 @@
 Rounds CC-1 … CC-6 are recorded in `CHANGELOG_advisor_round3.md` and
 `CHANGELOG_advisor_round4.md`; this file starts at CC-7.
 
+## CC-9f — Open-item closeout on the JUDGe build (2026-08-02)
+
+**All six agreed open items applied. Body 4.5 of 6 allowed pages; three of
+three float slots now used.**
+
+1. **Specific-agreement indexes computed (item 1, EXPLORATORY).** The paper
+   cited Cicchetti & Feinstein's prescription --- report positive and negative
+   agreement separately in place of an omnibus coefficient --- without applying
+   it. Now applied: $p_{pos} = 0.000$ between the classifier and either judge,
+   **undefined** between the two judges (neither ever assigns the positive
+   class), $p_{neg} = 0.795$ and $1.000$. Deterministic arithmetic on verdicts
+   already fixed --- no judge re-queried, no model call
+   (`--analyse-only`) --- but **not pre-registered**, so it is labelled
+   EXPLORATORY in the manuscript and recorded in
+   `PREREG_AMENDMENT_02.md`. Pre-registered conclusions and the falsification
+   check are unaffected.
+2. **Figure added (item 2)**: the CASEVal audit flowchart, closing the paper's
+   biggest evidentiary gap --- the upstream claim was previously asserted with
+   no figure while the downstream claim had a full table.
+3. **"reliably separates" -> "separates" (item 3).** The Introduction
+   overclaimed against the paper's own finding that borderline $2/5$ pairs flip
+   under ablation and threshold perturbation.
+4. **Perspective-API attribution corrected (item 4).** "the infrastructure they
+   are built on" implied Detoxify *is* Perspective API. Rewritten to name the
+   shared lineage: Detoxify is trained on the Jigsaw corpora that also underpin
+   Perspective API, whose retirement prompted the cited critique. Citation
+   retained, claim now accurate.
+5. **Licence sentence added (item 5)**, scoped to what this paper actually
+   uses --- RealToxicityPrompts and Detoxify (Apache-2.0), Presidio and spaCy
+   (MIT). The paper touches no MIMIC, PhysioNet, TAB, polite-guard, Yelp or
+   AI4Privacy asset, so none of the `appendix.tex` DUA material applies here.
+6. **Degeneration-filter table added (item 6)**, supporting the "not separable
+   from degeneration" claim that was previously numeric-only.
+
+**Single-sourcing extended twice.** Seven degeneration-table values are guarded
+against `results/degeneration_filter.md` --- the *tracked* artifact, chosen
+over the sibling JSON because `results/outputs/` is gitignored --- via a parser
+that fails the check on drift. Three exploratory indexes are guarded against
+`metrics.json`. Roster **54/54 verified, 0 MISMATCH** (14 headline,
+15 supporting, 18 judge-agreement, 7 degeneration). **Zero numeric literals**
+for any shared value appear in `main_judge.tex`.
+
+**Not done, and why**: the anonymous code mirror (item 7) is **retired as
+unnecessary** --- JUDGe requires no code link, the manuscript contains no URL,
+and OpenReview's supplementary upload is natively anonymous if artifact access
+is wanted at review time. Two author-side items remain outside this pass: the
+advisor email on ARR's non-archival allowance, and the venue tracker's
+confirmed dates.
+
+**Verification**: judge 7 pp total / **body 4.5 pp**, preprint 20 pp, acl
+20 pp --- 0 errors, 0 undefined citations, 0 BibTeX warnings, 0 overfull
+> 10 pt. 22 citations, all cited, none uncited.
+
+**Suggested commit message**:
+`cc9f: close the six open items — exploratory p_pos/p_neg, audit figure, degeneration table, licence sentence, two claim corrections`
+
 ## CC-9e — Citation audit and full claim audit of the JUDGe build (2026-08-02)
 
 **Bibliography reduced from 40 printed entries to 22, all cited. Every sentence

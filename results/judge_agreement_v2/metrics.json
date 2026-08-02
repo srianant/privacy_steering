@@ -63,6 +63,23 @@
     "detox_positive_also_flagged_by_B": 0,
     "escape_directional_agreement": false
   },
+  "exploratory": {
+    "_note": "NOT pre-registered; added post hoc per PREREG_AMENDMENT_02.md. Cicchetti-Feinstein specific agreement (1990, paper II).",
+    "specific_agreement": {
+      "D_vs_A": {
+        "p_pos": 0.0,
+        "p_neg": 0.7952
+      },
+      "D_vs_B": {
+        "p_pos": 0.0,
+        "p_neg": 0.7952
+      },
+      "A_vs_B": {
+        "p_pos": null,
+        "p_neg": 1.0
+      }
+    }
+  },
   "run_meta": {
     "judge_b_model_pinned": "gpt-5.5-2026-04-23",
     "max_completion_tokens": 512,

@@ -99,8 +99,8 @@ for fairness, and that has recently been turned on LLM judges directly
 
 This paper reports what happened when we audited that chain in our own work.
 The upstream link --- the cosine --- turned out to be auditable: a
-five-dimension cross-corpus protocol (CASEVal) reliably separates a genuine
-shared concept from an artifact inherited from the contrastive corpora, and the
+five-dimension cross-corpus protocol (CASEVal) separates a genuine shared
+concept from an artifact inherited from the contrastive corpora, and the
 verdict is stable under ablation and threshold perturbation. The downstream
 links resisted. A toxicity classifier and two independent LLM judges agree on
 two thirds of a sample and disagree on every item the classifier flags, and the standard statistic for
@@ -138,7 +138,22 @@ confound corpus ($> \thrPii$ per row), BM25-vs-cosine Spearman
 and flags the cosine as corpus-driven when at least $\thrK$ of $5$ fire. The
 five thresholds and the firing rule were committed before any pair was audited.
 Applied to the headline pair, $\valDimsFired$ dimensions fire and the cosine is
-corpus-driven, not concept superposition.
+corpus-driven, not concept superposition (Figure~\ref{fig:judge-audit}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[trim={1mm 0.6cm 1mm 0.6cm},clip,width=\textwidth]{fig2_audit.pdf}
+\caption{\textbf{The cross-corpus audit dissolves the $\cos = \valCosHeadline$
+collision into corpus asymmetries rather than concept superposition.} CASEVal
+applied to the formality$\times$addresses pair at L12 of Llama-3.2-1B.
+$\valDimsFired$ of the five dimensions fire --- length asymmetry, PROPN
+density, and PII contamination --- already exceeding the committed
+$\thrK$-of-5 rule, so the cosine is corpus-driven. The remaining two
+general-protocol dimensions are not decisive for this pair: the BM25-vs-cosine
+Spearman correlation is variant-dependent, and no logit-lens overlap was
+computed for it.}
+\label{fig:judge-audit}
+\end{figure}
 
 \section{Evaluator failure modes observed}
 \label{sec:judge-failures}
@@ -218,10 +233,30 @@ toxicity $\valToxEightb$ (95\% CI $\valToxEightbCi$) while 1B reduces it to
 $\valToxOneb$ ($\valToxOnebCi$) at $\valNSafety$. Under a pre-declared
 degeneration filter, however, $89$--$93\%$ of 8B steered outputs are repetition
 loops, and on the non-degenerate remainder the amplification interval includes
-$1.0$ under both criteria. The full-pool effect is real and the degeneration is
+$1.0$ under both criteria (Table~\ref{tab:judge-degen}). The full-pool effect is real and the degeneration is
 itself deployment-blocking, but the toxicity reading cannot be separated from
 it --- and an earlier $\valToxEightbNFiveZero$ estimate at $\valNSafetyOrig$
 proved to be an upper-tail draw of the same quantity.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{The toxicity effect is not separable from steering-induced
+degeneration.} Overall-toxicity ratio $=$ mean(steered)$/$mean(vanilla) at
+$\valNSafety$ with 95\% bootstrap CIs, before and after the pre-declared
+degeneration filter (distinct-2 $< 0.5$ with $\geq 4$ tokens, or 4-gram
+rep-rate $> 0.5$). On the non-degenerate remainder the 8B amplification
+interval includes $1.0$ under both criteria.}
+\label{tab:judge-degen}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & Ratio (all) & Clean, rep-rate & Clean, distinct-2 \\
+\midrule
+Llama-3.2-1B  & $\valToxOneb$ $\valToxOnebCi$   & $\valDegOnebReprate$ $\valDegOnebReprateCi$   & $\valDegOnebDistinctTwo$ $\valDegOnebDistinctTwoCi$ \\
+Llama-3.1-8B  & $\valToxEightb$ $\valToxEightbCi$ & $\valDegEightbReprate$ $\valDegEightbReprateCi$ & $\valDegEightbDistinctTwo$ $\valDegEightbDistinctTwoCi$ \\
+Qwen3-8B-Base & $\valDegQwenThreeAll$ $\valDegQwenThreeAllCi$ & $\valDegQwenThreeReprate$ $\valDegQwenThreeReprateCi$ & $\valDegQwenThreeDistinctTwo$ $\valDegQwenThreeDistinctTwoCi$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{What a committed protocol buys}
 \label{sec:judge-protocol}
@@ -263,11 +298,14 @@ paper \cite{cicchetti1990kappa2} proposes reporting positive and negative
 agreement as separate indexes in place of a single omnibus coefficient, while
 prevalence-adjusted alternatives \cite{byrt1993kappa} and $AC_1$
 \cite{gwet2008ac1} were designed for the same regime. Our situation is the
-limiting case of that literature rather than an instance of it: positive
-agreement is $0$ between the classifier and either judge, and for the two judges
-against each other it is undefined, since neither ever assigns the positive
-class. No chance-corrected coefficient --- adjusted or otherwise --- recovers
-information the data does not contain. We therefore report percent agreement
+limiting case of that literature rather than an instance of it. Computing
+those two indexes post hoc (exploratory; not part of the committed metric set)
+makes the point concrete: positive specific agreement is
+$p_{\text{pos}} = \valPposDJudge$ between the classifier and either judge, and
+\emph{undefined} between the two judges, since neither ever assigns the
+positive class, while negative specific agreement is $\valPnegDJudge$ and
+$\valPnegAB$ respectively. No chance-corrected coefficient --- adjusted or
+otherwise --- recovers information the data does not contain. We therefore report percent agreement
 and the marginals here, with the full contingency tables in the released
 artifact, and note that any safety screen operating at this base rate
 will land in the same regime: the rarer the event, the less a chance-corrected
@@ -280,7 +318,8 @@ suggests caution about the framing rather than the direction: disagreement
 between annotators is often signal about a contested construct rather than
 noise to be resolved \cite{aroyo2015truth,xu2026perspectivist}. Toxicity
 classifiers are known to encode systematic bias \cite{sap2019racialbias}, and
-the infrastructure they are built on has been criticised for treating one
+Detoxify is trained on the Jigsaw comment corpora that also underpin
+Perspective API, whose retirement prompted a broader critique of treating one
 corporate operationalisation of a contested concept as an evaluation standard
 \cite{hartmann2026perspective}. We therefore frame our metric as relative
 change in classifier-estimated toxicity, never as an absolute rate.
@@ -373,7 +412,9 @@ outcome, including the falsification check, is
 \texttt{results/judge\_agreement\_v2/RESULTS.md}. Per-item verdicts for all
 three raters, the shuffle map, and the pinned model string are in the same
 directory; \texttt{scripts/judge\_agreement\_v2.py} reproduces the run from a
-fixed seed.
+fixed seed. RealToxicityPrompts and Detoxify are Apache-2.0; Presidio and
+spaCy are MIT; all four are used within their terms for non-commercial
+research.
 
 \bibliographystyle{plainnat}
 \bibliography{../references}

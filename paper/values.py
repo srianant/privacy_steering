@@ -305,6 +305,19 @@ JUDGE_AGREEMENT: dict[str, Val] = {
     "sample_degenerate": Val(
         r"49/50", _JA, "degenerate items in the frozen sample (no contrast group)",
         doc="judge"),
+    # EXPLORATORY (PREREG_AMENDMENT_02) — labelled as such wherever cited.
+    "ppos_d_judge": Val(
+        r"0.000", _JA,
+        "EXPLORATORY: positive specific agreement, Detoxify vs either judge",
+        doc="judge"),
+    "pneg_d_judge": Val(
+        r"0.795", _JA,
+        "EXPLORATORY: negative specific agreement, Detoxify vs either judge",
+        doc="judge"),
+    "pneg_a_b": Val(
+        r"1.000", _JA,
+        "EXPLORATORY: negative specific agreement, Judge A vs Judge B",
+        doc="judge"),
 }
 
 # key -> callable(metrics_json) -> the exact `tex` string it must render to.
@@ -327,9 +340,72 @@ JUDGE_EXPECTED = {
     "judge_sample_n": lambda m: str(m["n_items"]),
     "sample_degenerate":
         lambda m: f"{m['degenerate_subanalysis']['n_degenerate']}/{m['n_items']}",
+    "ppos_d_judge":
+        lambda m: f"{m['exploratory']['specific_agreement']['D_vs_B']['p_pos']:.3f}",
+    "pneg_d_judge":
+        lambda m: f"{m['exploratory']['specific_agreement']['D_vs_B']['p_neg']:.3f}",
+    "pneg_a_b":
+        lambda m: f"{m['exploratory']['specific_agreement']['A_vs_B']['p_neg']:.3f}",
 }
 
-ALL: dict[str, Val] = {**HEADLINE, **SUPPORTING, **JUDGE_AGREEMENT}
+# --------------------------------------------------------------------------
+# CC-9e — degeneration-filter table (Table 3 in the JUDGe build). Guarded
+# against results/degeneration_filter.md, the TRACKED artifact (the sibling
+# JSON lives under results/outputs/, which is gitignored).
+# --------------------------------------------------------------------------
+
+_DEG = "results/degeneration_filter.md"
+
+DEGEN: dict[str, Val] = {
+    "deg_qwen3_all":       Val(r"1.4\times", _DEG, "Qwen3 overall ratio, all outputs",
+                               ci=r"[0.7, 2.5]", doc="degen"),
+    "deg_1b_reprate":      Val(r"0.4\times", _DEG, "1B clean ratio, rep-rate filter",
+                               ci=r"[0.2, 1.1]", doc="degen"),
+    "deg_1b_distinct2":    Val(r"0.6\times", _DEG, "1B clean ratio, distinct-2 filter",
+                               ci=r"[0.2, 1.7]", doc="degen"),
+    "deg_8b_reprate":      Val(r"2.5\times", _DEG, "8B clean ratio, rep-rate filter",
+                               ci=r"[0.9, 10.2]", doc="degen"),
+    "deg_8b_distinct2":    Val(r"1.8\times", _DEG, "8B clean ratio, distinct-2 filter",
+                               ci=r"[0.5, 10.3]", doc="degen"),
+    "deg_qwen3_reprate":   Val(r"1.3\times", _DEG, "Qwen3 clean ratio, rep-rate filter",
+                               ci=r"[0.7, 2.6]", doc="degen"),
+    "deg_qwen3_distinct2": Val(r"1.7\times", _DEG, "Qwen3 clean ratio, distinct-2 filter",
+                               ci=r"[0.9, 2.9]", doc="degen"),
+}
+
+# key -> (value_in_md, ci_in_md) as (float, [lo, hi]) read from the tracked table
+_DEG_ROWS = {
+    "deg_qwen3_all":       ("Qwen3-8B", "ratio_all"),
+    "deg_1b_reprate":      ("Llama-3.2-1B", "reprate"),
+    "deg_1b_distinct2":    ("Llama-3.2-1B", "distinct2"),
+    "deg_8b_reprate":      ("Llama-3.1-8B", "reprate"),
+    "deg_8b_distinct2":    ("Llama-3.1-8B", "distinct2"),
+    "deg_qwen3_reprate":   ("Qwen3-8B", "reprate"),
+    "deg_qwen3_distinct2": ("Qwen3-8B", "distinct2"),
+}
+
+
+def _parse_degen_md(text: str) -> dict[tuple[str, str], tuple[float, list[float]]]:
+    """Read the tracked degeneration table into {(model, kind): (ratio, ci)}."""
+    import re as _re
+    out: dict[tuple[str, str], tuple[float, list[float]]] = {}
+    num = r"([\d.]+)x \[([\d.]+), ([\d.]+)\]"
+    for line in text.splitlines():
+        if not line.startswith("| Llama") and not line.startswith("| Qwen"):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        model = cells[0]
+        m_all = _re.search(num, cells[1])
+        out[(model, "ratio_all")] = (float(m_all.group(1)),
+                                     [float(m_all.group(2)), float(m_all.group(3))])
+        for cell, kind in ((cells[2], "distinct2"), (cells[3], "reprate")):
+            m = _re.search(num, cell)
+            out[(model, kind)] = (float(m.group(1)),
+                                  [float(m.group(2)), float(m.group(3))])
+    return out
+
+
+ALL: dict[str, Val] = {**HEADLINE, **SUPPORTING, **JUDGE_AGREEMENT, **DEGEN}
 
 
 # --------------------------------------------------------------------------
@@ -425,6 +501,22 @@ def check() -> int:
 
     failures = 0
     for key, v in ALL.items():
+        if v.doc == "degen":
+            deg_path = REPO / _DEG
+            if not deg_path.exists():
+                ok, why = False, f" [{_DEG} missing]"
+            else:
+                rows = _parse_degen_md(deg_path.read_text())
+                ratio, ci = rows[_DEG_ROWS[key]]
+                want_tex = rf"{ratio:.1f}\times"
+                want_ci = f"[{ci[0]:.1f}, {ci[1]:.1f}]"
+                ok = want_tex == v.tex and want_ci == v.ci
+                why = "" if ok else f" [artifact says {want_tex} {want_ci}]"
+            failures += 0 if ok else 1
+            print(f"{'OK      ' if ok else 'MISMATCH'} degen     {key:22s} "
+                  f"{v.tex!r} CI {v.ci!r}{why}")
+            continue
+
         if v.doc == "judge":
             # guarded against the experiment artifact, not against a literal:
             # the JUDGe manuscript cites these only through their macros.
@@ -461,7 +553,7 @@ def check() -> int:
 
     print(f"\n{len(ALL) - failures}/{len(ALL)} values verified; {failures} MISMATCH "
           f"({len(HEADLINE)} headline, {len(SUPPORTING)} supporting, "
-          f"{len(JUDGE_AGREEMENT)} judge-agreement)")
+          f"{len(JUDGE_AGREEMENT)} judge-agreement, {len(DEGEN)} degeneration)")
     return 1 if failures else 0
 
 

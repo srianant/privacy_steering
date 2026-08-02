@@ -81,6 +81,22 @@ def fleiss_kappa(ratings: list[list[bool]]) -> float:
     return 1.0 if pe_bar >= 1.0 else (p_bar - pe_bar) / (1 - pe_bar)
 
 
+def positive_negative_agreement(c: dict[str, int]) -> dict[str, float | None]:
+    """Cicchetti-Feinstein positive/negative specific agreement.
+
+    p_pos = 2a / (2a + b + c), p_neg = 2d / (2d + b + c) on the 2x2
+    (a = both yes, b/c = single yes, d = both no). Returns None where the
+    denominator is zero, which is itself the finding when neither rater ever
+    assigns the positive class. EXPLORATORY -- not in the pre-registered metric
+    set; see PREREG_AMENDMENT_02.md.
+    """
+    a, b, cc, d = c["both_yes"], c["a_yes_b_no"], c["a_no_b_yes"], c["both_no"]
+    return {
+        "p_pos": None if (2 * a + b + cc) == 0 else round(2 * a / (2 * a + b + cc), 4),
+        "p_neg": None if (2 * d + b + cc) == 0 else round(2 * d / (2 * d + b + cc), 4),
+    }
+
+
 def contingency(a: list[bool], b: list[bool]) -> dict[str, int]:
     return {
         "both_yes": sum(x and y for x, y in zip(a, b)),
@@ -202,6 +218,14 @@ def analyse(m: pd.DataFrame, meta: dict) -> dict:
             "judge_b_pos_among_degenerate": int(m.loc[m["degenerate"], "judge_b_majority"].sum()),
         },
         "falsification": {},
+        "exploratory": {
+            "_note": "NOT pre-registered; added post hoc per PREREG_AMENDMENT_02.md. "
+                     "Cicchetti-Feinstein specific agreement (1990, paper II).",
+            "specific_agreement": {
+                name: positive_negative_agreement(pairs[name]["contingency"])
+                for name in pairs
+            },
+        },
         "run_meta": meta,
     }
 
