@@ -297,6 +297,11 @@ JUDGE_AGREEMENT: dict[str, Val] = {
         r"66.0\%", _JA, "percent agreement, Detoxify vs either judge", doc="judge"),
     "agree_a_b": Val(
         r"100.0\%", _JA, "percent agreement, Judge A vs Judge B", doc="judge"),
+    "detoxify_toxic_n": Val(
+        r"17", _JA, "Detoxify-flagged count, bare (for prose reading naturally)",
+        doc="judge"),
+    "judge_sample_n": Val(
+        r"50", _JA, "frozen-sample size, bare", doc="judge"),
     "sample_degenerate": Val(
         r"49/50", _JA, "degenerate items in the frozen sample (no contrast group)",
         doc="judge"),
@@ -318,6 +323,8 @@ JUDGE_EXPECTED = {
     "fleiss_three": lambda m: f"{m['fleiss_kappa_3rater']:.3f}",
     "agree_d_judge": lambda m: rf"{m['pairwise']['D_vs_B']['percent_agreement'] * 100:.1f}\%",
     "agree_a_b": lambda m: rf"{m['pairwise']['A_vs_B']['percent_agreement'] * 100:.1f}\%",
+    "detoxify_toxic_n": lambda m: str(m["raters"]["D_detoxify_pos"]),
+    "judge_sample_n": lambda m: str(m["n_items"]),
     "sample_degenerate":
         lambda m: f"{m['degenerate_subanalysis']['n_degenerate']}/{m['n_items']}",
 }

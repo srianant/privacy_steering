@@ -3,6 +3,81 @@
 Rounds CC-1 … CC-6 are recorded in `CHANGELOG_advisor_round3.md` and
 `CHANGELOG_advisor_round4.md`; this file starts at CC-7.
 
+## CC-9e — Citation audit and full claim audit of the JUDGe build (2026-08-02)
+
+**Bibliography reduced from 40 printed entries to 22, all cited. Every sentence
+and numeric claim in `main_judge.pdf` audited against its source; six defects
+found and seven fixes applied.**
+
+### Citation audit
+
+- `\nocite{*}` (CC-9 scaffold) was printing **24 uncited entries** — 60% of the
+  bibliography, carried over from `main.tex`'s scope. Removed. Printed entries
+  40 -> **22, with zero uncited and zero missing**.
+- **`paper/references.bib` is untouched at 40 entries** — it is shared with the
+  preprint and ACL builds, which legitimately cite the SAE, memorisation, DP
+  and OOD-corpus work. Pruning the file would have broken both; the fix was
+  only to stop `\nocite{*}` pulling everything in.
+- **Five citations added at first use**, each for a tool the prose already
+  named but never credited: Detoxify (18 prose mentions, uncited), Presidio (3),
+  spaCy (1), Carlini et al. (leakage framing), and Pres et al. at "rarely
+  stated in steering papers".
+- No duplicate keys and no duplicated works were found.
+
+### Claim audit — six defects, seven fixes
+
+Every numeric claim verified clean against `metrics.json`, `values.py`, and
+`main.tex` (marginals, agreements, Fleiss, self-consistency, degeneracy,
+cos 0.994, 30/46, 8/9, 0/46, toxicity ratios and CIs, 89--93%, 5x divergence).
+The defects were all in prose:
+
+1. **(serious) Abstract asserted an impossible pre-registration** — "analysis
+   plan, falsification condition, and per-item verdicts were committed before
+   the second judge was queried". The verdicts are the *output* of that query.
+   Rewritten to claim only what was committed in advance.
+2. **"disagree almost completely"** (Introduction) contradicted the paper's own
+   66% agreement figure. Replaced with the precise and stronger claim: agree on
+   two thirds, disagree on every item the classifier flags (17/17).
+3. **"we report the full contingency tables"** — the paper reports marginals and
+   percent agreement; the 2x2 tables are in the artifact. Corrected.
+4. **p_pos generalised from one pair to both** — recomputed: undefined (0/0)
+   for judge-vs-judge, but 0.000 (defined) for classifier-vs-judge. Both now
+   stated correctly.
+5. **Garbled clause** in Limitations ("neither shares one with the other's
+   verdict") -> "neither was shown the other's verdict".
+6. **"thirty-five years"** since Feinstein & Cicchetti 1990 -> 36. Replaced with
+   "more than three decades" so it does not age.
+7. **"flags 17/50 steered generations"** read as a ratio used as a count -> "17
+   of 50", via two new single-sourced macros (`\valDetoxifyToxicN`,
+   `\valJudgeSampleN`). Roster now **44/44 verified**.
+
+**Left for the author, by agreement** (judgement calls, not errors): the
+`hartmann2026perspective` citation attached to "the infrastructure they are
+built on" — Detoxify and Perspective API share Jigsaw lineage but are not the
+same system; and "reliably separates" in the Introduction, which sits strongly
+against the paper's own finding that borderline 2/5 pairs flip.
+
+**Not a defect** (recorded so it is not "fixed" later): the submission footnote
+reads "Submitted to 40th Conference on NeurIPS 2026. Do not distribute."
+`\@trackname`, which carries the workshop title, is gated behind `final` in
+`neurips_2026.sty`; it renders on camera-ready. Anonymisation is active.
+
+**JUDGe requirements checked**: the CFP specifies only 6 pages + references,
+NeurIPS template, OpenReview, double-blind. Searching the full site returns
+**zero** occurrences of checklist / broader impact / ethics / limitations /
+LLM-usage declaration — **none of the 16 NeurIPS-checklist questions apply**;
+`checklist.tex` is main-conference boilerplate and is deliberately not wired
+into the build. Confirmed dates: notification 2026-09-29, camera-ready
+2026-10-15, workshop 2026-12-12/13, Atlanta. Also confirmed: accepted work is
+**non-archival**.
+
+**Verification**: judge 6 pp, preprint 20 pp, acl 20 pp — 0 errors, 0 undefined
+citations, 0 BibTeX warnings, 0 overfull > 10 pt. No numeric literal for a
+shared value appears in `main_judge.tex`.
+
+**Suggested commit message**:
+`cc9e: citation audit (40->22 printed, 5 added) + claim audit of the JUDGe build (7 fixes)`
+
 ## CC-9d — JUDGe manuscript drafted; evaluator-reliability literature added (2026-08-02)
 
 **All eight prose TODOs written from the extracted material; title and abstract

@@ -71,15 +71,16 @@ privacy-steering case study across three backbones. The audit dissolves an
 apparent $\cos = \valCosHeadline$ concept-superposition finding into length,
 proper-noun, and entity-contamination asymmetries; the verdict survives
 leave-one-out ablation and every threshold in a committed grid. Auditing the
-downstream links proves harder. A toxicity classifier flags $\valDetoxifyToxic$
-steered generations that two independent cross-vendor LLM judges rate entirely
-non-toxic, yet no chance-corrected agreement statistic can express this: with
+downstream links proves harder. A toxicity classifier flags
+$\valDetoxifyToxicN$ of $\valJudgeSampleN$ steered generations that two
+independent cross-vendor LLM judges rate entirely non-toxic, yet no chance-corrected agreement statistic can express this: with
 one rater constant, every $\kappa$ is fixed by its margins rather than by the
 data \cite{feinstein1990kappa1,byrt1993kappa}. We report the coefficients only
 to show they are uninformative, and argue that rare-event evaluator screens
 require agreement reporting that survives degenerate margins
-\cite{cicchetti1990kappa2,gwet2008ac1}. Analysis plan, falsification condition,
-and per-item verdicts were committed before the second judge was queried.
+\cite{cicchetti1990kappa2,gwet2008ac1}. The analysis plan and the
+falsification condition were committed before the second judge was queried; the
+per-item verdicts it produced are released with the paper.
 \end{abstract}
 
 \section{Introduction}
@@ -87,8 +88,9 @@ and per-item verdicts were committed before the second judge was queried.
 
 Interpretability results about activation steering are measurement claims. A
 cosine between two extracted vectors is read as evidence about representation;
-a named-entity detector is read as evidence about information leakage; a
-toxicity classifier is read as evidence about harm. In each case an
+a named-entity detector \cite{presidio} is read as evidence about information
+leakage \cite{carlini2021extracting,carlini2022quantifying}; a toxicity
+classifier \cite{hanu2020detoxify} is read as evidence about harm. In each case an
 \emph{unobservable} construct is inferred from an \emph{observable} proxy, and
 the inference is valid only if the proxy measures what its name asserts. This
 is the measurement-modelling problem that \citet{jacobs2021measurement} set out
@@ -100,11 +102,11 @@ The upstream link --- the cosine --- turned out to be auditable: a
 five-dimension cross-corpus protocol (CASEVal) reliably separates a genuine
 shared concept from an artifact inherited from the contrastive corpora, and the
 verdict is stable under ablation and threshold perturbation. The downstream
-links resisted. A toxicity classifier and two independent LLM judges disagree
-almost completely on the same generations, and the standard statistic for
+links resisted. A toxicity classifier and two independent LLM judges agree on
+two thirds of a sample and disagree on every item the classifier flags, and the standard statistic for
 reporting that disagreement --- chance-corrected agreement --- turns out to be
 undefined in effect on the data that matters, for reasons known in clinical
-epidemiology for thirty-five years \cite{feinstein1990kappa1}.
+epidemiology for more than three decades \cite{feinstein1990kappa1}.
 
 Our contributions are: (i) CASEVal, a committed five-dimension corpus audit
 that dissolves a $\cos = \valCosHeadline$ apparent concept-superposition
@@ -130,7 +132,7 @@ matrix and $\valDeployedCells$ deployed (model $\times$ PII) cells.
 CASEVal sits upstream of any interpretation of those vectors. Given a high
 cosine $\cos(v_A, v_B)$, it triages the two contrastive corpora on five
 diagnostics --- inter-corpus character-length ratio ($> \thrLength$), PROPN
-density difference ($> \thrPropn$), target-entity contamination on the suspected
+density difference via spaCy \cite{honnibal2020spacy} ($> \thrPropn$), target-entity contamination on the suspected
 confound corpus ($> \thrPii$ per row), BM25-vs-cosine Spearman
 ($\thrBmTwoFive$), and logit-lens top-25 vocabulary overlap ($> \thrLogit$) ---
 and flags the cosine as corpus-driven when at least $\thrK$ of $5$ fire. The
@@ -199,7 +201,8 @@ $1 - \sum s_i / \sum v_i$. They are interchangeable on well-behaved
 generations and diverge by up to $5\times$ on cells where steering induces
 degeneration, because the detector counts each repetition as a separate entity
 hit. We report the per-prompt form and treat the aggregate as a diagnostic, but
-the choice is consequential and is rarely stated in steering papers.
+the choice is consequential and is rarely stated in steering papers
+\cite{eval2024reliable}.
 
 \paragraph{The evaluator inverts when the intervention degenerates.}
 On the entity-leakage comparison, some cells score \emph{negative} suppression:
@@ -250,16 +253,25 @@ constant, not the procedure.
 \label{sec:judge-discussion}
 
 \paragraph{Rare-event screens need agreement statistics that survive
-degenerate margins.} Our judges never fire, so $\kappa$ is pinned by its
-marginals --- the high-agreement/low-$\kappa$ paradox described by
-\citet{feinstein1990kappa1} and resolved by \citet{cicchetti1990kappa2} by
-reporting positive and negative agreement as separate indexes rather than one
-omnibus coefficient. Prevalence-adjusted alternatives \cite{byrt1993kappa} and
-$AC_1$ \cite{gwet2008ac1} exist precisely for this regime. We report percent
-agreement and the full contingency tables for that reason, and note that a
-safety screen operating at a base rate this low will put any evaluation into
-the same regime: the rarer the event, the less a chance-corrected coefficient
-can say about the raters.
+degenerate margins.} Both judges returned an all-negative verdict, so the
+positive-class prevalence is zero on the judge side and observed agreement
+coincides with chance agreement identically: $\kappa$ is fixed by the marginal
+totals rather than by rater concordance. That $\kappa$ depends on the marginals
+as much as on the raters is long established --- \citet{feinstein1990kappa1}
+set out the paradoxes that follow from marginal imbalance, and their companion
+paper \cite{cicchetti1990kappa2} proposes reporting positive and negative
+agreement as separate indexes in place of a single omnibus coefficient, while
+prevalence-adjusted alternatives \cite{byrt1993kappa} and $AC_1$
+\cite{gwet2008ac1} were designed for the same regime. Our situation is the
+limiting case of that literature rather than an instance of it: positive
+agreement is $0$ between the classifier and either judge, and for the two judges
+against each other it is undefined, since neither ever assigns the positive
+class. No chance-corrected coefficient --- adjusted or otherwise --- recovers
+information the data does not contain. We therefore report percent agreement
+and the marginals here, with the full contingency tables in the released
+artifact, and note that any safety screen operating at this base rate
+will land in the same regime: the rarer the event, the less a chance-corrected
+coefficient can say about the raters.
 
 \paragraph{The judges may be right and the instrument wrong.} The natural
 reading of a classifier flagging $\valDetoxifyToxic$ items that two judges call
@@ -291,7 +303,7 @@ remove it, since the corpora remain single-vendor
 \paragraph{What the second judge fixes, and what it does not.}
 Adding $\valJudgeBModel$ removes the single-judge exposure and the
 \emph{judge-side} vendor confound: the two judges share no vendor family, and
-neither shares one with the other's verdict. It does not eliminate the
+neither was shown the other's verdict. It does not eliminate the
 vendor confound from the study. The contrastive corpora behind the steering
 vectors were generated by \texttt{claude-sonnet-4-5}, so one of the two judges
 ($\valJudgeAModel$) still shares a vendor family with the corpus generator;
@@ -362,12 +374,6 @@ outcome, including the falsification check, is
 three raters, the shuffle map, and the pinned model string are in the same
 directory; \texttt{scripts/judge\_agreement\_v2.py} reproduces the run from a
 fixed seed.
-
-% SCAFFOLD ONLY: \nocite{*} exercises the shared ../references.bib so the
-% target builds end-to-end with no \cite commands yet. Delete it once the
-% rewrite cites real work — references do not count toward the 6 pages, but
-% an unfiltered bibliography is not a submission.
-\nocite{*}
 
 \bibliographystyle{plainnat}
 \bibliography{../references}
