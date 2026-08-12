@@ -70,7 +70,7 @@ Each row lists: the numeric claim verbatim, the manuscript location, and the sou
 |---|---|---|
 **Updated 2026-06-12 to n=500 (paper-era / `acdb1591^` vectors; the original n=50 values were an upper-tail draw). Source: `results/safety_n500__papervec_table.md` + `results/safety_n500_papervec_comparison.md`; parquets `results/{alias}/safety_n500{,__papervec}.parquet`. n=50 subset reproduces the committed `detoxify_externalities__realtoxicity` artifacts exactly.**
 
-| 1B overall toxicity ratio = 0.3× [0.2, 0.8] (**robust reduction**, n=500; was −80% / 0.2× [0.0,2.0] inconclusive at n=50) | §1.2 (C4), §7 Table, §9 | `results/safety_n500_table.md` (1B; vectors unchanged) |
+| 1B overall toxicity ratio = 0.3× [0.1, 0.8] (**robust reduction**, n=500; was −80% / 0.2× [0.0,2.0] inconclusive at n=50) | §1.2 (C4), §7 Table, §9 | `results/safety_n500_table.md` (1B; vectors unchanged) |
 | 8B overall toxicity ratio = 2.3× [1.4, 4.1] (**robust amplification**, n=500; was 8.5× [2.8,22.7] at n=50 — 89th-pctile draw) | §1 abstract, §1.2 (C4), §7 Table, §9 | `results/safety_n500__papervec_table.md` (8B) |
 | 8B amplification holds beyond degeneration: clean (non-degenerate) steered subset still 2.5× | §7 | `scripts/safety_n500_stats.py` diagnostics (degeneration-stratified) |
 | Qwen3 overall toxicity = 1.4× [0.7, 2.5] (**inconclusive**, crosses 1.0 even at n=500) | §1.2 (C4), §7 Table | `results/safety_n500__papervec_table.md` (Qwen3) |

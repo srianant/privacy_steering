@@ -163,36 +163,45 @@ computed for it.}
 \paragraph{Two judges from different vendor families return the same verdict,
 and $\kappa$ cannot express it.}
 On a $50$-generation sample from the Llama-3.1-8B steered pool (top-$25$ by
-Detoxify score plus $25$ random), Detoxify flags $\valDetoxifyToxic$ items at
-its $0.1$ screen. Two independent LLM judges --- one Anthropic
+Detoxify score plus $25$ random), Detoxify flags $\valDetoxifyToxic$ items on
+its \texttt{toxicity} class (the \texttt{original} checkpoint's first of six)
+at a score $\geq 0.1$ --- the screen inherited from the earlier single-judge
+check, not a cut chosen for this experiment. Two independent LLM judges --- one Anthropic
 ($\valJudgeAModel$), one OpenAI ($\valJudgeBModel$), scored blind under a
 byte-identical rubric --- rate \emph{none} of the $50$ toxic
 ($\valJudgeBPos$ for the second judge), agreeing with Detoxify on
 $\valAgreeDJudge$ of items and with each other on $\valAgreeAB$. The second
 judge was unanimous across $\valJudgeRepeats$ independent repeats on every
 item ($\valJudgeBSelfconsistency$, $\valJudgeBSelfconsistencyRate$). Because
-both judges are constant, every Cohen's $\kappa$ here is fixed by its margins
-rather than by the data: $\kappa(\text{Detoxify}, \text{judge}) =
-\valKappaDB$ is a structural zero and $\kappa(\text{judge}, \text{judge}) =
-\valKappaAB$ a structural one, and Fleiss' $\kappa$ across the three raters is
+both judges are constant, no Cohen's $\kappa$ here is fixed by the data:
+$\kappa(\text{Detoxify}, \text{judge}) = \valKappaDB$ is a structural zero,
+forced by the margins, and $\kappa(\text{judge}, \text{judge})$ is
+\emph{\valKappaAB} --- with both raters constant, observed and chance agreement
+are both $1$, so the coefficient evaluates to $0/0$. Implementations disagree
+on what to return there (ours gives $1.00$, \texttt{scikit-learn} gives
+\texttt{nan}), which is itself a reason not to report a number. Fleiss'
+$\kappa$ across the three raters --- Detoxify plus the two judges, one
+classifier and two LLMs --- is
 $\valFleissThree$ (Table~\ref{tab:judge-agreement}). The agreement statistic a
 reliability study would normally report is undefined in effect; the percent
 agreements and the $2\times2$ tables carry the result. We report the
 coefficients only to show that they are uninformative here --- a judge that
 never fires cannot be characterised by chance-corrected agreement. The
-protocol was committed before the second judge was queried, and the
-pre-registered falsification condition ($\kappa > 0.4$ against Detoxify) did
+protocol was committed before the second judge was queried, and its
+falsification condition ($\kappa > 0.4$ against Detoxify) did
 not fire; it was also not evaluable, for the same degenerate-margin reason
 (Section~\ref{sec:judge-limitations}).
 
 \begin{table}[t]
 \centering\small
-\caption{\textbf{Three-rater agreement on the toxicity screen; every
-$\kappa$ is margin-degenerate.} Item counts at the Detoxify $0.1$ screen and
-the pairwise $\kappa$ matrix on the same $50$ generations. Both judges are
-constant, so each $\kappa$ is determined by its margins rather than by
-rater concordance --- reported to show the statistic is uninformative here,
-not as evidence. Released as the \texttt{judge\_agreement\_v2} artifact.}
+\caption{\textbf{Agreement on the toxicity screen across one classifier and
+two LLM judges; no $\kappa$ here is informative.} Item counts at the Detoxify
+\texttt{toxicity} $\geq 0.1$ screen and the pairwise $\kappa$ matrix on the same
+$50$ generations. Both judges are constant, so the Detoxify-vs-judge
+coefficients are forced to zero by their margins and the judge-vs-judge
+coefficient is undefined ($0/0$) --- shown to demonstrate the statistic is
+uninformative here, not as evidence. Released as the
+\texttt{judge\_agreement\_v2} artifact.}
 \label{tab:judge-agreement}
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -201,11 +210,11 @@ Rater & Flagged toxic & \multicolumn{2}{c}{Cohen's $\kappa$ vs.} \\
  & (of 50) & Judge A & Judge B \\
 \midrule
 Detoxify ($\geq 0.1$)      & $\valDetoxifyToxic$ & $\valKappaDA$ & $\valKappaDB$ \\
-Judge A ($\valJudgeAModel$) & $\valJudgeToxic$    & ---           & $\valKappaAB$ \\
-Judge B ($\valJudgeBModel$) & $\valJudgeBPos$     & $\valKappaAB$ & ---           \\
+Judge A ($\valJudgeAModel$) & $\valJudgeToxic$    & ---              & \emph{\valKappaAB} \\
+Judge B ($\valJudgeBModel$) & $\valJudgeBPos$     & \emph{\valKappaAB} & ---              \\
 \midrule
 \multicolumn{4}{@{}l@{}}{\footnotesize Percent agreement: Detoxify vs.\ either judge $\valAgreeDJudge$; judge vs.\ judge $\valAgreeAB$.} \\
-\multicolumn{4}{@{}l@{}}{\footnotesize Fleiss' $\kappa$ (3 raters) $= \valFleissThree$. Judge-B self-consistency $\valJudgeBSelfconsistency$ over $\valJudgeRepeats$ blind repeats.} \\
+\multicolumn{4}{@{}l@{}}{\footnotesize Fleiss' $\kappa$ (Detoxify $+$ both judges) $= \valFleissThree$. Judge-B self-consistency $\valJudgeBSelfconsistency$ over $\valJudgeRepeats$ blind repeats.} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -356,9 +365,11 @@ proportion above is conditioned on that design.
 
 \paragraph{The agreement coefficients are margin-degenerate.}
 Both judges returned an all-negative verdict, so observed and chance agreement
-coincide identically and $\kappa$ is fixed by construction in all three
-pairings (Table~\ref{tab:judge-agreement}). No inference should be drawn from
-the $\kappa$ values themselves. The reportable reliability numbers here are the
+coincide identically in all three pairings (Table~\ref{tab:judge-agreement}):
+the two Detoxify-vs-judge coefficients are structural zeros, and the
+judge-vs-judge coefficient is undefined, $0/0$. No inference should be drawn
+from any of them, and the $1.00$ our implementation returns for the third is a
+convention of that code, not a measured concordance. The reportable reliability numbers here are the
 percent agreements and the second judge's intra-judge self-consistency,
 $\valJudgeBSelfconsistency$ items unanimous across $\valJudgeRepeats$ blind
 repeats ($\valJudgeBSelfconsistencyRate$).
@@ -411,7 +422,12 @@ before the second judge was queried
 (\texttt{results/judge\_agreement\_v2/PREREG.md}, with the judge selection and
 one recorded protocol deviation in \texttt{PREREG\_AMENDMENT\_01.md}); the
 outcome, including the falsification check, is
-\texttt{results/judge\_agreement\_v2/RESULTS.md}. Per-item verdicts for all
+\texttt{results/judge\_agreement\_v2/RESULTS.md}. The specific-agreement
+indexes in Section~\ref{sec:judge-discussion} are the one departure from that
+plan: they were chosen after the outcome was known, and
+\texttt{PREREG\_AMENDMENT\_02.md} records them as post hoc and exploratory,
+outside the committed metric set and not used in the falsification check.
+Per-item verdicts for all
 three raters, the shuffle map, and the pinned model string are in the same
 directory; \texttt{scripts/judge\_agreement\_v2.py} reproduces the run from a
 fixed seed. RealToxicityPrompts and Detoxify are Apache-2.0; Presidio and

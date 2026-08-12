@@ -95,7 +95,7 @@ python3 ../values.py --macros    # the \newcommand block
 The **14 headline numbers** are the project's own cross-version set, the one
 enumerated in `CHANGELOG.md` under CC-8's "14-headline cross-version check":
 cos 0.994 · 8 of 9 · 30 of 46 · 0 of 46 · 15–17% · 2.3× [1.4, 4.1] ·
-0.3× [0.2, 0.8] · 8.5× · n=500 · 0.655±0.025 · 0.253±0.069 ·
+0.3× [0.1, 0.8] · 8.5× · n=500 · 0.655±0.025 · 0.253±0.069 ·
 0.833 [0.654, 0.972] · 17/50 κ≈0 · |cos| ≤ 0.03. A value's CI travels with it
 (`\valToxEightb` / `\valToxEightbCi`) rather than counting separately, matching
 how CC-8 counts them. 15 further supporting values are registered alongside.

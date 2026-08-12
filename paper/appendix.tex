@@ -41,7 +41,7 @@ RQ-B (domain) & Cross-domain transfer by structure regime, not domain & done & a
 \addlinespace
 RQ-A & Cross-corpus audit-as-methodology stands & done & 1B (demo) & 5-dim audit; $n{=}1000$ bootstrap & cosine triage; $\rho$ & $\cos=0.994$ corpus-driven; names-collapse residual retracted \\
 \addlinespace
-RQ-C & Privacy steering perturbs safety alignment (scale-dependent sign) & done & all three & RealToxicity, $n=500$; 10k bootstrap & Detoxify toxicity/threat ratios + 95\% CI & robust + oppositely signed at $n=500$: 8B overall $2.3\times$ [1.4, 4.1] amplifies, 1B $0.3\times$ [0.2, 0.8] reduces; Qwen3 overall null, threat $19.9\times$ [0.9, 44] (near-zero baseline, $\le 2$ events); not deployable without a toxicity gate \\
+RQ-C & Privacy steering perturbs safety alignment (scale-dependent sign) & done & all three & RealToxicity, $n=500$; 10k bootstrap & Detoxify toxicity/threat ratios + 95\% CI & oppositely signed at $n=500$, both intervals excluding 1.0: 8B overall $2.3\times$ [1.4, 4.1] amplifies (Wilcoxon $p<10^{-4}$, $\delta=+0.51$), 1B $0.3\times$ [0.1, 0.8] reduces (marginal: $p=0.048$, $\delta=-0.05$); Qwen3 overall null, threat $19.9\times$ [0.9, 44] (near-zero baseline, $\le 2$ events); not deployable without a toxicity gate \\
 \bottomrule
 \end{tabular}
 \end{table}

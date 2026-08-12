@@ -145,7 +145,7 @@ All safety numbers verified by recomputing from the paper-era `__papervec` parqu
 | Claim | Location | Artifact value | Status | Note |
 |---|---|---|---|---|
 | 8B overall 2.3× [1.4, 4.1] @ n=500 | Abstract, §Safety, Table 6 | 2.258× [1.38, 4.07] | M | |
-| 1B overall 0.3× [0.2, 0.8]; mean 0.012→0.004 | §Safety, Table 6 | 0.34× [0.15, 0.81]; 0.01203→0.00410 | M | 0.15→0.2 rounding. |
+| 1B overall 0.3× [0.1, 0.8]; mean 0.012→0.004 | §Safety, Table 6 | 0.34× [0.15, 0.81]; 0.01203→0.00410 | M | **RESOLVED 2026-08-12.** Was printed [0.2, 0.8] — a double rounding of the lower bound (0.1477 → 0.15 at 2dp → 0.2 at 1dp). Corrected to [0.1, 0.8] in `main.tex`, `appendix.tex`, `values.py`, and the JUDGe build; the `[0.2, 0.8]` manifest token was removed so the lint now fails if it reappears. Direction unchanged — the interval still excludes 1.0. |
 | 8B mean 0.006→0.014 | Table 6 | 0.00620→0.01399 | M | |
 | Qwen3 overall 1.4× [0.7, 2.5]; mean 0.006→0.008 | Table 6 | 1.35× [0.67, 2.52]; 0.00556→0.00751 | M | |
 | Qwen3 threat 19.9× [0.9, 44]; v̄ 0.0002→s̄ 0.003; ≤2/500 | Table 6, §Safety | 19.88× [0.90, 44.36]; 0.00017→0.00341; van 1/ste 2 events | M | |

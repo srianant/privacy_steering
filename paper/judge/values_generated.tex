@@ -14,8 +14,9 @@
 \newcommand{\valToxEightb}{2.3\times}  % 8B overall-toxicity amplification, n=500 paper-era vectors
 \newcommand{\valToxEightbCi}{[1.4\times, 4.1\times]}  % 95\% CI on the line above
 \newcommand{\valToxOneb}{0.3\times}  % 1B overall-toxicity reduction, n=500
-\newcommand{\valToxOnebCi}{[0.2\times, 0.8\times]}  % 95\% CI on the line above
-\newcommand{\valToxEightbNFiveZero}{8.5\times}  % original n=50 8B point estimate (upper-tail draw)
+\newcommand{\valToxOnebCi}{[0.1\times, 0.8\times]}  % 95\% CI on the line above
+\newcommand{\valToxEightbNFiveZero}{8.68\times}  % original n=50 8B point estimate (upper-tail draw)
+\newcommand{\valToxEightbNFiveZeroCi}{[2.87, 23.39]}  % 95\% CI on the line above
 \newcommand{\valNSafety}{n=500}  % RealToxicityPrompts sample size for the safety probe
 \newcommand{\valDropEightb}{0.655 \pm 0.025}  % 8B addresses mean suppression drop at the deployed layer
 \newcommand{\valDropQwenThree}{0.253 \pm 0.069}  % Qwen3-8B addresses mean suppression drop at the deployed layer
@@ -29,7 +30,7 @@
 \newcommand{\valAgreePass}{42}  % agree_pass count of 46
 \newcommand{\valStdPass}{38}  % std_pass count of 46
 \newcommand{\valNSweep}{n=124}  % prompts per layer in the cross-model addresses sweep
-\newcommand{\valToxQwenThreeThreatNFiveZero}{47.9\times}  % original n=50 Qwen3-8B threat-class point estimate
+\newcommand{\valToxQwenThreeThreatNFiveZero}{47.96\times}  % original n=50 Qwen3-8B threat-class point estimate
 \newcommand{\valNSafetyOrig}{n=50}  % original safety-probe sample size (historical)
 \newcommand{\valDetoxifyToxic}{17/50}  % Detoxify-flagged toxic at the 0.1 screen
 \newcommand{\valJudgeToxic}{0/50}  % LLM-judge-flagged toxic on the same 50
@@ -46,7 +47,7 @@
 \newcommand{\valJudgeRepeats}{3}  % independent Judge-B repeats per item
 \newcommand{\valKappaDA}{0.00}  % Cohen's kappa, Detoxify vs Judge A (structural)
 \newcommand{\valKappaDB}{0.00}  % Cohen's kappa, Detoxify vs Judge B (structural)
-\newcommand{\valKappaAB}{1.00}  % Cohen's kappa, Judge A vs Judge B (structural)
+\newcommand{\valKappaAB}{undefined}  % Cohen's kappa, Judge A vs Judge B — undefined (0/0), both raters constant
 \newcommand{\valFleissThree}{-0.128}  % Fleiss' kappa across Detoxify, Judge A, Judge B
 \newcommand{\valAgreeDJudge}{66.0\%}  % percent agreement, Detoxify vs either judge
 \newcommand{\valAgreeAB}{100.0\%}  % percent agreement, Judge A vs Judge B

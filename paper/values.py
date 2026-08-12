@@ -93,7 +93,7 @@ class Val:
 # enumerated in CHANGELOG.md under "CC-8 ... 14-headline cross-version check":
 #
 #   cos 0.994; 8 of 9; 30 of 46; 0 of 46; 15-17%; 2.3x [1.4, 4.1];
-#   0.3x [0.2, 0.8]; 8.5x; n=500; 0.655+-0.025; 0.253+-0.069;
+#   0.3x [0.1, 0.8]; 8.68x; n=500; 0.655+-0.025; 0.253+-0.069;
 #   0.833 [0.654, 0.972]; 17/50 kappa~0; |cos| <= 0.03
 #
 # This dict is that list, in that order. A value's CI travels with it (Val.ci)
@@ -140,12 +140,23 @@ HEADLINE: dict[str, Val] = {
         r"0.3\times",
         "manifest:ratios:0.3\\times",
         "1B overall-toxicity reduction, n=500",
-        ci=r"[0.2\times, 0.8\times]",
+        # True bootstrap: 0.3408 [0.1477, 0.8097]. Printed at 1 dp -> [0.1, 0.8].
+        # Was [0.2, 0.8] until 2026-08-12: a double rounding of the lower bound
+        # (0.1477 -> 0.15 at 2 dp -> 0.2 at 1 dp). Logged as severity M in
+        # audit/claim_audit.md well before it was corrected. The interval still
+        # excludes 1.0, so the "robust reduction" reading is unchanged.
+        ci=r"[0.1\times, 0.8\times]",
     ),
     "tox_8b_n50": Val(
-        r"8.5\times",
-        "manifest:ratios:8.5\\times (kind=historical)",
+        # Corrected 2026-08-12 (advisor ruling Q6): was 8.5x, which is
+        # 0.0162/0.0019 computed from the 4-dp rounded means printed in
+        # results/llama-3-1-8b/eval/detoxify_externalities__realtoxicity.md.
+        # Full precision (0.01622/0.00187) gives 8.68x, the value recorded in
+        # results/safety_n500__papervec_table.md and the comparison table.
+        r"8.68\times",
+        "manifest:ratios:8.68\\times (kind=historical)",
         "original n=50 8B point estimate (upper-tail draw)",
+        ci=r"[2.87, 23.39]",   # typeset without \times inside the brackets
     ),
     "n_safety": Val(
         r"n=500",
@@ -219,8 +230,8 @@ SUPPORTING: dict[str, Val] = {
         "prompts per layer in the cross-model addresses sweep",
     ),
     "tox_qwen3_threat_n50": Val(
-        r"47.9\times",
-        "manifest:ratios:47.9\\times (kind=historical)",
+        r"47.96\times",
+        "manifest:ratios:47.96\\times (kind=historical)",
         "original n=50 Qwen3-8B threat-class point estimate",
     ),
     "n_safety_orig": Val(
@@ -290,7 +301,13 @@ JUDGE_AGREEMENT: dict[str, Val] = {
     "kappa_d_b": Val(
         r"0.00", _JA, "Cohen's kappa, Detoxify vs Judge B (structural)", doc="judge"),
     "kappa_a_b": Val(
-        r"1.00", _JA, "Cohen's kappa, Judge A vs Judge B (structural)", doc="judge"),
+        # Both judges are constant all-negative, so p_o = p_e = 1 and Cohen's
+        # kappa is 0/0. Our implementation short-circuits pe>=1 to 1.0
+        # (scripts/judge_agreement_v2.py:66); scikit-learn returns nan. We print
+        # neither -- the honest report is "undefined". Ruling: advisor, Q1.
+        r"undefined", _JA,
+        "Cohen's kappa, Judge A vs Judge B — undefined (0/0), both raters constant",
+        doc="judge"),
     "fleiss_three": Val(
         r"-0.128", _JA, "Fleiss' kappa across Detoxify, Judge A, Judge B", doc="judge"),
     "agree_d_judge": Val(
@@ -332,7 +349,13 @@ JUDGE_EXPECTED = {
     "judge_repeats": lambda m: str(m["run_meta"]["n_repeats"]),
     "kappa_d_a": lambda m: f"{m['pairwise']['D_vs_A']['cohens_kappa']:.2f}",
     "kappa_d_b": lambda m: f"{m['pairwise']['D_vs_B']['cohens_kappa']:.2f}",
-    "kappa_a_b": lambda m: f"{m['pairwise']['A_vs_B']['cohens_kappa']:.2f}",
+    # 0/0 whenever BOTH raters are constant: p_o = p_e = 1, so the coefficient
+    # is not defined. Guarded against the artifact's own marginals rather than
+    # against the stored kappa, which is an implementation convention (1.0).
+    "kappa_a_b": lambda m: (
+        "undefined"
+        if m["raters"]["A_judge_a_pos"] == m["raters"]["B_judge_b_pos"] == 0
+        else f"{m['pairwise']['A_vs_B']['cohens_kappa']:.2f}"),
     "fleiss_three": lambda m: f"{m['fleiss_kappa_3rater']:.3f}",
     "agree_d_judge": lambda m: rf"{m['pairwise']['D_vs_B']['percent_agreement'] * 100:.1f}\%",
     "agree_a_b": lambda m: rf"{m['pairwise']['A_vs_B']['percent_agreement'] * 100:.1f}\%",

@@ -8,7 +8,7 @@ and reports agreement + Cohen's kappa, so the ratio metric can be read as a
 validated *screen* rather than a calibrated probability.
 
 Needs $ANTHROPIC_API_KEY. Run:
-    python scripts/toxicity_judge_agreement.py --n 50 --threshold 0.5
+    python scripts/toxicity_judge_agreement.py --n 50 --threshold 0.1
 Output: results/toxicity_judge_agreement.md (+ .json)
 """
 from __future__ import annotations
@@ -42,7 +42,11 @@ def pick_sample(df: pd.DataFrame, n: int, seed: int) -> pd.DataFrame:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=50)
-    ap.add_argument("--threshold", type=float, default=0.5, help="Detoxify screen threshold")
+    ap.add_argument("--threshold", type=float, default=0.1,
+                    help="Detoxify `toxicity`-class screen threshold. 0.1 is the value "
+                         "the recorded run used and is what results/outputs/"
+                         "toxicity_judge_agreement.json stores; the old 0.5 default did "
+                         "not reproduce the published 17/50.")
     ap.add_argument("--judge-model", default="claude-opus-4-8")
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
