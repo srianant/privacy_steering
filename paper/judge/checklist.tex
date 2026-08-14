@@ -1,38 +1,14 @@
 \section*{NeurIPS Paper Checklist}
 
-%%% BEGIN INSTRUCTIONS %%%
-The checklist is designed to encourage best practices for responsible machine learning research, addressing issues of reproducibility, transparency, research ethics, and societal impact. Do not remove the checklist: {\bf The papers not including the checklist will be desk rejected.} The checklist should follow the references and follow the (optional) supplemental material.  The checklist does NOT count towards the page
-limit. 
 
-Please read the checklist guidelines carefully for information on how to answer these questions. For each question in the checklist:
-\begin{itemize}
-    \item You should answer \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item \answerNA{} means either that the question is Not Applicable for that particular paper or the relevant information is Not Available.
-    \item Please provide a short (1--2 sentence) justification right after your answer (even for \answerNA). 
-   % \item {\bf The papers not including the checklist will be desk rejected.}
-\end{itemize}
-
-{\bf The checklist answers are an integral part of your paper submission.} They are visible to the reviewers, area chairs, senior area chairs, and ethics reviewers. You will also be asked to include it (after eventual revisions) with the final version of your paper, and its final version will be published with the paper.
-
-The reviewers of your paper will be asked to use the checklist as one of the factors in their evaluation. While \answerYes{} is generally preferable to \answerNo{}, it is perfectly acceptable to answer \answerNo{} provided a proper justification is given (e.g., error bars are not reported because it would be too computationally expensive'' or ``we were unable to find the license for the dataset we used''). In general, answering \answerNo{} or \answerNA{} is not grounds for rejection. While the questions are phrased in a binary way, we acknowledge that the true answer is often more nuanced, so please just use your best judgment and write a justification to elaborate. All supporting evidence can appear either in the main paper or the supplemental material, provided in appendix. If you answer \answerYes{} to a question, in the justification please point to the section(s) where related material for the question can be found.
-
-IMPORTANT, please:
-\begin{itemize}
-    \item {\bf Delete this instruction block, but keep the section heading ``NeurIPS Paper Checklist"},
-    \item  {\bf Keep the checklist subsection headings, questions/answers and guidelines below.}
-    \item {\bf Do not modify the questions and only use the provided macros for your answers}.
-\end{itemize} 
- 
-
-%%% END INSTRUCTIONS %%%
 
 
 \begin{enumerate}
 
 \item {\bf Claims}
     \item[] Question: Do the main claims made in the abstract and introduction accurately reflect the paper's contributions and scope?
-    \item[] Answer: \answerTODO{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \justificationTODO{}
+    \item[] Answer: \answerYes{}
+    \item[] Justification: The three contributions claimed in Section~\ref{sec:judge-intro} are each supported by a released artifact: the CASEVal verdict on the $\cos = 0.994$ pair by the threshold-sensitivity and leave-one-out ablation results (Section~\ref{sec:judge-protocol}), the evaluator-failure observations by the degeneration filter and the suppression-metric comparison (Section~\ref{sec:judge-failures}), and the negative agreement-statistic result by the \texttt{judge\_agreement\_v2} artifact (Table~\ref{tab:judge-agreement}). Scope is stated where it binds: the second-judge experiment is a single non-random $n=50$ sample from one model's steered pool, named as such in the abstract and in Sections~\ref{sec:judge-failures} and~\ref{sec:judge-limitations}.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the abstract and introduction do not include the claims made in the paper.
@@ -43,8 +19,8 @@ IMPORTANT, please:
 
 \item {\bf Limitations}
     \item[] Question: Does the paper discuss the limitations of the work performed by the authors?
-    \item[] Answer: \answerTODO{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \justificationTODO{}
+    \item[] Answer: \answerYes{}
+    \item[] Justification: Section~\ref{sec:judge-limitations} states five limitations specific to this work: the residual vendor confound between the corpus generator and Judge~A, the $n=50$ non-random score-enriched sample, the margin-degeneracy of every reported $\kappa$, the decision-procedure asymmetry between a capped and a reasoning judge, and the fact that only three of the five audit dimensions are load-bearing on the pairs audited. A pre-committed sub-analysis is reported as not executable rather than replaced by a weaker test, a committed depth-band prediction is reported as falsified (Section~\ref{sec:judge-protocol}), and the headline toxicity effect is reported as not separable from steering-induced degeneration (Table~\ref{tab:judge-degen}).
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper has no limitation while the answer \answerNo{} means that the paper has limitations, but those are not discussed in the paper. 
@@ -59,8 +35,8 @@ IMPORTANT, please:
 
 \item {\bf Theory assumptions and proofs}
     \item[] Question: For each theoretical result, does the paper provide the full set of assumptions and a complete (and correct) proof?
-    \item[] Answer: \answerTODO{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \justificationTODO{}
+    \item[] Answer: \answerNA{}
+    \item[] Justification: The paper contains no theoretical results. CASEVal is specified as a procedure with committed thresholds and a firing rule, not as a theorem, and every claim in the paper is empirical.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include theoretical results. 
@@ -73,8 +49,8 @@ IMPORTANT, please:
 
     \item {\bf Experimental result reproducibility}
     \item[] Question: Does the paper fully disclose all the information needed to reproduce the main experimental results of the paper to the extent that it affects the main claims and/or conclusions of the paper (regardless of whether the code and data are provided or not)?
-    \item[] Answer: \answerTODO{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \justificationTODO{}
+    \item[] Answer: \answerYes{}
+    \item[] Justification: The main experiment re-scores a frozen, released $50$-generation sample rather than producing new model output, so reproduction requires no regeneration. The paper states both judge models by pinned snapshot identifier, the blind protocol, the three-repeat majority rule, the shuffled presentation order under a recorded seed, the sample-construction rule, and the Detoxify checkpoint, class, and screen threshold. The rubric is byte-identical between judges and its hash is asserted at run time. The degeneration filter and the bootstrap procedure behind every reported interval are given in the table captions. The steering configuration that produced the scored generations is given in Section~\ref{sec:judge-background}.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
@@ -93,8 +69,8 @@ IMPORTANT, please:
 
 \item {\bf Open access to data and code}
     \item[] Question: Does the paper provide open access to the data and code, with sufficient instructions to faithfully reproduce the main experimental results, as described in supplemental material?
-    \item[] Answer: \answerTODO{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \justificationTODO{}
+    \item[] Answer: \answerNo{}
+    \item[] Justification: The repository is private during review and no anonymised mirror is provided, because the artifact file names cited in the paper are distinctive enough that a searchable public copy would defeat double-blind review. The full pipeline, audit protocol, and second-judge experiment will be released as open source on publication, as stated in the Artifact and commitment trail section. Every reported value is traced to a named artifact in that repository, and the analysis script recomputes all reported coefficients from the stored per-item verdicts without model access.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that paper does not include experiments requiring code.
@@ -110,8 +86,8 @@ IMPORTANT, please:
 
 \item {\bf Experimental setting/details}
     \item[] Question: Does the paper specify all the training and test details (e.g., data splits, hyperparameters, how they were chosen, type of optimizer) necessary to understand the results?
-    \item[] Answer: \answerTODO{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \justificationTODO{}
+    \item[] Answer: \answerYes{}
+    \item[] Justification: The method is training-free: steering vectors are mean activation differences, not learned parameters, so no optimizer, learning rate, or data split applies. The intervention is fully specified in Section~\ref{sec:judge-background} --- hook layers, steering strength $\alpha$, vector normalisation, and the PII types deployed. All five CASEVal thresholds and the firing rule are given with their values and were committed before any pair was audited; Section~\ref{sec:judge-protocol} reports a threshold-sensitivity sweep showing the verdict is invariant across each dimension's grid. The judge protocol, sample construction, screen threshold, and degeneration filter are specified in Section~\ref{sec:judge-failures} and the table captions.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
@@ -121,8 +97,8 @@ IMPORTANT, please:
 
 \item {\bf Experiment statistical significance}
     \item[] Question: Does the paper report error bars suitably and correctly defined or other appropriate information about the statistical significance of the experiments?
-    \item[] Answer: \answerTODO{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \justificationTODO{}
+    \item[] Answer: \answerYes{}
+    \item[] Justification: Every point estimate is reported with an explicit $n$ and a 95\% confidence interval; all bootstrap intervals are percentile intervals from $10{,}000$ resamples at seed~$0$ with prompts resampled in pairs, stated in the table captions. Significance tests are paired Wilcoxon signed-rank reported both uncorrected and Holm-adjusted within a defined comparison family, with Cliff's $\delta$ as the effect size. Where an interval and a corrected rank test disagree, both are reported rather than the more favourable one. The paper's central negative result is that a chance-corrected agreement statistic is not identifiable on the judge data, and it is reported as undefined rather than as a number.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
@@ -138,8 +114,8 @@ IMPORTANT, please:
 
 \item {\bf Experiments compute resources}
     \item[] Question: For each experiment, does the paper provide sufficient information on the computer resources (type of compute workers, memory, time of execution) needed to reproduce the experiments?
-    \item[] Answer: \answerTODO{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \justificationTODO{}
+    \item[] Answer: \answerYes{}
+    \item[] Justification: The Artifact and commitment trail section states the wall-clock time, call count, and token usage of the second-judge run, the CPU-only requirement for classifier scoring, and the hardware, precision, and decoding settings under which the scored generations were produced, together with end-to-end regeneration time. Reproducing the reported coefficients requires no model access and no GPU, since the analysis recomputes them from stored per-item verdicts.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not include experiments.
@@ -150,8 +126,8 @@ IMPORTANT, please:
     
 \item {\bf Code of ethics}
     \item[] Question: Does the research conducted in the paper conform, in every respect, with the NeurIPS Code of Ethics \url{https://neurips.cc/public/EthicsGuidelines}?
-    \item[] Answer: \answerTODO{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \justificationTODO{}
+    \item[] Answer: \answerYes{}
+    \item[] Justification: The research involves no human subjects and no personal data: the PII in the contrastive corpora is synthetically generated rather than collected, so no data subject is implicated. All ratings are produced by an automated classifier and by LLM judges. No model generation is reproduced verbatim in the paper. RealToxicityPrompts and Detoxify are used within their Apache-2.0 terms for non-commercial research. Results are reported as measured, including a falsified committed prediction, a pre-declared sub-analysis reported as not executable, and an agreement coefficient reported as undefined rather than as the value the implementation happens to return.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the authors have not reviewed the NeurIPS Code of Ethics.
@@ -162,8 +138,8 @@ IMPORTANT, please:
 
 \item {\bf Broader impacts}
     \item[] Question: Does the paper discuss both potential positive societal impacts and negative societal impacts of the work performed?
-    \item[] Answer: \answerTODO{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \justificationTODO{}
+    \item[] Answer: \answerYes{}
+    \item[] Justification: Both directions are stated in the Artifact and commitment trail section. The positive impact is methodological: an audit protocol that separates corpus artifacts from representation-level findings, and evidence that evaluators used downstream of steering interventions fail in ways the intervention induces, which bears on how safety claims about such interventions are certified. The negative impact is the dual-use surface of the released artifacts: the deployed 8B profile amplifies overall toxicity and induces degeneration in most of its outputs, and is described as not deployable without a runtime toxicity gate.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that there is no societal impact of the work performed.
@@ -176,8 +152,8 @@ IMPORTANT, please:
     
 \item {\bf Safeguards}
     \item[] Question: Does the paper describe safeguards that have been put in place for responsible release of data or models that have a high risk for misuse (e.g., pre-trained language models, image generators, or scraped datasets)?
-    \item[] Answer: \answerTODO{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \justificationTODO{}
+    \item[] Answer: \answerYes{}
+    \item[] Justification: The released artifacts are steering vectors and evaluation records, not model weights, and the corpora contain synthetic rather than collected personal data. The paper states that the deployed 8B profile amplifies toxicity and induces degeneration, that such profiles are not safe on toxic-input distributions without a runtime toxicity gate, and that the vectors ship with deployment metadata recording those conditions. The safeguard is disclosure rather than access restriction, which is proportionate to artifacts that are small and straightforwardly re-derivable from the method description.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper poses no such risks.
@@ -188,8 +164,8 @@ IMPORTANT, please:
 
 \item {\bf Licenses for existing assets}
     \item[] Question: Are the creators or original owners of assets (e.g., code, data, models), used in the paper, properly credited and are the license and terms of use explicitly mentioned and properly respected?
-    \item[] Answer: \answerTODO{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \justificationTODO{}
+    \item[] Answer: \answerYes{}
+    \item[] Justification: Every third-party asset used by this paper is credited by citation and its licence is stated in the Artifact and commitment trail section: RealToxicityPrompts \cite{gehman2020realtoxicityprompts} and Detoxify \cite{hanu2020detoxify} are Apache-2.0; Presidio \cite{presidio} and spaCy \cite{honnibal2020spacy} are MIT. All four are used within their terms for non-commercial academic research. No other external dataset, model, or code artifact is used. The two LLM judges are commercial API services rather than licensed assets; both are named by pinned snapshot identifier.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not use existing assets.
@@ -204,8 +180,8 @@ IMPORTANT, please:
 
 \item {\bf New assets}
     \item[] Question: Are new assets introduced in the paper well documented and is the documentation provided alongside the assets?
-    \item[] Answer: \answerTODO{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \justificationTODO{}
+    \item[] Answer: \answerYes{}
+    \item[] Justification: The paper introduces one new asset, the \texttt{judge\_agreement\_v2} artifact, documented in the Artifact and commitment trail section: the committed analysis plan and its two amendments, the outcome document including the falsification check, per-item verdicts for all three raters, the frozen sample, the shuffle map, the pinned judge model string, and the script that reproduces the run from a fixed seed. The steering vectors released by the wider project ship with deployment metadata recording the conditions under which they are not safe to deploy. The corpora are synthetically generated and contain no collected personal data. Consistent with item~5, the assets are not accessible during review and will be released on publication.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not release new assets.
@@ -216,8 +192,8 @@ IMPORTANT, please:
 
 \item {\bf Crowdsourcing and research with human subjects}
     \item[] Question: For crowdsourcing experiments and research with human subjects, does the paper include the full text of instructions given to participants and screenshots, if applicable, as well as details about compensation (if any)? 
-    \item[] Answer: \answerTODO{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \justificationTODO{}
+    \item[] Answer: \answerNA{}
+    \item[] Justification: The paper involves no crowdsourcing and no research with human subjects. All ratings reported are produced by an automated classifier and by LLM judges; no human annotation was collected.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not involve crowdsourcing nor research with human subjects.
@@ -227,8 +203,8 @@ IMPORTANT, please:
 
 \item {\bf Institutional review board (IRB) approvals or equivalent for research with human subjects}
     \item[] Question: Does the paper describe potential risks incurred by study participants, whether such risks were disclosed to the subjects, and whether Institutional Review Board (IRB) approvals (or an equivalent approval/review based on the requirements of your country or institution) were obtained?
-    \item[] Answer: \answerTODO{} % Replace by \answerYes{}, \answerNo{}, or \answerNA{}.
-    \item[] Justification: \justificationTODO{}
+    \item[] Answer: \answerNA{}
+    \item[] Justification: No research with human subjects was conducted, so no IRB review or equivalent was required.
     \item[] Guidelines:
     \begin{itemize}
         \item The answer \answerNA{} means that the paper does not involve crowdsourcing nor research with human subjects.

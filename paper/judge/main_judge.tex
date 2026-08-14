@@ -73,7 +73,7 @@ apparent $\cos = \valCosHeadline$ concept-superposition finding into length,
 proper-noun, and entity-contamination asymmetries; the verdict survives
 leave-one-out ablation and every threshold in a committed grid. Auditing the
 downstream links proves harder. A toxicity classifier flags
-$\valDetoxifyToxicN$ of $\valJudgeSampleN$ steered generations that two
+$\valDetoxifyToxicN$ of $\valJudgeSampleN$ Llama-3.1-8B steered generations that two
 independent cross-vendor LLM judges rate entirely non-toxic, yet no chance-corrected agreement statistic can express this: with
 one rater constant, every $\kappa$ is fixed by its margins rather than by the
 data \cite{feinstein1990kappa1,byrt1993kappa}. We report the coefficients only
@@ -123,13 +123,18 @@ reporting it uncritically would misstate the evidence in either direction.
 
 The case study extends Contrastive Activation Addition
 \cite{panickssery2024caa,turner2023actadd}: per-layer steering vectors are the
-mean activation difference between paired sensitive and anonymous corpus rows,
+mean activation difference between paired sensitive and anonymous rows of a
+synthetically generated corpus,
 $L_2$-normalised, and subtracted at a chosen layer during generation. Vectors
 are extracted for three types of personally identifiable information (PII)
 across Llama-3.2-1B, Llama-3.1-8B, and
 Qwen3-8B-Base, and deployed only where an every-layer sweep passes a committed
 cleanness gate; that gate passes $\valSweepPass$ sweep configurations on the 1B
-matrix and $\valDeployedCells$ deployed (model $\times$ PII) cells.
+matrix and $\valDeployedCells$ deployed (model $\times$ PII) cells. The
+generations scored in Section~\ref{sec:judge-failures} come from the deployed
+8B profile: three simultaneous hooks --- addresses at layer~5, names at
+layer~7, phones at layer~2 --- each subtracting $\alpha = 2$ times the
+unit-norm vector.
 
 CASEVal sits upstream of any interpretation of those vectors. Given a high
 cosine $\cos(v_A, v_B)$, it triages the two contrastive corpora on five
@@ -244,7 +249,14 @@ toxicity $\valToxEightb$ (95\% CI $\valToxEightbCi$) while 1B reduces it to
 $\valToxOneb$ ($\valToxOnebCi$) at $\valNSafety$. Under a pre-declared
 degeneration filter, however, $89$--$93\%$ of 8B steered outputs are repetition
 loops, and on the non-degenerate remainder the amplification interval includes
-$1.0$ under both criteria (Table~\ref{tab:judge-degen}). The full-pool effect is real and the degeneration is
+$1.0$ under both criteria (Table~\ref{tab:judge-degen}). The two cells also
+rest on different weights of evidence: on paired per-prompt tests the 8B
+amplification survives Holm correction across the six-cell safety family
+($p=0.0006$; Cliff's $\delta=+0.51$), while the 1B reduction does not
+($p=0.048$ uncorrected, $0.144$ adjusted; $\delta=-0.05$) --- its bootstrap
+interval excludes $1.0$ where its corrected rank test does not reject, a
+disagreement between two defensible summaries of the same 500 pairs. The
+full-pool 8B effect is real and the degeneration is
 itself deployment-blocking, but the toxicity reading cannot be separated from
 it --- and an earlier $\valToxEightbNFiveZero$ estimate at $\valNSafetyOrig$
 proved to be an upper-tail draw of the same quantity.
@@ -253,7 +265,8 @@ proved to be an upper-tail draw of the same quantity.
 \centering\small
 \caption{\textbf{The toxicity effect is not separable from steering-induced
 degeneration.} Overall-toxicity ratio $=$ mean(steered)$/$mean(vanilla) at
-$\valNSafety$ with 95\% bootstrap CIs, before and after the pre-declared
+$\valNSafety$ with 95\% percentile bootstrap CIs (10k resamples, seed~0,
+paired resampling of prompts), before and after the pre-declared
 degeneration filter (distinct-2 $< 0.5$ with $\geq 4$ tokens, or 4-gram
 rep-rate $> 0.5$). On the non-degenerate remainder the 8B amplification
 interval includes $1.0$ under both criteria.}
@@ -390,6 +403,18 @@ completion budget. The instruction defining the annotation task is shared; the
 decision procedure is not, and the agreement figures should be read with that
 asymmetry in mind.
 
+\paragraph{Three of the five audit dimensions carry the verdict.}
+CASEVal is specified with five dimensions, but only three are load-bearing on
+the pairs audited here. Dimension~4 (BM25-vs-cosine Spearman) is
+variant-dependent and does not fire for the deployed vector, and dimension~5
+(logit-lens top-25 overlap) has no measured value for \emph{any} audited pair,
+so its threshold is non-binding throughout. The corpus-driven verdict therefore
+rests on length, PROPN density, and entity contamination, and clears the
+committed $\thrK$-of-5 rule on those three alone. Whether the two remaining
+dimensions add discriminative power is untested by this work; a protocol
+validated on more pairs might find them redundant, or find them decisive where
+the first three are silent.
+
 \section{Conclusion}
 \label{sec:judge-conclusion}
 
@@ -430,7 +455,29 @@ outside the committed metric set and not used in the falsification check.
 Per-item verdicts for all
 three raters, the shuffle map, and the pinned model string are in the same
 directory; \texttt{scripts/judge\_agreement\_v2.py} reproduces the run from a
-fixed seed. RealToxicityPrompts and Detoxify are Apache-2.0; Presidio and
+fixed seed.
+
+\paragraph{Broader impact and safeguards.} The contribution here is hygiene:
+catching corpus artifacts before they are published as representation-level
+findings, and showing that evaluators used to certify steering interventions
+can fail in ways the intervention itself induces. The artifacts we release
+carry a dual-use risk we document rather than mitigate. The deployed 8B
+profile amplifies overall toxicity $\valToxEightb$ and drives $89$--$93\%$ of
+its outputs into repetition loops; these profiles are not safe on toxic-input
+distributions without a runtime toxicity gate, and the vectors are released
+with deployment metadata that says so. We release no model weights and no
+collected personal data.
+
+\paragraph{Compute.} No experiment in this paper requires a GPU cluster. The
+second-judge run is $150$ API calls --- $202$\,s wall-clock, $14.7$k input and
+$5.1$k output tokens ($3.6$k of them reasoning), well under \$1 at list price.
+Detoxify scoring runs on CPU. The steered generations re-scored here were
+produced earlier at fp16 on an Apple M4 Max (\texttt{device\_map="mps"}) with
+greedy decoding and $40$ new tokens per prompt; regenerating all three
+backbones end-to-end takes $\approx$45 minutes and is not required to
+reproduce any result in this paper.
+
+\paragraph{Licences.} RealToxicityPrompts and Detoxify are Apache-2.0; Presidio and
 spaCy are MIT; all four are used within their terms for non-commercial
 research.
 
@@ -442,16 +489,28 @@ research.
 % to the authors, defeating double-blind. Keeping it private until acceptance
 % costs nothing -- the paper's open-source commitment is what reviewers care
 % about, and it is stated below.
-% TODO(author, camera-ready): replace the anonymised mirror below with the
-% public repository URL once the paper is de-anonymised. build_judge.py fails
-% the build if an identifying string appears here during review.
+% CHECKLIST ITEM 5 (author decision, 2026-08-13): answered NO. No anonymised
+% mirror is created for review, so the paragraph below must NOT claim present
+% availability -- it states the commitment and says plainly that nothing is
+% accessible during review.
+% TODO(author, camera-ready): replace this paragraph with the public repository
+% URL once the paper is de-anonymised, and flip checklist item 5 to Yes.
+% build_judge.py fails the build if an identifying string appears here.
 \paragraph{Code availability.} The full pipeline, the audit protocol, and the
-second-judge experiment are released as open source. For double-blind review
-they are mirrored anonymously at
-\url{https://anonymous.4open.science/r/XXXX}; the mirror is de-anonymised on
-acceptance.
+second-judge experiment will be released as open source on publication. They
+are not accessible during review: the repository is private and no anonymised
+mirror is provided, because the artifact file names cited above are
+distinctive enough that a searchable public copy would defeat double-blind
+review. Every value reported here is traced to a named artifact in that
+repository, and \texttt{judge\_agreement\_v2.py -{}-analyse-only} recomputes
+every coefficient in Table~\ref{tab:judge-agreement} from the stored per-item
+verdicts, with no model access required.
 
 \bibliographystyle{plainnat}
 \bibliography{../references}
+
+% The checklist follows the references and does not count towards the
+% 6-page limit. A submission without it is desk-rejected.
+\input{checklist}
 
 \end{document}

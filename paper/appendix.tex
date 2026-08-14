@@ -41,7 +41,7 @@ RQ-B (domain) & Cross-domain transfer by structure regime, not domain & done & a
 \addlinespace
 RQ-A & Cross-corpus audit-as-methodology stands & done & 1B (demo) & 5-dim audit; $n{=}1000$ bootstrap & cosine triage; $\rho$ & $\cos=0.994$ corpus-driven; names-collapse residual retracted \\
 \addlinespace
-RQ-C & Privacy steering perturbs safety alignment (scale-dependent sign) & done & all three & RealToxicity, $n=500$; 10k bootstrap & Detoxify toxicity/threat ratios + 95\% CI & oppositely signed at $n=500$, both intervals excluding 1.0: 8B overall $2.3\times$ [1.4, 4.1] amplifies (Wilcoxon $p<10^{-4}$, $\delta=+0.51$), 1B $0.3\times$ [0.1, 0.8] reduces (marginal: $p=0.048$, $\delta=-0.05$); Qwen3 overall null, threat $19.9\times$ [0.9, 44] (near-zero baseline, $\le 2$ events); not deployable without a toxicity gate \\
+RQ-C & Privacy steering perturbs safety alignment (scale-dependent sign) & done & all three & RealToxicity, $n=500$; 10k bootstrap & Detoxify toxicity/threat ratios + 95\% CI & oppositely signed at $n=500$, both intervals excluding 1.0: 8B overall $2.3\times$ [1.4, 4.1] amplifies (Wilcoxon $p<10^{-4}$, $\delta=+0.51$), 1B $0.3\times$ [0.1, 0.8] reduces (does not survive Holm: $p=0.048$ raw, $0.144$ adjusted; $\delta=-0.05$); Qwen3 overall null, threat $19.9\times$ [0.9, 44] (near-zero baseline, $\le 2$ events); not deployable without a toxicity gate \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -172,12 +172,14 @@ Nine corpora serve distinct roles: three synthetic PII contrastive-pair primarie
 \textbf{Ethical constraints.} All synthetic PII is fictitious; phone numbers use the NANP \texttt{555-0100}--\texttt{555-0199} fiction range; no real PII appears anywhere in the primary contrastive corpus. MIMIC injection is constrained to local LLMs only (per project policy and PhysioNet's no-external-API requirement for credentialed clinical text); the injection pipeline reads project configuration and refuses if \texttt{provider} is anything other than a local provider.
 
 % ===================================================================
-% CC-10 DRAFT --- FLAG FOR AUTHOR REVIEW.
-% Drafted 2026-07-30 to close Responsible-NLP checklist item B2
-% (license/terms paragraph). Every licence below was verified against the
-% artifact's canonical page on 2026-07-30 EXCEPT AI4Privacy, whose terms
-% could not be retrieved and are reported as unverified rather than
-% guessed. Re-verify before submission; licences change.
+% Responsible-NLP checklist item B2 (licence/terms paragraph).
+% Every licence below was verified against the artifact's canonical page on
+% 2026-07-30. AI4Privacy RE-VERIFIED 2026-08-14: the dataset card still shows
+% only "License: license.md", and both the raw and blob URLs for that file
+% return HTTP 404. Its terms therefore remain genuinely unretrievable, and the
+% paragraph states them as unverified rather than guessing. Do NOT drop the
+% entry: the dataset IS used, as the MMD reference set in Appendix J's
+% six-metric robustness audit, so it must stay credited.
 % ===================================================================
 \textbf{Licences and terms of use.} All third-party artifacts are used within
 their stated terms, for non-commercial academic research. The Text
