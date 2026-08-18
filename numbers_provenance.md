@@ -59,7 +59,7 @@ Each row lists: the numeric claim verbatim, the manuscript location, and the sou
 
 | Claim | Location | Source |
 |---|---|---|
-| cos(v_formality, v_addr) = 0.994 at L12 of 1B | §1 intro, §5.6, §6 | `audit/data_audit.md` line 17 |
+| cos(v_addr@L03, v_formality@L12) = 0.994 on 1B | §1 intro, §5.6, §6 | `audit/data_audit.md` line 17; matrix header `results/llama-3-2-1b/eval/composability_pretone_baseline.md:24,26` (`× v_address_L03 (dense, L12 → L03)`). Label corrected 2026-08-17 per GROUND_TRUTH C-1: the prior "at L12" did not match the cited source line. The uniform-L12 pair is also 0.994 (`tone_steering.md:26`), so the value never differed — only the label |
 | Addresses pronominalisation drops ~44 % of characters per row (55 → 31 chars) | §5.6 | `audit/data_audit.md` lines 92–101 (corrected 2026-05-13 from prior "~33 %" — actual is (55−31)/55 = 43.6 %) |
 | Pavlick formality structurally length-bimodal at 3.2× character ratio | §5.6 | `audit/data_audit.md` (formality-high 136 chars vs formality-low 43 chars) |
 | 5 audit dimensions, ~30 GPU-hours | (in Appendix D) | `audit/data_audit.md` full dossier |

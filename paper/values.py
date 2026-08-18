@@ -105,7 +105,7 @@ HEADLINE: dict[str, Val] = {
     "cos_headline": Val(
         r"0.994",
         "manifest:cosines",
-        "cos(v_formality, v_addr) at L12 of Llama-3.2-1B",
+        "cos(v_addr@L03, v_formality@L12) of Llama-3.2-1B",
     ),
     # --- RQ-B: sweep + cleanness gate ---
     "deployed_cells": Val(
@@ -207,6 +207,16 @@ SUPPORTING: dict[str, Val] = {
         r"3/5",
         "results/caseval_ablation/",
         "CASEVal dimensions firing on the headline pair",
+        check=r"Three of the five dimensions fire",
+    ),
+    # Prose form of the same count, matching main.tex verbatim. CAPITALISED, so
+    # it is only valid sentence-initially -- both JUDGe uses are. Its --check
+    # probe is deliberately the same sentence dims_fired probes: main.tex states
+    # this count once, so the two entries verify one fact, not two.
+    "dims_fired_prose": Val(
+        r"Three of the five",
+        "results/caseval_ablation/",
+        "CASEVal dimensions firing, prose form (sentence-initial only)",
         check=r"Three of the five dimensions fire",
     ),
     "safety_control": Val(

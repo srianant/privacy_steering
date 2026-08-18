@@ -6,7 +6,7 @@
 % only (drop_8b -> \valDropEightB). Values carrying math (\pm,
 % \times, \kappa, \rho, \geq) must be used inside $...$.
 % ---------------------------------------------------------------
-\newcommand{\valCosHeadline}{0.994}  % cos(v_formality, v_addr) at L12 of Llama-3.2-1B
+\newcommand{\valCosHeadline}{0.994}  % cos(v_addr@L03, v_formality@L12) of Llama-3.2-1B
 \newcommand{\valDeployedCells}{8 of 9}  % deployed (model x PII) cells passing the cleanness gate
 \newcommand{\valSweepPass}{30 of 46 (65\%)}  % 1B sweep configurations passing the cleanness gate
 \newcommand{\valBandPass}{0 of 46}  % committed depth-band sub-hypothesis (in_band_clean) — falsified
@@ -25,6 +25,7 @@
 \newcommand{\valKappa}{\kappa \approx 0}  % Detoxify vs LLM-judge agreement on the toxicity screen (17/50 vs 0/50)
 \newcommand{\valCosPrivSafetyEightb}{|\cos| \le 0.03}  % privacy vs safety direction cosine at 8B — orthogonal, yet 8B amplifies
 \newcommand{\valDimsFired}{3/5}  % CASEVal dimensions firing on the headline pair
+\newcommand{\valDimsFiredProse}{Three of the five}  % CASEVal dimensions firing, prose form (sentence-initial only)
 \newcommand{\valSafetyControl}{1/5}  % safety negative control — stays clean
 \newcommand{\valDropPass}{38}  % drop_pass count of 46
 \newcommand{\valAgreePass}{42}  % agree_pass count of 46

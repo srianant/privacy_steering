@@ -74,13 +74,13 @@
 | 4 | Venue / dual-submission policy check | **This item produced the decision.** Your check returned that ARR forbids the parallel refereed-workshop submission; ARR was therefore dropped and JUDGe became the sole target. |
 | 6 | ARR reviewer registration, all four authors, Aug 3–5 | No ARR submission, so the registration window and its desk-reject risk no longer apply. JUDGe submits via OpenReview (opens Aug 1); co-author accounts already exist. |
 
-**Still open, carried to the JUDGe build:**
+**Closed 2026-08-18 (CC-22), all three:**
 
 | # | Item | Status |
 |---|---|---|
-| 2 | Abstract text (lead-with-contribution) | Unchanged — approved in principle, no draft on record. Blocked on your text or approval to draft. Now targets the JUDGe abstract. |
-| 5 | Anonymous code mirror + slug substitution | Unchanged and still required: JUDGe is double-blind. |
-| 7 | Responsible NLP checklist | **Retargeted, not closed.** The ARR checklist does not transfer as-is; NeurIPS ships its own (`paper/judge/checklist.tex`). The three substantive AUTHOR-DECISION items — (a) missing bib entries for RealToxicityPrompts/Detoxify, (b) license/terms paragraph, (c) AI-writing-assistance disclosure — re-apply unchanged under the NeurIPS checklist. |
+| 2 | Abstract text (lead-with-contribution) | **CLOSED 2026-08-18.** JUDGe abstract written and revised (CC-15); advisor letter 2026-08 §1 confirms "the lead-with-contribution opening is working well". Scope caveat added per the same letter. |
+| 5 | Anonymous code mirror + slug substitution | **CLOSED 2026-08-18 — superseded, not delivered.** Author decision 2026-08-13: no mirror. The repository stays private through review because the artifact names cited in the paper would make a searchable public copy defeat double-blind. Recorded as the checklist's only `\answerNo` (`paper/judge/checklist.tex:72-73`). No slug placeholder exists to substitute. |
+| 7 | Responsible NLP checklist | **CLOSED 2026-08-18.** Retargeted to the NeurIPS checklist and completed: 16 of 16 items answered (12 Yes, 1 No, 3 NA), zero `\answerTODO`, wired in at `paper/judge/main_judge.tex:554`, renders from p10. The three AUTHOR-DECISION items are resolved — (a) no bib entries were missing, (b) licence coverage extended to the three backbones and scikit-learn with verified sources (CC-21), (c) LLM-usage answered Yes per the Q5 ruling. |
 
 **New and blocking:** the 6-page rewrite itself. `paper/judge/main_judge.tex` is
 a scaffold — every section is a `\todo{}` placeholder. Source material was

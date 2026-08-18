@@ -52,6 +52,17 @@ ANON_FORBIDDEN = [
 ]
 
 
+
+# Everything that reaches a reviewer. CC-21 widened this from main_judge.tex
+# alone: the checklist is the likeliest place for an author URL to be pasted,
+# and figure assets can carry build paths in their bytes.
+#   * neurips_2026.tex excluded -- unmodified NeurIPS template, not in the build.
+#   * source/*.tex excluded -- verbatim slices of the NON-anonymous ../main.tex,
+#     never \input, so they never reach the PDF; scanning them would fail the
+#     build on strings no reviewer can see.
+ANON_TEX = ["main_judge.tex", "checklist.tex", "values_generated.tex"]
+ANON_ASSETS = ["fig_pipeline_judge.pdf", "fig2_audit.pdf", "fig3_downstream.pdf"]
+
 def anonymity_guard() -> None:
     """Fail the build if an identifying string reaches the review manuscript.
 
@@ -60,13 +71,33 @@ def anonymity_guard() -> None:
     what makes that distinction enforceable rather than remembered. Add the
     `final` option and drop the guard when de-anonymising.
     """
-    tex = (HERE / "main_judge.tex").read_text()
-    body = "\n".join(l for l in tex.splitlines() if not l.lstrip().startswith("%"))
-    hits = [s for s in ANON_FORBIDDEN if s in body]
-    if hits:
-        sys.exit(f"[judge] ANONYMITY FAILURE: {hits} present in main_judge.tex. "
-                 f"The review build must not identify the authors or the repo.")
-    print(f"[judge] anonymity guard clean ({len(ANON_FORBIDDEN)} patterns checked)")
+    failures = []
+    for name in ANON_TEX:
+        path = HERE / name
+        if not path.exists():
+            continue
+        text = "\n".join(l for l in path.read_text().splitlines()
+                         if not l.lstrip().startswith("%"))
+        hits = [s for s in ANON_FORBIDDEN if s in text]
+        if hits:
+            failures.append(f"{name}: {hits}")
+
+    figs = HERE.parent / "figures"
+    for name in ANON_ASSETS:
+        path = figs / name
+        if not path.exists():
+            continue
+        raw = path.read_bytes()
+        hits = [s for s in ANON_FORBIDDEN if s.encode() in raw]
+        if hits:
+            failures.append(f"figures/{name} (embedded in asset bytes): {hits}")
+
+    if failures:
+        sys.exit("[judge] ANONYMITY FAILURE:\n  " + "\n  ".join(failures) +
+                 "\nThe review build must not identify the authors or the repo.")
+    print(f"[judge] anonymity guard clean "
+          f"({len(ANON_FORBIDDEN)} patterns x {len(ANON_TEX)} sources "
+          f"+ {len(ANON_ASSETS)} figure assets)")
 
 
 def main() -> int:

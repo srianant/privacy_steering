@@ -8,6 +8,601 @@ Review-readiness pass on [methods.md](methods.md), [datasets.md](datasets.md), a
 
 ---
 
+## 2026-08 advisor letter #1
+
+Responses to the advisor's first 2026-08 review of the JUDGe build. Entries are
+keyed to the letter's numbered points. Value provenance for every edit is logged
+in [JUDGE_PROVENANCE.md](JUDGE_PROVENANCE.md); the verified state of the build at
+the time of the letter is `docs/advisor/review_2026-08/GROUND_TRUTH.md`.
+
+### CC-13 — κ precision and the non-informativeness framing (2026-08-14)
+
+Letter points 4 (κ / agreement analysis) and 5 (degeneration sub-analysis).
+
+| # | Change | File |
+|---|---|---|
+| 1 | **No change required.** The letter asks that "κ ≈ 0" become "κ = 0.00" for the Detoxify-vs-judge comparisons. The JUDGe manuscript already prints exact values there, via `\valKappaDA` / `\valKappaDB` = `0.00`. The five surviving `≈ 0` instances under `paper/judge/` are all outside the compiled build (a layout probe, a notes file, and the verbatim `source/` extract of `paper/main.tex`); none reaches the PDF. See the CC-13 report for the per-instance ruling. | — |
+| 2 | Added a non-interpretation sentence at the first prose mention of Fleiss' κ: both judges' margins are degenerate, so the coefficient and the pairwise ones are determined by the marginal totals rather than by rater concordance, and are reported to demonstrate that agreement is not identifiable on these data, not as reliability estimates. | `paper/judge/main_judge.tex:190-194` |
+| 3 | Same statement added to the κ table caption, replacing the shorter "shown to demonstrate the statistic is uninformative here, not as evidence". | `paper/judge/main_judge.tex:211-214` |
+| 4 | **Verified, not edited.** The degeneration sub-analysis is already reported as not testable, states the `49/50` item count, and states the absence of a contrast group. No sentence hedges toward a partial result or offers a post-hoc substitute. | `paper/judge/main_judge.tex:396-403` |
+
+Not changed, by author ruling (Q1, option A): the judge-vs-judge coefficient
+remains rendered as *undefined* (`0/0`) rather than as the `1.00` the repo's own
+implementation returns via its `pe >= 1.0` short-circuit. The manuscript already
+states that divergence explicitly and attributes the `1.00` to the code
+convention rather than to measured concordance.
+
+Claim direction is unchanged throughout; both added sentences are restrictive
+(they narrow how the coefficients may be read) and neither strengthens nor
+broadens a claim.
+
+### CC-13b — "computable but uninformative" precision pass, terminology fix (2026-08-14)
+
+Letter point 1 (abstract wording) and the project terminology standard.
+
+The advisor's objection was that "no chance-corrected agreement statistic can
+express this" is directionally right but imprecise: the statistic is not
+technically uncomputable, the margins are degenerate and the κ values are
+therefore structurally uninformative. That framing recurred in three places, so
+all three were corrected rather than only the abstract.
+
+| # | Change | File |
+|---|---|---|
+| 1 | Abstract: "yet no chance-corrected agreement statistic can express this: with one rater constant, every κ is fixed by its margins rather than by the data" → "The chance-corrected agreement statistics are computable, and we compute them, but they are structurally uninformative here: with the judge margins degenerate, every κ is determined by its margins rather than by rater concordance." | `paper/judge/main_judge.tex:77-81` |
+| 2 | §Evaluator failure modes paragraph heading: "and $\kappa$ cannot express it" → "and $\kappa$ is structurally uninformative about it". | `paper/judge/main_judge.tex:170-171` |
+| 3 | Conclusion: "on evidence that no chance-corrected coefficient can summarise" → "on evidence that every chance-corrected coefficient reports uninformatively". | `paper/judge/main_judge.tex:435-436` |
+| 4 | Terminology: "pre-committed sub-analysis" → "committed sub-analysis", per the project standard ("committed", never "pre-registered"; "pre-committed" is redundant and inconsistent with the 18 other uses of "committed" in the file). | `paper/judge/main_judge.tex:399`, `paper/judge/checklist.tex:23` |
+
+The literal violation recorded as GROUND_TRUTH S-2 ("the pre-registered
+falsification condition") no longer exists; it was fixed in commit `d4f50c2a`,
+two days after GROUND_TRUTH was written. Item 4 above is the residual
+inconsistency, not S-2 itself.
+
+No numeric value was written, moved, or changed. Every κ value still renders
+through its existing macro. Each edit is a precision edit that concedes
+computability, so all four are weakening or more specific; none strengthens or
+broadens a claim. Build re-verified: 15 pp, main body still ends on p. 6,
+0 overfull boxes.
+
+### CC-14 — judge-vs-classifier distinction, second-judge framing (2026-08-14)
+
+Letter points 3 (second-judge result) and 6 (the judge-vs-classifier
+distinction), the advisor's sharpest technical objection: judge-to-judge
+agreement is not judge validation of the classifier, and the methodological
+finding is that the disagreement with the evaluator *replicates across vendor
+families*. Prose that led with "the judges agreed" understated and
+mis-described the result.
+
+The canonical construction, using only verified values, is now the first
+mention in all three required places:
+
+> Two judges from different vendor families independently rated all
+> `\valJudgeSampleN` items non-toxic, while Detoxify flagged
+> `\valDetoxifyToxicN`.
+
+| # | Change | File |
+|---|---|---|
+| 1 | Abstract: classifier-first phrasing replaced by the canonical construction plus "the disagreement with the evaluator replicates across vendors". | `paper/judge/main_judge.tex:75-78` |
+| 2 | Introduction: "A toxicity classifier and two independent LLM judges **agree on two thirds of a sample** and disagree on every item the classifier flags" replaced by the canonical construction plus "the disagreement replicates across vendor families". The two-thirds agreement figure is dropped from the intro; it remains in Table 1. | `paper/judge/main_judge.tex:109-112` |
+| 3 | §Evaluator failure modes paragraph heading: "Two judges from different vendor families return the same verdict" → "The disagreement with the classifier replicates across vendor families". The heading previously foregrounded judge-judge concordance. | `paper/judge/main_judge.tex:172-173` |
+| 4 | Results: the sentence that read "rate none of the 50 toxic, **agreeing with Detoxify on 66.0% of items and with each other on 100.0%**" is restructured so the canonical construction leads, the percent agreements follow as secondary, and the distinction is stated explicitly: "judge-judge agreement is not judge validation of the classifier, and what replicates across vendor families is the disagreement with the evaluator on every item it flags." | `paper/judge/main_judge.tex:174-185` |
+| 5 | Length recovery: the CC-13b abstract sentence was tightened from "are computable, and we compute them, but they are structurally uninformative here" to "are computable but structurally uninformative here", and `($\valJudgeBPos$ for the second judge)` was dropped from the results sentence as redundant with "rated all 50 items non-toxic". Judge B's count remains in Table 1. | `paper/judge/main_judge.tex:79-80,181-182` |
+
+**Verified, not edited (Task 4).** The single-vendor corpus limitation is intact
+and byte-unchanged at `paper/judge/main_judge.tex:377-386`: "It does not
+eliminate the vendor confound from the study. The contrastive corpora behind the
+steering vectors were generated by `claude-sonnet-4-5`, so one of the two judges
+still shares a vendor family with the corpus generator; what changed is that the
+result no longer rests on that judge alone."
+
+**Second-judge framing sweep (Task 3).** No sentence claims the second judge
+validates, proves, or confirms judge correctness. The two framing passages both
+already state reduction rather than elimination: `:366-369` ("It reduces the
+exposure; it does not remove it, since the corpora remain single-vendor") and
+`:374-385`. Nothing flagged.
+
+No numeric value was written or moved; every count still renders through its
+existing macro, and one macro use was removed. Claim direction unchanged, and
+the intro edit is strictly narrowing (an agreement figure was dropped, none
+added). Build re-verified: main body ends on p. 6, references begin p. 7,
+0 overfull boxes.
+
+### CC-15 — abstract precision and scope (2026-08-14)
+
+Letter points 1 (abstract wording) and the scope caveat at the letter's
+paragraph on the n=50 sample. Scope: the abstract only. Author approved the
+proposed wording at a pause gate before any write.
+
+| Task | Outcome | File |
+|---|---|---|
+| 1. Margins-degeneracy precision | **No edit needed.** Already executed in CC-13b; the abstract contains no "cannot express" claim and already reads "computable but structurally uninformative here: with the judge margins degenerate, every $\kappa$ is determined by the marginals rather than by rater concordance". Rewriting would have churned text without changing meaning. | — |
+| 2. Scope the toxicity result | One sentence added after the cross-vendor finding: "The sample is deliberately score-enriched (top-$25$ by score plus $25$ from the remainder), so this is a case study in an evaluator-validity failure mode, not an estimate of classifier reliability." The enrichment procedure is GROUND_TRUTH G10. | `paper/judge/main_judge.tex:78-81` |
+| 3. Preserve the committed-analysis and falsification mentions | Preserved verbatim; the insertion point is upstream of that sentence, so it was never displaced. | `paper/judge/main_judge.tex:88-90` |
+
+Word count 217 to 244, **+27 words (+12.4%)**, inside the ±15% budget.
+
+**Terminology note.** The task text referred to "the pre-registered analysis".
+The project standard is "committed", never "pre-registered", and the abstract
+already complied. The existing "were committed before the second judge was
+queried" was preserved and "pre-registered" was not introduced.
+
+The lead-with-contribution opening is untouched: CASEVal still appears in the
+fourth sentence and the upstream/downstream distinction is still established
+before the first result. The added sentence is strictly narrowing, since it can
+only reduce what a reviewer infers from the toxicity finding.
+
+**Page budget.** The added sentence costs three lines and the body had no slack,
+so it initially pushed the main body about three lines past p. 6. On the
+author's instruction the space was recovered from the "Artifact and commitment
+trail" section rather than from the abstract: the double-blind *rationale* was
+dropped from the Code availability paragraph, which now reads "They are not
+accessible during review: the repository is private and no anonymised mirror is
+provided." The rationale it dropped ("because the artifact file names cited in
+the paper are distinctive enough that a searchable public copy would defeat
+double-blind review") already appears in the NeurIPS checklist justification for
+item 5 (`paper/judge/checklist.tex:73`), so no content was lost from the
+submission, only from the body where it was duplicated.
+
+Checked after the trim: the paragraph still states plainly that nothing is
+accessible during review, which is what the recorded checklist-item-5 decision
+requires; the anonymity guard's six forbidden patterns are still absent; main
+body ends on p. 6 with references beginning p. 7; 0 overfull boxes.
+
+### CC-16 — narrative spine (2026-08-14)
+
+Letter points 9 (final positioning) and 10a (story and narration). The analysis
+that drove these edits is `docs/advisor/review_2026-08/NARRATIVE_MAP.md`, which
+maps every section to the advisor's five-beat hierarchy and names the two seams
+where the paper read as "three disconnected negative findings".
+
+**Structural, zero line cost.**
+
+| # | Change |
+|---|---|
+| E1 | §What a committed protocol buys moved to follow §Background. It is upstream material (beats 1-2) that had been sitting *after* the downstream section, splitting the upstream story in two with the entire downstream story wedged between the halves. |
+| E8 | That section renamed to **Stress-testing the upstream verdict**, so the title signals it continues the upstream thread. The old title described the argument but not the position in the story. |
+| E3 | §Evaluator failure modes reordered internally. The judge experiment had been the *first* paragraph, ahead of the three evaluator-failure paragraphs, so the section ran beat 4 then 3,3,3. It now runs 3,3,3 then 4, and the judge experiment lands as an escalation of an established problem rather than a standalone curiosity. Table numbering changed as a consequence: the degeneration table is now Table 1 and the judge-agreement table is Table 2. All cross-references are `\ref`-based and resolved (0 undefined references). |
+
+**Prose.**
+
+| # | Change | File |
+|---|---|---|
+| E2 | Lead sentence for §Evaluator failure modes, closing the upstream-to-downstream seam. The section previously opened cold on a `\paragraph` with no transition at all. | `main_judge.tex:201-202` |
+| E7 | Introduction now answers "why are existing evaluation approaches insufficient", the one question of the advisor's four that the paper never addressed. Assembled from claims the paper already made downstream rather than newly asserted. | `main_judge.tex:105-108` |
+| E4, E9 | Contribution (iv) added, carrying beat 5 (commit criteria, verify identifiability) into the introduction; section cross-references added to **all four** contributions so the reader can see which experiment establishes which. Typeset as (i) Sections 2, 3; (ii) Section 4; (iii) Section 5; (iv) Sections 3, 6. This is what answers the advisor's fourth progression question, "how do the experiments establish that contribution". | `main_judge.tex:118-131` |
+| E5 | Workshop-moral sentence at the degeneration sub-analysis: a committed analysis can fail, and the right response is to report the failure rather than adjust the analysis until it yields an answer. | `main_judge.tex:407-410` |
+
+**Reverted for page budget, not on merit.** E10 added a lead sentence to
+§Discussion, which also opens cold on a `\paragraph` (narrative map finding D-4).
+It was removed to reclaim space. The verbatim text is preserved so it can be
+restored if a later pass frees the room.
+
+**Compression to pay for the above**, none of it touching a numeric value, claim
+direction, hedge, retraction, or falsification statement: abstract redundancy
+("We report the coefficients only to show they are uninformative", already said
+two sentences earlier); the doubled closer in §Discussion; introduction ¶2 and
+the Conclusion, both of which restated the abstract; and one clause in the
+perspectivist-literature passage.
+
+Beat 5 now appears in the abstract, the introduction (contribution iv), and the
+conclusion in compatible language.
+
+**Page recovery.** The narrative additions initially ran the body about three
+typeset lines past p. 6. On the author's instruction the space was taken from the
+Code availability paragraph, whose second sentence ("Every value reported here is
+traced to a named artifact in that repository, and `judge_agreement_v2.py
+--analyse-only` recomputes every coefficient in Table 2 ... with no model access
+required") was removed. The reproduction claim survives in weaker form at
+`main_judge.tex:480-481` and in the checklist's new-assets justification
+(`checklist.tex:184`); what is no longer stated anywhere is that a reviewer can
+recompute the coefficients **without model access**.
+
+The paragraph's first sentence was **kept**, because the recorded checklist-item-5
+decision (`main_judge.tex:515-518`, author, 2026-08-13) requires the paragraph to
+say plainly that nothing is accessible during review, and dropping it would also
+drift from the item 5 justification at `checklist.tex:73`.
+
+Net **+4 source lines** for the whole of CC-16. Main body ends on p. 6,
+references begin p. 7, 0 overfull boxes, 0 undefined references.
+
+### CC-17 — Figure 1, the pipeline schematic (2026-08-14)
+
+Letter point 10b: a schematic giving the reviewer immediate understanding of the
+research pipeline, marking where evaluator-validity failures occur. Measurement
+and float geometry are in `docs/advisor/review_2026-08/FLOAT_BUDGET.md`.
+
+| Change | File |
+|---|---|
+| New Figure 1, an end-to-end pipeline schematic. Snake layout: upstream row left to right, downstream row right to left, so the handoff is one short vertical arrow. Three colour roles only (slate = stage, blue = CASEVal, vermilion = failure mode), Okabe-Ito, matching the existing figures. Three failure modes are marked, which is what the advisor asked for and what a plain box-and-arrow chain would omit. No numeric value appears in the figure. | `paper/figures/fig_pipeline_judge.tex` (new, TikZ, regeneration command in header) |
+| Figure placed and referenced. | `main_judge.tex:134-143`, referenced at `:109` |
+| **Artifact and commitment trail moved to an appendix**, after `\bibliography` and before the checklist, matching the NeurIPS template's own ordering. It becomes Appendix A and keeps its name, so the five checklist justifications that cite "the Artifact and commitment trail section" remain accurate. | `main_judge.tex` |
+| Prose compression, 164.6 pt, duplicated material only. | see below |
+
+**Stage label.** The advisor's sketch names a stage "judge validation". That
+phrase appears nowhere in the manuscript, and CC-14 exists to stop judge
+agreement being read as validation of the classifier. The author ruled on
+2026-08-14 to use the advisor's wording, so the box reads **Judge validation**;
+the failure-mode callout directly beneath it states that judge margins are
+degenerate and $\kappa$ is uninformative. This is the one figure label not
+traceable to a term in the body, and the ruling is recorded in the figure header.
+
+**What the compression removed**, none of it a claim, number, hedge, retraction,
+or citation: three separate statements of the same non-informativeness point in
+the judge paragraph, collapsed to one (CC-13's required statement kept intact);
+the Limitations margin-degeneracy paragraph, which restated the Results section;
+the Discussion literature passages; both table captions; repository path
+prefixes; and the per-hook layer detail in the Background.
+
+**Appendix justification.** `neurips_2026.tex:131` states that pages containing
+acknowledgments, references, checklist and optional technical appendices do not
+count as content pages, and `:486` that appendices have no page limit. The
+binding caveat at `:488` is that the paper must stand alone without the appendix
+and that critical experiments must not be moved there. What moved is artifact
+pointers, broader impact, compute, licences, and code availability, which is
+reproducibility and ethics metadata; every experiment, result, table, and figure
+stays in the body.
+
+Body is now **5.68 of 6 text blocks**, with 210.9 pt spare. 0 overfull boxes,
+0 undefined references.
+
+### CC-18 — layer attribution of the headline cosine (2026-08-17)
+
+CC-18 was commissioned as "Figure 2: upstream / CASEVal result". **No new figure
+was built**, for two reasons found before plotting.
+
+**1. The figure already existed.** `paper/figures/fig2_audit.tex` already
+implements measurement to audit to reframe: a banner carrying the measured
+cosine, five dimension cards with fired / not-decisive status and the supporting
+corpus statistic for each, and a verdict box tying the result back to the
+measurement. The advisor's remark that "we currently have only one figure"
+referred to this one, so his item (b) described what already existed; the new
+items were (a) the pipeline schematic, delivered in CC-17, and (c) the
+downstream-evaluator figure, still outstanding.
+
+**2. CONFLICT C-1 blocked the label.** The disputed item was the layer
+attribution of the 0.994 cosine, and any version of this figure has to print it.
+
+**Resolution, on evidence.** Reading the primary artifact narrowed C-1:
+`results/llama-3-2-1b/eval/composability_pretone_baseline.md:24,26` shows the
+matrix column is `× v_address_L03 (dense, L12 → L03)` against row
+`v_formality_L12`, so the cited sources (`audit/data_audit.md:17`,
+`audit/traceability.md:31`) describe the **cross-layer** pair and are correct.
+But `:36` shows the uniform-L12 and cross-layer values are **both 0.994**,
+differing by less than 0.0005 — which is why no numeric lint ever caught this.
+Neither label was numerically wrong; the manuscript simply cited a line that
+described something other than what it claimed.
+
+**Author ruling: option A**, the cross-layer label, applied to the JUDGe build.
+
+| Change | File |
+|---|---|
+| `"cos(v_formality, v_addr) at L12 of Llama-3.2-1B"` to `"cos(v_addr@L03, v_formality@L12) of Llama-3.2-1B"` | `paper/values.py:108`, regenerated into `paper/judge/values_generated.tex:9` |
+| Figure 2 caption: "the formality x addresses pair at L12 of Llama-3.2-1B" to "the formality x addresses pair of Llama-3.2-1B: the addresses vector at L03, the formality vector at L12" | `paper/judge/main_judge.tex:178` |
+| Figure banner: "= 0.994 at L12 of Llama-3.2-1B" to "= 0.994 --- addresses at L03, formality at L12 (Llama-3.2-1B)" | `paper/figures/fig2_audit.tex:61` |
+| Provenance ledger row relabelled, with the corrected citation chain | `numbers_provenance.md:62` |
+
+The value `0.994` is untouched everywhere. `values.py --check` passes 54/54 with
+0 mismatch; the audit figure's single overfull box is pre-existing (verified
+against `HEAD`). Body is **5.74 of 6 text blocks**, 166.8 pt spare, 0 overfull,
+0 undefined references.
+
+**Also recorded here:** the five CASEVal dimension statistics plotted in the
+audit figure were not registered in GROUND_TRUTH.md and now are, as G13-G18 with
+full provenance. Stale entry G12 (main-body figure count = 1) was removed,
+superseded by `FLOAT_BUDGET.md`.
+
+**Follow-on, same task: the "3/5 of the five" defect.** The JUDGe build rendered
+"3/5 of the five dimensions fire", because the hand-authored caption substituted
+`\valDimsFired` (= `3/5`) into a sentence `main.tex` writes as "Three of the five
+dimensions fire". Fixed by adding a prose-form value rather than reworking the
+sentence, so both builds now read identically:
+
+| Change | File |
+|---|---|
+| New `dims_fired_prose` = `Three of the five`, sharing `dims_fired`'s `--check` probe. Capitalised, so valid **sentence-initially only**; noted in the source comment. | `paper/values.py:212-217`, regenerated into `paper/judge/values_generated.tex:28` |
+| Caption: `$\valDimsFired$ of the five dimensions fire` to `\valDimsFiredProse{} dimensions fire` | `paper/judge/main_judge.tex:180` |
+| Body: "Applied to the headline pair, `$\valDimsFired$` dimensions fire and ..." reworded to "`\valDimsFiredProse{}` dimensions fire on the headline pair, and ..." so the macro is sentence-initial here too | `paper/judge/main_judge.tex:170` |
+
+`\valDimsFired` (`3/5`) is retained but now unused in this build; it is the
+deliberate parallel to `safety_control` (`1/5`) and was left defined.
+`values.py --check` is 55/55, 0 mismatch.
+
+**Spacing defect found and fixed while doing this — it was live in the shipped
+PDF.** The new macro was first written as `$\valDimsFiredProse$` and rendered
+**`Threeofthefive`**: math mode strips plain word-spaces from a text-valued
+macro. Checking for the same pattern found three more macros already broken in
+the build, on the paper's own headline counts:
+
+| Site | Was | Rendered | Now |
+|---|---|---|---|
+| `main_judge.tex:156` | `$\valSweepPass$` | `30of46(65%)` | 30 of 46 (65%) |
+| `main_judge.tex:157`, `:212` | `$\valDeployedCells$` | `8of9` | 8 of 9 |
+| `main_judge.tex:208` | `$\valBandPass$` | `0of46` | 0 of 46 |
+
+All four changed to the `\macro{}` form outside math; confirmed by cropping and
+re-rendering page 2, not by text extraction alone. No value changed, so
+`values.py --check` and the manifest are untouched.
+
+Macros whose values are genuine math were deliberately **left inside** `$...$`:
+`\thrK` (`\geq 2`), `\thrBmTwoFive` (`\rho \geq 0.5`), the `\pm` drop values and
+the `\times` CIs all render correctly there, because TeX supplies the spacing
+around relation symbols. The rule is: text-valued macro to `\macro{}`,
+math-valued macro stays in `$...$`.
+
+`paper/main.tex` is unaffected — it types these counts as literal text
+(`8 of 9` x5, `30 of 46` x3, `0 of 46` x2) rather than through macros, so the
+trap is specific to the macro-driven JUDGe build.
+
+### CC-19 — Figure 3, the downstream evaluator failure (2026-08-17)
+
+Letter point 11c: a downstream-evaluator figure carrying the degeneration story,
+the toxicity-classifier result, and the cross-vendor judge disagreement.
+
+| Change | File |
+|---|---|
+| New Figure 3: a 50-item verdict raster, one column per item, rows Detoxify / Judge A / Judge B plus a degeneration strip, with a side panel carrying the four agreement coefficients. Every cell is read verbatim from `results/judge_agreement_v2/comparison_table.csv`; nothing is re-derived or re-thresholded. Counts re-verified in-session against G1-G4 and G8 (50 / 17 / 0 / 0 / 49, single non-degenerate item at `idx 53`). | `paper/figures/fig3_downstream.py` (new, matplotlib, vector PDF, full provenance in the script header) |
+| Figure placed in the failure-modes section and referenced where the downstream story is argued. Caption carries the Detoxify threshold and class, the sample size, and the score-enrichment scope, matching the abstract. | `main_judge.tex:313-330` |
+| **Table 2 moved to Appendix A** (`\section{Agreement on the toxicity screen}`). Figure 3 renders the same verdicts and the same four coefficients, so keeping both duplicated the finding. | `main_judge.tex:457-484` |
+| The two in-body references that pointed at Table 2 now point at Figure 3, so the reader is not sent into the appendix for the primary evidence. One retains a pointer to the tabulated form in Appendix A. | `main_judge.tex:303, 397` |
+
+**kappa(A, B) is rendered `undefined` in the figure, never `1.00`**, per author
+ruling Q1 (option A). The implementation's 1.0 convention is recorded in
+`metrics.json:32` and deliberately not plotted as a measurement.
+
+**Why the figure rather than the table.** The advisor praised the table's clarity
+(letter point 4) but also asked for this figure (point 11c) and said to
+"prioritize the quality and narrative value of the figures rather than simply
+increasing the figure count". He never saw the two side by side. Figure 3 is
+strictly broader: point 11c asks for the degeneration story, which Table 2 does
+not carry at all. What Table 2 uniquely held -- percent agreement and Judge-B
+self-consistency -- is already stated in prose at `main_judge.tex:289-293`, and
+the table itself survives in the appendix.
+
+**Figure 1 type matched to Figure 2** (author instruction). Measured on-page
+sizes were 8.92 pt for all of Figure 1 against Figure 2's 7.46 pt titles /
+6.63 pt body; Figure 1 is authored at 1:1 while Figure 2 scales by 0.829. Set to
+real Computer Modern design sizes, 8 pt titles / 7 pt body, landing at 7.93 /
+6.94 pt. **Trap:** asking for 7.46/6.63 directly makes LaTeX substitute 7 pt
+everywhere and silently flatten the title hierarchy, since CM has no such
+shapes; `grep -ci "not available"` on the figure log is now 0. Geometry reflowed
+to the smaller type: canvas 206.9 -> 180.0 pt, float span 253.1 -> 220.6 pt.
+
+**Page budget.** Adding Figure 3 put the body 85.2 pt over. Moving Table 2 to
+the appendix cleared it. Body is now **5.85 of 6.00 text blocks, 97.4 pt spare**,
+0 overfull boxes, 0 undefined references. Float spans as measured: Figure 1
+220.6 pt, Figure 2 223.8 pt, Table 1 110.2 pt, Figure 3 231.0 pt.
+
+---
+
+### CC-20 — em-dash removal and writing sweep (2026-08-17)
+
+Letter point 10: the advisor asks that em dashes go, since he reads them as a
+tell for AI-generated writing. Replacements were chosen per instance, not by
+blanket substitution, and presented for approval before any edit.
+
+**Applied: 26 replacements across two files** (author approved scope 1 of 4).
+
+| File | Sites | Choices made |
+|---|---|---|
+| `main_judge.tex` | 25 | 9 to parentheses (paired appositives whose interior already held commas), 6 to commas (short appositives, relative clauses, coordinating conjunctions), 5 to colons (second clause explains the first), 2 to sentence splits (over-long sentences ending on a parenthetical), 3 restructured with the list-introducing colon at `:164` |
+| `checklist.tex` | 1 | colon introducing an enumeration |
+
+**Deliberately not changed**, each for a stated reason:
+
+* `main_judge.tex:482-483` -- the two `---` cells in the Appendix A kappa matrix
+  are the table's "not applicable" marker, not prose. Changing them alters a
+  table convention rather than writing style.
+* `paper/figures/fig2_audit.tex` (3 live em dashes, confirmed baked into
+  `fig2_audit.pdf`) -- the asset is also included by `paper/main.tex:296` and
+  `paper/acl/main_acl.tex:231`, so editing it changes the **frozen ACL build's**
+  rendered figure. Held for a task where that is in scope.
+* 15 comment-only occurrences in `main_judge.tex`, `fig2_audit.tex`,
+  `fig_pipeline_judge.tex`, `fig3_downstream.py` -- source annotations, never
+  rendered.
+
+**Out of scope, reported not edited:**
+
+* `paper/judge/source/*.tex` (7 files, 13 x U+2014 and 22 x `---`) are verbatim
+  slices of `paper/main.tex`, are **never** `\input`, and are asserted
+  byte-identical by `build_judge.py`. Editing breaks the build; the real fix is
+  in `paper/main.tex`, which is N4-protected. None of them reaches the PDF.
+* `paper/judge/neurips_2026.tex` -- the official template document; modifying
+  template files is grounds for desk rejection.
+* `paper/judge/values_generated.tex` -- generated from `paper/values.py`; all six
+  occurrences are in trailing `%` comments.
+
+**Verification.** Live U+2014 = 0, `\textemdash` = 0, live `---` = 2 (the two
+table cells above, intentional). Bare `--` unchanged at 5 in `main_judge.tex`
+and 0 in `checklist.tex`, matching the pre-edit baseline, so no en dash in a
+numeric range was collateral damage. PDF text layer diffed token-by-token
+against the pre-edit build: every difference is punctuation or line-rewrap
+reflow. **Citation markers identical (45), cross-references identical, numeric
+tokens identical** once line-break hyphenation is rejoined -- the one apparent
+numeric delta was the de-hyphenation regex mis-reading `Llama-3.2-1B` across a
+new line break; all three model names verified intact at their original counts.
+17 pages, 0 overfull, 0 undefined references, body 5.85 of 6.00 blocks.
+
+**Two sentences flagged on re-reading**, neither introduced by this pass:
+
+* Abstract `:68-71` -- "a five-dimension cross-corpus audit that tests the
+  upstream link (...) **and apply** it to a privacy-steering case study" strains
+  across its subject: "apply" agrees with the distant "We present", not with
+  "audit that tests". The em-dash version had the same defect; the parentheses
+  make it easier to notice. Left alone, since fixing it is a rewrite, not
+  punctuation.
+* `:247-252` -- the new sentence split makes "**Its** bootstrap interval" carry
+  an antecedent ("the 1B reduction") from one clause back. Readable, but it is
+  the one place where a split rather than a comma slightly increased referential
+  distance.
+
+---
+
+### CC-21 — anonymity, mirror, checklist (2026-08-18)
+
+**Anonymity audit: clean.** Zero identity matches across `paper/judge/**/*.tex`
+(including comments), the built PDF's text layer and document metadata, all three
+figure PDFs, and a raw `strings` byte scan of every PDF. Patterns checked:
+`privacy_steering`, `srianant`, `github.com/srianant`, `/Users/`, `/home/`,
+`Ananthakrishnan`, `Vizuara`, `srini`, `@gmail`, `admin`. Zero occurrences of the
+real repository slug.
+
+**Artifact-name searchability, checked rather than assumed.** The paper renders
+`CASEVal` (12x), `judge_agreement_v2` (4x), `judge_agreement_v2.py` (2x),
+`PREREG.md`, `RESULTS.md`, and both PREREG amendments. A web search for the
+coined term and for the artifact name returned **no public trace of either**, so
+the private-repository mitigation is holding today. Nothing was renamed. The
+residual exposure is conditional, not present: these names become searchable the
+moment the repository goes public, which is precisely what the recorded
+release-timing decision defers until after notification.
+
+**Anonymity guard widened** (`build_judge.py`). It previously read
+**`main_judge.tex` alone**, so a leak in the checklist -- the likeliest place for
+an author URL to be pasted -- would have shipped. It now scans `main_judge.tex`,
+`checklist.tex` and `values_generated.tex` (non-comment lines) plus the raw bytes
+of the three figure assets, and reports which file failed. `neurips_2026.tex` and
+`source/*.tex` are excluded with the reason stated in the code: the first is the
+unmodified template, the second are verbatim slices of the non-anonymous
+`../main.tex` that are never `\input` and never reach the PDF. **Negative-tested**:
+a planted slug in `checklist.tex` now fails the build, and did not before.
+
+**Mirror: no change, and the task's premise did not hold.** There is no `XXXX`
+slug placeholder to substitute, because the recorded decision is the opposite of
+a mirror. `checklist.tex:72-73` answers item 5 **No** -- the only `\answerNo` in
+the checklist -- on the grounds that the artifact names are distinctive enough
+that a searchable public copy would defeat double-blind review. Substituting a
+mirror slug would have reversed that decision and falsified its justification.
+The de-anonymisation sentence is present and unchanged at `main_judge.tex:543`.
+
+**Checklist items.**
+
+| Item | Outcome |
+|---|---|
+| Wire `checklist.tex` into the build | **Already done** before this session (`main_judge.tex:554`); renders from p10 of 17; 16 of 16 answered, 12 Yes / 1 No / 3 NA, zero `\answerTODO`. |
+| (a) Missing bib entries | **Nothing missing.** `gehman2020realtoxicityprompts`, `hanu2020detoxify`, `presidio` and `honnibal2020spacy` are all present in `references.bib` and all cited. Had anything been absent it could not have been added: `references.bib` is N4-protected. |
+| (b) Licence coverage | **Two real gaps closed.** The three backbones (named 10x, used) and `scikit-learn` had neither citation nor licence line. Licence terms did not exist anywhere in the repo, so all four were verified against the official model card or repository, each recorded with its URL in `JUDGE_PROVENANCE.md`. |
+| (c) AI-writing disclosure | **Already correct** and consistent with the Q5 answer: `\answerYes`, LLMs as core method rather than writing aid, judges named with pinned version strings. |
+
+Licences paragraph now also covers `scikit-learn` (BSD-3-Clause) and the vendor
+terms for Llama-3.2-1B, Llama-3.1-8B and Qwen3-8B-Base. It sits in the appendix,
+so this costs no body pages: body unchanged at **5.85 of 6.00 blocks, 97.4 pt
+spare**, 17 pp, 0 overfull, 0 undefined references, `values.py --check` 55/55.
+
+---
+
+### CC-21b — artifact display name, "v2" removed from prose (2026-08-18)
+
+`judge_agreement_v2` read as internal versioning rather than a research
+artifact. The **directory and scripts were deliberately not renamed** -- they sit
+under `results/`, which is N4-protected, and 94 occurrences across 13 files
+(including the whole provenance chain in `GROUND_TRUTH.md` and
+`JUDGE_PROVENANCE.md`) depend on the string. Instead the paper now uses a
+display name and states the mapping once.
+
+| Site | Change |
+|---|---|
+| `main_judge.tex:473` | Appendix A table caption: "Released as the `judge_agreement_v2` artifact" to the display name |
+| `main_judge.tex:494-496` | Appendix B opening now reads "released as the `multi_vendor_toxicity_rater_agreement` artifact, **held in the repository as `results/judge_agreement_v2/`**" -- the single mapping statement, so a reader can still find the files |
+| `checklist.tex` x2 (items 1 and 9) | display name |
+| `main_judge.tex:505` | **unchanged on purpose**: `judge_agreement_v2.py` is a real script path used for reproduction. Renaming it in prose would point at a file that does not exist. |
+
+Four display-name occurrences and two literal-path occurrences now render, which
+is the intended split: the descriptive name carries meaning, the literal paths
+carry reproducibility.
+
+Checked after the change: **0 overfull boxes** despite a 37-character
+`\texttt{}` token in a 5.5 in column, 0 undefined references, body unchanged at
+**5.85 of 6.00 blocks, 97.4 pt spare**, 17 pp.
+
+Two caveats recorded rather than acted on. The display name is still snake_case,
+so it reads like a path even though no such path exists -- it removes the "v2"
+tell but not the filename look. And as a coined, unique string it is a *better*
+search handle than the name it replaces; that costs nothing while the repository
+is private, but it is the opposite direction from the anonymity argument in
+checklist item 5. A full rename, if wanted, belongs at camera-ready when
+de-anonymisation already forces a pass over the repository and `audit/**` can be
+migrated in one commit with a mapping table.
+
+---
+
+### CC-22 — assembly, response memo, advisor package (2026-08-18)
+
+**Clean rebuild from scratch** (aux cleared, `build_judge.py`, 3x pdflatex +
+bibtex): body **5.85 of 6.00** text blocks excluding references; **17 pages**
+total including references, Appendices A-B and the checklist; references begin
+p6, checklist p10. **0 undefined references, 0 undefined citations, 0 overfull
+boxes, 0 BibTeX warnings.** 7 underfull boxes, all `\vbox ... \output is active`
+(float-page spacing, not text overflow). `values.py --check` 55/55.
+
+**Tracker close-out.**
+
+| Tracker | Change |
+|---|---|
+| `docs/advisor/review_2026-07/OPEN_ITEMS.md` | All three carried items closed. Item 2 (abstract) delivered in CC-15 and endorsed in the 2026-08 letter. Item 5 (anonymous mirror) closed as **superseded, not delivered** -- the 2026-08-13 decision was no mirror. Item 7 (checklist) closed: 16 of 16 answered, wired in, all three AUTHOR-DECISION sub-items resolved. |
+| `project_plan/venue_tracking.md` | Row 9 (abstract opening) resolved. Rows 2, 3, 7 (ARR path, ARR track, author registration) reaffirmed with the verbatim reason "advisor instruction 2026-08: JUDGe is the sole target; do not contact ARR chairs." New row 12 records the title as resolved. |
+
+**Title item:** no tracker row existed -- the title was only ever recorded as a
+fact (GROUND_TRUTH G11), never as an open decision. A row was added and closed
+against the advisor's §2 endorsement.
+
+**Safety sweep.** Repo-wide search for any live instruction to contact ARR chairs
+or make the repository public: **zero**. The single regex hit was a false
+positive ("the only one published in this repository", describing which SAE
+variant exists upstream).
+
+**`docs/advisor/review_2026-08/RESPONSE.md`** written: decisions-needed table
+first, then point-by-point against the letter's §1-11 with file, line and the
+verification for each, then build state, then a not-actioned table with reasons.
+Six items are flagged as needing an author decision before submission, most
+urgent first.
+
+**Advisor package:** `paper/judge/main_judge.pdf`, 411,087 bytes,
+sha256 `23fd2c6a08fd5b686f872d5c704c02f7ed97249918ff47ef5cdf064da36e776a`.
+
+Bookkeeping: the previous entry was self-labelled CC-22 and has been renumbered
+**CC-21b** to free this id.
+
+---
+
+### CC-23 — advisor round-2 adjustments (2026-08-18)
+
+Five author instructions after a full re-audit against the advisor letter.
+
+| # | Instruction | Outcome |
+|---|---|---|
+| 1 | Anonymous mirror (letter §8) | **No change.** The no-mirror decision stands; the advisor has still not been told he was overruled, and it remains item 1 in `RESPONSE.md`'s decisions table. |
+| 2 | Report kappa(A,B) as `1.00` per the letter | **Applied, then reverted at the author's request.** Printing 1.00 while the same sentence calls the coefficient 0/0 read as a contradiction. The change had required realigning the drift guard in `values.py` (which returns "undefined" whenever both judges are 0-positive) and repairing four dependent statements. All of it is reverted: value, guard, results sentence, Table 2 caption, and two checklist justifications. |
+| 3 | Drop Figure 3, restore Table 2 to the body | **Applied.** Float layout is now Figure 1 p2, Figure 2 p3, Table 1 p4, Table 2 p5. Three cross-references redirected back from the figure to the table. `fig3_downstream.py`/`.pdf` are retained on disk but unwired. **Consequence: two figures, not three, and the advisor's item 11c is no longer satisfied** -- Table 2 carries the kappa matrix but no degeneration data, which was the part only the figure covered. |
+| 4 | Artifact display name | `multi_vendor_toxicity_rater_agreement` to **`cross_vendor_judge_agreement`**, 4 sites, still mapped once to `results/judge_agreement_v2/`. The directory itself is unchanged. |
+| 5 | Finish the em-dash sweep | **Complete.** Table 2's two "not applicable" cells to `--` (the conventional en-dash marker), and the three in `fig2_audit.tex` to a comma and parentheses. `fig2_audit.pdf` now has **0** baked em dashes. Note this asset also feeds `paper/main.tex` and the frozen ACL build, so their Figure 2 changes too. |
+
+**Wording.** "two judges from different vendor families" to the advisor's
+"two independent cross-vendor judges" at all four sites (3 prose + the Figure 1
+box). The surviving "replicates across vendor families" is a different claim and
+was left.
+
+**Checklist: removal refused.** The author asked to drop pp9-16 from
+`main_judge.pdf`. The NeurIPS 2026 template's own `checklist.tex` states "Do not
+remove the checklist" and "papers not including the checklist will be desk
+rejected", and `neurips_2026.tex:131` places checklist pages outside the page
+count, so keeping it costs nothing. It stays in the submission. A convenience
+copy was built instead as `paper/judge/checklist_standalone.pdf` (8 pp), clearly
+marked not-the-submission; **62 of its cross-references resolve to `??`** because
+the label targets live in `main_judge.tex`.
+
+Build: 16 pp, body **5.75 of 6.00** blocks, 0 overfull, 0 undefined references,
+`values.py --check` 55/55, anonymity guard clean.
+
+---
+
+**Outstanding, N4-blocked.** `paper/main.tex:296` carries the same caption with
+the old "at L12" label and is tracked by `results/claims_manifest.json`, so it
+was not edited. `paper/acl/` inherits from it. The author has directed that the
+L03 x L12 label be made consistent across the JUDGe and ACL builds, to be done
+later and routed through the audit trail. Until then the two builds disagree on
+this label.
+
+---
+
 ## (a) Sections moved
 
 ### `methods.md`

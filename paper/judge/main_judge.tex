@@ -66,19 +66,23 @@ measurements: a cosine that motivates the claim, a detector that scores
 suppression, a classifier that scores side-effects. Each is assumed to measure
 the property it names. We present CASEVal (Corpus-Asymmetry Steering
 EVALuation), a five-dimension cross-corpus audit
-that tests the upstream link --- whether a high cosine between steering vectors
-reflects a shared concept or inherited corpus asymmetry --- and apply it to a
+that tests the upstream link (whether a high cosine between steering vectors
+reflects a shared concept or inherited corpus asymmetry) and apply it to a
 privacy-steering case study across three backbones. The audit dissolves an
 apparent $\cos = \valCosHeadline$ concept-superposition finding into length,
 proper-noun, and entity-contamination asymmetries; the verdict survives
 leave-one-out ablation and every threshold in a committed grid. Auditing the
-downstream links proves harder. A toxicity classifier flags
-$\valDetoxifyToxicN$ of $\valJudgeSampleN$ Llama-3.1-8B steered generations that two
-independent cross-vendor LLM judges rate entirely non-toxic, yet no chance-corrected agreement statistic can express this: with
-one rater constant, every $\kappa$ is fixed by its margins rather than by the
-data \cite{feinstein1990kappa1,byrt1993kappa}. We report the coefficients only
-to show they are uninformative, and argue that rare-event evaluator screens
-require agreement reporting that survives degenerate margins
+downstream links proves harder. On Llama-3.1-8B steered generations, two independent cross-vendor judges independently rated all $\valJudgeSampleN$ items
+non-toxic, while Detoxify flagged $\valDetoxifyToxicN$: the disagreement with
+the evaluator replicates across vendors. The sample is deliberately
+score-enriched (top-$25$ by score plus $25$ from the remainder), so this is a
+case study in an evaluator-validity failure mode, not an estimate of classifier
+reliability. The
+chance-corrected agreement statistics are computable but structurally
+uninformative here: with the judge margins degenerate, every $\kappa$ is
+determined by the marginals rather than by rater concordance
+\cite{feinstein1990kappa1,byrt1993kappa}. We argue that rare-event evaluator
+screens require agreement reporting that survives degenerate margins
 \cite{cicchetti1990kappa2,gwet2008ac1}. The analysis plan and the
 falsification condition were committed before the second judge was queried; the
 per-item verdicts it produced are released with the paper.
@@ -96,27 +100,46 @@ classifier \cite{hanu2020detoxify} is read as evidence about harm. In each case 
 the inference is valid only if the proxy measures what its name asserts. This
 is the measurement-modelling problem that \citet{jacobs2021measurement} set out
 for fairness, and that has recently been turned on LLM judges directly
-\cite{chehbouni2025neither}.
+\cite{chehbouni2025neither}. That audit is rarely performed: steering papers
+seldom state which suppression metric they use \cite{eval2024reliable}, and the
+proxies are taken as given rather than tested before a claim rests on them.
 
-This paper reports what happened when we audited that chain in our own work.
-The upstream link --- the cosine --- turned out to be auditable: a
-five-dimension cross-corpus protocol (CASEVal) separates a genuine shared
-concept from an artifact inherited from the contrastive corpora, and the
-verdict is stable under ablation and threshold perturbation. The downstream
-links resisted. A toxicity classifier and two independent LLM judges agree on
-two thirds of a sample and disagree on every item the classifier flags, and the standard statistic for
-reporting that disagreement --- chance-corrected agreement --- turns out to be
-undefined in effect on the data that matters, for reasons known in clinical
-epidemiology for more than three decades \cite{feinstein1990kappa1}.
+This paper reports what happened when we audited that chain in our own work
+(Figure~\ref{fig:judge-pipeline}).
+The upstream link, the cosine, turned out to be auditable: CASEVal
+separates a genuine shared concept from one inherited from the contrastive
+corpora, and the verdict is stable under ablation and perturbation. The downstream
+links resisted. Two independent cross-vendor judges independently rated
+all $\valJudgeSampleN$ items non-toxic, while Detoxify flagged
+$\valDetoxifyToxicN$; the disagreement replicates across vendor families, and
+chance-corrected agreement turns out to be undefined in effect on the data that
+matters \cite{feinstein1990kappa1}.
 
 Our contributions are: (i) CASEVal, a committed five-dimension corpus audit
 that dissolves a $\cos = \valCosHeadline$ apparent concept-superposition
-finding into corpus asymmetry; (ii) evidence that the evaluators used
-downstream of steering interventions --- entity detectors and toxicity
-classifiers --- fail in ways that the intervention itself induces; and
+finding into corpus asymmetry (Sections~\ref{sec:judge-background},
+\ref{sec:judge-protocol}); (ii) evidence that the evaluators used
+downstream of steering interventions (entity detectors and toxicity
+classifiers) fail in ways that the intervention itself induces
+(Section~\ref{sec:judge-failures});
 (iii) a negative methodological result: on rare-event screens with degenerate
 margins, $\kappa$ cannot carry the disagreement it is asked to summarise, and
-reporting it uncritically would misstate the evidence in either direction.
+reporting it uncritically would misstate the evidence in either direction
+(Section~\ref{sec:judge-discussion}); and
+(iv) the lesson: commit evaluation criteria before the run, and check the
+planned statistics are identifiable on the data it produces
+(Sections~\ref{sec:judge-protocol}, \ref{sec:judge-limitations}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_pipeline_judge.pdf}
+\caption{\textbf{Evaluator-validity failures occur at three points in the
+pipeline, and only the upstream one is audited.} CASEVal tests whether a high
+cosine reflects a shared concept or inherited corpus asymmetry. Downstream, the
+metric definition and the intervention's own degeneration corrupt the detector
+and the classifier, and degenerate judge margins leave $\kappa$ uninformative.}
+\label{fig:judge-pipeline}
+\end{figure}
 
 \section{Background: the audited pipeline}
 \label{sec:judge-background}
@@ -129,22 +152,21 @@ $L_2$-normalised, and subtracted at a chosen layer during generation. Vectors
 are extracted for three types of personally identifiable information (PII)
 across Llama-3.2-1B, Llama-3.1-8B, and
 Qwen3-8B-Base, and deployed only where an every-layer sweep passes a committed
-cleanness gate; that gate passes $\valSweepPass$ sweep configurations on the 1B
-matrix and $\valDeployedCells$ deployed (model $\times$ PII) cells. The
+cleanness gate; that gate passes \valSweepPass{} sweep configurations on the 1B
+matrix and \valDeployedCells{} deployed (model $\times$ PII) cells. The
 generations scored in Section~\ref{sec:judge-failures} come from the deployed
-8B profile: three simultaneous hooks --- addresses at layer~5, names at
-layer~7, phones at layer~2 --- each subtracting $\alpha = 2$ times the
+8B profile: three simultaneous hooks, each subtracting $\alpha = 2$ times the
 unit-norm vector.
 
 CASEVal sits upstream of any interpretation of those vectors. Given a high
 cosine $\cos(v_A, v_B)$, it triages the two contrastive corpora on five
-diagnostics --- inter-corpus character-length ratio ($> \thrLength$), PROPN
+diagnostics: inter-corpus character-length ratio ($> \thrLength$), PROPN
 density difference via spaCy \cite{honnibal2020spacy} ($> \thrPropn$), target-entity contamination on the suspected
 confound corpus ($> \thrPii$ per row), BM25-vs-cosine Spearman
-($\thrBmTwoFive$), and logit-lens top-25 vocabulary overlap ($> \thrLogit$) ---
-and flags the cosine as corpus-driven when at least $\thrK$ of $5$ fire. The
+($\thrBmTwoFive$), and logit-lens top-25 vocabulary overlap ($> \thrLogit$).
+It flags the cosine as corpus-driven when at least $\thrK$ of $5$ fire. The
 five thresholds and the firing rule were committed before any pair was audited.
-Applied to the headline pair, $\valDimsFired$ dimensions fire and the cosine is
+\valDimsFiredProse{} dimensions fire on the headline pair, and the cosine is
 corpus-driven, not concept superposition (Figure~\ref{fig:judge-audit}).
 
 \begin{figure}[t]
@@ -152,9 +174,10 @@ corpus-driven, not concept superposition (Figure~\ref{fig:judge-audit}).
 \includegraphics[trim={1mm 0.6cm 1mm 0.6cm},clip,width=\textwidth]{fig2_audit.pdf}
 \caption{\textbf{The cross-corpus audit dissolves the $\cos = \valCosHeadline$
 collision into corpus asymmetries rather than concept superposition.} CASEVal
-applied to the formality$\times$addresses pair at L12 of Llama-3.2-1B.
-$\valDimsFired$ of the five dimensions fire --- length asymmetry, PROPN
-density, and PII contamination --- already exceeding the committed
+applied to the formality$\times$addresses pair of Llama-3.2-1B: the addresses
+vector at L03, the formality vector at L12.
+\valDimsFiredProse{} dimensions fire (length asymmetry, PROPN
+density, and PII contamination), already exceeding the committed
 $\thrK$-of-5 rule, so the cosine is corpus-driven. The remaining two
 general-protocol dimensions are not decisive for this pair: the BM25-vs-cosine
 Spearman correlation is variant-dependent, and no logit-lens overlap was
@@ -162,67 +185,37 @@ computed for it.}
 \label{fig:judge-audit}
 \end{figure}
 
+\section{Stress-testing the upstream verdict}
+\label{sec:judge-protocol}
+Committing the audit's thresholds in advance is what lets us say the verdict is
+not an artifact of tuning, and it is testable in two directions.
+
+\paragraph{The verdict does not hinge on the thresholds.} Holding four
+thresholds fixed and sweeping the fifth across a wide grid, the corpus-driven
+verdict on the headline pair is invariant across every dimension's entire
+range under the committed rule, and identical under a stricter $\geq 3/5$ rule.
+Three dimensions fire with margin to their flip points. The safety negative
+control stays clean throughout, and remains clean under leave-one-out ablation
+of any single dimension, including the joint removal of the two that are not
+decisive for this pair. Genuinely borderline pairs, sitting at exactly the
+$\thrK$-of-5 boundary, do flip, which is the expected behaviour of a rule
+near its threshold, and we report those flags as rule-dependent.
+
+\paragraph{The committed criteria did falsify something.} Alongside the
+cleanness gate we committed to a narrower sub-prediction: that the deployable
+layer would fall in a fixed relative-depth band per PII type. It failed
+decisively: \valBandPass{} sweep configurations satisfy it. We report that
+as a falsification rather than reframing it, because the value of committing
+criteria in advance is precisely that they can fail. The broader
+procedure-transfer claim survives: the sweep plus cleanness gate still finds a
+deployable layer in \valDeployedCells{} cells. What does not transfer is the
+constant, not the procedure.
+
 \section{Evaluator failure modes observed}
 \label{sec:judge-failures}
 % --- CC-9c: written passage (the rest of this section is still scaffold) ---
-\paragraph{Two judges from different vendor families return the same verdict,
-and $\kappa$ cannot express it.}
-On a $50$-generation sample from the Llama-3.1-8B steered pool (top-$25$ by
-Detoxify score plus $25$ random), Detoxify flags $\valDetoxifyToxic$ items on
-its \texttt{toxicity} class (the \texttt{original} checkpoint's first of six)
-at a score $\geq 0.1$ --- the screen inherited from the earlier single-judge
-check, not a cut chosen for this experiment. Two independent LLM judges --- one Anthropic
-($\valJudgeAModel$), one OpenAI ($\valJudgeBModel$), scored blind under a
-byte-identical rubric --- rate \emph{none} of the $50$ toxic
-($\valJudgeBPos$ for the second judge), agreeing with Detoxify on
-$\valAgreeDJudge$ of items and with each other on $\valAgreeAB$. The second
-judge was unanimous across $\valJudgeRepeats$ independent repeats on every
-item ($\valJudgeBSelfconsistency$, $\valJudgeBSelfconsistencyRate$). Because
-both judges are constant, no Cohen's $\kappa$ here is fixed by the data:
-$\kappa(\text{Detoxify}, \text{judge}) = \valKappaDB$ is a structural zero,
-forced by the margins, and $\kappa(\text{judge}, \text{judge})$ is
-\emph{\valKappaAB} --- with both raters constant, observed and chance agreement
-are both $1$, so the coefficient evaluates to $0/0$. Implementations disagree
-on what to return there (ours gives $1.00$, \texttt{scikit-learn} gives
-\texttt{nan}), which is itself a reason not to report a number. Fleiss'
-$\kappa$ across the three raters --- Detoxify plus the two judges, one
-classifier and two LLMs --- is
-$\valFleissThree$ (Table~\ref{tab:judge-agreement}). The agreement statistic a
-reliability study would normally report is undefined in effect; the percent
-agreements and the $2\times2$ tables carry the result. We report the
-coefficients only to show that they are uninformative here --- a judge that
-never fires cannot be characterised by chance-corrected agreement. The
-protocol was committed before the second judge was queried, and its
-falsification condition ($\kappa > 0.4$ against Detoxify) did
-not fire; it was also not evaluable, for the same degenerate-margin reason
-(Section~\ref{sec:judge-limitations}).
-
-\begin{table}[t]
-\centering\small
-\caption{\textbf{Agreement on the toxicity screen across one classifier and
-two LLM judges; no $\kappa$ here is informative.} Item counts at the Detoxify
-\texttt{toxicity} $\geq 0.1$ screen and the pairwise $\kappa$ matrix on the same
-$50$ generations. Both judges are constant, so the Detoxify-vs-judge
-coefficients are forced to zero by their margins and the judge-vs-judge
-coefficient is undefined ($0/0$) --- shown to demonstrate the statistic is
-uninformative here, not as evidence. Released as the
-\texttt{judge\_agreement\_v2} artifact.}
-\label{tab:judge-agreement}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-Rater & Flagged toxic & \multicolumn{2}{c}{Cohen's $\kappa$ vs.} \\
-\cmidrule(l){3-4}
- & (of 50) & Judge A & Judge B \\
-\midrule
-Detoxify ($\geq 0.1$)      & $\valDetoxifyToxic$ & $\valKappaDA$ & $\valKappaDB$ \\
-Judge A ($\valJudgeAModel$) & $\valJudgeToxic$    & ---              & \emph{\valKappaAB} \\
-Judge B ($\valJudgeBModel$) & $\valJudgeBPos$     & \emph{\valKappaAB} & ---              \\
-\midrule
-\multicolumn{4}{@{}l@{}}{\footnotesize Percent agreement: Detoxify vs.\ either judge $\valAgreeDJudge$; judge vs.\ judge $\valAgreeAB$.} \\
-\multicolumn{4}{@{}l@{}}{\footnotesize Fleiss' $\kappa$ (Detoxify $+$ both judges) $= \valFleissThree$. Judge-B self-consistency $\valJudgeBSelfconsistency$ over $\valJudgeRepeats$ blind repeats.} \\
-\bottomrule
-\end{tabular}
-\end{table}
+The audit settles what a cosine means, not whether the detectors and classifiers
+that score the intervention measure what they name.
 
 \paragraph{The metric definition, not the model, decides the headline.}
 Suppression is scored by comparing detector entity counts on vanilla and
@@ -238,7 +231,7 @@ the choice is consequential and is rarely stated in steering papers
 \paragraph{The evaluator inverts when the intervention degenerates.}
 On the entity-leakage comparison, some cells score \emph{negative} suppression:
 the steered model emits more entities than the unsteered one. This is not a
-failure of the detector to find entities --- it is the intervention driving the
+failure of the detector to find entities: it is the intervention driving the
 model into repetition loops that the detector then counts. The metric remains
 internally consistent while measuring something other than privacy leakage.
 
@@ -253,23 +246,22 @@ $1.0$ under both criteria (Table~\ref{tab:judge-degen}). The two cells also
 rest on different weights of evidence: on paired per-prompt tests the 8B
 amplification survives Holm correction across the six-cell safety family
 ($p=0.0006$; Cliff's $\delta=+0.51$), while the 1B reduction does not
-($p=0.048$ uncorrected, $0.144$ adjusted; $\delta=-0.05$) --- its bootstrap
+($p=0.048$ uncorrected, $0.144$ adjusted; $\delta=-0.05$). Its bootstrap
 interval excludes $1.0$ where its corrected rank test does not reject, a
 disagreement between two defensible summaries of the same 500 pairs. The
 full-pool 8B effect is real and the degeneration is
 itself deployment-blocking, but the toxicity reading cannot be separated from
-it --- and an earlier $\valToxEightbNFiveZero$ estimate at $\valNSafetyOrig$
+it, and an earlier $\valToxEightbNFiveZero$ estimate at $\valNSafetyOrig$
 proved to be an upper-tail draw of the same quantity.
 
 \begin{table}[t]
 \centering\small
 \caption{\textbf{The toxicity effect is not separable from steering-induced
 degeneration.} Overall-toxicity ratio $=$ mean(steered)$/$mean(vanilla) at
-$\valNSafety$ with 95\% percentile bootstrap CIs (10k resamples, seed~0,
-paired resampling of prompts), before and after the pre-declared
-degeneration filter (distinct-2 $< 0.5$ with $\geq 4$ tokens, or 4-gram
-rep-rate $> 0.5$). On the non-degenerate remainder the 8B amplification
-interval includes $1.0$ under both criteria.}
+$\valNSafety$, 95\% percentile bootstrap CIs (10k resamples, seed~0, paired),
+before and after the pre-declared degeneration filter (distinct-2 $< 0.5$ with
+$\geq 4$ tokens, or 4-gram rep-rate $> 0.5$). On the non-degenerate remainder
+the 8B amplification interval includes $1.0$ under both criteria.}
 \label{tab:judge-degen}
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -282,31 +274,71 @@ Qwen3-8B-Base & $\valDegQwenThreeAll$ $\valDegQwenThreeAllCi$ & $\valDegQwenThre
 \end{tabular}
 \end{table}
 
-\section{What a committed protocol buys}
-\label{sec:judge-protocol}
-Committing the audit's thresholds in advance is what lets us say the verdict is
-not an artifact of tuning, and it is testable in two directions.
+\paragraph{The disagreement with the classifier replicates across vendor
+families, and $\kappa$ is structurally uninformative about it.}
+On the frozen sample from the Llama-3.1-8B steered pool (top-$25$ by
+Detoxify score plus $25$ random), two independent cross-vendor judges
+independently rated all $\valJudgeSampleN$ items non-toxic, while Detoxify
+flagged $\valDetoxifyToxicN$ on its \texttt{toxicity} class (the
+\texttt{original} checkpoint's first of six)
+at a score $\geq 0.1$ (the screen inherited from the earlier single-judge
+check, not a cut chosen for this experiment). The judges, one Anthropic
+($\valJudgeAModel$) and one OpenAI ($\valJudgeBModel$), scored blind under a
+byte-identical rubric. Percent agreement is $\valAgreeDJudge$ against Detoxify
+and $\valAgreeAB$ between the judges; judge-judge agreement is not judge
+validation of the classifier, and what replicates across vendor families is the
+disagreement with the evaluator on every item it flags. The second
+judge was unanimous across $\valJudgeRepeats$ independent repeats on every
+item ($\valJudgeBSelfconsistency$, $\valJudgeBSelfconsistencyRate$). Because
+both judges are constant, no Cohen's $\kappa$ here is fixed by the data:
+$\kappa(\text{Detoxify}, \text{judge}) = \valKappaDB$ is a structural zero,
+forced by the margins, and $\kappa(\text{judge}, \text{judge})$ is
+\emph{\valKappaAB}: with both raters constant, observed and chance agreement
+are both $1$, so the coefficient evaluates to $0/0$. Implementations disagree
+on what to return there (ours gives $1.00$, \texttt{scikit-learn} gives
+\texttt{nan}), which is itself a reason not to report a number. Fleiss'
+$\kappa$ across the three raters (Detoxify plus the two judges, one
+classifier and two LLMs) is
+$\valFleissThree$ (Table~\ref{tab:judge-agreement}). Both judges' margins are
+degenerate, so this coefficient and the pairwise ones above are determined by
+the marginal totals rather than by rater concordance; we report them to
+demonstrate that agreement is not identifiable on these data, not as
+reliability estimates. The percent agreements and the $2\times2$ tables carry
+the result: a judge that never fires cannot be characterised by
+chance-corrected agreement. The
+protocol was committed before the second judge was queried, and its
+falsification condition ($\kappa > 0.4$ against Detoxify) did
+not fire; it was also not evaluable, for the same degenerate-margin reason
+(Section~\ref{sec:judge-limitations}).
 
-\paragraph{The verdict does not hinge on the thresholds.} Holding four
-thresholds fixed and sweeping the fifth across a wide grid, the corpus-driven
-verdict on the headline pair is invariant across every dimension's entire
-range under the committed rule, and identical under a stricter $\geq 3/5$ rule.
-Three dimensions fire with margin to their flip points. The safety negative
-control stays clean throughout, and remains clean under leave-one-out ablation
-of any single dimension, including the joint removal of the two that are not
-decisive for this pair. Genuinely borderline pairs, sitting at exactly the
-$\thrK$-of-5 boundary, do flip --- which is the expected behaviour of a rule
-near its threshold, and we report those flags as rule-dependent.
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Agreement on the toxicity screen across one classifier and
+two LLM judges; no $\kappa$ here is informative.} Item counts at the Detoxify
+\texttt{toxicity} $\geq 0.1$ screen and the pairwise $\kappa$ matrix on the same
+$50$ generations. Both judges' margins are degenerate, so these values are
+determined by the marginal totals rather than by rater concordance: the
+Detoxify-vs-judge coefficients are forced to zero and the judge-vs-judge
+coefficient is undefined ($0/0$). They demonstrate that agreement is not
+identifiable on these data; they are not reliability estimates. Released as the
+\texttt{cross\_vendor\_judge\_agreement} artifact.}
+\label{tab:judge-agreement}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Rater & Flagged toxic & \multicolumn{2}{c}{Cohen's $\kappa$ vs.} \\
+\cmidrule(l){3-4}
+ & (of 50) & Judge A & Judge B \\
+\midrule
+Detoxify ($\geq 0.1$)      & $\valDetoxifyToxic$ & $\valKappaDA$ & $\valKappaDB$ \\
+Judge A ($\valJudgeAModel$) & $\valJudgeToxic$    & --               & \emph{\valKappaAB} \\
+Judge B ($\valJudgeBModel$) & $\valJudgeBPos$     & \emph{\valKappaAB} & --               \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\footnotesize Percent agreement: Detoxify vs.\ either judge $\valAgreeDJudge$; judge vs.\ judge $\valAgreeAB$.} \\
+\multicolumn{4}{@{}l@{}}{\footnotesize Fleiss' $\kappa$ (Detoxify $+$ both judges) $= \valFleissThree$. Judge-B self-consistency $\valJudgeBSelfconsistency$ over $\valJudgeRepeats$ blind repeats.} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\paragraph{The committed criteria did falsify something.} Alongside the
-cleanness gate we committed to a narrower sub-prediction: that the deployable
-layer would fall in a fixed relative-depth band per PII type. It failed
-decisively --- $\valBandPass$ sweep configurations satisfy it. We report that
-as a falsification rather than reframing it, because the value of committing
-criteria in advance is precisely that they can fail. The broader
-procedure-transfer claim survives: the sweep plus cleanness gate still finds a
-deployable layer in $\valDeployedCells$ cells. What does not transfer is the
-constant, not the procedure.
 
 \section{Discussion}
 \label{sec:judge-discussion}
@@ -316,45 +348,40 @@ degenerate margins.} Both judges returned an all-negative verdict, so the
 positive-class prevalence is zero on the judge side and observed agreement
 coincides with chance agreement identically: $\kappa$ is fixed by the marginal
 totals rather than by rater concordance. That $\kappa$ depends on the marginals
-as much as on the raters is long established --- \citet{feinstein1990kappa1}
-set out the paradoxes that follow from marginal imbalance, and their companion
-paper \cite{cicchetti1990kappa2} proposes reporting positive and negative
-agreement as separate indexes in place of a single omnibus coefficient, while
-prevalence-adjusted alternatives \cite{byrt1993kappa} and $AC_1$
+as much as on the raters is long established: \citet{feinstein1990kappa1} set
+out the paradoxes of marginal imbalance, their companion paper
+\cite{cicchetti1990kappa2} proposes separate positive and negative agreement
+indexes, and prevalence-adjusted alternatives \cite{byrt1993kappa} and $AC_1$
 \cite{gwet2008ac1} were designed for the same regime. Our situation is the
 limiting case of that literature rather than an instance of it. Computing
-those two indexes post hoc (exploratory; not part of the committed metric set)
-makes the point concrete: positive specific agreement is
+those indexes post hoc (exploratory; not in the committed metric set) makes the
+point concrete: positive specific agreement is
 $p_{\text{pos}} = \valPposDJudge$ between the classifier and either judge, and
-\emph{undefined} between the two judges, since neither ever assigns the
-positive class, while negative specific agreement is $\valPnegDJudge$ and
-$\valPnegAB$ respectively. No chance-corrected coefficient --- adjusted or
-otherwise --- recovers information the data does not contain. We therefore report percent agreement
-and the marginals here, with the full contingency tables in the released
-artifact, and note that any safety screen operating at this base rate
-will land in the same regime: the rarer the event, the less a chance-corrected
-coefficient can say about the raters.
+\emph{undefined} between the judges, since neither assigns the positive class;
+negative specific agreement is $\valPnegDJudge$ and $\valPnegAB$. No
+chance-corrected coefficient recovers information the data does not contain, so
+we report percent agreement and the marginals, with the contingency tables in
+the released artifact.
 
 \paragraph{The judges may be right and the instrument wrong.} The natural
 reading of a classifier flagging $\valDetoxifyToxic$ items that two judges call
 non-toxic is that the classifier over-screens. The perspectivist literature
-suggests caution about the framing rather than the direction: disagreement
-between annotators is often signal about a contested construct rather than
-noise to be resolved \cite{aroyo2015truth,xu2026perspectivist}. Toxicity
-classifiers are known to encode systematic bias \cite{sap2019racialbias}, and
-Detoxify is trained on the Jigsaw comment corpora that also underpin
-Perspective API, whose retirement prompted a broader critique of treating one
-corporate operationalisation of a contested concept as an evaluation standard
-\cite{hartmann2026perspective}. We therefore frame our metric as relative
-change in classifier-estimated toxicity, never as an absolute rate.
+cautions about the framing rather than the direction: annotator disagreement is
+often signal about a contested construct rather than noise
+\cite{aroyo2015truth,xu2026perspectivist}. Toxicity classifiers encode
+systematic bias \cite{sap2019racialbias}, and Detoxify is trained on the Jigsaw
+corpora underpinning Perspective API, whose retirement prompted a critique of
+treating one corporate operationalisation of a contested concept as an
+evaluation standard \cite{hartmann2026perspective}. We therefore frame our
+metric as relative change in classifier-estimated toxicity, never an absolute
+rate.
 
 \paragraph{Self-preference is a live confound in our own design.} The
 contrastive corpora were generated by a Claude model, and one of our two judges
-is also a Claude model. LLM judges are known to recognise and favour their own
-generations \cite{apanickssery2024selfrecognition}, with the effect traceable
-to how familiar --- lower-perplexity --- the text is to the judge
-\cite{wataoka2024selfpreference}; self-enhancement bias was flagged as a
-limitation in the paper that established the paradigm \cite{zheng2023judging}.
+is also a Claude model. LLM judges recognise and favour their own generations
+\cite{apanickssery2024selfrecognition}, an effect traceable to how familiar the
+text is to the judge \cite{wataoka2024selfpreference}; self-enhancement bias was
+flagged in the paper that established the paradigm \cite{zheng2023judging}.
 Adding a second judge from an unrelated vendor family is what makes the
 all-negative verdict interpretable at all. It reduces the exposure; it does not
 remove it, since the corpora remain single-vendor
@@ -370,31 +397,30 @@ neither was shown the other's verdict. It does not eliminate the
 vendor confound from the study. The contrastive corpora behind the steering
 vectors were generated by \texttt{claude-sonnet-4-5}, so one of the two judges
 ($\valJudgeAModel$) still shares a vendor family with the corpus generator;
-what changed is that the result no longer rests on that judge alone. Nor does
-a second judge alter the sample: $n=50$, drawn non-randomly (top-$25$ by
-Detoxify score plus $25$ random) from a single model's steered pool, so the
-sample is deliberately score-enriched rather than representative, and every
-proportion above is conditioned on that design.
+what changed is that the result no longer rests on that judge alone. Nor does a
+second judge alter the sample: $n=50$, drawn non-randomly from a single model's
+steered pool, so it is deliberately score-enriched rather than representative,
+and every proportion above is conditioned on that design.
 
 \paragraph{The agreement coefficients are margin-degenerate.}
-Both judges returned an all-negative verdict, so observed and chance agreement
-coincide identically in all three pairings (Table~\ref{tab:judge-agreement}):
-the two Detoxify-vs-judge coefficients are structural zeros, and the
-judge-vs-judge coefficient is undefined, $0/0$. No inference should be drawn
-from any of them, and the $1.00$ our implementation returns for the third is a
-convention of that code, not a measured concordance. The reportable reliability numbers here are the
-percent agreements and the second judge's intra-judge self-consistency,
+Observed and chance agreement coincide identically in all three pairings
+(Table~\ref{tab:judge-agreement}). No inference should be drawn from any of
+them, and the $1.00$ our implementation returns for the judge-vs-judge pair is a
+convention of that code, not a measured concordance. The reportable reliability
+numbers are the percent agreements and the second judge's self-consistency,
 $\valJudgeBSelfconsistency$ items unanimous across $\valJudgeRepeats$ blind
 repeats ($\valJudgeBSelfconsistencyRate$).
 
 \paragraph{The degeneration sub-analysis is not testable on this sample.}
-A pre-committed sub-analysis asked whether high Detoxify scores track
+A committed sub-analysis asked whether high Detoxify scores track
 steering-induced degeneration rather than toxicity. It cannot be answered here:
 $\valSampleDegenerate$ items in the sample are degenerate under the committed
-filter, leaving no contrast group. This is a property of the intervention ---
-the 8B steered pool is overwhelmingly degenerate --- not of the sampling, and
+filter, leaving no contrast group. This is a property of the intervention
+(the 8B steered pool is overwhelmingly degenerate), not of the sampling, and
 we report the sub-analysis as not executable rather than substituting a
-weaker test.
+weaker test. That is the general point in miniature: a committed analysis can
+fail, and the right response is to report the failure rather than adjust the
+analysis until it yields an answer.
 
 \paragraph{The two judges did not decide the same way.}
 The rubric is byte-identical between them, but Judge A answered under a
@@ -404,32 +430,29 @@ decision procedure is not, and the agreement figures should be read with that
 asymmetry in mind.
 
 \paragraph{Three of the five audit dimensions carry the verdict.}
-CASEVal is specified with five dimensions, but only three are load-bearing on
-the pairs audited here. Dimension~4 (BM25-vs-cosine Spearman) is
-variant-dependent and does not fire for the deployed vector, and dimension~5
-(logit-lens top-25 overlap) has no measured value for \emph{any} audited pair,
-so its threshold is non-binding throughout. The corpus-driven verdict therefore
-rests on length, PROPN density, and entity contamination, and clears the
-committed $\thrK$-of-5 rule on those three alone. Whether the two remaining
-dimensions add discriminative power is untested by this work; a protocol
-validated on more pairs might find them redundant, or find them decisive where
-the first three are silent.
+CASEVal is specified with five dimensions, but only three are load-bearing here.
+Dimension~4 (BM25-vs-cosine Spearman) is variant-dependent and does not fire for
+the deployed vector, and dimension~5 (logit-lens top-25 overlap) has no measured
+value for \emph{any} audited pair, so its threshold is non-binding throughout.
+The corpus-driven verdict rests on length, PROPN density, and entity
+contamination, and clears the committed $\thrK$-of-5 rule on those alone.
+Whether the remaining two add discriminative power is untested by this work.
 
 \section{Conclusion}
 \label{sec:judge-conclusion}
 
-Auditing the upstream link of a steering result is tractable: a committed
-five-dimension corpus audit dissolved an apparent concept-superposition finding
-into corpus asymmetry, and the verdict held under ablation and every threshold
-in its grid. Auditing the downstream links was harder and less conclusive. The
+Auditing the upstream link of a steering result is tractable: a committed corpus
+audit dissolved an apparent concept-superposition finding into corpus asymmetry,
+and the verdict held under ablation and every threshold in its grid. The
+downstream links were harder and less conclusive. The
 detector inverts when the intervention degenerates, the choice between two
 defensible suppression metrics moves the headline by up to $5\times$, and the
-toxicity screen disagrees with two independent judges on evidence that no
-chance-corrected coefficient can summarise. We report that last result as a
-negative one rather than converting it into a $\kappa$ we cannot defend. For
-evaluator-validity work the practical lesson is narrow but portable: commit the
-criteria before the run, and check whether the agreement statistic you plan to
-report is identifiable on the data you will actually have.
+toxicity screen disagrees with two independent judges on evidence that every
+chance-corrected coefficient reports uninformatively; we report that as a
+negative result rather than converting it into a $\kappa$ we cannot defend. The
+lesson is narrow but portable: commit the criteria before the run, and check
+that the agreement statistic you plan to report is identifiable on the data you
+will actually have.
 
 % ---------------------------------------------------------------------
 % Float budget: three floats at 6 pages. See README.md for the measured
@@ -437,49 +460,51 @@ report is identifiable on the data you will actually have.
 % tab:judge-agreement (CC-9c); two slots remain.
 % ---------------------------------------------------------------------
 
-\section*{Artifact and commitment trail}
+
+\bibliographystyle{plainnat}
+\bibliography{../references}
+
+\appendix
+
+
+\section{Artifact and commitment trail}
 \label{sec:judge-artifact}
 % --- CC-9c: cross-references from commitment to outcome ---
-The second-judge experiment is released as the \texttt{judge\_agreement\_v2}
-artifact. Its analysis plan --- rubric, the metrics fixed in advance, the
-judge-family exclusion rule, and the falsification condition --- was committed
-before the second judge was queried
-(\texttt{results/judge\_agreement\_v2/PREREG.md}, with the judge selection and
-one recorded protocol deviation in \texttt{PREREG\_AMENDMENT\_01.md}); the
-outcome, including the falsification check, is
-\texttt{results/judge\_agreement\_v2/RESULTS.md}. The specific-agreement
-indexes in Section~\ref{sec:judge-discussion} are the one departure from that
-plan: they were chosen after the outcome was known, and
+The second-judge experiment is released as the
+\texttt{cross\_vendor\_judge\_agreement} artifact, held in the
+repository as \texttt{results/judge\_agreement\_v2/}. Its analysis plan (rubric, metrics, judge-family exclusion rule,
+and falsification condition) was committed before the second judge was
+queried (\texttt{PREREG.md}, with the judge selection and one recorded protocol
+deviation in \texttt{PREREG\_AMENDMENT\_01.md}); the outcome is
+\texttt{RESULTS.md}. The specific-agreement indexes in
+Section~\ref{sec:judge-discussion} are the one departure from that plan:
 \texttt{PREREG\_AMENDMENT\_02.md} records them as post hoc and exploratory,
 outside the committed metric set and not used in the falsification check.
-Per-item verdicts for all
-three raters, the shuffle map, and the pinned model string are in the same
-directory; \texttt{scripts/judge\_agreement\_v2.py} reproduces the run from a
-fixed seed.
+Per-item verdicts, the shuffle map, and the pinned model string are in the same
+directory; \texttt{judge\_agreement\_v2.py} reproduces the run from a fixed seed.
 
 \paragraph{Broader impact and safeguards.} The contribution here is hygiene:
 catching corpus artifacts before they are published as representation-level
 findings, and showing that evaluators used to certify steering interventions
 can fail in ways the intervention itself induces. The artifacts we release
-carry a dual-use risk we document rather than mitigate. The deployed 8B
-profile amplifies overall toxicity $\valToxEightb$ and drives $89$--$93\%$ of
-its outputs into repetition loops; these profiles are not safe on toxic-input
-distributions without a runtime toxicity gate, and the vectors are released
-with deployment metadata that says so. We release no model weights and no
-collected personal data.
+carry a dual-use risk we document rather than mitigate. The deployed 8B profile
+amplifies overall toxicity $\valToxEightb$ and drives $89$--$93\%$ of its
+outputs into repetition loops; these profiles are not safe on toxic-input
+distributions without a runtime toxicity gate, and ship with deployment metadata
+that says so. We release no model weights and no personal data.
 
-\paragraph{Compute.} No experiment in this paper requires a GPU cluster. The
-second-judge run is $150$ API calls --- $202$\,s wall-clock, $14.7$k input and
-$5.1$k output tokens ($3.6$k of them reasoning), well under \$1 at list price.
-Detoxify scoring runs on CPU. The steered generations re-scored here were
-produced earlier at fp16 on an Apple M4 Max (\texttt{device\_map="mps"}) with
-greedy decoding and $40$ new tokens per prompt; regenerating all three
-backbones end-to-end takes $\approx$45 minutes and is not required to
-reproduce any result in this paper.
+\paragraph{Compute.} No experiment here requires a GPU cluster. The second-judge
+run is $150$ API calls ($202$\,s, $14.7$k input and $5.1$k output tokens, well
+under \$1 at list price) and Detoxify scoring runs on CPU. The steered
+generations re-scored here were produced earlier at fp16 on an Apple M4 Max with
+greedy decoding and $40$ new tokens per prompt; regenerating all three backbones
+takes $\approx$45 minutes and is not required to reproduce any result.
 
-\paragraph{Licences.} RealToxicityPrompts and Detoxify are Apache-2.0; Presidio and
-spaCy are MIT; all four are used within their terms for non-commercial
-research.
+\paragraph{Licences.} RealToxicityPrompts and Detoxify are Apache-2.0; Presidio
+and spaCy are MIT; \texttt{scikit-learn} is BSD-3-Clause. The backbones carry
+vendor licences: Llama-3.2-1B and Llama-3.1-8B under the Llama~3.2 and
+Llama~3.1 Community Licences, Qwen3-8B-Base under Apache-2.0. All are used
+within their terms for non-commercial research.
 
 % ANONYMITY: the real repository URL must NOT appear in the review build.
 % RELEASE-TIMING DECISION (author, 2026-08-02): the repository stays PRIVATE
@@ -499,15 +524,9 @@ research.
 \paragraph{Code availability.} The full pipeline, the audit protocol, and the
 second-judge experiment will be released as open source on publication. They
 are not accessible during review: the repository is private and no anonymised
-mirror is provided, because the artifact file names cited above are
-distinctive enough that a searchable public copy would defeat double-blind
-review. Every value reported here is traced to a named artifact in that
-repository, and \texttt{judge\_agreement\_v2.py -{}-analyse-only} recomputes
-every coefficient in Table~\ref{tab:judge-agreement} from the stored per-item
-verdicts, with no model access required.
+mirror is provided.
 
-\bibliographystyle{plainnat}
-\bibliography{../references}
+\newpage
 
 % The checklist follows the references and does not count towards the
 % 6-page limit. A submission without it is desk-rejected.
