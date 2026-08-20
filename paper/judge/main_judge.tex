@@ -458,6 +458,11 @@ will actually have.
 % ---------------------------------------------------------------------
 
 
+% References start on a fresh page: without this the section heading and a
+% single entry are stranded in the last 40 pt of the final body page.
+% References are excluded from the page limit (neurips_2026.tex:131,456),
+% so this costs nothing against the 6-page budget.
+\newpage
 \bibliographystyle{plainnat}
 \bibliography{../references}
 
@@ -466,7 +471,8 @@ will actually have.
 \section{Agreement on the toxicity screen}
 \label{sec:judge-agreement-table}
 
-\begin{table}[t]
+\begin{table}[!h]   % [!h]: keep it under its own heading. With [t] it floated to
+                    % the page top, above the heading and into the reference tail.
 \centering\small
 \caption{\textbf{Agreement on the toxicity screen across one classifier and
 two LLM judges; no $\kappa$ here is informative.} Item counts at the Detoxify

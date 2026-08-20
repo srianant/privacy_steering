@@ -789,6 +789,85 @@ Body **5.94 of 6.00** blocks, 40.4 pt spare, 0 overfull, 0 undefined references,
 
 ---
 
+### CC-30 — Table 2 float placement (2026-08-20)
+
+Author-reported: Table 2 was rendering between references 250 and 253, above the
+appendix heading that introduces it.
+
+**Cause.** The float carried `[t]`, which permits it to rise to the top of the
+page on which it is declared. It is declared immediately after
+`\section{Agreement on the toxicity screen}`, but `[t]` placed it at y=71 on p8,
+i.e. **above its own heading and interleaved with the tail of the bibliography**.
+A reader met the table, then six more references, then the heading announcing it.
+
+**Fix.** One placement specifier, `[t]` to `[!h]`, with a comment recording why.
+The complete source diff is that line plus the comment.
+
+**Ordering on p8, after:**
+
+| y | |
+|---|---|
+| 72-353 | tail of the reference list |
+| **364.6** | **A  Agreement on the toxicity screen** |
+| **397.1** | **Table 2** |
+| 599.2 | **B  Artifact and commitment trail** |
+
+**Verified:** checklist unmoved at p10 (an explicit author constraint), total
+pages unchanged at 17, references still begin p7, body content unchanged at
+**5.91 of 6.00** blocks, 0 undefined references, 0 overfull boxes,
+`values.py --check` 55/55, `check_numbers.py` PASS, extracts 7/7 verbatim,
+anonymity guard clean. No numeric value changed.
+
+**Naming, checked and left alone.** The sections after the references already
+render as **A Agreement on the toxicity screen** and **B Artifact and commitment
+trail**, matching the body's own style, and the two in-body pointers already
+resolve to "tabulated in Appendix A". The NeurIPS template's own example uses a
+single generic section, "Technical appendices and supplementary material"
+(`neurips_2026.tex:485`); adopting it would collapse two distinct appendices into
+one heading and break the "Appendix A" pointer, so it was not adopted.
+
+---
+
+### CC-29 — references start on a fresh page (2026-08-20)
+
+Layout defect found while reviewing the final build, not raised by the advisor.
+
+**Before:** the Conclusion ended on p6 at y=664.8, then the `References` heading
+sat at y=682.0 with **exactly one entry** beneath it running to the text-block
+bottom at y=722.4. A section heading with a single orphan entry in the last 40 pt
+of a page is a widow heading, and it was the weakest of the available layouts.
+
+**Change:** one `\newpage` before `\bibliography`, with a comment recording why.
+Nothing else. The complete source diff is four comment lines plus that command;
+neither emits text.
+
+**Checked against the rules before making it:**
+
+| Rule | Finding |
+|---|---|
+| NeurIPS template | `neurips_2026.tex:456` "the Reference section does not count towards the page limit"; `:131` lists references among pages that "do not count as content pages". No constraint on where the section starts. |
+| JUDGe CFP | "6 pages, references excluded". Body length is unaffected by a break placed after it. |
+| ACL build | **No coupling.** `paper/acl/build_acl.py:35` reads `SRC = ../main.tex` and never reads `main_judge.tex`. The preprint is likewise a separate file. |
+| Checklist | Required to stay put. It did: still p10, still 16 of 16 answered (12 Yes, 1 No, 3 NA). |
+
+**Measured after:**
+
+* References now begin at the top of **p7**; p6 ends after the Conclusion with
+  **60.7 pt** of white.
+* Body content ends on p6 at y=661.7, i.e. **5.91 of 6.00 blocks**. Note that a
+  measurement keyed to the position of the `References` heading now reads exactly
+  6.00, because the heading sits at the top of p7; that is the heading's
+  position, not the amount of body content. The body still fits inside six pages.
+* **Total pages unchanged at 17.** The break was absorbed by existing slack
+  rather than adding a page.
+* Appendix sections unmoved at p8; checklist unmoved at p10.
+* 0 undefined references, 0 overfull boxes, `values.py --check` 55/55,
+  `check_numbers.py` PASS, extracts 7/7 verbatim, anonymity guard clean.
+* No numeric value changed. The five numeric-token deltas in the source are all
+  inside the new comment block.
+
+---
+
 ### CC-24 — downstream figure reinstated (2026-08-20)
 
 Advisor letter #2: "I want it back in the body ... it carries the one thing
