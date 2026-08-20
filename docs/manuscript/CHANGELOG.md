@@ -789,6 +789,60 @@ Body **5.94 of 6.00** blocks, 40.4 pt spare, 0 overfull, 0 undefined references,
 
 ---
 
+### CC-31 — Section 6 opens page 6 (2026-08-20)
+
+Author-requested. Two lines of the paragraph *Self-preference is a live confound
+in our own design.* were carried over onto p6, so §6 Limitations began 21.8 pt
+down the page instead of at its top.
+
+**Measured before acting.** Body leading 10.91 pt; p5's last line ended at
+y=722.4, the exact block bottom, so p5 had **-0.0 pt** of slack. Four routes were
+costed: deleting ~25 words (the natural donor was the advisor-sensitive
+self-preference paragraph itself); `\enlargethispage` (changes the p5 text-block
+geometry, a NeurIPS format violation); a float shuffle (Figure 3 spans y=72-217
+on p5, so moving it frees ~250 pt and lands §6 on p5 instead -- no float is small
+enough to trade 21.8 pt); and `\looseness`.
+
+**Change.** One `\looseness=-1` on `main_judge.tex:365`,
+`\paragraph{The judges may be right and the instrument wrong.}`. TeX re-breaks
+that paragraph one line shorter (10 -> 9 lines), the following self-preference
+paragraph starts a line earlier, and its tail then fits on p5.
+
+A second `\looseness=-1` was trialled on the p3 thresholds paragraph and
+**discarded**: it re-broke the paragraph but landed on the same 9 lines, loosening
+interword spacing for no gain. The shipped change is the single edit; both
+variants were built and produce a line-for-line identical p5/p6 boundary.
+
+**No content changed.** Word-token extraction of the before and after PDFs gives
+**8,879 tokens each with 0 word-level differences** -- no word, number, citation,
+hedge, or claim was touched. This is a line-breaking change only.
+
+**No float moved** (an explicit author constraint), verified to 0.1 pt:
+
+| Float | before | after |
+|---|---|---|
+| Figure 1 | p2 y261.4 | p2 y261.4 |
+| Figure 2 | p3 y258.9 | p3 y258.9 |
+| Figure 3 | p5 y227.4 | p5 y227.4 |
+| Table 1 | p4 y71.3 | p4 y71.3 |
+| Table 2 | p8 y397.1 | p8 y397.1 |
+
+p5 now ends "...the corpora remain single-vendor (Section 6)."; p6 opens
+"6 Limitations". Body **5.907 -> 5.846 of 6.00** blocks; white after the
+Conclusion on p6 grows 60.7 -> 100.0 pt, which is the cost of the clean section
+start. Pages 17, checklist unmoved at p10, 0 overfull, 0 undefined references,
+`values.py --check` 55/55, `check_numbers.py` PASS, extracts 7/7 verbatim,
+anonymity guard clean. The 2 underfull hboxes are the **same two** as before
+(lines 127--135), so the re-break introduced no new loose lines.
+
+PDF sha256 `567a5bd7cd8d3f422dcfbb0cad915418f517e11f26cd982eab3927049081aef8`
+(was `63e6f8be...`).
+
+Note this is a preference, not a defect: a 2-line carryover is neither a widow
+nor an orphan, unlike the genuine widow heading fixed in CC-29.
+
+---
+
 ### CC-30 — Table 2 float placement (2026-08-20)
 
 Author-reported: Table 2 was rendering between references 250 and 253, above the
