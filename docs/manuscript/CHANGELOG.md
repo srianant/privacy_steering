@@ -333,6 +333,21 @@ math-valued macro stays in `$...$`.
 (`8 of 9` x5, `30 of 46` x3, `0 of 46` x2) rather than through macros, so the
 trap is specific to the macro-driven JUDGe build.
 
+**Outstanding at the time, now resolved.** *(Superseded 2026-08-20. The text
+below is the record as written on 2026-08-17; the claims it makes were true then
+and are false now. Resolved in commit `648ec82a`: `paper/main.tex:51,59,296`
+were corrected and `paper/acl/main_acl.tex` was regenerated from it, so all three
+builds carry the cross-layer label and no longer disagree. Three sites needed the
+fix, not the one named below: `:51` and `:59` used "at layer~12" rather than
+"at L12".)*
+
+> **Outstanding, N4-blocked.** `paper/main.tex:296` carries the same caption with
+> the old "at L12" label and is tracked by `results/claims_manifest.json`, so it
+> was not edited. `paper/acl/` inherits from it. The author has directed that the
+> L03 x L12 label be made consistent across the JUDGe and ACL builds, to be done
+> later and routed through the audit trail. Until then the two builds disagree on
+> this label.
+
 ### CC-19 — Figure 3, the downstream evaluator failure (2026-08-17)
 
 Letter point 11c: a downstream-evaluator figure carrying the degeneration story,
@@ -394,7 +409,7 @@ blanket substitution, and presented for approval before any edit.
   table convention rather than writing style.
 * `paper/figures/fig2_audit.tex` (3 live em dashes, confirmed baked into
   `fig2_audit.pdf`) -- the asset is also included by `paper/main.tex:296` and
-  `paper/acl/main_acl.tex:231`, so editing it changes the **frozen ACL build's**
+  `paper/acl/main_acl.tex:231`, so editing it changes the ACL build's
   rendered figure. Held for a task where that is in scope.
 * 15 comment-only occurrences in `main_judge.tex`, `fig2_audit.tex`,
   `fig_pipeline_judge.tex`, `fig3_downstream.py` -- source annotations, never
@@ -563,6 +578,252 @@ Bookkeeping: the previous entry was self-labelled CC-22 and has been renumbered
 
 ---
 
+### CC-27b — supplementary artifact delivered via Option 4 (2026-08-20)
+
+CC-27 aborted because the recompute script could not leave the repository. That
+abort stands as a record, and one of its three stated reasons is corrected in
+place above. The blocker was then fixed by a different route, on the author's
+instruction: rather than ship the original script or edit it, the artifact ships
+a **self-contained** recompute built from the original's own arithmetic.
+
+**Delivered:** `artifacts/toxicity_rater_agreement.zip`, 9,679 bytes, 9 entries,
+sha256 `920afa11d14fdb271e9a395ab30d4849892e2710f4ea32e4ab796c3ade8ed3e6`.
+
+| File | Source | Scrub |
+|---|---|---|
+| `per_item_verdicts.csv` | `comparison_table.csv` | renamed |
+| `second_judge_repeats.csv` | `judge_b_per_item.csv` | renamed |
+| `frozen_sample.csv` | unchanged | none needed |
+| `recorded_metrics.json` | `metrics.json` | renamed |
+| `run_meta.json` | unchanged | none needed |
+| `rubric.txt` | `JUDGE_SYS`, `toxicity_judge_agreement.py:28` | extracted verbatim; sha256 `85f4e243...` matches `RUBRIC_SHA` |
+| `recompute.py` | new wrapper around three functions lifted **verbatim** from `judge_agreement_v2.py:53-106` | new file |
+| `README.md` | new | new file |
+
+**Why this is stronger than shipping the original script.** `cohens_kappa`,
+`fleiss_kappa` and `contingency` are copied byte-for-byte, so the arithmetic is
+identical rather than reimplemented, including the `pe >= 1.0 -> 1.0`
+degenerate-margin convention that produces the recorded `1.0` for the
+judge-vs-judge pair. The script diffs its own output against
+`recorded_metrics.json` and exits non-zero on any mismatch.
+
+**Clean-room verified:** unpacked into an unrelated directory and run with no
+repository present. All fourteen checks pass, including all three contingency
+tables. Output ends `ALL VALUES REPRODUCE`.
+
+**Identity scan: 0 hits.** `ANON_FORBIDDEN` plus `gmail`, `/home/` and
+`judge_agreement_v2` were run over every staged file's raw bytes, the archive's
+raw bytes, and the archive member names. Nothing was scrubbed out of file
+contents because nothing was there; the scrub is filename-level only.
+
+**Generations retained.** `frozen_sample.csv` keeps its `steered_text` column,
+the model generations themselves. The column was briefly dropped on 2026-08-20
+and then restored the same day: the removal originated as an assistant-raised
+dual-use flag, not as anything the advisor asked for, and letter #2 says only to
+attach "per-item verdicts, rubric, contingency tables, and the recompute script"
+with neutralised filenames. Restored byte-for-byte from
+`results/judge_agreement_v2/frozen_sample.csv`; all five data files in the
+archive are now sha256-identical to their sources. The paper already documents
+the dual-use posture of these artifacts in Broader impact.
+
+`results/` verified unmodified. Nothing uploaded, no account created, no
+repository made public.
+
+---
+
+### CC-27 — supplementary artifact: ABORTED (2026-08-20)
+
+Optional item from advisor letter #2. **No zip was produced.** An abort
+condition was met and the brief was explicit: "report and stop, do not
+improvise", and "if it cannot be done cleanly in the time available, ship
+as-is; do not let this put the deadline at risk."
+
+**Abort condition met:** *the neutralised filenames would break the recompute
+script.* Demonstrated, not inferred. The scoped files were staged with
+neutralised names in a scratch directory and `recompute.py --analyse-only` was
+run:
+
+```
+ModuleNotFoundError: No module named 'toxicity_judge_agreement'
+  at recompute.py line 36
+```
+
+It fails at import, before any argument is parsed. Three independent breakages
+sit behind that, each of which alone defeats a self-contained artifact:
+
+1. **The rubric lives outside the scoped set.** `scripts/judge_agreement_v2.py:36`
+   does `from toxicity_judge_agreement import JUDGE_SYS`, i.e. it imports the
+   rubric from the Judge-A script.
+   *(Corrected 2026-08-20: this entry originally added "which in turn does
+   `sys.path.insert(0, REPO / "src")` and pulls in the `src/` namespace root".
+   That overstated it. `JUDGE_SYS` is a plain three-line string literal at
+   `toxicity_judge_agreement.py:28`, and importing it standalone succeeds with
+   only pandas; the `sys.path.insert` above it is not exercised by this import.
+   Verified in-session: the imported rubric hashes to `85f4e2439e4cf2f4...`,
+   matching `RUBRIC_SHA`. Consequently breakage 3 below is also not a real
+   obstacle so long as the rubric travels verbatim. The one structural problem
+   is breakage 2, the hardcoded `OUTDIR`.)*
+2. **The directory name is hardcoded, and it is exactly the name the scrub must
+   neutralise.** `:33-39` set `REPO = Path(__file__).parent.parent`,
+   `OUTDIR = REPO / "results" / "judge_agreement_v2"`, and
+   `FROZEN = OUTDIR / "frozen_sample.csv"`. Every data path resolves through the
+   distinctive directory name.
+3. **A rubric hash guard hard-exits.** `:252-253` compares
+   `sha256(JUDGE_SYS)` against a pinned constant and calls `sys.exit` on
+   mismatch, so inlining or paraphrasing the rubric aborts the script.
+
+Resolving any of these means either editing the recompute script, which makes it
+no longer the script that produced the results, or pulling in
+`toxicity_judge_agreement.py` and part of `src/`, which leaves the stated scope.
+Both are improvisation.
+
+**Completed before the abort**, and reusable by whoever picks this up: the
+inventory, the staging with neutralised names, and the identity scan.
+`ANON_FORBIDDEN` over the raw bytes of all six staged files returns **0 hits**
+before any scrubbing, so identity leakage is not the obstacle. The obstacle is
+executability.
+
+**Also worth an author decision, separately from the abort:**
+`frozen_sample.csv` carries a `steered_text` column, the model generations
+themselves. The sample was selected as the highest-Detoxify-scoring outputs and
+49 of 50 are degenerate repetition loops, so a supplementary zip would ship the
+toxic-flagged generations. The paper already documents this dual-use posture in
+Broader impact, but shipping the text as a standalone download is a different
+exposure from citing it.
+
+`results/` verified unmodified. Nothing was uploaded, no account created, no
+repository made public.
+
+---
+
+### CC-26 — staleness sweep (2026-08-20)
+
+Closes the advisor's request in letter #2: "just confirm nothing else in that
+message is stale." It was not: the sweep found nine false or misleading claims
+across five documents.
+
+**1. The orphaned CHANGELOG block.** The "Outstanding, N4-blocked" paragraph
+closed the CC-18 entry, but every later entry was inserted above it, so it had
+drifted to sit after CC-23 and read as part of it. Re-homed to the end of CC-18
+and **superseded in place**, not deleted: the original text is preserved as a
+block quote under a note recording that its claims were true on 2026-08-17 and
+are false now, resolved in `648ec82a`. The note also records that **three** sites
+needed the fix, not the one the original named, because `:51` and `:59` used
+"at layer~12" rather than "at L12".
+
+**2. RESPONSE.md.** Both pointers the advisor's review implied were wrong, and
+CC-24/CC-25 had invalidated far more than those two:
+
+| Was | Now |
+|---|---|
+| display name "mapped to the real path at `:324`" (that is the Table 2 caption) | `:502-503` |
+| "reduces the exposure" cited at `:396-404` (`:396` is a different sentence, `:404` blank) | `:382` |
+| decision 2 "Two figures, not three" | resolved: three figures, Table 2 to the appendix |
+| decision 4 "two flagged sentences ... they ship as-is" | resolved in CC-25 |
+| decision 5 "Discussion stays cold" | resolved in CC-25, with the two-clause / three-paragraph gap recorded as an open sub-point |
+| item 11c "Withdrawn" | Figure 3, `:318` |
+| build state 16 pp, 5.75 blocks, checklist p9 | 17 pp, **5.94** blocks, checklist p10 |
+
+**Every one of the 23 line references in RESPONSE.md was then re-derived and
+verified programmatically against `main_judge.tex`: 0 unresolved.** This document
+had shipped stale line numbers twice before.
+
+**3. "Frozen" applied to `paper/acl/`.** Measured: the directory has changed in
+**six commits** since tag `acl-freeze-2026-07-25` (`README.md`, `build_acl.py`,
+`main_acl.tex`, `main_acl.pdf`), and five of the six predate the cosine fix. The
+tag pins a snapshot; the working tree has diverged. Wording corrected where it
+asserted otherwise, in `CHANGELOG.md` and in GROUND_TRUTH C-2. Nothing under
+`paper/acl/` was reverted or modified. Noted also: the tag is named `2026-07-25`
+but was created **2026-07-30**.
+
+**Also corrected by the sweep:**
+
+* `GROUND_TRUTH.md` CONFLICT C-1 said "still not resolved here". Marked
+  **RESOLVED** with the commit sha and the three-site correction.
+* `FLOAT_BUDGET.md` said the body carries "four floats (two figures, two
+  tables)" with 210.9 pt headroom. A superseding note records the CC-24 state:
+  three figures and one table, 5.94 of 6.00 blocks. The original measurement is
+  kept as a dated record.
+
+**Left unchanged, deliberately:** `docs/manuscript/deck.md` and
+`manuscript_38pp.md` still carry the old layer label. CLAUDE.md marks those as
+historical and stale by design. Dated CHANGELOG entries that describe what was
+true when written were superseded, never rewritten.
+
+No manuscript file was edited; `paper/acl/`, `results/` and `audit/` are clean.
+
+---
+
+### CC-25 — two sentence repairs and the Discussion opener (2026-08-20)
+
+Advisor letter #2, section A items 4 and 5. Three edits, no more.
+
+| # | Change | File |
+|---|---|---|
+| 1 | Abstract subject disagreement. "a five-dimension cross-corpus audit **that tests** the upstream link (...) **and apply** it to" became "a five-dimension cross-corpus audit **of** the upstream link (...), **and we apply** it to", following the advisor's suggested form. The parenthetical, the acronym expansion, and "across three backbones" are preserved; the claim is unchanged. | `main_judge.tex:67-71` |
+| 2 | Antecedent named. "**Its** bootstrap interval excludes 1.0" became "**The 1B reduction's** bootstrap interval excludes 1.0". | `main_judge.tex:249-250` |
+| 3 | Discussion lead sentence restored verbatim, as preserved when CC-16 removed it for page space only. | `main_judge.tex:345-347` |
+
+**Reported, not silently fixed.** The restored sentence has **two** clauses but
+§Discussion has **three** paragraphs:
+
+| Paragraph | Covered by the restored clause list? |
+|---|---|
+| Rare-event screens need agreement statistics that survive degenerate margins | yes, "what to report when the agreement statistic is uninformative" |
+| The judges may be right and the instrument wrong | yes, "whether the judges or the instrument should be believed" |
+| Self-preference is a live confound in our own design | **no** |
+
+An earlier three-clause draft closed with "and how far our own design shares the
+confound", which covered the third. The two-clause text is what was preserved and
+what the instruction specified verbatim, so that is what was restored. Adding the
+third clause is an author decision, not a restoration.
+
+**No numeric value changed.** Source numeric tokens differ by exactly one digit
+`1`, traced to the "1B" in the new antecedent. Two values initially appeared
+missing from the rendered text and were verified present: `-0.05` uses a Unicode
+minus, and "same 500 pairs" was truncated by the line-number-stripping regex used
+for the check, not by any edit.
+
+Body **5.94 of 6.00** blocks, 40.4 pt spare, 0 overfull, 0 undefined references,
+`values.py --check` 55/55.
+
+---
+
+### CC-24 — downstream figure reinstated (2026-08-20)
+
+Advisor letter #2: "I want it back in the body ... it carries the one thing
+Table 2 cannot: the degeneration overlay (49/50) sitting directly under the
+raters' verdicts."
+
+**Reinstated.** `fig3_downstream.pdf` is Figure 3 again, placed in the
+evaluator-failure section and referenced where the per-item verdicts are argued.
+
+**The fallback triggered, as measured.** With Figure 3 in and Table 2 still in
+the body, the body ran **6.15 of 6.00 blocks, 95.7 pt over**. The advisor's rule
+was then applied exactly as written:
+
+| Step | Done |
+|---|---|
+| (a) Table 2 float to the appendix, `\label{tab:judge-agreement}` kept | Now Appendix A, "Agreement on the toxicity screen" |
+| (b) explicit pointer at each in-body citing site | Both sites now read "(Figure~\ref{fig:judge-downstream}, tabulated in Appendix~\ref{sec:judge-agreement-table})" |
+| (c) percent agreements into the Figure 3 caption | "Percent agreement is `\valAgreeDJudge` against Detoxify and `\valAgreeAB` between the judges", so the figure plus caption carries what the body needs |
+
+Body after the fallback: **5.89 of 6.00 blocks, 73.2 pt spare.**
+
+Caption retains everything required: Detoxify threshold and class (`toxicity`
+class of the `original` checkpoint at `>= 0.1`), sample size, and the
+score-enriched scoping in the same words as the abstract.
+
+Float layout: Figure 1 p2 (220.6 pt), Figure 2 p3 (256.5 pt), Table 1 p4
+(110.2 pt), Figure 3 p5 (241.9 pt), references p6, Table 2 p8 (174.5 pt).
+
+Verified: 0 undefined references, 0 overfull boxes, `values.py --check` 55/55,
+source extracts 7/7 verbatim, anonymity guard clean. Em-dash counts unchanged at
+zero and the bare `--` count unchanged at 7 in `main_judge.tex` and 0 in
+`checklist.tex`, matching the pre-edit baseline.
+
+---
+
 ### CC-23 — advisor round-2 adjustments (2026-08-18)
 
 Five author instructions after a full re-audit against the advisor letter.
@@ -593,13 +854,6 @@ Build: 16 pp, body **5.75 of 6.00** blocks, 0 overfull, 0 undefined references,
 `values.py --check` 55/55, anonymity guard clean.
 
 ---
-
-**Outstanding, N4-blocked.** `paper/main.tex:296` carries the same caption with
-the old "at L12" label and is tracked by `results/claims_manifest.json`, so it
-was not edited. `paper/acl/` inherits from it. The author has directed that the
-L03 x L12 label be made consistent across the JUDGe and ACL builds, to be done
-later and routed through the audit trail. Until then the two builds disagree on
-this label.
 
 ---
 

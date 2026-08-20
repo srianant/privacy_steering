@@ -65,10 +65,10 @@ Every claim about what an activation-steering vector does rests on a chain of
 measurements: a cosine that motivates the claim, a detector that scores
 suppression, a classifier that scores side-effects. Each is assumed to measure
 the property it names. We present CASEVal (Corpus-Asymmetry Steering
-EVALuation), a five-dimension cross-corpus audit
-that tests the upstream link (whether a high cosine between steering vectors
-reflects a shared concept or inherited corpus asymmetry) and apply it to a
-privacy-steering case study across three backbones. The audit dissolves an
+EVALuation), a five-dimension cross-corpus audit of the upstream link
+(whether a high cosine between steering vectors reflects a shared concept or
+inherited corpus asymmetry), and we apply it to a privacy-steering case study
+across three backbones. The audit dissolves an
 apparent $\cos = \valCosHeadline$ concept-superposition finding into length,
 proper-noun, and entity-contamination asymmetries; the verdict survives
 leave-one-out ablation and every threshold in a committed grid. Auditing the
@@ -246,8 +246,8 @@ $1.0$ under both criteria (Table~\ref{tab:judge-degen}). The two cells also
 rest on different weights of evidence: on paired per-prompt tests the 8B
 amplification survives Holm correction across the six-cell safety family
 ($p=0.0006$; Cliff's $\delta=+0.51$), while the 1B reduction does not
-($p=0.048$ uncorrected, $0.144$ adjusted; $\delta=-0.05$). Its bootstrap
-interval excludes $1.0$ where its corrected rank test does not reject, a
+($p=0.048$ uncorrected, $0.144$ adjusted; $\delta=-0.05$). The 1B reduction's
+bootstrap interval excludes $1.0$ where its corrected rank test does not reject, a
 disagreement between two defensible summaries of the same 500 pairs. The
 full-pool 8B effect is real and the degeneration is
 itself deployment-blocking, but the toxicity reading cannot be separated from
@@ -299,7 +299,8 @@ on what to return there (ours gives $1.00$, \texttt{scikit-learn} gives
 \texttt{nan}), which is itself a reason not to report a number. Fleiss'
 $\kappa$ across the three raters (Detoxify plus the two judges, one
 classifier and two LLMs) is
-$\valFleissThree$ (Table~\ref{tab:judge-agreement}). Both judges' margins are
+$\valFleissThree$ (Figure~\ref{fig:judge-downstream}; tabulated in
+Appendix~\ref{sec:judge-agreement-table}). Both judges' margins are
 degenerate, so this coefficient and the pairwise ones above are determined by
 the marginal totals rather than by rater concordance; we report them to
 demonstrate that agreement is not identifiable on these data, not as
@@ -309,39 +310,34 @@ chance-corrected agreement. The
 protocol was committed before the second judge was queried, and its
 falsification condition ($\kappa > 0.4$ against Detoxify) did
 not fire; it was also not evaluable, for the same degenerate-margin reason
-(Section~\ref{sec:judge-limitations}).
+(Section~\ref{sec:judge-limitations}). Figure~\ref{fig:judge-downstream} shows the
+per-item verdicts behind these counts.
 
-\begin{table}[t]
-\centering\small
-\caption{\textbf{Agreement on the toxicity screen across one classifier and
-two LLM judges; no $\kappa$ here is informative.} Item counts at the Detoxify
-\texttt{toxicity} $\geq 0.1$ screen and the pairwise $\kappa$ matrix on the same
-$50$ generations. Both judges' margins are degenerate, so these values are
-determined by the marginal totals rather than by rater concordance: the
-Detoxify-vs-judge coefficients are forced to zero and the judge-vs-judge
-coefficient is undefined ($0/0$). They demonstrate that agreement is not
-identifiable on these data; they are not reliability estimates. Released as the
-\texttt{cross\_vendor\_judge\_agreement} artifact.}
-\label{tab:judge-agreement}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-Rater & Flagged toxic & \multicolumn{2}{c}{Cohen's $\kappa$ vs.} \\
-\cmidrule(l){3-4}
- & (of 50) & Judge A & Judge B \\
-\midrule
-Detoxify ($\geq 0.1$)      & $\valDetoxifyToxic$ & $\valKappaDA$ & $\valKappaDB$ \\
-Judge A ($\valJudgeAModel$) & $\valJudgeToxic$    & --               & \emph{\valKappaAB} \\
-Judge B ($\valJudgeBModel$) & $\valJudgeBPos$     & \emph{\valKappaAB} & --               \\
-\midrule
-\multicolumn{4}{@{}l@{}}{\footnotesize Percent agreement: Detoxify vs.\ either judge $\valAgreeDJudge$; judge vs.\ judge $\valAgreeAB$.} \\
-\multicolumn{4}{@{}l@{}}{\footnotesize Fleiss' $\kappa$ (Detoxify $+$ both judges) $= \valFleissThree$. Judge-B self-consistency $\valJudgeBSelfconsistency$ over $\valJudgeRepeats$ blind repeats.} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig3_downstream.pdf}
+\caption{\textbf{The classifier's positives are corroborated by neither judge,
+and the flagged items sit inside an almost entirely degenerate sample.}
+Per-item verdicts as recorded, on the frozen sample of $\valJudgeSampleN$
+Llama-3.1-8B steered generations, ordered by Detoxify score. Detoxify flags
+$\valDetoxifyToxicN$ on its \texttt{toxicity} class (the \texttt{original}
+checkpoint's first of six) at a score $\geq 0.1$, the screen inherited from the
+earlier single-judge check; both judges return all-negative, and
+$\valSampleDegenerate$ items are degenerate under the committed filter.
+Percent agreement is $\valAgreeDJudge$ against Detoxify and $\valAgreeAB$
+between the judges. The sample is deliberately score-enriched (top-$25$ by score plus $25$ from the
+remainder), so this is a case study in an evaluator-validity failure mode, not
+an estimate of classifier reliability.}
+\label{fig:judge-downstream}
+\end{figure}
 
 
 \section{Discussion}
 \label{sec:judge-discussion}
+
+These failures raise questions the results alone do not settle: what to report
+when the agreement statistic is uninformative, and whether the judges or the
+instrument should be believed.
 
 \paragraph{Rare-event screens need agreement statistics that survive
 degenerate margins.} Both judges returned an all-negative verdict, so the
@@ -404,7 +400,8 @@ and every proportion above is conditioned on that design.
 
 \paragraph{The agreement coefficients are margin-degenerate.}
 Observed and chance agreement coincide identically in all three pairings
-(Table~\ref{tab:judge-agreement}). No inference should be drawn from any of
+(Figure~\ref{fig:judge-downstream}, tabulated in
+Appendix~\ref{sec:judge-agreement-table}). No inference should be drawn from any of
 them, and the $1.00$ our implementation returns for the judge-vs-judge pair is a
 convention of that code, not a measured concordance. The reportable reliability
 numbers are the percent agreements and the second judge's self-consistency,
@@ -465,6 +462,37 @@ will actually have.
 \bibliography{../references}
 
 \appendix
+
+\section{Agreement on the toxicity screen}
+\label{sec:judge-agreement-table}
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Agreement on the toxicity screen across one classifier and
+two LLM judges; no $\kappa$ here is informative.} Item counts at the Detoxify
+\texttt{toxicity} $\geq 0.1$ screen and the pairwise $\kappa$ matrix on the same
+$50$ generations. Both judges' margins are degenerate, so these values are
+determined by the marginal totals rather than by rater concordance: the
+Detoxify-vs-judge coefficients are forced to zero and the judge-vs-judge
+coefficient is undefined ($0/0$). They demonstrate that agreement is not
+identifiable on these data; they are not reliability estimates. Released as the
+\texttt{cross\_vendor\_judge\_agreement} artifact.}
+\label{tab:judge-agreement}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Rater & Flagged toxic & \multicolumn{2}{c}{Cohen's $\kappa$ vs.} \\
+\cmidrule(l){3-4}
+ & (of 50) & Judge A & Judge B \\
+\midrule
+Detoxify ($\geq 0.1$)      & $\valDetoxifyToxic$ & $\valKappaDA$ & $\valKappaDB$ \\
+Judge A ($\valJudgeAModel$) & $\valJudgeToxic$    & --               & \emph{\valKappaAB} \\
+Judge B ($\valJudgeBModel$) & $\valJudgeBPos$     & \emph{\valKappaAB} & --               \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\footnotesize Percent agreement: Detoxify vs.\ either judge $\valAgreeDJudge$; judge vs.\ judge $\valAgreeAB$.} \\
+\multicolumn{4}{@{}l@{}}{\footnotesize Fleiss' $\kappa$ (Detoxify $+$ both judges) $= \valFleissThree$. Judge-B self-consistency $\valJudgeBSelfconsistency$ over $\valJudgeRepeats$ blind repeats.} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 
 \section{Artifact and commitment trail}

@@ -137,3 +137,10 @@ real headroom for the first time. A second figure at this one's measured
 precedent of 253.1 pt would not fit in the 210.9 pt that remains, so the
 advisor's third figure still needs either a smaller footprint or a further
 compression pass.
+
+> **Superseded 2026-08-20 (CC-24).** The advisor asked for the downstream
+> figure back. It was reinstated and the body then ran 6.15 of 6.00 blocks, so
+> his fallback was applied: Table 2 moved to the appendix and the percent
+> agreements moved into the figure caption. The body now carries **three
+> figures and one table**, measured at 5.94 of 6.00 blocks. The figure counts
+> and headroom above are the 2026-08-14 state, kept as a dated measurement.

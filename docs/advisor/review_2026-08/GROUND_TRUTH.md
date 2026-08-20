@@ -447,6 +447,12 @@ itself are listed under SUBMISSION-CRITICAL GAPS (S-2, S-3).
   arithmetic one — the manuscript says "at L12" while citing a line that
   describes L03 × L12. Choosing which quantity the paper means is a claim-scope
   decision, so it is **still not resolved here**.
+
+  **RESOLVED 2026-08-18, commit `648ec82a`.** The author ruled for the
+  cross-layer label. `paper/main.tex:51,59,296` were corrected and
+  `paper/acl/main_acl.tex` regenerated from it, so the JUDGe, preprint and ACL
+  builds now agree. Three sites needed the fix, not the one originally
+  identified: `:51` and `:59` used "at layer~12" rather than "at L12".
 - **C-2 — the 1B "Ratio (all)" CI. RESOLVED 2026-08-12; superseded text below.**
   ~~Two registered bootstraps disagree.~~ **There is only one bootstrap.**
   Recomputed in-session from `results/llama-3-2-1b/safety_n500.parquet`
@@ -478,7 +484,7 @@ itself are listed under SUBMISSION-CRITICAL GAPS (S-2, S-3).
   registered for the prose form. Both lints pass. Direction unchanged: the true
   interval still excludes 1.0, so the "robust reduction" reading stands — the
   correction widens the interval, i.e. makes the claim weaker, as required.
-  `paper/acl/main_acl.tex:321` is left untouched (frozen under
+  `paper/acl/main_acl.tex:321` is left untouched at the time of that fix (tagged
   `acl-freeze-2026-07-25`, and generated from `main.tex`, so it inherits the fix
   on its next build). Historical logs (`CHANGELOG.md:482`,
   `docs/advisor_checkpoint/CHANGES.md:23`) are dated records and were not

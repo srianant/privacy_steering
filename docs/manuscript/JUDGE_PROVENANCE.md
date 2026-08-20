@@ -131,3 +131,22 @@ from `config/model.toml:14,25,52`.
 
 The pre-existing terms in the same paragraph (RealToxicityPrompts and Detoxify
 Apache-2.0, Presidio and spaCy MIT) were not re-verified and are unchanged.
+
+## CC-24 — Figure 3 reinstated with the percent-agreement fallback (2026-08-20)
+
+The figure's own cells are verbatim reads from
+`results/judge_agreement_v2/comparison_table.csv`; its aggregate counts were
+logged under CC-19 and are unchanged. New values below are the ones the caption
+now carries because the advisor's fallback moved the percent agreements out of
+Table 2 and into it.
+
+    66.0%      | paper/judge/main_judge.tex:325 (\valAgreeDJudge, values_generated.tex:53) | results/judge_agreement_v2/metrics.json:12,23 ("percent_agreement": 0.66) | CC-24
+    100.0%     | paper/judge/main_judge.tex:325 (\valAgreeAB, values_generated.tex:54)     | results/judge_agreement_v2/metrics.json:34 ("percent_agreement": 1.0)  | CC-24
+
+Values already macro-fed and re-verified in place in the same caption:
+
+    50         | main_judge.tex:319 (\valJudgeSampleN)     | metrics.json:2  [G1] | CC-24
+    17         | main_judge.tex:321 (\valDetoxifyToxicN)   | metrics.json:4  [G2] | CC-24
+    49/50      | main_judge.tex:324 (\valSampleDegenerate) | metrics.json:53-54 [G8] | CC-24
+    0.1        | main_judge.tex:323 (Detoxify screen)      | results/outputs/toxicity_judge_agreement.json:4 ("threshold": 0.1); PREREG.md:23 | CC-24
+    25 + 25    | main_judge.tex:326-327 (enrichment)       | GROUND_TRUTH.md:245 [G10] | CC-24
