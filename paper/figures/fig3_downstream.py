@@ -55,6 +55,13 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
+# TrueType, not the default Type 3. Type 3 subsets ship without a ToUnicode
+# map, so the minus sign and the kappa in the agreement panel rendered
+# correctly but extracted as nothing: a reader copying text out of the PDF,
+# or any tool reading it, saw "Fleiss 0.128" instead of the signed value.
+# One reviewer read the extracted text and filed it as a figure/table
+# inconsistency. See CHANGELOG CC-32.
+matplotlib.rcParams["pdf.fonttype"] = 42
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 

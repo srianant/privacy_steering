@@ -789,6 +789,88 @@ Body **5.94 of 6.00** blocks, 40.4 pt spare, 0 overfull, 0 undefined references,
 
 ---
 
+### CC-32 — advisor's final letter: five rulings (2026-08-24)
+
+Implements `project_plan/advisor_feedback_judge_final.txt`. The advisor checked
+every claim against the repository himself before ruling, including reproducing
+the extraction failure first-hand. Items originate from two friendly reviews
+triaged 2026-08-23.
+
+**1. The Limitations sentence was false about our own artifact.** "Whether the
+remaining two add discriminative power is untested by this work" is true of
+dimension 5 and false of dimension 4. From
+`results/caseval_sensitivity/sensitivity.json` (10 pairs, committed k=2 rule),
+BM25-vs-cosine is **measured in 10/10**, **fires in 6**, is the **sole firing
+dimension in 2** (politeness x names, politeness x phones), and is
+**verdict-decisive in 2** (sentiment x names, sentiment x phones, both at 2/5 on
+{pii, bm25}, falling to clean without it). Two replacement sentences state that;
+the earlier sentences in the paragraph stand, since dimension 4 genuinely does
+not fire for the deployed headline vector.
+
+Both reviewers independently filed the "three-feature heuristic with two
+unvalidated dimensions" objection, which this sentence invited when the artifact
+already answers it.
+
+**2. Figure 3 kappa sign.** The figure always rendered `-0.128` correctly.
+matplotlib's default Type 3 embedding ships glyph subsets with no ToUnicode map,
+so extraction returned `Fleiss` + `0.128`, dropping both the minus and the
+kappa. A reviewer read the extracted text and filed it as a figure/table
+inconsistency. Fixed with `rcParams["pdf.fonttype"] = 42` in
+`paper/figures/fig3_downstream.py`.
+
+Verified both ways the advisor asked. Extraction now returns `Fleiss K` and the
+signed value, and Type 3 became Type 0. The render is unchanged: at 400 dpi the
+pixel delta is **max 109, median 4, with zero ink-to-paper flips** and total ink
+moving **-0.049%**, which is glyph rasterisation, not layout.
+
+**3. Introduction claim softened.** "CASEVal separates a genuine shared concept
+from one inherited from the contrastive corpora" claimed a general
+discrimination capability on the evidence of one case study. Now "surfaces
+evidence inconsistent with a clean semantic reading of it". The stability clause
+is kept, and "dissolves" in the abstract and conclusion is untouched: there it
+reports what happened to this specific finding.
+
+**4. The matched-corpus gap is now stated.** One new Limitations paragraph,
+*The audit's evidence is correlational*, naming the counterfactual we did not
+run. The regeneration cycle itself was refused at five days out.
+
+**5. The NeurIPS footer: no change**, confirmed. "Submitted to 40th Conference
+... Do not distribute" comes from `neurips_2026.sty:402`, the non-final branch
+that also drives `lineno`. `\workshoptitle` is already set at
+`main_judge.tex:28` and renders only under `final`, and adding that option would
+**un-suppress the author block and de-anonymise a double-blind submission**.
+
+**New permanent check: `build_judge.py --verify-pdf`.** The advisor's
+generalisation. Every other check in this repo verifies that a value has a
+source; this verifies that what a reader's tools extract matches what the page
+renders. The paper gets a token round-trip (4 Greek symbols + every signed value
+in the roster), and the figure assets get the root-cause check, a font with no
+ToUnicode map. **Negative-tested**: it exits 1 on the pre-fix `fig3` and clean on
+all four current assets. Type 3 alone is deliberately not an error, since TeX
+embeds `\texttt{}` as Type 3 bitmap fonts (F61, F238) that extract correctly
+through their built-in encoding.
+
+**Numbers.** The four counts are `doc="sens"` values in `paper/values.py`,
+recomputed from the artifact by `_sens_counts()` on every `--check` rather than
+typed, with `K` imported from `src/audit/caseval.py`. Provenance in
+`JUDGE_PROVENANCE.md`. No existing value changed.
+
+**Verification.** Pages 17, floats unmoved (Fig 1 p2 y261, Fig 2 p3 y259, Fig 3
+p5 y227, Table 1 p4 y71, Table 2 p8 y397), Section 6 still opens p6, checklist
+p10, 0 overfull, 0 undefined references, `values.py --check` **59/59**,
+`check_numbers.py` PASS, extracts 7/7 verbatim, anonymity guard clean, extraction
+check clean, supplementary zip untouched (sha256 `920afa11...`, 9 files).
+
+Body **5.846 -> 5.982 of 6.00** blocks. The margin is now **11.5 pt**, about one
+line: the spare that CC-31 created has been spent. Any further body addition
+needs a trim first.
+
+**Noted, not fixed:** one em dash reaches the PDF, on p8 in a `references.bib`
+note field ("Constructed entry ..."). All 5 in `main_judge.tex` are in LaTeX
+comments, as the advisor verified. `references.bib` is a hard-constraint file.
+
+---
+
 ### CC-31 — Section 6 opens page 6 (2026-08-20)
 
 Author-requested. Two lines of the paragraph *Self-preference is a live confound

@@ -100,6 +100,91 @@ def anonymity_guard() -> None:
           f"+ {len(ANON_ASSETS)} figure assets)")
 
 
+# --------------------------------------------------------------------------
+# Extraction check (CC-32). Runs AFTER pdflatex, against the built PDF.
+#
+# Every other check in this repo verifies that a value has a source. This one
+# verifies something no lint covered: that what a reader's tools extract from
+# the page matches what the page renders. matplotlib's default Type 3 embedding
+# ships glyph subsets with no ToUnicode map, so Figure 3's minus sign and kappa
+# rendered correctly and extracted as nothing -- "Fleiss 0.128" instead of the
+# signed value. A reviewer read the extracted text and filed it as a
+# figure/table inconsistency.
+#
+# Note that Type 3 alone is not the defect: the \texttt{} bitmap fonts in this
+# build are Type 3 and round-trip fine. The defect is a glyph that renders but
+# does not extract, which is what this asserts against directly.
+# --------------------------------------------------------------------------
+
+PDF = HERE / "main_judge.pdf"
+
+# Greek the JUDGe build prints, and every signed value in the values roster.
+EXTRACT_GREEK = ["\u03ba", "\u03b1", "\u03c1", "\u03b4"]
+
+
+def _signed_values() -> list[str]:
+    """Signed numbers the paper typesets, taken from the values roster."""
+    from values import ALL
+    out = []
+    for v in ALL.values():
+        tex = v.tex.strip()
+        if tex.startswith("-") and tex[1:2].isdigit():
+            out.append(tex)
+    return sorted(set(out))
+
+
+def check_extraction() -> int:
+    try:
+        import pymupdf as fitz
+    except ImportError:
+        print("[judge] extraction check SKIPPED (pymupdf not installed)")
+        return 0
+    if not PDF.exists():
+        sys.exit(f"[judge] extraction check: {PDF.name} missing -- run pdflatex first")
+
+    doc = fitz.open(PDF)
+    # normalise the typographic minus so extracted text compares to the roster
+    text = "\n".join(doc[p].get_text() for p in range(len(doc))).replace("\u2212", "-")
+
+    failures = []
+    for g in EXTRACT_GREEK:
+        if g not in text:
+            failures.append(f"Greek {g!r} renders in the build but does not extract")
+    for val in _signed_values():
+        if val not in text:
+            failures.append(f"signed value {val!r} does not extract from the PDF")
+
+    # The figure assets get the root-cause check rather than the symptom one:
+    # a font with no ToUnicode map cannot round-trip, whatever it happens to
+    # render. Verified to flag the pre-fix fig3_downstream.pdf and to pass all
+    # four current assets.
+    #
+    # Deliberately NOT applied to main_judge.pdf: TeX embeds \texttt{} as Type 3
+    # bitmap fonts (F61, F238) that carry no ToUnicode and still extract
+    # correctly through their built-in encoding. The paper is covered by the
+    # token round-trip above, which is what a reader actually experiences.
+    for name in ANON_ASSETS:
+        for cand in (HERE.parent / "figures" / name, HERE / "figs" / name):
+            if not cand.exists():
+                continue
+            asset = fitz.open(cand)
+            for pno in range(len(asset)):
+                for font in asset[pno].get_fonts(full=True):
+                    if asset.xref_get_key(font[0], "ToUnicode")[0] == "null":
+                        failures.append(
+                            f"{name}: font {font[3]} ({font[2]}) has no ToUnicode "
+                            f"map, so its glyphs render but cannot extract")
+            break
+
+    if failures:
+        sys.exit("[judge] EXTRACTION FAILURE:\n  " + "\n  ".join(failures) +
+                 "\nWhat the page shows and what a reader's tools see must agree.")
+    print(f"[judge] extraction check clean "
+          f"({len(EXTRACT_GREEK)} Greek + {len(_signed_values())} signed "
+          f"values round-trip; {len(ANON_ASSETS)} figure assets)")
+    return 0
+
+
 def main() -> int:
     anonymity_guard()
     run("extracting source/ material from ../main.tex",
@@ -117,4 +202,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # --verify-pdf runs the post-LaTeX extraction check only; the canonical
+    # order is: build_judge.py -> pdflatex/bibtex -> build_judge.py --verify-pdf
+    if "--verify-pdf" in sys.argv:
+        raise SystemExit(check_extraction())
     raise SystemExit(main())

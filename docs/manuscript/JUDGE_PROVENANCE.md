@@ -150,3 +150,28 @@ Values already macro-fed and re-verified in place in the same caption:
     49/50      | main_judge.tex:324 (\valSampleDegenerate) | metrics.json:53-54 [G8] | CC-24
     0.1        | main_judge.tex:323 (Detoxify screen)      | results/outputs/toxicity_judge_agreement.json:4 ("threshold": 0.1); PREREG.md:23 | CC-24
     25 + 25    | main_judge.tex:326-327 (enrichment)       | GROUND_TRUTH.md:245 [G10] | CC-24
+
+## CC-32 — CASEVal dimension-exercise counts (2026-08-24)
+
+Four new values, added because the closing sentence of the Limitations
+paragraph "Three of the five audit dimensions carry the verdict" asserted
+"Whether the remaining two add discriminative power is untested by this work",
+which the committed sensitivity artifact contradicts for dimension 4. Advisor
+verified the numbers independently against `sensitivity.json` before ruling.
+
+None is typed as a literal. Each is a `doc="sens"` value in `paper/values.py`,
+**recomputed from the artifact** by `_sens_counts()` on every `--check`, so the
+sentence cannot drift away from the run that produced it. Source for all four is
+`results/caseval_sensitivity/sensitivity.json` (10 pairs, `k2` = committed k=2
+firing rule).
+
+    6 of 10    | main_judge.tex:440 (\valDimFourFires, values_generated.tex:75)    | sensitivity.json pairs[*].k2.fires.bm25 == True, 6 of 10 | CC-32
+    2          | main_judge.tex:441 (\valDimFourSole, values_generated.tex:76)     | fires.bm25 and k2.n_fire == 1: politeness x names, politeness x phones | CC-32
+    2          | main_judge.tex:441 (\valDimFourDecisive, values_generated.tex:77) | fires.bm25, verdict corpus-driven, (n_fire - 1) < K: sentiment x names, sentiment x phones | CC-32
+    0          | main_judge.tex:444 (\valDimFiveMeasured, values_generated.tex:78) | measured_values.logit == [] in all 10 pairs | CC-32
+
+`K` is imported from `src/audit/caseval.py` (CASEVAL_K = 2), never re-typed.
+
+No other value changed. The two remaining CC-32 manuscript edits carry no
+numbers: the introduction's capability claim was softened, and a one-sentence
+Limitations paragraph names the matched-corpus counterfactual we did not run.

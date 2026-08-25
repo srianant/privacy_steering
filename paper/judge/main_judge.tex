@@ -107,8 +107,8 @@ proxies are taken as given rather than tested before a claim rests on them.
 This paper reports what happened when we audited that chain in our own work
 (Figure~\ref{fig:judge-pipeline}).
 The upstream link, the cosine, turned out to be auditable: CASEVal
-separates a genuine shared concept from one inherited from the contrastive
-corpora, and the verdict is stable under ablation and perturbation. The downstream
+surfaces evidence inconsistent with a clean semantic reading of it, and the
+verdict is stable under ablation and perturbation. The downstream
 links resisted. Two independent cross-vendor judges independently rated
 all $\valJudgeSampleN$ items non-toxic, while Detoxify flagged
 $\valDetoxifyToxicN$; the disagreement replicates across vendor families, and
@@ -436,7 +436,20 @@ the deployed vector, and dimension~5 (logit-lens top-25 overlap) has no measured
 value for \emph{any} audited pair, so its threshold is non-binding throughout.
 The corpus-driven verdict rests on length, PROPN density, and entity
 contamination, and clears the committed $\thrK$-of-5 rule on those alone.
-Whether the remaining two add discriminative power is untested by this work.
+Dimension~4 is nonetheless exercised elsewhere in the audit. Across the
+audited pairs it fires in \valDimFourFires{}, is the sole firing dimension in
+\valDimFourSole{}, and is verdict-decisive in \valDimFourDecisive{}, whose
+corpus-driven verdict falls to clean without it
+(Section~\ref{sec:judge-protocol}). Dimension~5 remains unexercised, carrying a
+measured value in \valDimFiveMeasured{} pairs, so only its discriminative power
+is untested by this work.
+
+\paragraph{The audit's evidence is correlational.}
+The asymmetries fire and the corpus-driven verdict follows, but we never show
+that the cosine collapses once they are removed: a matched-corpus regeneration
+holding semantics fixed while equalising the audited asymmetries is the
+counterfactual that would establish causation, and we leave it as the natural
+next experiment.
 
 \section{Conclusion}
 \label{sec:judge-conclusion}

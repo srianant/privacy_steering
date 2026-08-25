@@ -438,7 +438,66 @@ def _parse_degen_md(text: str) -> dict[tuple[str, str], tuple[float, list[float]
     return out
 
 
-ALL: dict[str, Val] = {**HEADLINE, **SUPPORTING, **JUDGE_AGREEMENT, **DEGEN}
+# --------------------------------------------------------------------------
+# CASEVal dimension exercise counts (CC-32). How often each audit dimension is
+# actually used across the audited pairs, recomputed from the committed
+# sensitivity artifact rather than typed. These back the Limitations sentence
+# about which dimensions are exercised; the previous sentence there asserted
+# "untested" of dimension 4, which the artifact contradicts.
+#
+# doc="sens": guarded against results/caseval_sensitivity/sensitivity.json the
+# way judge values are guarded against the experiment artifact -- a literal
+# probe into main.tex would be meaningless, since these appear in the JUDGe
+# build only through their macros.
+# --------------------------------------------------------------------------
+
+_SENS = "results/caseval_sensitivity/sensitivity.json"
+
+SENSITIVITY: dict[str, Val] = {
+    "dim_four_fires": Val(
+        r"6 of 10", _SENS,
+        "pairs where dimension 4 (BM25-vs-cosine) fires, of all audited pairs",
+        doc="sens"),
+    "dim_four_sole": Val(
+        r"2", _SENS,
+        "pairs where dimension 4 is the only firing dimension",
+        doc="sens"),
+    "dim_four_decisive": Val(
+        r"2", _SENS,
+        "pairs whose corpus-driven verdict flips to clean without dimension 4",
+        doc="sens"),
+    "dim_five_measured": Val(
+        r"0", _SENS,
+        "pairs with any measured value for dimension 5 (logit-lens overlap)",
+        doc="sens"),
+}
+
+
+def _sens_counts(sens: dict) -> dict[str, str]:
+    """Recompute the dimension-exercise counts from the sensitivity artifact.
+
+    ``k2`` is the committed k=2 firing rule. A dimension is *decisive* for a
+    pair when the pair is corpus-driven with it and would fall below K without
+    it -- which is what makes "untested" the wrong word for dimension 4.
+    """
+    pairs = sens["pairs"]
+    fires = [p["k2"]["fires"].get("bm25", False) for p in pairs.values()]
+    n_fire = [p["k2"]["n_fire"] for p in pairs.values()]
+    verdicts = [p["k2"]["verdict"] for p in pairs.values()]
+    decisive = sum(
+        1 for f, n, v in zip(fires, n_fire, verdicts)
+        if f and v == "corpus-driven" and (n - 1) < K)
+    return {
+        "dim_four_fires": f"{sum(fires)} of {len(pairs)}",
+        "dim_four_sole": str(sum(1 for f, n in zip(fires, n_fire) if f and n == 1)),
+        "dim_four_decisive": str(decisive),
+        "dim_five_measured": str(
+            sum(1 for p in pairs.values() if p["measured_values"].get("logit"))),
+    }
+
+
+ALL: dict[str, Val] = {**HEADLINE, **SUPPORTING, **JUDGE_AGREEMENT, **DEGEN,
+                       **SENSITIVITY}
 
 
 # --------------------------------------------------------------------------
@@ -532,6 +591,9 @@ def check() -> int:
     ja_path = REPO / _JA
     ja = json.loads(ja_path.read_text()) if ja_path.exists() else None
 
+    sens_path = REPO / _SENS
+    sens = json.loads(sens_path.read_text()) if sens_path.exists() else None
+
     failures = 0
     for key, v in ALL.items():
         if v.doc == "degen":
@@ -548,6 +610,20 @@ def check() -> int:
             failures += 0 if ok else 1
             print(f"{'OK      ' if ok else 'MISMATCH'} degen     {key:22s} "
                   f"{v.tex!r} CI {v.ci!r}{why}")
+            continue
+
+        if v.doc == "sens":
+            # recomputed from the committed sensitivity artifact, so the
+            # sentence in Limitations cannot drift away from the run.
+            if sens is None:
+                ok, why = False, f" [{_SENS} missing]"
+            else:
+                want = _sens_counts(sens)[key]
+                ok = want == v.tex
+                why = "" if ok else f" [artifact says {want!r}]"
+            failures += 0 if ok else 1
+            print(f"{'OK      ' if ok else 'MISMATCH'} sens      {key:22s} "
+                  f"{v.tex!r}{why}")
             continue
 
         if v.doc == "judge":
@@ -586,7 +662,8 @@ def check() -> int:
 
     print(f"\n{len(ALL) - failures}/{len(ALL)} values verified; {failures} MISMATCH "
           f"({len(HEADLINE)} headline, {len(SUPPORTING)} supporting, "
-          f"{len(JUDGE_AGREEMENT)} judge-agreement, {len(DEGEN)} degeneration)")
+          f"{len(JUDGE_AGREEMENT)} judge-agreement, {len(DEGEN)} degeneration, "
+          f"{len(SENSITIVITY)} dimension-exercise)")
     return 1 if failures else 0
 
 
