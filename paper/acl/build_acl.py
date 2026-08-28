@@ -7,8 +7,15 @@
 # submission, so ARR was dropped and JUDGe (NeurIPS 2026 workshop, deadline
 # 2026-08-29) is the sole submission target. This build is retained, not
 # retired: `make acl` must keep working, and this directory stays the copy of
-# record. The 2026-07-25 freeze point is git tag `acl-freeze-2026-07-25`
+# record. The original freeze point is git tag `acl-freeze-2026-07-25`
 # (commit ff02b92f).
+#
+# Re-frozen 2026-08-28 as `acl-freeze-2026-08-28`. main_acl.tex was regenerated
+# from ../main.tex to pick up the cleanness-gate correction (30 of 46 / 65% ->
+# 27 of 46 / 59%; 30 was drop_and_std, the two-way conjunction, mislabelled as
+# the three-way gate). Verified as numbers-only: 21 pages before and after,
+# 13,327 word tokens both, and 16 word-level differences, every one of them
+# 30 -> 27 or 65% -> 59%.
 #
 # The active manuscript target is paper/judge/ (`make judge`). Numeric values
 # shared by both builds live in paper/values.py — edit there, not here.
