@@ -63,8 +63,8 @@ Git: vectors and some binaries are LFS-tracked — always pair `git pull` with `
 
 ## Conventions
 
-- Terminology: "**committed** criteria/protocol" (never "pre-registered"); "**steering profile**" (never "recipe"); "**resamples**" in manuscript prose (code keeps `seed`). Headline counts: "**8 of 9** deployed cells" (the 7–8 hedge is retired), "30 of 46 sweep configurations" — *cell* = (model × PII), *sweep configuration* = (bucket × PII); never attach 9 and 46 to the same noun.
-- RQ2 framing: lead with the sweep-cleanness positives (30/46, 8 of 9); the 0/46 depth-band outcome is a committed-falsification sub-finding under RQ-A/limitations, never the RQ2 headline.
+- Terminology: "**committed** criteria/protocol" (never "pre-registered"); "**steering profile**" (never "recipe"); "**resamples**" in manuscript prose (code keeps `seed`). Headline counts: "**8 of 9** deployed cells" (the 7–8 hedge is retired), "27 of 46 sweep configurations" — *cell* = (model × PII), *sweep configuration* = (bucket × PII); never attach 9 and 46 to the same noun.
+- RQ2 framing: lead with the sweep-cleanness positives (27/46, 8 of 9); the 0/46 depth-band outcome is a committed-falsification sub-finding under RQ-A/limitations, never the RQ2 headline.
 - Every PNG under `results/figs/` must carry an embedded italic one-line caption via `core.fig_utils.add_interpretation` (call after `tight_layout()`, before `savefig()`).
 - Analysis `src/*.py` ↔ `notebooks/*.ipynb` pairs must be kept in lock-step when either changes.
 - `project_plan/` is gitignored (internal); the public per-RQ evidence map is `docs/RQ_EVIDENCE.md`. Never link tracked docs to `project_plan/` paths, and never leak internal milestone tokens (M1/M2/M3 etc.) into code, CLI flags, output paths, or public docs.

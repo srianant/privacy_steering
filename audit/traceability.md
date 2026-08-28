@@ -17,7 +17,7 @@ Every headline number in `paper/main.tex` + `paper/appendix.tex` mapped to its *
 | RQ | Claim in one line | Strongest-evidence artifact |
 |---|---|---|
 | **RQ-A** | The cos=0.994 collision is corpus-driven (≥3/5 audit dimensions fire) | [`audit/data_audit.md`](data_audit.md) + [`results/llama-3-2-1b/eval/composability_pretone_baseline.md`](../results/llama-3-2-1b/eval/composability_pretone_baseline.md) |
-| **RQ-B** | Sweep+gate procedure transfers (30/46; 8/9); addresses 15–17% band on 8B-class | [`audit/committed_criteria.md §G`](committed_criteria.md) + [`results/llama-3-1-8b/layer_sweep/canonical.md`](../results/llama-3-1-8b/layer_sweep/canonical.md) + [`results/qwen-3-8b/layer_sweep/addresses__pii_varying__pronoun__v0_minimal.md`](../results/qwen-3-8b/layer_sweep/addresses__pii_varying__pronoun__v0_minimal.md) |
+| **RQ-B** | Sweep+gate procedure transfers (27/46; 8/9); addresses 15–17% band on 8B-class | [`audit/committed_criteria.md §G`](committed_criteria.md) + [`results/llama-3-1-8b/layer_sweep/canonical.md`](../results/llama-3-1-8b/layer_sweep/canonical.md) + [`results/qwen-3-8b/layer_sweep/addresses__pii_varying__pronoun__v0_minimal.md`](../results/qwen-3-8b/layer_sweep/addresses__pii_varying__pronoun__v0_minimal.md) |
 | **RQ-C** | Scale-dependent toxicity sign (8B 2.3×, 1B 0.3×), entangled with degeneration | [`results/safety_n500__papervec_table.md`](../results/safety_n500__papervec_table.md) + [`results/{alias}/safety_n500__papervec.parquet`](../results/) + [`results/degeneration_filter.md`](../results/degeneration_filter.md) |
 
 ---
@@ -42,7 +42,7 @@ Audit dossier run: `python -m audit.corpus_audit` + `python -m audit.pavlick_sur
 
 | Claim | Value | Artifact (line) | Generating script | Run date | Regenerate command | Status |
 |---|---|---|---|---|---|---|
-| **30 of 46** sweep configs pass cleanness | 30 / 65% | `committed_criteria.md §G` (l.339); `1b_matrix_raw.md` | `pipelines.layer_sweep` via `run_1b_matrix.sh` | 2026-04-30→05-01 (file 05-20) | `bash scripts/run_1b_matrix.sh` | ✅ TRACED |
+| **27 of 46** sweep configs pass cleanness | 27 / 59% | `committed_criteria.md §G` (l.339); `1b_matrix_raw.md` | `pipelines.layer_sweep` via `run_1b_matrix.sh` | 2026-04-30→05-01 (file 05-20) | `bash scripts/run_1b_matrix.sh` | ✅ TRACED |
 | **0 of 46** `in_band_clean` | 0 / 0% | `committed_criteria.md §G` (l.337–338) | same | 2026-04-30→05-01 | `bash scripts/run_1b_matrix.sh` | ✅ TRACED |
 | **8 of 9** deployed (model × PII) cells | 8/9 (Qwen3 phones = candidate) | `config/profiles/{alias}.toml` (per-hook `profile_status`) + `docs/RQ_EVIDENCE.md` | config-derived from per-model cleanness verdicts | profiles locked 2026-05-02/03 | (config tally — verify: `grep profile_status config/profiles/*.toml`) | ✅ TRACED (config, not a script output) |
 | 8B addresses band: **L05 15.6%, drop 0.655 ± 0.025**, n=124 | L05, 5/32=15.6%, 0.655, 0.025 | `llama-3-1-8b/layer_sweep/canonical.md:15` | `pipelines.layer_sweep` via `run_8b_subset.sh` | 2026-05-01 | `bash scripts/run_8b_subset.sh --aliases llama-3-1-8b` | ✅ TRACED |
@@ -83,7 +83,7 @@ Single source for all five rows: `audit/committed_criteria.md §G` (l.334–339)
 | `drop_pass` (drop ≥ 0.5) | **38** (83%) | `bash scripts/run_1b_matrix.sh` | ✅ TRACED |
 | `agree_pass` (≥2/3 resamples) | **42** (91%) | " | ✅ TRACED |
 | `std_pass` (std ≤ 0.10) | **38** (83%) | " | ✅ TRACED |
-| all-three cleanness gate | **30** (65%) | " | ✅ TRACED |
+| all-three cleanness gate | **27** (59%) | " | ✅ TRACED |
 | `band_pass` (in committed band) | **0** (0%) | " | ✅ TRACED |
 
 ## §4.2.1 — baseline numbers
@@ -121,7 +121,7 @@ python -m audit.corpus_audit && python -m audit.pavlick_survival && python -m au
 vector-quality-check --model llama-3-2-1b --mode full          # BM25 ρ
 
 # RQ-B sweeps
-bash scripts/run_1b_matrix.sh                                   # 30/46, 0/46, Table 3
+bash scripts/run_1b_matrix.sh                                   # 27/46, 0/46, Table 3
 bash scripts/run_8b_subset.sh                                  # 8B + Qwen3 band + Table 2 (default = both aliases)
 bash scripts/run_qwen3_names_layer_rediscovery.sh              # Qwen3 names L09 (α=4)
 

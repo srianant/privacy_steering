@@ -3,7 +3,7 @@
 **Drafted:** 2026-04-28.
 **Committed before any compute runs:** verifiable via `git log` against `results/phones_layer_resweep.md`, `results/layer_sweep_structural__{model}.md`, and the v3 ensemble corpus + audit reruns. If any of those result-file timestamps predate this file's commit, the criteria commit is invalidated for that scope.
 
-> **Reframing addendum (2026-05-07).** The depth-band predictions below were a narrow theoretical sharpening of the broader RQ2 question *"which layers encode PII?"*. The cell-tally outcome — 0/46 `in_band_clean` on the 1B matrix, names + phones bands missing on 8B/Qwen3 — is preserved verbatim as part of the historical record (no edits below). **For manuscript-bound RQ2 framing, however, the primary metric is the empirical, multi-resample-validated sweep cleanness gate (drop ≥ 0.5, ≥ 2 of 3 resamples agree within ±1 layer, std ≤ 0.10), which passes on 30/46 of 1B cells and 7–8 of 9 (model × PII) cells across 3 models.** The depth-band sub-finding lives under §RQ6 / §Limitations as evidence that committed criteria can falsify cleanly, **not** as the RQ2 headline. See `docs/RQ_EVIDENCE.md` (public per-RQ status; internal tracker not shipped) RQ2 §Landing for the canonical RQ2 narrative. *(In the historical text below, "seeds" means the same thing as "resamples" above.)*
+> **Reframing addendum (2026-05-07).** The depth-band predictions below were a narrow theoretical sharpening of the broader RQ2 question *"which layers encode PII?"*. The cell-tally outcome — 0/46 `in_band_clean` on the 1B matrix, names + phones bands missing on 8B/Qwen3 — is preserved verbatim as part of the historical record (no edits below). **For manuscript-bound RQ2 framing, however, the primary metric is the empirical, multi-resample-validated sweep cleanness gate (drop ≥ 0.5, ≥ 2 of 3 resamples agree within ±1 layer, std ≤ 0.10), which passes on 27/46 of 1B cells and 7–8 of 9 (model × PII) cells across 3 models.** The depth-band sub-finding lives under §RQ6 / §Limitations as evidence that committed criteria can falsify cleanly, **not** as the RQ2 headline. See `docs/RQ_EVIDENCE.md` (public per-RQ status; internal tracker not shipped) RQ2 §Landing for the canonical RQ2 narrative. *(In the historical text below, "seeds" means the same thing as "resamples" above.)*
 
 ---
 
@@ -336,7 +336,10 @@ exposes 46 (bucket, PII) cells. Sub-criterion pass counts:
 | `std_pass` (std ≤ 0.10) | 38 | 83% |
 | `band_pass` (peak in committed band) | **0** | **0%** |
 | **all four (in_band_clean)** | **0** | **0%** |
-| three (drop + agree + std, layer-agnostic) | 30 | 65% |
+| three (drop + agree + std, layer-agnostic) | 27 | 59% |
+
+> **Correction (2026-08-28).** The row above previously read `| three (drop + agree + std, layer-agnostic) | 30 | 65% |`. That was a transcription error: **30 is `drop_and_std`**, the two-way conjunction, as `results/analysis/1b_matrix_raw.md` line 23 states. The genuine three-way conjunction over `results/analysis/1b_matrix_raw.json` is **27 (59%)**, which the raw file's own `outcome_tag` independently labels `out-of-band-clean` on 27 rows. No measurement was wrong; only this label. The manuscripts were corrected to 27 of 46 (59%) on 2026-08-28. `paper/acl/` is a frozen prior submission and still carries the old figure.
+
 
 Three of the four sub-criteria pass for the strong majority of cells.
 The fourth — peak layer falls inside the committed band — fires zero

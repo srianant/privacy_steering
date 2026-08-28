@@ -8,7 +8,7 @@
 % ---------------------------------------------------------------
 \newcommand{\valCosHeadline}{0.994}  % cos(v_addr@L03, v_formality@L12) of Llama-3.2-1B
 \newcommand{\valDeployedCells}{8 of 9}  % deployed (model x PII) cells passing the cleanness gate
-\newcommand{\valSweepPass}{30 of 46 (65\%)}  % 1B sweep configurations passing the cleanness gate
+\newcommand{\valSweepPass}{27 of 46 (59\%)}  % 1B sweep configurations passing the cleanness gate
 \newcommand{\valBandPass}{0 of 46}  % committed depth-band sub-hypothesis (in_band_clean) — falsified
 \newcommand{\valDepthBand}{15--17\%}  % addresses relative-depth convergence band (8B-class only)
 \newcommand{\valToxEightb}{2.3\times}  % 8B overall-toxicity amplification, n=500 paper-era vectors
@@ -76,6 +76,8 @@
 \newcommand{\valDimFourSole}{2}  % pairs where dimension 4 is the only firing dimension
 \newcommand{\valDimFourDecisive}{2}  % pairs whose corpus-driven verdict flips to clean without dimension 4
 \newcommand{\valDimFiveMeasured}{0}  % pairs with any measured value for dimension 5 (logit-lens overlap)
+\newcommand{\valToxEightbCurrentvec}{0.62\times}  % 8B overall-toxicity ratio at n=500 on re-extracted (current) vectors
+\newcommand{\valToxEightbCurrentvecCi}{[0.35, 1.19]}  % 95\% CI on the line above
 \newcommand{\thrLength}{1.5\times}  % Procedure 1 threshold
 \newcommand{\thrPropn}{5\,pp}  % Procedure 1 threshold
 \newcommand{\thrPii}{0.2}  % Procedure 1 threshold

@@ -27,7 +27,7 @@ for the per-RQ claim/status/evidence map.
    findings — demonstrated on a $\cos(v_{\text{formality}}, v_{\text{addr}}) = 0.994$
    measurement that dissolved into corpus-driven structure under triage.
 2. **Layer-finding transfer across model scales.** The sweep + cleanness-gate
-   *procedure* transfers (30/46 cells of the 1B matrix; 8 of 9 deployed model×PII
+   *procedure* transfers (27/46 cells of the 1B matrix; 8 of 9 deployed model×PII
    cells), even though the exact deployable layer does not. Addresses converge to a
    15–17 % relative-depth band on the two **8B-class** backbones specifically.
 3. **Cross-domain transfer by quality/structure regime, not by domain.** The deployed

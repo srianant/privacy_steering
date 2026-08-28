@@ -59,13 +59,13 @@ sub-criterion & passing configurations & \% of 46 \\
 \texttt{drop\_pass} (drop $\geq 0.5$)             & 38 & 83\% \\
 \texttt{agree\_pass} ($\geq 2/3$ resamples agree) & 42 & 91\% \\
 \texttt{std\_pass} (std $\leq 0.10$)              & 38 & 83\% \\
-\textbf{all three (cleanness gate)}               & \textbf{30} & \textbf{65\%} \\
+\textbf{all three (cleanness gate)}               & \textbf{27} & \textbf{59\%} \\
 \texttt{band\_pass} (peak in committed depth band) & 0 & 0\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The cleanness gate is the conjunction of \texttt{drop\_pass}, \texttt{agree\_pass}, and \texttt{std\_pass} (30 of 46 sweep configurations). Adding the committed depth-band requirement (a separate narrower theoretical sub-prediction) drops the count to 0; this is the falsification we treat as a methodology data-point under RQ-A.
+The cleanness gate is the conjunction of \texttt{drop\_pass}, \texttt{agree\_pass}, and \texttt{std\_pass} (27 of 46 sweep configurations). Adding the committed depth-band requirement (a separate narrower theoretical sub-prediction) drops the count to 0; this is the falsification we treat as a methodology data-point under RQ-A.
 
 \section*{Appendix B --- Terminology: \emph{cell} vs.\ \emph{sweep configuration}}
 
@@ -73,7 +73,7 @@ We reserve \textbf{cell} for the deployed grid and use \textbf{sweep configurati
 
 \begin{itemize}
 \item \textbf{cell} $= (\text{model}, \text{PII type})$ --- the deployed steering grid ($3 \times 3 = 9$ cells; the ``8 of 9 deployed cells'' headline).
-\item \textbf{sweep configuration} $= (\text{bucket}, \text{PII type})$ --- one entry of the 1B sweep matrix (Appendix A; 46 sweep configurations behind ``30 of 46'' and ``0 of 46 \texttt{in\_band\_clean}'').
+\item \textbf{sweep configuration} $= (\text{bucket}, \text{PII type})$ --- one entry of the 1B sweep matrix (Appendix A; 46 sweep configurations behind ``27 of 46'' and ``0 of 46 \texttt{in\_band\_clean}'').
 \end{itemize}
 
 Two finer-grained tuples appear only where their extra dimension is the point: a $(\text{model}, \text{PII type}, \text{layer})$ triple when scoring a \emph{candidate layer} against the cleanness gate, and a $(\text{model}, \text{PII type}, \text{baseline})$ triple when comparing the four-baseline drop rates. The intended object is always explicit in surrounding prose. The pooling decision was driven by a 50-pair pilot (names, pronoun anonymisation, in-domain split):

@@ -92,7 +92,7 @@ class Val:
 # The 14 headline numbers — the project's own cross-version consistency set,
 # enumerated in CHANGELOG.md under "CC-8 ... 14-headline cross-version check":
 #
-#   cos 0.994; 8 of 9; 30 of 46; 0 of 46; 15-17%; 2.3x [1.4, 4.1];
+#   cos 0.994; 8 of 9; 27 of 46; 0 of 46; 15-17%; 2.3x [1.4, 4.1];
 #   0.3x [0.1, 0.8]; 8.68x; n=500; 0.655+-0.025; 0.253+-0.069;
 #   0.833 [0.654, 0.972]; 17/50 kappa~0; |cos| <= 0.03
 #
@@ -114,7 +114,7 @@ HEADLINE: dict[str, Val] = {
         "deployed (model x PII) cells passing the cleanness gate",
     ),
     "sweep_pass": Val(
-        r"30 of 46 (65\%)",
+        r"27 of 46 (59\%)",
         "results/llama-3-2-1b/ 1B matrix (tab:1b_matrix)",
         "1B sweep configurations passing the cleanness gate",
     ),
@@ -496,8 +496,27 @@ def _sens_counts(sens: dict) -> dict[str, str]:
     }
 
 
+# --------------------------------------------------------------------------
+# Paper-era vs re-extracted vectors (CC-33). The published 2.3x 8B toxicity
+# amplification holds only against the paper-era vectors; re-extracting under
+# the committed pipeline gives 0.62x with a CI that crosses 1.0. Limitations
+# now scopes the claim, so the scoping number needs the same guard as any
+# other. doc="papervec": checked by literal presence in the tracked comparison
+# artifact, which is the file the sentence cites.
+# --------------------------------------------------------------------------
+
+_PAPERVEC = "results/safety_n500_papervec_comparison.md"
+
+PAPERVEC: dict[str, Val] = {
+    "tox_8b_currentvec": Val(
+        r"0.62\times", _PAPERVEC,
+        "8B overall-toxicity ratio at n=500 on re-extracted (current) vectors",
+        ci=r"[0.35, 1.19]", doc="papervec"),
+}
+
+
 ALL: dict[str, Val] = {**HEADLINE, **SUPPORTING, **JUDGE_AGREEMENT, **DEGEN,
-                       **SENSITIVITY}
+                       **SENSITIVITY, **PAPERVEC}
 
 
 # --------------------------------------------------------------------------
@@ -612,6 +631,20 @@ def check() -> int:
                   f"{v.tex!r} CI {v.ci!r}{why}")
             continue
 
+        if v.doc == "papervec":
+            pv = REPO / _PAPERVEC
+            if not pv.exists():
+                ok, why = False, f" [{_PAPERVEC} missing]"
+            else:
+                txt = pv.read_text()
+                want = v.tex.replace(r"\times", "\u00d7")
+                ok = want in txt and (v.ci is None or v.ci in txt)
+                why = "" if ok else f" [{want!r} or CI not found in artifact]"
+            failures += 0 if ok else 1
+            print(f"{'OK      ' if ok else 'MISMATCH'} papervec  {key:22s} "
+                  f"{v.tex!r}{why}")
+            continue
+
         if v.doc == "sens":
             # recomputed from the committed sensitivity artifact, so the
             # sentence in Limitations cannot drift away from the run.
@@ -663,7 +696,7 @@ def check() -> int:
     print(f"\n{len(ALL) - failures}/{len(ALL)} values verified; {failures} MISMATCH "
           f"({len(HEADLINE)} headline, {len(SUPPORTING)} supporting, "
           f"{len(JUDGE_AGREEMENT)} judge-agreement, {len(DEGEN)} degeneration, "
-          f"{len(SENSITIVITY)} dimension-exercise)")
+          f"{len(SENSITIVITY)} dimension-exercise, {len(PAPERVEC)} paper-vec)")
     return 1 if failures else 0
 
 

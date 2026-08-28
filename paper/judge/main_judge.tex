@@ -25,6 +25,16 @@
 \documentclass{article}
 
 \usepackage[dblblindworkshop]{neurips_2026}
+
+% Name the workshop in the page-1 notice, so a reviewer can see at a glance this
+% is a JUDGe submission. This touches ONLY that string: the `final` option would
+% also un-suppress the author block and break double-blind, so it stays off.
+% Line numbers, hidden acknowledgements and anonymity are unaffected.
+\makeatletter
+\renewcommand{\@noticestring}{Submitted to the JUDGe Workshop at the
+  \@neuripsordinal\ Conference on Neural Information Processing Systems
+  (NeurIPS \@neuripsyear). Do not distribute.}
+\makeatother
 \workshoptitle{JUDGe 2026: Can We Trust the Judge?}
 
 \usepackage[utf8]{inputenc}
@@ -80,10 +90,8 @@ case study in an evaluator-validity failure mode, not an estimate of classifier
 reliability. The
 chance-corrected agreement statistics are computable but structurally
 uninformative here: with the judge margins degenerate, every $\kappa$ is
-determined by the marginals rather than by rater concordance
-\cite{feinstein1990kappa1,byrt1993kappa}. We argue that rare-event evaluator
-screens require agreement reporting that survives degenerate margins
-\cite{cicchetti1990kappa2,gwet2008ac1}. The analysis plan and the
+determined by the marginals rather than by rater concordance. We argue that rare-event evaluator
+screens require agreement reporting that survives degenerate margins. The analysis plan and the
 falsification condition were committed before the second judge was queried; the
 per-item verdicts it produced are released with the paper.
 \end{abstract}
@@ -144,7 +152,7 @@ and the classifier, and degenerate judge margins leave $\kappa$ uninformative.}
 \section{Background: the audited pipeline}
 \label{sec:judge-background}
 
-The case study extends Contrastive Activation Addition
+\looseness=-1 The case study extends Contrastive Activation Addition
 \cite{panickssery2024caa,turner2023actadd}: per-layer steering vectors are the
 mean activation difference between paired sensitive and anonymous rows of a
 synthetically generated corpus,
@@ -165,7 +173,8 @@ density difference via spaCy \cite{honnibal2020spacy} ($> \thrPropn$), target-en
 confound corpus ($> \thrPii$ per row), BM25-vs-cosine Spearman
 ($\thrBmTwoFive$), and logit-lens top-25 vocabulary overlap ($> \thrLogit$).
 It flags the cosine as corpus-driven when at least $\thrK$ of $5$ fire. The
-five thresholds and the firing rule were committed before any pair was audited.
+verdict is stable across each threshold's full grid and under a stricter firing
+rule (Section~\ref{sec:judge-protocol}).
 \valDimsFiredProse{} dimensions fire on the headline pair, and the cosine is
 corpus-driven, not concept superposition (Figure~\ref{fig:judge-audit}).
 
@@ -187,8 +196,8 @@ computed for it.}
 
 \section{Stress-testing the upstream verdict}
 \label{sec:judge-protocol}
-Committing the audit's thresholds in advance is what lets us say the verdict is
-not an artifact of tuning, and it is testable in two directions.
+Whether the verdict is an artifact of threshold tuning is testable in two
+directions.
 
 \paragraph{The verdict does not hinge on the thresholds.} Holding four
 thresholds fixed and sweeping the fifth across a wide grid, the corpus-driven
@@ -344,12 +353,10 @@ degenerate margins.} Both judges returned an all-negative verdict, so the
 positive-class prevalence is zero on the judge side and observed agreement
 coincides with chance agreement identically: $\kappa$ is fixed by the marginal
 totals rather than by rater concordance. That $\kappa$ depends on the marginals
-as much as on the raters is long established: \citet{feinstein1990kappa1} set
-out the paradoxes of marginal imbalance, their companion paper
-\cite{cicchetti1990kappa2} proposes separate positive and negative agreement
-indexes, and prevalence-adjusted alternatives \cite{byrt1993kappa} and $AC_1$
-\cite{gwet2008ac1} were designed for the same regime. Our situation is the
-limiting case of that literature rather than an instance of it. Computing
+as much as on the raters is long established, and prevalence-adjusted
+alternatives were designed for the same regime
+\cite{feinstein1990kappa1,cicchetti1990kappa2,byrt1993kappa,gwet2008ac1}; ours is
+the limiting case of that literature rather than an instance of it. Computing
 those indexes post hoc (exploratory; not in the committed metric set) makes the
 point concrete: positive specific agreement is
 $p_{\text{pos}} = \valPposDJudge$ between the classifier and either judge, and
@@ -401,7 +408,7 @@ second judge alter the sample: $n=50$, drawn non-randomly from a single model's
 steered pool, so it is deliberately score-enriched rather than representative,
 and every proportion above is conditioned on that design.
 
-\paragraph{The agreement coefficients are margin-degenerate.}
+\paragraph{The agreement coefficients are margin-degenerate.}\looseness=-1
 Observed and chance agreement coincide identically in all three pairings
 (Figure~\ref{fig:judge-downstream}, tabulated in
 Appendix~\ref{sec:judge-agreement-table}). No inference should be drawn from any of
@@ -418,7 +425,9 @@ $\valSampleDegenerate$ items in the sample are degenerate under the committed
 filter, leaving no contrast group. This is a property of the intervention
 (the 8B steered pool is overwhelmingly degenerate), not of the sampling, and
 we report the sub-analysis as not executable rather than substituting a
-weaker test. That is the general point in miniature: a committed analysis can
+weaker test. The $\valToxEightb$ ratio itself holds for the paper-era vectors;
+re-extraction under the committed pipeline gives $\valToxEightbCurrentvec$
+($\valToxEightbCurrentvecCi$), so it is specific to that extraction. That is the general point in miniature: a committed analysis can
 fail, and the right response is to report the failure rather than adjust the
 analysis until it yields an answer.
 
