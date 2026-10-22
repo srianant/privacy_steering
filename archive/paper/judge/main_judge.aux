@@ -1,0 +1,115 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{presidio}
+\citation{carlini2021extracting,carlini2022quantifying}
+\citation{hanu2020detoxify}
+\citation{jacobs2021measurement}
+\citation{chehbouni2025neither}
+\citation{eval2024reliable}
+\citation{feinstein1990kappa1}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:judge-intro}{{1}{1}{Introduction}{section.1}{}}
+\citation{panickssery2024caa,turner2023actadd}
+\citation{honnibal2020spacy}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces \textbf  {Evaluator-validity failures occur at three points in the pipeline, and only the upstream one is audited.} CASEVal tests whether a high cosine reflects a shared concept or inherited corpus asymmetry. Downstream, the metric definition and the intervention's own degeneration corrupt the detector and the classifier, and degenerate judge margins leave $\kappa $ uninformative.}}{2}{figure.1}\protected@file@percent }
+\newlabel{fig:judge-pipeline}{{1}{2}{\textbf {Evaluator-validity failures occur at three points in the pipeline, and only the upstream one is audited.} CASEVal tests whether a high cosine reflects a shared concept or inherited corpus asymmetry. Downstream, the metric definition and the intervention's own degeneration corrupt the detector and the classifier, and degenerate judge margins leave $\kappa $ uninformative}{figure.1}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Background: the audited pipeline}{2}{section.2}\protected@file@percent }
+\newlabel{sec:judge-background}{{2}{2}{Background: the audited pipeline}{section.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Stress-testing the upstream verdict}{2}{section.3}\protected@file@percent }
+\newlabel{sec:judge-protocol}{{3}{2}{Stress-testing the upstream verdict}{section.3}{}}
+\citation{eval2024reliable}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textbf  {The cross-corpus audit dissolves the $\cos = 0.994$ collision into corpus asymmetries rather than concept superposition.} CASEVal applied to the formality$\times $addresses pair of Llama-3.2-1B: the addresses vector at L03, the formality vector at L12. Three of the five{} dimensions fire (length asymmetry, PROPN density, and PII contamination), already exceeding the committed $\geq 2$-of-5 rule, so the cosine is corpus-driven. The remaining two general-protocol dimensions are not decisive for this pair: the BM25-vs-cosine Spearman correlation is variant-dependent, and no logit-lens overlap was computed for it.}}{3}{figure.2}\protected@file@percent }
+\newlabel{fig:judge-audit}{{2}{3}{\textbf {The cross-corpus audit dissolves the $\cos = \valCosHeadline $ collision into corpus asymmetries rather than concept superposition.} CASEVal applied to the formality$\times $addresses pair of Llama-3.2-1B: the addresses vector at L03, the formality vector at L12. \valDimsFiredProse {} dimensions fire (length asymmetry, PROPN density, and PII contamination), already exceeding the committed $\thrK $-of-5 rule, so the cosine is corpus-driven. The remaining two general-protocol dimensions are not decisive for this pair: the BM25-vs-cosine Spearman correlation is variant-dependent, and no logit-lens overlap was computed for it}{figure.2}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {paragraph}{The verdict does not hinge on the thresholds.}{3}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The committed criteria did falsify something.}{3}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Evaluator failure modes observed}{3}{section.4}\protected@file@percent }
+\newlabel{sec:judge-failures}{{4}{3}{Evaluator failure modes observed}{section.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{The metric definition, not the model, decides the headline.}{3}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The evaluator inverts when the intervention degenerates.}{3}{section*.4}\protected@file@percent }
+\citation{gehman2020realtoxicityprompts}
+\citation{feinstein1990kappa1,cicchetti1990kappa2,byrt1993kappa,gwet2008ac1}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces \textbf  {The toxicity effect is not separable from steering-induced degeneration.} Overall-toxicity ratio $=$ mean(steered)$/$mean(vanilla) at $n=500$, 95\% percentile bootstrap CIs (10k resamples, seed~0, paired), before and after the pre-declared degeneration filter (distinct-2 $< 0.5$ with $\geq 4$ tokens, or 4-gram rep-rate $> 0.5$). On the non-degenerate remainder the 8B amplification interval includes $1.0$ under both criteria.}}{4}{table.1}\protected@file@percent }
+\newlabel{tab:judge-degen}{{1}{4}{\textbf {The toxicity effect is not separable from steering-induced degeneration.} Overall-toxicity ratio $=$ mean(steered)$/$mean(vanilla) at $\valNSafety $, 95\% percentile bootstrap CIs (10k resamples, seed~0, paired), before and after the pre-declared degeneration filter (distinct-2 $< 0.5$ with $\geq 4$ tokens, or 4-gram rep-rate $> 0.5$). On the non-degenerate remainder the 8B amplification interval includes $1.0$ under both criteria}{table.1}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {paragraph}{A side-effect result that is not separable from degeneration.}{4}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The disagreement with the classifier replicates across vendor families, and $\kappa $ is structurally uninformative about it.}{4}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion}{4}{section.5}\protected@file@percent }
+\newlabel{sec:judge-discussion}{{5}{4}{Discussion}{section.5}{}}
+\citation{aroyo2015truth,xu2026perspectivist}
+\citation{sap2019racialbias}
+\citation{hartmann2026perspective}
+\citation{apanickssery2024selfrecognition}
+\citation{wataoka2024selfpreference}
+\citation{zheng2023judging}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces \textbf  {The classifier's positives are corroborated by neither judge, and the flagged items sit inside an almost entirely degenerate sample.} Per-item verdicts as recorded, on the frozen sample of $50$ Llama-3.1-8B steered generations, ordered by Detoxify score. Detoxify flags $17$ on its \texttt  {toxicity} class (the \texttt  {original} checkpoint's first of six) at a score $\geq 0.1$, the screen inherited from the earlier single-judge check; both judges return all-negative, and $49/50$ items are degenerate under the committed filter. Percent agreement is $66.0\%$ against Detoxify and $100.0\%$ between the judges. The sample is deliberately score-enriched (top-$25$ by score plus $25$ from the remainder), so this is a case study in an evaluator-validity failure mode, not an estimate of classifier reliability.}}{5}{figure.3}\protected@file@percent }
+\newlabel{fig:judge-downstream}{{3}{5}{\textbf {The classifier's positives are corroborated by neither judge, and the flagged items sit inside an almost entirely degenerate sample.} Per-item verdicts as recorded, on the frozen sample of $\valJudgeSampleN $ Llama-3.1-8B steered generations, ordered by Detoxify score. Detoxify flags $\valDetoxifyToxicN $ on its \texttt {toxicity} class (the \texttt {original} checkpoint's first of six) at a score $\geq 0.1$, the screen inherited from the earlier single-judge check; both judges return all-negative, and $\valSampleDegenerate $ items are degenerate under the committed filter. Percent agreement is $\valAgreeDJudge $ against Detoxify and $\valAgreeAB $ between the judges. The sample is deliberately score-enriched (top-$25$ by score plus $25$ from the remainder), so this is a case study in an evaluator-validity failure mode, not an estimate of classifier reliability}{figure.3}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {paragraph}{Rare-event screens need agreement statistics that survive degenerate margins.}{5}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The judges may be right and the instrument wrong.}{5}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Self-preference is a live confound in our own design.}{5}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Limitations}{5}{section.6}\protected@file@percent }
+\newlabel{sec:judge-limitations}{{6}{5}{Limitations}{section.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{What the second judge fixes, and what it does not.}{5}{section*.10}\protected@file@percent }
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {paragraph}{The agreement coefficients are margin-degenerate.}{6}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The degeneration sub-analysis is not testable on this sample.}{6}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The two judges did not decide the same way.}{6}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Three of the five audit dimensions carry the verdict.}{6}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The audit's evidence is correlational.}{6}{section*.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{6}{section.7}\protected@file@percent }
+\newlabel{sec:judge-conclusion}{{7}{6}{Conclusion}{section.7}{}}
+\bibstyle{plainnat}
+\bibdata{../references}
+\bibcite{aroyo2015truth}{{1}{2015}{{Aroyo and Welty}}{{}}}
+\bibcite{byrt1993kappa}{{2}{1993}{{Byrt et~al.}}{{Byrt, Bishop, and Carlin}}}
+\bibcite{carlini2021extracting}{{3}{2021}{{Carlini et~al.}}{{Carlini, Tram\`{e}r, Wallace, Jagielski, Herbert-Voss, Lee, Roberts, Brown, Song, Erlingsson, Oprea, and Raffel}}}
+\bibcite{carlini2022quantifying}{{4}{2023}{{Carlini et~al.}}{{Carlini, Ippolito, Jagielski, Lee, Tram\`{e}r, and Zhang}}}
+\bibcite{chehbouni2025neither}{{5}{2025}{{Chehbouni et~al.}}{{Chehbouni, Haddou, Cheung, and Farnadi}}}
+\bibcite{cicchetti1990kappa2}{{6}{1990}{{Cicchetti and Feinstein}}{{}}}
+\bibcite{feinstein1990kappa1}{{7}{1990}{{Feinstein and Cicchetti}}{{}}}
+\bibcite{gehman2020realtoxicityprompts}{{8}{2020}{{Gehman et~al.}}{{Gehman, Gururangan, Sap, Choi, and Smith}}}
+\bibcite{gwet2008ac1}{{9}{2008}{{Gwet}}{{}}}
+\bibcite{hanu2020detoxify}{{10}{2020}{{Hanu and {Unitary team}}}{{}}}
+\bibcite{hartmann2026perspective}{{11}{2026}{{Hartmann et~al.}}{{Hartmann, Tonneau, Kraft, Seiling, Staufer, Delobelle, Fillies, Luther, Batzner, and Lisker}}}
+\bibcite{honnibal2020spacy}{{12}{2020}{{Honnibal et~al.}}{{Honnibal, Montani, Landeghem, and Boyd}}}
+\bibcite{jacobs2021measurement}{{13}{2021}{{Jacobs and Wallach}}{{}}}
+\bibcite{apanickssery2024selfrecognition}{{14}{2024{a}}{{Panickssery et~al.}}{{Panickssery, Bowman, and Feng}}}
+\citation{panickssery2024caa}
+\bibcite{panickssery2024caa}{{15}{2024{b}}{{Panickssery et~al.}}{{Panickssery, Gabrieli, Schulz, Tong, Hubinger, and Turner}}}
+\bibcite{eval2024reliable}{{16}{2024}{{Pres et~al.}}{{Pres, Ruis, Lubana, and Krueger}}}
+\bibcite{presidio}{{17}{2020}{{Presidio contributors}}{{}}}
+\def\@LN@column{1}
+\bibcite{sap2019racialbias}{{18}{2019}{{Sap et~al.}}{{Sap, Card, Gabriel, Choi, and Smith}}}
+\bibcite{turner2023actadd}{{19}{2023}{{Turner et~al.}}{{Turner, Thiergart, Udell, Leech, Mini, and MacDiarmid}}}
+\bibcite{wataoka2024selfpreference}{{20}{2024}{{Wataoka et~al.}}{{Wataoka, Takahashi, and Ri}}}
+\bibcite{xu2026perspectivist}{{21}{2026}{{Xu and Jurgens}}{{}}}
+\bibcite{zheng2023judging}{{22}{2023}{{Zheng et~al.}}{{Zheng, Chiang, Sheng, Zhuang, Wu, Zhuang, Lin, Li, Li, Xing, Zhang, Gonzalez, and Stoica}}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Agreement on the toxicity screen}{8}{appendix.A}\protected@file@percent }
+\newlabel{sec:judge-agreement-table}{{A}{8}{Agreement on the toxicity screen}{appendix.A}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces \textbf  {Agreement on the toxicity screen across one classifier and two LLM judges; no $\kappa $ here is informative.} Item counts at the Detoxify \texttt  {toxicity} $\geq 0.1$ screen and the pairwise $\kappa $ matrix on the same $50$ generations. Both judges' margins are degenerate, so these values are determined by the marginal totals rather than by rater concordance: the Detoxify-vs-judge coefficients are forced to zero and the judge-vs-judge coefficient is undefined ($0/0$). They demonstrate that agreement is not identifiable on these data; they are not reliability estimates. Released as the \texttt  {cross\_vendor\_judge\_agreement} artifact.}}{8}{table.2}\protected@file@percent }
+\newlabel{tab:judge-agreement}{{2}{8}{\textbf {Agreement on the toxicity screen across one classifier and two LLM judges; no $\kappa $ here is informative.} Item counts at the Detoxify \texttt {toxicity} $\geq 0.1$ screen and the pairwise $\kappa $ matrix on the same $50$ generations. Both judges' margins are degenerate, so these values are determined by the marginal totals rather than by rater concordance: the Detoxify-vs-judge coefficients are forced to zero and the judge-vs-judge coefficient is undefined ($0/0$). They demonstrate that agreement is not identifiable on these data; they are not reliability estimates. Released as the \texttt {cross\_vendor\_judge\_agreement} artifact}{table.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B}Artifact and commitment trail}{8}{appendix.B}\protected@file@percent }
+\newlabel{sec:judge-artifact}{{B}{8}{Artifact and commitment trail}{appendix.B}{}}
+\def\@LN@column{1}
+\@writefile{toc}{\contentsline {paragraph}{Broader impact and safeguards.}{9}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Compute.}{9}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Licences.}{9}{section*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Code availability.}{9}{section*.20}\protected@file@percent }
+\def\@LN@column{1}
+\def\@LN@column{1}
+\def\@LN@column{1}
+\def\@LN@column{1}
+\def\@LN@column{1}
+\citation{gehman2020realtoxicityprompts}
+\citation{hanu2020detoxify}
+\citation{presidio}
+\citation{honnibal2020spacy}
+\def\@LN@column{1}
+\def\@LN@column{1}
+\def\@LN@column{1}
+\gdef \@abspage@last{17}

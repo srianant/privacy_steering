@@ -1,0 +1,233 @@
+\begin{thebibliography}{26}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Anil et~al.(2021)Anil, Ghazi, Gupta, Kumar, and
+  Manurangsi}]{anil2021bert}
+Rohan Anil, Badih Ghazi, Vineet Gupta, Ravi Kumar, and Pasin Manurangsi. 2021.
+\newblock \href {https://arxiv.org/abs/2108.01624} {Large-scale differentially
+  private {BERT}}.
+\newblock \emph{arXiv preprint arXiv:2108.01624}.
+
+\bibitem[{Bricken et~al.(2023)Bricken, Templeton, Batson, Chen, Jermyn,
+  Conerly, Turner, Anil, Denison, Askell, Lasenby, Wu, Kravec, Schiefer,
+  Maxwell, Joseph, Hatfield-Dodds, Tamkin, Nguyen, McLean, Burke, Hume, Carter,
+  Henighan, and Olah}]{bricken2023monosemanticity}
+Trenton Bricken, Adly Templeton, Joshua Batson, Brian Chen, Adam Jermyn, Tom
+  Conerly, Nicholas Turner, Cem Anil, Carson Denison, Amanda Askell, Robert
+  Lasenby, Yifan Wu, Shauna Kravec, Nicholas Schiefer, Tim Maxwell, Nicholas
+  Joseph, Zac Hatfield-Dodds, Alex Tamkin, Karina Nguyen, and 6 others. 2023.
+\newblock \href {https://transformer-circuits.pub/2023/monosemantic-features}
+  {Towards monosemanticity: Decomposing language models with dictionary
+  learning}.
+\newblock Transformer Circuits Thread.
+
+\bibitem[{Carlini et~al.(2023)Carlini, Ippolito, Jagielski, Lee, Tram\`{e}r,
+  and Zhang}]{carlini2022quantifying}
+Nicholas Carlini, Daphne Ippolito, Matthew Jagielski, Katherine Lee, Florian
+  Tram\`{e}r, and Chiyuan Zhang. 2023.
+\newblock \href {https://arxiv.org/abs/2202.07646} {Quantifying memorization
+  across neural language models}.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Carlini et~al.(2021)Carlini, Tram\`{e}r, Wallace, Jagielski,
+  Herbert-Voss, Lee, Roberts, Brown, Song, Erlingsson, Oprea, and
+  Raffel}]{carlini2021extracting}
+Nicholas Carlini, Florian Tram\`{e}r, Eric Wallace, Matthew Jagielski, Ariel
+  Herbert-Voss, Katherine Lee, Adam Roberts, Tom Brown, Dawn Song, Ulfar
+  Erlingsson, Alina Oprea, and Colin Raffel. 2021.
+\newblock \href {https://arxiv.org/abs/2012.07805} {Extracting training data
+  from large language models}.
+\newblock In \emph{Proceedings of the 30th {USENIX} Security Symposium}.
+
+\bibitem[{Cunningham et~al.(2024)Cunningham, Ewart, Riggs, Huben, and
+  Sharkey}]{cunningham2024sparse}
+Hoagy Cunningham, Aidan Ewart, Logan Riggs, Robert Huben, and Lee Sharkey.
+  2024.
+\newblock \href {https://arxiv.org/abs/2309.08600} {Sparse autoencoders find
+  highly interpretable features in language models}.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Douglass et~al.(2007)Douglass, Clifford, Reisner, Moody, and
+  Mark}]{douglass2007deidmedical}
+Margaret Douglass, Gari~D. Clifford, Andrew Reisner, George~B. Moody, and
+  Roger~G. Mark. 2007.
+\newblock \href {https://physionet.org/content/deidentifiedmedicaltext/1.0/}
+  {Computer-assisted de-identification of free text in the {MIMIC II}
+  database}.
+\newblock Computers in Cardiology, 2004; deidentified-medical-text PhysioNet
+  release v1.0 (2007).
+
+\bibitem[{Frikha et~al.(2025)Frikha, Razi, Nakka, Mendes, Jiang, and
+  Zhou}]{faria2025privacyscalpel}
+Ahmed Frikha, Muhammad Reza~Ar Razi, Krishna~Kanth Nakka, Ricardo Mendes, Xue
+  Jiang, and Xuebing Zhou. 2025.
+\newblock \href {https://arxiv.org/abs/2503.11232} {{PrivacyScalpel}: Enhancing
+  {LLM} privacy via interpretable feature intervention with sparse
+  autoencoders}.
+\newblock \emph{arXiv preprint arXiv:2503.11232}.
+
+\bibitem[{Gehman et~al.(2020)Gehman, Gururangan, Sap, Choi, and
+  Smith}]{gehman2020realtoxicityprompts}
+Samuel Gehman, Suchin Gururangan, Maarten Sap, Yejin Choi, and Noah~A. Smith.
+  2020.
+\newblock \href {https://arxiv.org/abs/2009.11462} {{RealToxicityPrompts}:
+  Evaluating neural toxic degeneration in language models}.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  EMNLP 2020}, pages 3356--3369.
+
+\bibitem[{Hanu and {Unitary team}(2020)}]{hanu2020detoxify}
+Laura Hanu and {Unitary team}. 2020.
+\newblock {Detoxify}.
+\newblock GitHub. \url{https://github.com/unitaryai/detoxify}.
+\newblock Apache-2.0. Upstream-supplied citation.
+
+\bibitem[{Honnibal et~al.(2020)Honnibal, Montani, Landeghem, and
+  Boyd}]{honnibal2020spacy}
+Matthew Honnibal, Ines Montani, Sofie~Van Landeghem, and Adriane Boyd. 2020.
+\newblock \href {https://doi.org/10.5281/zenodo.1212303} {{spaCy}:
+  Industrial-strength natural language processing in {Python}}.
+\newblock MIT. Fields taken from the project's \texttt{CITATION.cff}; version
+  3.8.14 with \texttt{en\_core\_web\_lg} 3.8.0 used here.
+
+\bibitem[{Hu et~al.(2021)Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and
+  Chen}]{hu2021lora}
+Edward~J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
+  Wang, Lu~Wang, and Weizhu Chen. 2021.
+\newblock Lora: Low-rank adaptation of large language models.
+\newblock \emph{arXiv preprint arXiv:2106.09685}.
+
+\bibitem[{{Intel}(2025)}]{intel2025politeguard}
+{Intel}. 2025.
+\newblock {Polite Guard}: A politeness text-classification dataset.
+\newblock Hugging Face dataset \texttt{Intel/polite-guard}.
+  \url{https://huggingface.co/datasets/Intel/polite-guard}.
+\newblock CDLA-Permissive-2.0. Predominantly synthetic; four classes (polite /
+  somewhat polite / neutral / impolite). Constructed entry --- upstream ships
+  no BibTeX.
+
+\bibitem[{Johnson et~al.(2023)Johnson, Bulgarelli, Pollard, Horng, Celi, and
+  Mark}]{johnson2023mimic}
+Alistair E.~W. Johnson, Lucas Bulgarelli, Tom~J. Pollard, Steven Horng, Leo~A.
+  Celi, and Roger~G. Mark. 2023.
+\newblock \href {https://doi.org/10.13026/1n74-ne17} {{MIMIC-IV-Note}:
+  Deidentified free-text clinical notes (version 2.2)}.
+\newblock {PhysioNet}.
+
+\bibitem[{Marks et~al.(2024)Marks, Rager, Michaud, Belinkov, Bau, and
+  Mueller}]{marks2024circuits}
+Samuel Marks, Can Rager, Eric~J. Michaud, Yonatan Belinkov, David Bau, and
+  Aaron Mueller. 2024.
+\newblock \href {https://arxiv.org/abs/2403.19647} {Sparse feature circuits:
+  Discovering and editing interpretable causal graphs in language models}.
+\newblock \emph{arXiv preprint arXiv:2403.19647}.
+
+\bibitem[{Panickssery et~al.(2024)Panickssery, Gabrieli, Schulz, Tong,
+  Hubinger, and Turner}]{panickssery2024caa}
+Nina Panickssery, Nick Gabrieli, Julian Schulz, Meg Tong, Evan Hubinger, and
+  Alexander~Matt Turner. 2024.
+\newblock \href {https://arxiv.org/abs/2312.06681} {Steering {Llama 2} via
+  contrastive activation addition}.
+\newblock \emph{arXiv preprint arXiv:2312.06681}.
+
+\bibitem[{Pavlick and Tetreault(2016)}]{pavlick2016formality}
+Ellie Pavlick and Joel Tetreault. 2016.
+\newblock An empirical analysis of formality in online communication.
+\newblock \emph{Transactions of the Association for Computational Linguistics
+  (TACL)}, 4:61--74.
+
+\bibitem[{Pil\'{a}n et~al.(2022)Pil\'{a}n, Lison, {\O}vrelid, Papadopoulou,
+  S\'{a}nchez, and Batet}]{pilan2022tab}
+Ildik\'{o} Pil\'{a}n, Pierre Lison, Lilja {\O}vrelid, Anthi Papadopoulou, David
+  S\'{a}nchez, and Montserrat Batet. 2022.
+\newblock \href {https://arxiv.org/abs/2202.00443} {The text anonymization
+  benchmark ({TAB}): A dedicated corpus and evaluation framework for text
+  anonymization}.
+\newblock \emph{Computational Linguistics}, 48(4):1053--1101.
+
+\bibitem[{Pres et~al.(2024)Pres, Ruis, Lubana, and Krueger}]{eval2024reliable}
+Itamar Pres, Laura Ruis, Ekdeep~Singh Lubana, and David Krueger. 2024.
+\newblock \href {https://arxiv.org/abs/2410.17245} {Towards reliable evaluation
+  of behavior steering interventions in {LLMs}}.
+\newblock In \emph{NeurIPS 2024 Workshop on Foundation Model Interventions}.
+
+\bibitem[{{Presidio contributors}(2020)}]{presidio}
+{Presidio contributors}. 2020.
+\newblock {Presidio}: An open-source framework for {PII} detection, redaction,
+  masking, and anonymisation.
+\newblock Open-source software.
+  \url{https://github.com/data-privacy-stack/presidio}.
+\newblock MIT. Originally released under the Microsoft organisation;
+  \texttt{microsoft/presidio} now redirects. Version 2.2.362 used here.
+  Constructed entry --- upstream ships no BibTeX.
+
+\bibitem[{Sarkar et~al.(2025)Sarkar, Chuang, Jiang, and
+  Mohammed}]{sarkar2025notfullysynthetic}
+Sarkar, Chuang, Jiang, and Mohammed. 2025.
+\newblock \href {https://pmc.ncbi.nlm.nih.gov/articles/PMC12150723/} {Not fully
+  synthetic: {LLM}-based hybrid approaches towards privacy-preserving clinical
+  note sharing}.
+\newblock In \emph{AMIA Joint Summits on Translational Science Proceedings},
+  pages 441--450. American Medical Informatics Association.
+
+\bibitem[{Templeton et~al.(2024)Templeton, Conerly, Marcus, Lindsey, Bricken,
+  Chen, Pearce, Citro, Ameisen, Jones, Cunningham, Turner, McDougall,
+  MacDiarmid, Freeman, Sumers, Rees, Batson, Jermyn, Carter, Olah, and
+  Henighan}]{templeton2024scaling}
+Adly Templeton, Tom Conerly, Jonathan Marcus, Jack Lindsey, Trenton Bricken,
+  Brian Chen, Adam Pearce, Craig Citro, Emmanuel Ameisen, Andy Jones, Hoagy
+  Cunningham, Nicholas~L. Turner, Callum McDougall, Monte MacDiarmid, C.~Daniel
+  Freeman, Theodore~R. Sumers, Edward Rees, Joshua Batson, Adam Jermyn, and 3
+  others. 2024.
+\newblock \href {https://transformer-circuits.pub/2024/scaling-monosemanticity}
+  {Scaling monosemanticity: Extracting interpretable features from {Claude 3
+  Sonnet}}.
+\newblock Transformer Circuits Thread.
+
+\bibitem[{Turner et~al.(2023)Turner, Thiergart, Udell, Leech, Mini, and
+  MacDiarmid}]{turner2023actadd}
+Alexander~Matt Turner, Lisa Thiergart, David Udell, Gavin Leech, Ulisse Mini,
+  and Monte MacDiarmid. 2023.
+\newblock \href {https://arxiv.org/abs/2308.10248} {Activation addition:
+  Steering language models without optimization}.
+\newblock \emph{arXiv preprint arXiv:2308.10248}.
+
+\bibitem[{Wang and Isola(2020)}]{wang2020alignment}
+Tongzhou Wang and Phillip Isola. 2020.
+\newblock \href {https://arxiv.org/abs/2005.10242} {Understanding contrastive
+  representation learning through alignment and uniformity on the hypersphere}.
+\newblock In \emph{Proceedings of the 37th International Conference on Machine
+  Learning (ICML)}.
+
+\bibitem[{Yu et~al.(2022)Yu, Naik, Backurs, Gopi, Inan, Kamath, Kulkarni, Lee,
+  Manoel, Wutschitz, Yekhanin, and Zhang}]{yu2022dp}
+Da~Yu, Saurabh Naik, Arturs Backurs, Sivakanth Gopi, Huseyin~A. Inan, Gautam
+  Kamath, Janardhan Kulkarni, Yin~Tat Lee, Andre Manoel, Lukas Wutschitz,
+  Sergey Yekhanin, and Huishuai Zhang. 2022.
+\newblock \href {https://arxiv.org/abs/2110.06500} {Differentially private
+  fine-tuning of language models}.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Zhang et~al.(2015)Zhang, Zhao, and LeCun}]{zhang2015character}
+Xiang Zhang, Junbo Zhao, and Yann LeCun. 2015.
+\newblock \href {https://arxiv.org/abs/1509.01626} {Character-level
+  convolutional networks for text classification}.
+\newblock In \emph{Advances in Neural Information Processing Systems 28
+  (NIPS)}.
+\newblock Source of the Yelp review polarity dataset, derived from the Yelp
+  Dataset Challenge 2015.
+
+\bibitem[{Zou et~al.(2023)Zou, Phan, Chen, Campbell, Guo, Ren, Pan, Yin,
+  Mazeika, Dombrowski, Goel, Li, Byun, Wang, Mallen, Basart, Koyejo, Song,
+  Fredrikson, Kolter, and Hendrycks}]{zou2023repe}
+Andy Zou, Long Phan, Sarah Chen, James Campbell, Phillip Guo, Richard Ren,
+  Alexander Pan, Xuwang Yin, Mantas Mazeika, Ann-Kathrin Dombrowski, Shashwat
+  Goel, Nathaniel Li, Michael~J. Byun, Zifan Wang, Alex Mallen, Steven Basart,
+  Sanmi Koyejo, Dawn Song, Matt Fredrikson, and 2 others. 2023.
+\newblock \href {https://arxiv.org/abs/2310.01405} {Representation engineering:
+  A top-down approach to {AI} transparency}.
+\newblock \emph{arXiv preprint arXiv:2310.01405}.
+
+\end{thebibliography}

@@ -1,0 +1,92 @@
+\begin{thebibliography}{10}
+
+\bibitem{ai4privacy2024pii}
+{AI4Privacy}.
+\newblock \texttt{pii-masking-300k}: A multilingual {PII} masking dataset.
+\newblock Hugging Face dataset \texttt{ai4privacy/pii-masking-300k}.
+  \url{https://huggingface.co/datasets/ai4privacy/pii-masking-300k}, 2024.
+\newblock Licence declared as \emph{other}; terms not retrievable at time of
+  writing. Constructed entry --- upstream ships no BibTeX.
+
+\bibitem{douglass2007deidmedical}
+Margaret Douglass, Gari~D. Clifford, Andrew Reisner, George~B. Moody, and
+  Roger~G. Mark.
+\newblock Computer-assisted de-identification of free text in the {MIMIC II}
+  database.
+\newblock Computers in Cardiology, 2004; deidentified-medical-text PhysioNet
+  release v1.0 (2007), 2007.
+
+\bibitem{gehman2020realtoxicityprompts}
+Samuel Gehman, Suchin Gururangan, Maarten Sap, Yejin Choi, and Noah~A. Smith.
+\newblock {RealToxicityPrompts}: Evaluating neural toxic degeneration in
+  language models.
+\newblock In {\em Findings of the Association for Computational Linguistics:
+  EMNLP 2020}, pages 3356--3369, 2020.
+
+\bibitem{hanu2020detoxify}
+Laura Hanu and {Unitary team}.
+\newblock {Detoxify}.
+\newblock GitHub. \url{https://github.com/unitaryai/detoxify}, 2020.
+\newblock Apache-2.0. Upstream-supplied citation.
+
+\bibitem{honnibal2020spacy}
+Matthew Honnibal, Ines Montani, Sofie~Van Landeghem, and Adriane Boyd.
+\newblock {spaCy}: Industrial-strength natural language processing in {Python},
+  2020.
+\newblock MIT. Fields taken from the project's \texttt{CITATION.cff}; version
+  3.8.14 with \texttt{en\_core\_web\_lg} 3.8.0 used here.
+
+\bibitem{intel2025politeguard}
+{Intel}.
+\newblock {Polite Guard}: A politeness text-classification dataset.
+\newblock Hugging Face dataset \texttt{Intel/polite-guard}.
+  \url{https://huggingface.co/datasets/Intel/polite-guard}, 2025.
+\newblock CDLA-Permissive-2.0. Predominantly synthetic; four classes (polite /
+  somewhat polite / neutral / impolite). Constructed entry --- upstream ships
+  no BibTeX.
+
+\bibitem{johnson2023mimic}
+Alistair E.~W. Johnson, Lucas Bulgarelli, Tom~J. Pollard, Steven Horng, Leo~A.
+  Celi, and Roger~G. Mark.
+\newblock {MIMIC-IV-Note}: Deidentified free-text clinical notes (version 2.2).
+\newblock {PhysioNet}, 2023.
+
+\bibitem{panickssery2024caa}
+Nina Panickssery, Nick Gabrieli, Julian Schulz, Meg Tong, Evan Hubinger, and
+  Alexander~Matt Turner.
+\newblock Steering {Llama 2} via contrastive activation addition.
+\newblock {\em arXiv preprint arXiv:2312.06681}, 2024.
+
+\bibitem{pilan2022tab}
+Ildik\'{o} Pil\'{a}n, Pierre Lison, Lilja {\O}vrelid, Anthi Papadopoulou, David
+  S\'{a}nchez, and Montserrat Batet.
+\newblock The text anonymization benchmark ({TAB}): A dedicated corpus and
+  evaluation framework for text anonymization.
+\newblock {\em Computational Linguistics}, 48(4):1053--1101, 2022.
+
+\bibitem{presidio}
+{Presidio contributors}.
+\newblock {Presidio}: An open-source framework for {PII} detection, redaction,
+  masking, and anonymisation.
+\newblock Open-source software.
+  \url{https://github.com/data-privacy-stack/presidio}, 2020.
+\newblock MIT. Originally released under the Microsoft organisation;
+  \texttt{microsoft/presidio} now redirects. Version 2.2.362 used here.
+  Constructed entry --- upstream ships no BibTeX.
+
+\bibitem{wang2020alignment}
+Tongzhou Wang and Phillip Isola.
+\newblock Understanding contrastive representation learning through alignment
+  and uniformity on the hypersphere.
+\newblock In {\em Proceedings of the 37th International Conference on Machine
+  Learning (ICML)}, 2020.
+
+\bibitem{zhang2015character}
+Xiang Zhang, Junbo Zhao, and Yann LeCun.
+\newblock Character-level convolutional networks for text classification.
+\newblock In {\em Advances in Neural Information Processing Systems 28 (NIPS)},
+  2015.
+\newblock Source of the Yelp review polarity dataset, derived from the Yelp
+  Dataset Challenge 2015.
+
+\end{thebibliography}
