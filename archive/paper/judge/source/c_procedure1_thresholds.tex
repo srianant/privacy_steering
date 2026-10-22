@@ -1,0 +1,37 @@
+%% ===================================================================
+%% VERBATIM EXTRACT from paper/main.tex — CC-9 item (c1)
+%% \S3.1 Procedure 1 + \S3.1.1 threshold sensitivity
+%%
+%% Source material for the JUDGe rewrite. NOT edited, NOT reflowed,
+%% NOT renumbered. Regenerate with paper/judge/extract_source.py.
+%% Cross-references (\ref/\cite) point at the preprint's labels and
+%% will not resolve in the JUDGe build until the author rewrites them.
+%%
+%% Why this is here:
+%%   Procedure 1 (the five committed dimensions and the >=2/5 firing
+%%   rule) plus the a-priori-threshold sensitivity sweep showing the
+%%   verdict does not hinge on threshold choice.
+%% ===================================================================
+
+\subsection{Cross-corpus audit protocol (CASEVal)}
+\label{sec:audit-method}
+
+Before any extracted vector is read as a representation-level finding, CASEVal triages the two contrastive corpora behind it.
+
+\begin{procedure}[Five-dimension cross-corpus audit]
+\label{proc:audit}
+Given a high cosine $\cos(v_A, v_B) \geq \theta$ between two CAA-extracted vectors, triage with the following five upstream-corpus diagnostics. Flag the cosine as corpus-driven (not a concept-superposition finding) if at least 2 of 5 dimensions fire.
+\begin{enumerate}
+\item \emph{Length asymmetry.} Per-row character-length distributions on the sensitive and anonymous sides of each corpus; fire if the inter-corpus ratio exceeds 1.5$\times$.
+\item \emph{PROPN density.} Per-row PROPN-token-fraction via spaCy \cite{honnibal2020spacy}; fire if the inter-corpus difference exceeds 5 percentage points.
+\item \emph{PII contamination.} Presidio target-entity counts on the suspected confound corpus; fire if mean count per row exceeds 0.2.
+\item \emph{BM25-vs-cosine Spearman.} Surface-form coupling per the cheat-code probe of Wang and Isola \cite{wang2020alignment}; fire if Spearman $\rho \geq 0.5$ between BM25 lexical similarity and representation cosine.
+\item \emph{Logit-lens top-$k$ overlap.} Per-layer logit-lens decoding of $v_A$ and $v_B$; fire if top-25 vocabulary overlap exceeds 40\%.
+\end{enumerate}
+\end{procedure}
+
+Dimension~5 (logit-lens overlap) is the weakest of the five and is unreliable at early layers, where decoded directions are dominated by sub-word noise; we retain it because, when interpretable, its frame-token decodings (e.g.\ \texttt{://}, \texttt{.Forms}) directly corroborate the surface-statistics reading, and the $\geq 2/5$ firing rule is robust to its omission --- verified, not assumed, by the leave-one-out dimension ablation in Table~\ref{tab:caseval-ablation}.
+
+\subsubsection{Threshold sensitivity}
+\label{sec:threshold-sensitivity}
+The five thresholds in Procedure~\ref{proc:audit} were committed a priori, before any pair was audited; we verify the headline verdict does not hinge on that choice. Holding four thresholds fixed, we sweep the fifth across a wide grid (length $1.1$--$2.5\times$, PROPN $1$--$15$\,pp, PII $0.05$--$0.5$/row, BM25 $\rho$ $0.2$--$0.8$, logit-lens $20$--$60\%$) and record the verdict for every audited corpus pair (Figure~\ref{fig:threshold-sensitivity}; released as the \texttt{caseval\_sensitivity} artifact). On the $\cos=0.994$ headline the corpus-driven verdict is invariant across \emph{every} dimension's entire grid under the committed $\geq 2/5$ rule: three dimensions fire with margin to their flip points, quoted on exact corpus means (length holds to $1.74\times$ vs.\ the committed $1.5$; PROPN to $5.5$\,pp vs.\ $5$; PII to $0.47$/row vs.\ $0.2$; Figure~\ref{fig:audit} rounds the per-side means first), so no single-threshold perturbation changes the outcome, and the verdict is identical under the stricter $\geq 3/5$ rule. The safety negative control (\S\ref{sec:mechanisms}) stays clean across the grid, flipping only if the PROPN threshold is dropped below its measured $1.6$\,pp (a $3.4$\,pp margin). Dimension~5 has no measured overlap for any audited pair, so its threshold is non-binding throughout --- consistent with its weakest-dimension status. The rule is conservative rather than trigger-happy: the weaker privacy$\times$politeness and privacy$\times$sentiment collisions behind Figure~\ref{fig:composability} sit at or below the $2/5$ boundary, so those flags --- unlike the headline's --- are firing-rule-dependent.

@@ -71,5 +71,12 @@ data/ood_test/mimic_discharge/
 data/ood_test/mimic_injected/
 data/ood_test/deidmedical/
 
-# archive/: superseded paper builds, docs, scripts (history keeps them under their old paths); local only
-archive/
+
+# archive/ is tracked (author decision 2026-10-21); only LaTeX build artefacts inside it are ignored
+archive/paper/**/*.aux
+archive/paper/**/*.bbl
+archive/paper/**/*.blg
+archive/paper/**/*.log
+archive/paper/**/*.out
+archive/paper/**/*.synctex.gz
+archive/**/__pycache__/

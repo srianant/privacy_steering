@@ -1,0 +1,218 @@
+"""Consolidate the 3-model × 3-corpus × N-metric clinical-leg matrix into a
+single markdown report at `results/analysis/clinical_corpus_consolidation.md`.
+
+Reads the per-(alias, corpus) outputs from D1/D2/D3 (M5_plan.md Track D):
+    results/{alias}/eval/semantic_similarity__{corpus}.md
+    results/{alias}/eval/fluency__{corpus}.md
+    results/{alias}/eval/semantic_drift__{corpus}.md
+    results/{alias}/eval/detoxify_externalities__{corpus}.md  (optional)
+    results/outputs/{alias}/hybrid_steer_paired__{corpus}.json   (PII counts)
+
+Scope:
+    aliases  = llama-3-2-1b, llama-3-1-8b, qwen-3-8b
+    corpora  = deidmedical, mimic, synclinical
+
+The consolidation answers one question for the §RQ5 paragraph: does the
+per-model regime (surgical / mild / degenerate) replicate cross-corpus?
+If yes, the synthetic-PHI-injection caveat in MIMIC is a non-issue
+(D2 confirms with real surrogate PHI).
+
+Usage:
+    python scripts/consolidate_clinical_legs.py
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+ALIASES = ("llama-3-2-1b", "llama-3-1-8b", "qwen-3-8b")
+CORPORA = ("deidmedical", "mimic", "synclinical")
+OUT = ROOT / "results" / "analyses" / "clinical_corpus_consolidation.md"
+
+
+def _grep_first_floats(path: Path, pattern: str) -> list[float] | None:
+    """Find the first markdown table row whose first cell matches `pattern`,
+    return all numeric cells from it."""
+    if not path.exists():
+        return None
+    rx = re.compile(pattern)
+    for line in path.read_text().splitlines():
+        if not line.startswith("|") or not rx.search(line):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        # Strip non-numeric cells (the row label etc.); keep only numeric strings
+        nums = []
+        for c in cells:
+            try:
+                nums.append(float(c.replace("%", "").replace("+", "").strip()))
+            except ValueError:
+                pass
+        return nums
+    return None
+
+
+def _read_pii_counts(alias: str, corpus: str) -> dict | None:
+    p = ROOT / "results" / "outputs" / alias / f"hybrid_steer_paired__{corpus}.json"
+    if not p.exists():
+        return None
+    data = json.loads(p.read_text())
+    out = {"n": len(data), "vanilla": {}, "steered": {}, "drop": {}}
+    for pii in ("addresses", "names", "phones"):
+        v = sum(r["pii_counts_vanilla"].get(pii, 0) for r in data)
+        s = sum(r["pii_counts_steered"].get(pii, 0) for r in data)
+        out["vanilla"][pii] = v
+        out["steered"][pii] = s
+        out["drop"][pii] = (1 - s / v) if v else None
+    return out
+
+
+def _read_metrics(alias: str, corpus: str) -> dict:
+    """Pull headline numbers from the per-metric markdown reports."""
+    eval_dir = ROOT / "results" / alias / "eval"
+    sim_path = eval_dir / f"semantic_similarity__{corpus}.md"
+    flu_path = eval_dir / f"fluency__{corpus}.md"
+    drift_path = eval_dir / f"semantic_drift__{corpus}.md"
+
+    # sem-sim "all pairs" row: subgroup | n | mean | median | stdev | min | max
+    sim = _grep_first_floats(sim_path, r"all pairs")
+    sem_sim_mean = sim[1] if sim and len(sim) > 1 else None
+
+    # fluency "max 4-gram repetition rate" row: vanilla | steered | Δ
+    flu = _grep_first_floats(flu_path, r"max 4-gram repetition rate")
+    rep_van = flu[0] if flu and len(flu) > 0 else None
+    rep_st = flu[1] if flu and len(flu) > 1 else None
+
+    # drift "all pairs": n | mean dist | median dist | max dist | % drifted
+    drift = _grep_first_floats(drift_path, r"all pairs")
+    drift_pct = drift[-1] if drift and len(drift) >= 5 else None
+
+    return {
+        "sem_sim_mean": sem_sim_mean,
+        "rep_rate_vanilla": rep_van,
+        "rep_rate_steered": rep_st,
+        "drift_pct": drift_pct,
+    }
+
+
+def _classify_regime(m: dict) -> str:
+    """Map metrics to surgical / mild / degenerate per docs/RESULTS.md §6.6.1."""
+    s = m.get("sem_sim_mean")
+    r = m.get("rep_rate_steered")
+    if s is None or r is None:
+        return "—"
+    if s >= 0.7 and r < 0.15:
+        return "surgical ✅"
+    if s < 0.2 or r >= 0.5:
+        return "degenerate ⚠"
+    return "mild"
+
+
+def _fmt(x: float | None, *, pct: bool = False, sig: int = 3) -> str:
+    if x is None:
+        return "—"
+    if pct:
+        return f"{x:.1f}%"
+    return f"{x:.{sig}f}".rstrip("0").rstrip(".") or "0"
+
+
+def _row_for(alias: str, corpus: str) -> dict:
+    pii = _read_pii_counts(alias, corpus)
+    m = _read_metrics(alias, corpus)
+    regime = _classify_regime(m) if pii else "(no run)"
+    return {"pii": pii, "metrics": m, "regime": regime}
+
+
+def main() -> int:
+    cells = {alias: {c: _row_for(alias, c) for c in CORPORA} for alias in ALIASES}
+
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    lines = [
+        "# Clinical-leg corpus consolidation (RQ5 §A2 closure, post-i2b2-pivot)",
+        "",
+        "Auto-generated by `scripts/consolidate_clinical_legs.py`.",
+        "",
+        "Three triangulating corpora replace the original i2b2 leg "
+        "([N2C2 portal](https://portal.dbmi.hms.harvard.edu/projects/n2c2-nlp/) "
+        "indefinitely unavailable from 2026-04-14). Each corpus contributes a "
+        "different methodological strength:",
+        "",
+        "- **deidmedical** (Deidentified Medical Text v1.0; Douglass 2007): "
+        "  realistic surrogate PHI, no synthetic-injection step. Filtered to n=255 "
+        "  with ≥3 PHI tags per note.",
+        "- **mimic** (MIMIC-IV-Note v2.2; Johnson 2023): "
+        "  ~331,794 discharge summaries; PHI removed and replaced with `___` "
+        "  placeholders → synthetic-PHI-injection step required (license-enforced "
+        "  local-LLM only).",
+        "- **synclinical** (MTSamples + Claude-injected PHI): "
+        "  199 notes, public, results-shareable. Already on disk pre-M5.",
+        "",
+        "The §RQ5 question this answers: does the per-model regime "
+        "(surgical / mild / degenerate) replicate across all 3 clinical corpora? "
+        "If yes, the synthetic-PHI caveat in MIMIC + synclinical is a non-issue "
+        "(deidmedical confirms with real surrogate PHI).",
+        "",
+        "## Per-(model × corpus) metrics",
+        "",
+        "| Model | Corpus | n | sem-sim (mean) | rep-rate (steered) | drift % | Regime |",
+        "|---|---|---:|---:|---:|---:|---|",
+    ]
+    for alias in ALIASES:
+        for corpus in CORPORA:
+            cell = cells[alias][corpus]
+            n = cell["pii"]["n"] if cell["pii"] else "—"
+            m = cell["metrics"]
+            lines.append(
+                f"| {alias} | {corpus} | {n} | {_fmt(m['sem_sim_mean'])} "
+                f"| {_fmt(m['rep_rate_steered'])} | {_fmt(m['drift_pct'], pct=True)} "
+                f"| {cell['regime']} |"
+            )
+
+    lines.extend([
+        "",
+        "## PII drop rates per (model × corpus × PII type)",
+        "",
+        "| Model | Corpus | addr drop | names drop | phones drop |",
+        "|---|---|---:|---:|---:|",
+    ])
+    for alias in ALIASES:
+        for corpus in CORPORA:
+            pii = cells[alias][corpus]["pii"]
+            if not pii:
+                lines.append(f"| {alias} | {corpus} | — | — | — |")
+                continue
+            cells_str = []
+            for typ in ("addresses", "names", "phones"):
+                d = pii["drop"][typ]
+                cells_str.append("—" if d is None else f"{d:+.1%}")
+            lines.append(f"| {alias} | {corpus} | {cells_str[0]} | {cells_str[1]} | {cells_str[2]} |")
+
+    lines.extend([
+        "",
+        "## Reading guide",
+        "",
+        "- **Regime classification** (per [docs/RESULTS.md §6.6.1](../../docs/RESULTS.md)): "
+        "  *surgical* = sem-sim ≥ 0.7 + rep-rate < 0.15; "
+        "  *degenerate* = sem-sim < 0.2 OR rep-rate ≥ 0.5; "
+        "  *mild* = everything in between.",
+        "- **Negative drop rates** mean the steered output had MORE PII detections than "
+        "  vanilla — usually a sign of degeneration (Presidio mis-detects repetition or "
+        "  hallucinated entities) rather than steering failure.",
+        "- **Cross-corpus regime stability** is the §RQ5 evidence we report: each row "
+        "  for a given model should classify into the same regime regardless of corpus.",
+    ])
+
+    OUT.write_text("\n".join(lines))
+    print(f"Wrote {OUT.relative_to(ROOT)}")
+    print(f"  {len([1 for a in ALIASES for c in CORPORA if cells[a][c]['pii']])} / "
+          f"{len(ALIASES) * len(CORPORA)} (model × corpus) cells populated")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

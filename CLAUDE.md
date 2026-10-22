@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Activation steering for PII suppression (addresses, names, phones) across Llama-3.2-1B, Llama-3.1-8B, and Qwen3-8B-Base, plus CASEVal, a cross-corpus audit of steering-vector cosines.
 
-**Status (2026-10-21).** The ACL, JUDGe and `main.tex` builds are archived under `archive/paper/` (gitignored, superseded). Their central claim, that the cos = 0.994 between the 1B addresses and formality vectors was "corpus-driven", was wrong: the cosine is a BOS-token pooling artifact (masked-mean pooling averaged the BOS position in; see `audit/red_flags.md`). **There is currently no paper of record.** The resubmission plan is internal (`project_plan/paper_aaai_plan.md`): first re-establish privacy steering on BOS-excluded vectors (Track A), then decide whether the audit survives (Track B). Do not reuse any cosine computed from a Llama masked-mean vector, and do not restate the archived papers' framing.
+**Status (2026-10-21).** The ACL, JUDGe and `main.tex` builds are archived under `archive/paper/` (tracked, superseded). Their central claim, that the cos = 0.994 between the 1B addresses and formality vectors was "corpus-driven", was wrong: the cosine is a BOS-token pooling artifact (masked-mean pooling averaged the BOS position in; see `audit/red_flags.md`). **There is currently no paper of record.** The resubmission plan is internal (`project_plan/paper_aaai_plan.md`): first re-establish privacy steering on BOS-excluded vectors (Track A), then decide whether the audit survives (Track B). Do not reuse any cosine computed from a Llama masked-mean vector, and do not restate the archived papers' framing.
 
 ## Commands
 

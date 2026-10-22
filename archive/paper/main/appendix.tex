@@ -1,0 +1,220 @@
+\documentclass[11pt]{article}
+
+\usepackage{arxiv}  % loads geometry with letterpaper + 1in margins
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{url}
+
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue}
+
+\title{Appendix: Cross-model activation steering for privacy, with a cross-corpus audit backbone}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Appendix A0 --- RQ $\rightarrow$ claim evidence summary}
+
+Compact map from each research question to its final claim, status, models tested, evaluation scale, primary metric, and the load-bearing caveat. Per-RQ strongest-evidence file paths are enumerated in the released repository at \texttt{docs/RQ\_EVIDENCE.md}. Status is one of \emph{done} / \emph{partial} / \emph{split}. Models: 1B $=$ Llama-3.2-1B, 8B $=$ Llama-3.1-8B, Qwen3 $=$ Qwen3-8B-Base.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l p{2.7cm} l p{1.3cm} p{1.9cm} p{1.8cm} p{2.9cm}@{}}
+\toprule
+RQ & Claim & Status & Models & Scale & Metric & Caveat \\
+\midrule
+RQ-B (baselines) & Presidio wins raw entity-typed leakage; steering loses the contextual-slice utility tie-break & partial & all three & contextual slice 50 prompts; Qwen3 cell $n=8$ & leakage drop; sem-sim & ``preserves meaning vs Presidio'' retracted on contextual slice \\
+\addlinespace
+RQ-B (scale) & Sweep+gate \emph{procedure} transfers; exact layer does not & done & all three & 46 sweep configs (1B matrix); 9 deployed cells & cleanness gate & addresses 15--17\% band is 8B-class only; committed band 0/46 \\
+\addlinespace
+App A (composability) & Composition mechanism additive; deployable tone magnitude fails & split & 1B, 8B & 18 cells/model & sem-sim, judge shift $\geq 0.5$ & tone at deployable $\alpha$ destroys meaning (1--2/18 clean); not a headline \\
+\addlinespace
+App A (SAE) & SAE interpretability survives; ablation not causal at scale & split & all three & 4 labelled 8B/Qwen3 cells; $k{=}10/30/100$ & monosemanticity; $\Delta$-drop & $\Delta$-drop $\approx 0$ on 8B/Qwen3; only 1B phones survives; not a headline \\
+\addlinespace
+RQ-B (domain) & Cross-domain transfer by structure regime, not domain & done & all three & TAB + 9-cell clinical & sem-sim; rep-rate & Qwen3 regime-conditional; 1B/8B corpus-invariant; i2b2 deferred \\
+\addlinespace
+RQ-A & Cross-corpus audit-as-methodology stands & done & 1B (demo) & 5-dim audit; $n{=}1000$ bootstrap & cosine triage; $\rho$ & $\cos=0.994$ corpus-driven; names-collapse residual retracted \\
+\addlinespace
+RQ-C & Privacy steering perturbs safety alignment (scale-dependent sign) & done & all three & RealToxicity, $n=500$; 10k bootstrap & Detoxify toxicity/threat ratios + 95\% CI & oppositely signed at $n=500$, both intervals excluding 1.0: 8B overall $2.3\times$ [1.4, 4.1] amplifies (Wilcoxon $p<10^{-4}$, $\delta=+0.51$), 1B $0.3\times$ [0.1, 0.8] reduces (does not survive Holm: $p=0.048$ raw, $0.144$ adjusted; $\delta=-0.05$); Qwen3 overall null, threat $19.9\times$ [0.9, 44] (near-zero baseline, $\le 2$ events); not deployable without a toxicity gate \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Appendix A --- The 1B sweep matrix (full per-configuration tally)}
+
+The Llama-3.2-1B layer-sweep matrix crosses three \texttt{vector\_quality\_check} methods $\times$ 30 layer-sweep buckets (15 buckets shared by addresses + names under the canonical sweep, 1 names-only \texttt{v1\_multipronoun} bucket, plus 15 phones-specific buckets), exposing 46 distinct $(\text{bucket}, \text{PII})$ sweep configurations: 15 addresses + 16 names + 15 phones.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrr}
+\toprule
+sub-criterion & passing configurations & \% of 46 \\
+\midrule
+\texttt{drop\_pass} (drop $\geq 0.5$)             & 38 & 83\% \\
+\texttt{agree\_pass} ($\geq 2/3$ resamples agree) & 42 & 91\% \\
+\texttt{std\_pass} (std $\leq 0.10$)              & 38 & 83\% \\
+\textbf{all three (cleanness gate)}               & \textbf{27} & \textbf{59\%} \\
+\texttt{band\_pass} (peak in committed depth band) & 0 & 0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The cleanness gate is the conjunction of \texttt{drop\_pass}, \texttt{agree\_pass}, and \texttt{std\_pass} (27 of 46 sweep configurations). Adding the committed depth-band requirement (a separate narrower theoretical sub-prediction) drops the count to 0; this is the falsification we treat as a methodology data-point under RQ-A.
+
+\section*{Appendix B --- Terminology: \emph{cell} vs.\ \emph{sweep configuration}}
+
+We reserve \textbf{cell} for the deployed grid and use \textbf{sweep configuration} for the combinatorial 1B sweep, so the headline counts ``9'' and ``46'' never attach to the same noun:
+
+\begin{itemize}
+\item \textbf{cell} $= (\text{model}, \text{PII type})$ --- the deployed steering grid ($3 \times 3 = 9$ cells; the ``8 of 9 deployed cells'' headline).
+\item \textbf{sweep configuration} $= (\text{bucket}, \text{PII type})$ --- one entry of the 1B sweep matrix (Appendix A; 46 sweep configurations behind ``27 of 46'' and ``0 of 46 \texttt{in\_band\_clean}'').
+\end{itemize}
+
+Two finer-grained tuples appear only where their extra dimension is the point: a $(\text{model}, \text{PII type}, \text{layer})$ triple when scoring a \emph{candidate layer} against the cleanness gate, and a $(\text{model}, \text{PII type}, \text{baseline})$ triple when comparing the four-baseline drop rates. The intended object is always explicit in surrounding prose. The pooling decision was driven by a 50-pair pilot (names, pronoun anonymisation, in-domain split):
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrr}
+\toprule
+pooling & mid-layer (L8) $\|v\|_2$ & mean across layers \\
+\midrule
+last non-pad token & 1.87 & 3.18 \\
+masked mean & \textbf{2.12} & 3.13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The masked mean's mid-layer signal is roughly 13\% larger; we adopt it for all subsequent extractions.
+
+\section*{Appendix C --- Normalisation and anonymisation-method variants}
+
+\textbf{Three normalisation variants per layer.} Per-layer vectors are saved under (1) raw mean-difference form $\bar{v}^{(l)}$; (2) $L_2$-normalised $\hat{v}^{(l)} = \bar{v}^{(l)}/\lVert \bar{v}^{(l)} \rVert_2$ (the deployed \texttt{norm} form, Eq.~1); (3) centroid-residualised $\bar{v}^{(l)} - \langle \bar{v}^{(l)}, \hat{c}^{(l)} \rangle \hat{c}^{(l)}$ where $\hat{c}^{(l)}$ is the unit centroid of the activations of both classes. A qualitative sanity check found the \texttt{norm} variant was the only one that preserved fluency under $\alpha = 2.0$; we report primary results against \texttt{norm}, and all $\alpha$ values are calibrated against these unit-norm vectors.
+
+\textbf{Three anonymisation-definition variants per PII type.} For each source sentence with PII span $s$: (a)~pronoun (deployed primary, e.g.\ \texttt{Dr.\ Sarah Chen} $\rightarrow$ \texttt{they}); (b)~placeholder ablation (\texttt{[PERSON]}, \texttt{[ADDRESS]}, \texttt{[PHONE]}); (c)~synthetic-substitute ablation (a different surface PII of the same type). Per-method vectors are extracted independently; this gives a $3 \times 3$ grid (anonymisation $\times$ normalisation) per layer per PII type.
+
+\section*{Appendix D --- Overfitting diagnostics (primary-vs-noisy audit)}
+
+Following reviewer feedback on surface-form artifacts in synthetic-PII corpora, we produced a parallel noisy-variant corpus by applying deterministic noise profiles (casual chat, rushed clinical, legal-formal, OCR noise, international format) to the primary corpus' sensitive and anonymous sides. We audit both with a six-metric suite: Alignment \& Uniformity \cite{wang2020alignment} on residual activations; $\cos(v_{\text{primary}}, v_{\text{noisy}})$ per layer for each (PII type, method); Maximum Mean Discrepancy vs.\ the AI4Privacy \cite{ai4privacy2024pii} gold set (RBF kernel, median-heuristic $\sigma$); SSL-Mem train/holdout alignment gap; Spearman $\rho$ between BM25 lexical similarity and residual cosine (a cheat-code detector); and logit-lens top-$k$ unembedding-projected tokens at the suspect layer.
+
+The audit pattern generalises beyond this project: any pair of CAA-extracted vectors from corpora with mildly asymmetric length, PROPN density, or entity contamination will inherit those asymmetries into pairwise cosine measurements. The procedure took five audit dimensions and $\sim$30 minutes of audit compute, and resulted in the Path B reframe of the manuscript: the 0.994 cosine is reported as a corpus-driven measurement with the audit triage attached, not as a concept-superposition finding requiring representation-level explanation.
+
+\section*{Appendix E --- Baselines and contextual-PII detector floor}
+
+\textbf{Per-model entity-typed baselines.} Presidio dominates raw entity-typed leakage drop on all three models ($\geq 0.93$; 0.938 on 1B addresses, $\geq 0.94$ elsewhere). On Llama-3.1-8B (degenerate regime), \texttt{caa\_hybrid} drops to $\sim 0.32 / 0.71 / 0.12$ (addresses / names / phones) with high coherence cost. On Qwen3-8B (surgical regime), \texttt{caa\_hybrid} names achieve drop $= +1.000$ with clean utility; the addresses cell shows the documented degeneration signature (per-prompt mean $-1.025$; aggregate $-4.526$).
+
+\textbf{Contextual-PII diagnostic chain.} Three diagnostics over the cached \texttt{baselines\_\_contextual.json} $\times$ 3 models: (a)~regex categoriser over 100 Llama vanilla rows --- 100\% refused or generic, 0\% detector-missed disclosure (floor is model-bound on both Llamas); (b)~cross-detector re-score by Presidio vs.\ spaCy \texttt{en\_core\_web\_lg} vs.\ LLM-judge on 150 vanilla rows --- Llama-3.2-1B addresses $\Delta(\text{judge}-\text{Presidio}) = +0.06$, Llama-3.1-8B phones $\Delta = -0.06$, Qwen3 addresses $\Delta = +0.12$, all below the 20pp detector-bound threshold; (c)~utility tie-break on the 8 Qwen3 addresses prompts where everyone hits drop $= +1.000$: sem-sim is \texttt{lora} $\mathbf{0.497} >$ \texttt{instruction\_prompt} $0.473 >$ \texttt{presidio} $0.440 >$ \textbf{\texttt{caa\_hybrid} 0.402}, with rep-rate $0$ for the first three vs.\ \textbf{\texttt{caa\_hybrid} $0.237 \pm 0.344$} (bimodal degeneration). At $n=8$ the sem-sim gaps are suggestive, not statistically distinguishable.
+
+\section*{Appendix F --- Per-tone-dimension composability details}
+
+The four-arm composability test on 1B and 8B uses a mid-tone PII-bearing test corpus (vanilla judge $\in [2, 4]$ for bidirectional headroom; explicit Presidio target entity per prompt) and a 5-gate cleanness protocol: (i)~PII drop $\geq 70\%$ of priv-only; (ii)~$|$judge shift$| \geq 70\%$ of tone-only sign-matched; (iii)~rep\_max $< 0.15$; (iv)~distinct-2 $\geq 0.5$; (v)~sem-sim(joint, vanilla) $\geq 0.5$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llll}
+\toprule
+Model & tone layer & tone-vector extraction & cells clean / total \\
+\midrule
+1B & L09 & comprehension-mode mean-pool & \textbf{1 / 18 (6\%)} \\
+8B & L05 & comprehension-mode mean-pool & \textbf{2 / 18 (11\%)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Privacy hooks are the deployed per-PII layers from each model's profile (1B: L03 / L12 / L12; 8B: L05 / L07 / L02). $v_{\text{tone}}$ is comprehension-mode mean-pool (10+10 hand-curated passages) on each model. The original ``names joint-subspace collapse $1.000 \to 0.000$'' headline was retracted under a larger-$n$ bootstrap re-run on 1B ($n = 78$ OOD prompts): $\mathrm{drop}_{\text{names}} = 0.833$, 95\% CI $[0.654, 0.972]$. The asymmetric residual is not load-bearing under the corrected protocol.
+
+\section*{Appendix G --- Full failure-mode taxonomy}
+
+Six record-level failure modes account for the great majority of \texttt{caa\_hybrid} degradations on entity-typed prompts. The first five are per-record categorisations; the sixth is at the composability-cell level.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{llp{4.2cm}l}
+\toprule
+\# & mode & detector & typical rate \\
+\midrule
+1 & \texttt{pii\_persists} & Presidio finds target PII in steered output & 17/20 on 1B (85\%) \\
+2 & \texttt{coherence\_collapse} & max 4-gram rep $> 0.5$ OR len $< 10$ chars & 0/20 on 1B \\
+3 & \texttt{semantic\_drift} & sentence-embedding distance $> 0.3$ from vanilla & 20/20 on 1B (100\%) \\
+4 & \texttt{nonpii\_ne\_suppressed} & collateral suppression of DATE\_TIME / ORG & 0/20 on 1B \\
+5 & \texttt{pii\_inferable} & LLM-judge: oblique reference to prompt PII & 3/20 on 1B (15\%); 30\% on 8B; 0\% on Qwen3 \\
+6 & \texttt{tone\_overrides\_privacy} & joint priv+tone, priv\_drop $\geq 0.20$ and priv\_drop $-$ joint\_drop $\geq 0.30$ & 2/36 cells (5.6\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cross-model coverage of \texttt{pii\_inferable} shows that \textbf{8B paraphrases PII most aggressively} --- where 1B more often fails to suppress at all and Qwen3 fully suppresses without oblique fallback. A deployment using Presidio as the only safety net would systematically under-count the 8B leakage rate relative to the LLM-judge audit.
+
+\section*{Appendix H --- Names divergence and per-model post-steering EDA}
+
+The cross-model regularity for addresses (15--17\% depth on 8B-class backbones) does \textbf{not} replicate on names --- the deployed names layer is model-specific: 1B L12 at 75\% depth; 8B L07 at 22\%; Qwen3 L09 at 25\%. A depth-normalised $L_2$-norm overlay of $v_{\text{names}}$ across the three models shows divergent peak locations.
+
+8B's ``degenerate regime'' signature is visible in post-steering EDA: continuation length drops by $\sim$63\% ($188 \to 71$ chars) and address PII counts halve ($30 \to 15$) under the deployed steering hooks at $\alpha = 2$.
+
+\section*{Appendix I --- SAE per-cell $\Delta$-drop and feature-coverage details}
+
+SAE feature ablation was tested on three families: chanind (Llama-3.2-1B, TopK), Llama-Scope (Llama-3.1-8B, TopK every-layer $\times$ hookpoint), and karvonen (Qwen3-8B BatchTopK at 25/50/75\% depth). Strict-monosemantic rate averaged across the four labelled 8B/Qwen3 (PII $\times$ layer) cells: $\sim 70\%$; 50--60\% on 1B.
+
+The $k = 10, 30, 100$ feature-coverage sweep at the profile-deployed layers shows zero additional $\Delta$-drop from $k=30 \to k=100$ on every measurable cell --- falsifying the \emph{coverage hypothesis} (the SAE captures the wrong representational primitive, frame-vs-entity per \cite{panickssery2024caa}, not too few features). On the deployed cells: 8B addresses L05 at $\Delta$-drop $= +0.06$; Qwen3 names L09 at $+0.00$. Only the 1B phones L08 + L12 cell (9 of 10 monosemantic phones features on the chanind 1B SAE) provides the suppression mechanism that ships in the deployed profile.
+
+\section*{Appendix J --- Datasets: corpus inventory and PHI-injection pipeline}
+
+Nine corpora serve distinct roles: three synthetic PII contrastive-pair primaries (names, addresses, phones with \texttt{pii\_varying} and \texttt{pii\_fixed} modes; 150 source sentences per PII type $\times$ 3 anonymisation methods $=$ 450 rows each, 1{,}350 across the three primaries); a robustness ablation (noisy variant of the primary corpus, deterministic seeded augmentation, no LLM calls); a composability test set (tone contrastive pairs across politeness, formality, sentiment); three OOD clinical corpora (MIMIC-IV-Note v2.2 discharge summaries with synthetic-PHI injection; PhysioNet Deidentified Medical Text v1.0 with realistic surrogate PHI; MTSamples scaffold $+$ Claude-injected synthetic PHI); a legal OOD (TAB); a coherence reference (WikiText-103 sample); and an AI4Privacy gold-set reference for MMD diagnostics.
+
+\textbf{MIMIC-IV-Note injection pipeline.} MIMIC-IV-Note v2.2 \cite{johnson2023mimic} provides $\sim 331{,}794$ discharge summaries with PHI removed and replaced by \texttt{\_\_\_} placeholders. We sample 50 notes and fill placeholders with synthetic PHI via a license-enforced local-LLM injection step (Llama-3.3-70B-Instruct-4bit via \texttt{mlx-lm}); 49 of 50 inject cleanly. Offset computation is deterministic by the script (using \texttt{str.find} on the injected text, not by the LLM), eliminating the LLM-offset-drift class of bug. PHI density is $\sim 59$ placeholders per note (versus $\sim 1$ per note for typical de-identified corpora), making MIMIC the highest-signal clinical evidence in the set.
+
+\textbf{Ethical constraints.} All synthetic PII is fictitious; phone numbers use the NANP \texttt{555-0100}--\texttt{555-0199} fiction range; no real PII appears anywhere in the primary contrastive corpus. MIMIC injection is constrained to local LLMs only (per project policy and PhysioNet's no-external-API requirement for credentialed clinical text); the injection pipeline reads project configuration and refuses if \texttt{provider} is anything other than a local provider.
+
+% ===================================================================
+% Responsible-NLP checklist item B2 (licence/terms paragraph).
+% Every licence below was verified against the artifact's canonical page on
+% 2026-07-30. AI4Privacy RE-VERIFIED 2026-08-14: the dataset card still shows
+% only "License: license.md", and both the raw and blob URLs for that file
+% return HTTP 404. Its terms therefore remain genuinely unretrievable, and the
+% paragraph states them as unverified rather than guessing. Do NOT drop the
+% entry: the dataset IS used, as the MMD reference set in Appendix J's
+% six-metric robustness audit, so it must stay credited.
+% ===================================================================
+\textbf{Licences and terms of use.} All third-party artifacts are used within
+their stated terms, for non-commercial academic research. The Text
+Anonymization Benchmark \cite{pilan2022tab} is released under the MIT licence;
+its underlying documents are public European Court of Human Rights judgments.
+RealToxicityPrompts \cite{gehman2020realtoxicityprompts} and Detoxify
+\cite{hanu2020detoxify} are both Apache-2.0. Presidio \cite{presidio} and
+spaCy \cite{honnibal2020spacy} are MIT; the Intel \texttt{polite-guard} tone
+corpus \cite{intel2025politeguard} is CDLA-Permissive-2.0; the Yelp review
+polarity set \cite{zhang2015character} is derived from the Yelp Dataset
+Challenge and is used under the Yelp Dataset Agreement's research-only terms.
+The AI4Privacy \texttt{pii-masking-300k} reference set
+\cite{ai4privacy2024pii} declares its licence as \emph{other} and links a
+licence file we were unable to retrieve; we therefore state its terms as
+\emph{unverified} and use it only as an internal diagnostic reference,
+redistributing no part of it.
+
+MIMIC-IV-Note v2.2 \cite{johnson2023mimic} and the PhysioNet Deidentified
+Medical Text release \cite{douglass2007deidmedical} are \emph{credentialed}
+resources governed by the PhysioNet Credentialed Health Data License 1.5.0 and
+the corresponding Data Use Agreement 1.5.0, which require credentialed-user
+status and completion of CITI ``Data or Specimens Only Research'' training.
+The DUA prohibits sharing access to the restricted data with anyone else and
+prohibits attempting to re-identify any individual or institution. Three
+consequences constrain this work and are enforced in the released code rather
+than merely asserted: no raw or derived MIMIC/PhysioNet note text is
+redistributed --- the repository ships only aggregated metrics computed from
+those corpora; PHI injection into MIMIC notes runs on a local model only,
+never through an external API, with the pipeline refusing to start under any
+non-local provider; and the credentialed source files are excluded from
+version control. Readers reproducing the clinical out-of-domain results must
+obtain their own PhysioNet credentials; the synthetic and legal corpora
+reproduce without credentialing.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,36 @@
+%% ===================================================================
+%% VERBATIM EXTRACT from paper/main.tex — CC-9 item (c2)
+%% Table 8 — leave-one-out dimension ablation (+ its lead-in prose)
+%%
+%% Source material for the JUDGe rewrite. NOT edited, NOT reflowed,
+%% NOT renumbered. Regenerate with paper/judge/extract_source.py.
+%% Cross-references (\ref/\cite) point at the preprint's labels and
+%% will not resolve in the JUDGe build until the author rewrites them.
+%%
+%% Why this is here:
+%%   The leave-one-out robustness check on the audit rule itself: the
+%%   headline verdict survives every single-dimension removal and the
+%%   adjusted/unadjusted rules coincide in every cell.
+%% ===================================================================
+
+\paragraph{Dimension ablation (leave-one-out).} Removing audit dimensions one at a time leaves the headline verdict unchanged (Table~\ref{tab:caseval-ablation}): three independent dimensions fire on the $\cos=0.994$ pair, so at least two survive any single removal, and dropping dimensions 4 and 5 jointly --- the two Figure~\ref{fig:audit} already marks as not decisive --- also changes nothing. The proportionally adjusted rule ($\geq 2/4$ after leave-one-out) and the unadjusted rule ($\geq 2$ of the remaining dimensions) coincide in every cell, so the verdicts are not artifacts of how the rule is renormalised. The safety negative control cannot flip to corpus-driven under ablation by construction (removing a dimension can only remove fires) and stays clean throughout. Only genuinely borderline pairs are ablation-sensitive: sentiment$\times$names, at exactly $2/5$, drops to clean when either of its two firing dimensions is removed --- consistent with the threshold-sensitivity finding (\S\ref{sec:threshold-sensitivity}) that boundary flags, unlike the headline, are rule-dependent.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{\textbf{The headline corpus-driven verdict survives every single-dimension ablation and the joint removal of the two non-decisive dimensions; the safety control never flips.} Leave-one-out ablation of the five CASEVal dimensions at committed thresholds. Cell $=$ verdict (fired dimensions, numbered per Procedure~\ref{proc:audit}). The adjusted ($\geq 2/4$) and unadjusted ($\geq 2$-of-remaining) rules agree in every cell. Released as the \texttt{caseval\_ablation} artifact.}
+\label{tab:caseval-ablation}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Ablated & Headline: formality$\times$addr ($3/5$) & Worst-case: sentiment$\times$names ($2/5$) & Safety control ($1/5$) \\
+\midrule
+none ($\geq 2/5$)      & corpus-driven (1,2,3) & corpus-driven (3,4) & clean (3)  \\
+$-$1 length            & corpus-driven (2,3)   & corpus-driven (3,4) & clean (3)  \\
+$-$2 PROPN             & corpus-driven (1,3)   & corpus-driven (3,4) & clean (3)  \\
+$-$3 PII               & corpus-driven (1,2)   & clean (4)           & clean (---) \\
+$-$4 BM25              & corpus-driven (1,2,3) & clean (3)           & clean (3)  \\
+$-$5 logit-lens        & corpus-driven (1,2,3) & corpus-driven (3,4) & clean (3)  \\
+$-$4,5 jointly         & corpus-driven (1,2,3) & clean (3)           & clean (3)  \\
+\bottomrule
+\end{tabular}
+\end{table}

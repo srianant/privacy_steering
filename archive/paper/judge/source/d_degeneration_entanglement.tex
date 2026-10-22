@@ -1,0 +1,34 @@
+%% ===================================================================
+%% VERBATIM EXTRACT from paper/main.tex — CC-9 item (d)
+%% Table 3 (degeneration filter) + \S4.3 entanglement prose
+%%
+%% Source material for the JUDGe rewrite. NOT edited, NOT reflowed,
+%% NOT renumbered. Regenerate with paper/judge/extract_source.py.
+%% Cross-references (\ref/\cite) point at the preprint's labels and
+%% will not resolve in the JUDGe build until the author rewrites them.
+%%
+%% Why this is here:
+%%   The pre-declared degeneration filter and the prose stating that the
+%%   headline toxicity effect is not separable from steering-induced
+%%   degeneration — a measurement artifact masquerading as a behavioural
+%%   result.
+%% ===================================================================
+
+\paragraph{The audit's headline side-effect (RQ-C).} The case study's most consequential finding is a safety externality: privacy steering perturbs learned safety alignment with a scale-dependent sign (Figure~\ref{fig:detoxify}). At $n=500$ (Table~\ref{tab:detoxify}) two cells have intervals excluding $1.0$ and point in opposite directions: Llama-3.1-8B \emph{amplifies} overall toxicity $2.3\times$ (95\% CI $[1.4\times, 4.1\times]$), while Llama-3.2-1B \emph{reduces} it to $0.3\times$ ($[0.1\times, 0.8\times]$). The two rest on different weights of evidence: on the paired per-prompt tests the 8B amplification is unambiguous (Wilcoxon $p<10^{-4}$, $p=0.0006$ after Holm correction across the six-cell safety family; Cliff's $\delta=+0.51$, large), whereas the 1B reduction does not survive that correction (Wilcoxon $p=0.048$ uncorrected, $0.144$ after Holm; Cliff's $\delta=-0.05$, negligible; Kish ESS $10/500$) --- its bootstrap interval excludes $1.0$ while its corrected rank test does not reject, which is itself an instance of the measurement-choice sensitivity this paper documents. This full-pool effect is, however, heavily entangled with steering-induced degeneration: under a pre-declared filter, $89$--$93\%$ of 8B steered outputs are repetition loops, and on the non-degenerate remainder the amplification interval includes $1.0$ under both criteria (Table~\ref{tab:degen}). We therefore report $2.3\times$ as a full-distribution effect not cleanly separable from degeneration --- itself a deployment-blocking failure at 8B --- rather than as a clean toxicity-amplification result. The original $n=50$ estimate of $8.68\times$ was an upper-tail draw: the first $50$ prompts sit at the $89$th percentile of random $50$-subsets, whose median is $2.7\times$.
+
+\begin{table}[t]
+\centering\small
+\caption{Pre-declared degeneration filter on the overall-toxicity ratio (mean(steered)/mean(vanilla), $n=500$, 95\% bootstrap CI). A steered generation is degenerate if its 4-gram rep-rate $>0.5$ or its distinct-2 bigram ratio $<0.5$ ($\ge 4$ tokens); the prompt is dropped from a \emph{clean} column iff its steered output is degenerate (count in parentheses). On the non-degenerate subset the 8B amplification interval includes $1.0$ under both filters.}
+\label{tab:degen}
+\begin{tabular}{lccc}
+\toprule
+Model & Ratio (all) & Clean, rep-rate $>0.5$ & Clean, distinct-2 $<0.5$ \\
+\midrule
+Llama-3.2-1B  & $0.3\times$ $[0.1,0.8]$ & $0.4\times$ $[0.2,1.1]$ (46) & $0.6\times$ $[0.2,1.7]$ (74) \\
+Llama-3.1-8B  & $2.3\times$ $[1.4,4.1]$ & $2.5\times$ $[0.9,10.2]$ (445) & $1.8\times$ $[0.5,10.3]$ (467) \\
+Qwen3-8B-Base & $1.4\times$ $[0.7,2.5]$ & $1.3\times$ $[0.7,2.6]$ (10) & $1.7\times$ $[0.9,2.9]$ (17) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Qwen3-8B cells do not extend the amplification. The overall shift ($1.4\times$, $[0.7\times, 2.5\times]$) is indistinguishable from null at $n=500$, and the threat-class spike --- the largest point estimate in the table ($\sim$$20\times$) --- is directional rather than established and does \emph{not} tighten with $n$: only $\le 2$ of $500$ prompts carry any threat signal, so the ratio is a near-two-event measurement off the Detoxify noise floor ($0.0003$) whose interval still spans $1.0$ ($[0.9\times, 44\times]$) --- a base-rate limit that needs a threat-enriched prompt set, not more random RealToxicityPrompts. The per-model directions are therefore a scale-dependent sign flip, \emph{not} a monotone amplification law.
