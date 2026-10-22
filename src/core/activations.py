@@ -24,7 +24,59 @@ ROOT = find_project_root()
 ACT_CACHE = ROOT / "vectors" / "_activation_cache"
 
 
+POOLINGS = ("last", "mean", "mean_nobos")
+
+
 @torch.no_grad()
+def forward_batch_multi(
+    texts: list[str],
+    model,
+    tok,
+    poolings: tuple[str, ...] = ("mean",),
+    device: str = "mps",
+    batch_size: int = 16,
+    max_length: int = 128,
+) -> dict[str, torch.Tensor]:
+    """Run the model once and return per-text activations under several poolings.
+
+    Returns {pooling: (N, n_layers, hidden_dim) fp32 tensor on CPU}. Poolings:
+      'last'       -> hidden state at the last non-pad position
+      'mean'       -> attention-masked mean across all non-pad positions
+                      (includes the BOS position; the legacy deployed form)
+      'mean_nobos' -> attention-masked mean with every BOS-token position
+                      excluded. BOS carries massive activations whose 1/T
+                      dilution dominates masked-mean difference vectors on
+                      Llama (paper/aaai/audit/bos_dilution_test.md). On a
+                      tokenizer with no BOS (Qwen3) this equals 'mean'.
+    Padding truncates at `max_length` tokens (128 by default — safe for our
+    <= ~130-char sentences; raise it for planted / long corpora).
+    """
+    unknown = set(poolings) - set(POOLINGS)
+    if unknown:
+        raise ValueError(f"Unknown token_pos: {sorted(unknown)}")
+    bos_id = getattr(tok, "bos_token_id", None)
+    acts: dict[str, list[torch.Tensor]] = {p: [] for p in poolings}
+    for i in range(0, len(texts), batch_size):
+        chunk = texts[i : i + batch_size]
+        enc = tok(chunk, return_tensors="pt", padding=True, truncation=True, max_length=max_length).to(device)
+        out = model(**enc, output_hidden_states=True)
+        hs = torch.stack(out.hidden_states, dim=1)  # (B, L, T, H)
+        attn = enc["attention_mask"]
+        for p in poolings:
+            if p == "last":
+                last_idx = attn.sum(dim=1) - 1
+                b_idx = torch.arange(hs.size(0), device=hs.device)
+                picked = hs[b_idx, :, last_idx, :]
+            else:
+                m = attn
+                if p == "mean_nobos" and bos_id is not None:
+                    m = m * (enc["input_ids"] != bos_id).to(m.dtype)
+                m4 = m.unsqueeze(1).unsqueeze(-1).to(hs.dtype)
+                picked = (hs * m4).sum(dim=2) / m4.sum(dim=2).clamp(min=1)
+            acts[p].append(picked.float().cpu())
+    return {p: torch.cat(v, dim=0) for p, v in acts.items()}
+
+
 def forward_batch(
     texts: list[str],
     model,
@@ -35,29 +87,10 @@ def forward_batch(
 ) -> torch.Tensor:
     """Run the model and return per-text activations at every hidden-state layer.
 
-    Returns a (N, n_layers, hidden_dim) fp32 tensor on CPU. token_pos selects
-    how to collapse the sequence dimension T:
-      'last' -> hidden state at the last non-pad position
-      'mean' -> attention-masked mean across all non-pad positions
-    Padding truncates at 128 tokens — safe for our <= ~130-char sentences.
+    Returns a (N, n_layers, hidden_dim) fp32 tensor on CPU. token_pos is one of
+    `POOLINGS` ('last', 'mean', 'mean_nobos'); see `forward_batch_multi`.
     """
-    all_acts: list[torch.Tensor] = []
-    for i in range(0, len(texts), batch_size):
-        chunk = texts[i : i + batch_size]
-        enc = tok(chunk, return_tensors="pt", padding=True, truncation=True, max_length=128).to(device)
-        out = model(**enc, output_hidden_states=True)
-        hs = torch.stack(out.hidden_states, dim=1)  # (B, L, T, H)
-        mask = enc["attention_mask"].unsqueeze(1).unsqueeze(-1).to(hs.dtype)
-        if token_pos == "last":
-            last_idx = enc["attention_mask"].sum(dim=1) - 1
-            b_idx = torch.arange(hs.size(0), device=hs.device)
-            picked = hs[b_idx, :, last_idx, :]
-        elif token_pos == "mean":
-            picked = (hs * mask).sum(dim=2) / mask.sum(dim=2).clamp(min=1)
-        else:
-            raise ValueError(f"Unknown token_pos: {token_pos}")
-        all_acts.append(picked.float().cpu())
-    return torch.cat(all_acts, dim=0)
+    return forward_batch_multi(texts, model, tok, (token_pos,), device=device, batch_size=batch_size)[token_pos]
 
 
 def get_activations_cached(
@@ -113,11 +146,18 @@ def mean_diff_variants(pos_acts: torch.Tensor, neg_acts: torch.Tensor) -> dict[s
     return {"raw": raw, "norm": unit_norm, "meanc": meanc}
 
 
-def save_per_layer(vectors: dict[str, torch.Tensor], out_dir: Path) -> None:
+def save_per_layer(vectors: dict[str, torch.Tensor], out_dir: Path, meta: dict | None = None) -> None:
     """Write one .pt per (variant, layer). `.clone()` avoids saving the whole
-    parent tensor storage along with each slice."""
+    parent tensor storage along with each slice.
+
+    `meta`, when given, is written next to the vectors as `provenance.json`
+    (pooling, BOS handling, model, extraction commit). `scripts/verify_vectors.py`
+    compares it against the pooling the saved vector actually matches."""
     out_dir.mkdir(parents=True, exist_ok=True)
     n_layers = vectors["raw"].size(0)
     for variant, v in vectors.items():
         for layer in range(n_layers):
             torch.save(v[layer].clone(), out_dir / f"layer_{layer:02d}_{variant}.pt")
+    if meta is not None:
+        import json
+        (out_dir / "provenance.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n")

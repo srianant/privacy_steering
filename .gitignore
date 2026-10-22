@@ -70,3 +70,6 @@ data/mimic-iv-note*/
 data/ood_test/mimic_discharge/
 data/ood_test/mimic_injected/
 data/ood_test/deidmedical/
+
+# Archived paper builds (ACL/JUDGe/main of record up to 2026-10-21): claims superseded, kept out of git
+paper/archive/

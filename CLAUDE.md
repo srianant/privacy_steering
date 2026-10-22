@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-CASEVal — a five-dimension cross-corpus audit protocol for activation-steering claims, validated through a privacy-steering (PII suppression) case study across Llama-3.2-1B, Llama-3.1-8B, and Qwen3-8B-Base. **CASEVal is the contribution; privacy steering is the case study** — keep that framing in all prose. The paper of record is `paper/main.tex` (+ `paper/appendix.tex`).
+Activation steering for PII suppression (addresses, names, phones) across Llama-3.2-1B, Llama-3.1-8B, and Qwen3-8B-Base, plus CASEVal, a cross-corpus audit of steering-vector cosines.
+
+**Status (2026-10-21).** The ACL, JUDGe and `main.tex` builds are archived under `paper/archive/` (gitignored, superseded). Their central claim, that the cos = 0.994 between the 1B addresses and formality vectors was "corpus-driven", was wrong: the cosine is a BOS-token pooling artifact (masked-mean pooling averaged the BOS position in; see `audit/red_flags.md`). **There is currently no paper of record.** The resubmission plan is internal (`project_plan/paper_aaai_plan.md`): first re-establish privacy steering on BOS-excluded vectors (Track A), then decide whether the audit survives (Track B). Do not reuse any cosine computed from a Llama masked-mean vector, and do not restate the archived papers' framing.
 
 ## Commands
 
@@ -27,11 +29,13 @@ pytest tests/pipelines/test_hybrid_steer_helpers.py::test_name   # single test
 
 mypy                                          # scoped: only the files pinned in pyproject
 
-# Numbers lint — run after ANY numeric edit to paper/main.tex
-.venv/bin/python scripts/check_numbers.py    # every ratio/CI token must be sourced in results/claims_manifest.json
+# Numbers + mechanism lint — run after ANY edit to a paper/*.tex file
+.venv/bin/python scripts/check_numbers.py    # ratio/CI tokens sourced in results/claims_manifest.json; causal sentences need \mech{key}
 
-# Paper build (basictex; no algorithms package available — main.tex has its own algo env)
-cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
+# Deployed-vector provenance (also the first step of `reproduce.py --scope smoke`)
+PYTHONPATH=src .venv/bin/python scripts/verify_vectors.py --strict   # recomputes every deployed vector from its cache
+
+# Paper build (basictex; no algorithms package): archived builds live in paper/archive/ and are not rebuilt
 cd paper/figures && pdflatex fig1_pipeline.tex   # TikZ figures compile standalone
 ```
 
@@ -47,17 +51,29 @@ Git: vectors and some binaries are LFS-tracked — always pair `git pull` with `
 - `config/profiles/{alias}.toml` — per-model *steering profile* (never call it a "recipe"): a list of `[[hooks]]`, each pinning `pii_type`, `layer`, corpus `variant`/`method`, `norm`, optional per-hook `alpha` (Qwen3 uses α=4; 1B/8B default α=2), and `profile_status` (`deployed`/`candidate`).
 - `src/pipelines/hybrid_steer.py` loads the profile and resolves vectors from `vectors/privacy/{pii}/pii_varying__{method}__{variant}[__{alias}]/layer_NN_{norm}.pt` (default alias `llama-3-2-1b` omits the suffix).
 - `src/core/hooks.py` subtracts `alpha * vec` at the output of block `layer-1` (`"L03"` ⇒ `model.model.layers[2]`; `layer=0` hooks the embedding).
-- **The deployed vector form is the L2-normalised `norm` variant; α is calibrated against unit-norm vectors.** Raw (`raw`) and centroid-residualised (`meanc`) variants exist per layer for diagnostics only. Eq. 1 / Algorithm 1 / §3.2 of the paper all state this — keep them in sync with the code.
+- **The deployed vector form is the L2-normalised `norm` variant; α is calibrated against unit-norm vectors.** Raw (`raw`) and centroid-residualised (`meanc`) variants exist per layer for diagnostics only.
+- **Pooling.** `core.activations.forward_batch_multi` supports `last`, `mean` (masked mean, BOS position included: the legacy form, BOS-contaminated on Llama) and `mean_nobos` (BOS positions excluded; equals `mean` on Qwen3, which has no BOS). Every extraction writes `provenance.json` next to its vectors; `scripts/verify_vectors.py` checks the saved vectors against their caches. As of 2026-10-21 the 1B deployed vectors are `mean` and the 8B ones are `last`; Track A of the plan re-extracts all three models under one pooling.
 - Model aliases and layer counts live in `config/model.toml`. Layer-count trap: Qwen3-8B has 36 blocks ⇒ **37** residual sweep points (1B: 17, 8B: 33).
 
 **CASEVal audit**: canonical thresholds + firing engine in `src/audit/caseval.py` (single source of truth; dims 1–2 fire only when *both* corpora exceed threshold). Threshold-sensitivity and leave-one-out ablation experiments live in `experiments/` and write to `results/caseval_sensitivity/` and `results/caseval_ablation/` — pure arithmetic over stored audit values, no model run.
 
 **Results layout**: `results/{alias}/{pipeline}/*.md` per-model reports, `results/analysis/` cross-model, `results/outputs/` raw JSON, `results/figs/` figures (`paper/figs` symlinks here; `\graphicspath` covers both).
 
+## Mechanism and contradiction discipline (2026-10-21, after the BOS episode)
+
+The 0.994 "corpus-driven" explanation survived months of review because every check verified that numbers were *sourced*, never that the *explanation* was true, and because a contradicting measurement (same pair, −0.03 under last-token pooling, July 2026) was rationalised instead of tested. These rules exist to stop that class of error:
+
+1. **No causal sentence without its counterfactual.** "X is driven by / caused by / explained by / an artifact of Y" may appear in a paper only with `\mech{key}`, where `key` in the `mechanisms` section of `results/claims_manifest.json` points to a protocol that stated the prediction *before* the run and to the result of removing Y. `scripts/check_numbers.py` fails otherwise. Without that artifact the sentence is "consistent with".
+2. **Contradictions are tasks.** Two measurements of the same quantity that disagree beyond noise get a row in `audit/red_flags.md` (values, sources, deciding test) *before* anyone writes an explanation of the gap, and no document explains it until the test has run.
+3. **Provenance checks go to the tensors.** A claim about a vector is checked by loading the vector and its activation cache (`scripts/verify_vectors.py`), never by reading a results markdown. `reproduce.py --scope smoke` runs the check in strict mode.
+4. **Predictions before runs.** Any experiment behind a headline number gets a committed protocol file (predictions and falsification conditions, dated, amend-only). The author runs the script for a headline number once themselves.
+5. **Every results file states its pooling.** Model, pooling, BOS handling, vector form and extraction commit, read from the bucket's `provenance.json`.
+6. **No numbers in agent memory.** Memory notes hold decisions, rules and file pointers; a number or mechanism recalled from memory is a claim to recompute, never a source.
+
 ## Numbers provenance discipline (load-bearing)
 
-- Every drift-prone numeric claim in `paper/main.tex` maps to a source artifact via `results/claims_manifest.json`; `scripts/check_numbers.py` enforces it. When adding a number to the paper, register its token + source in the manifest.
-- The audit trail lives in `audit/`: `claim_audit.md` (full claim↔artifact audit), `traceability.md` (claim → artifact → script → regenerate command, per RQ), `paper_fix_queue.md` (staged paper edits and their status). Update these when paper numbers change.
+- Every drift-prone numeric claim in any `paper/*.tex` file maps to a source artifact via `results/claims_manifest.json`; `scripts/check_numbers.py` enforces it. When adding a number to the paper, register its token + source in the manifest.
+- The audit trail lives in `audit/`: `red_flags.md` (open contradictions and their deciding tests), `claim_audit.md` (claim↔artifact audit of the archived paper), `traceability.md` (claim → artifact → script → regenerate command, per RQ), `paper_fix_queue.md` (staged edits, archived paper). Update these when paper numbers change.
 - **Safety (RQ-C) reproducibility trap**: the paper's toxicity numbers (8B 2.3×, etc.) reproduce **only** against the paper-era vectors in `results/{alias}/safety_n500__papervec.parquet` — the deployed 8B/Qwen3 vectors were pinned to an older commit for this. A fresh extraction will NOT reproduce 2.3×. See the warning atop `results/README.md`.
 - When fixing a methodology defect, preserve pre-fix artifacts as `{path}__pre_{fix_tag}/` so before/after deltas remain citable.
 
@@ -68,4 +84,4 @@ Git: vectors and some binaries are LFS-tracked — always pair `git pull` with `
 - Every PNG under `results/figs/` must carry an embedded italic one-line caption via `core.fig_utils.add_interpretation` (call after `tight_layout()`, before `savefig()`).
 - Analysis `src/*.py` ↔ `notebooks/*.ipynb` pairs must be kept in lock-step when either changes.
 - `project_plan/` is gitignored (internal); the public per-RQ evidence map is `docs/RQ_EVIDENCE.md`. Never link tracked docs to `project_plan/` paths, and never leak internal milestone tokens (M1/M2/M3 etc.) into code, CLI flags, output paths, or public docs.
-- `docs/manuscript/` (38pp companion, deck) is historical and carries stale numbers by design; the submission of record is `paper/`.
+- `docs/manuscript/` (38pp companion, deck) and `paper/archive/` are historical and carry superseded claims by design; nothing in them is of record.

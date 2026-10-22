@@ -127,6 +127,26 @@ def ablate_token_positions(model, tok, n_pairs: int = 50) -> str:
     return winner
 
 
+def _provenance(token_pos: str, out_dir: Path) -> dict:
+    """Metadata written next to every extracted vector bucket as provenance.json.
+    Every results table that reads these vectors should carry the same fields."""
+    import subprocess
+    import time
+    try:
+        commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
+    except Exception:  # noqa: BLE001 - provenance must never break extraction
+        commit = "unknown"
+    return {
+        "model": MODEL_ALIAS,
+        "pooling": token_pos,
+        "bos_excluded": token_pos == "mean_nobos",
+        "vector_form_deployed": "norm",
+        "bucket": str(out_dir.relative_to(ROOT)),
+        "extraction_commit": commit,
+        "extracted_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+    }
+
+
 def extract_privacy(model, tok, token_pos: str, variant: str = "v1_rich") -> int:
     """Extract privacy steering vectors for every in_domain bucket. OOD buckets
     are skipped — they are held out for M3 evaluation, not used for extraction.
@@ -159,7 +179,7 @@ def extract_privacy(model, tok, token_pos: str, variant: str = "v1_rich") -> int
         neg_acts = get_activations_cached(tag_neg, data["anonymous"], model, tok, token_pos)
         variants = mean_diff_variants(pos_acts, neg_acts)
         out_dir = VEC_DIR / "privacy" / pii_type / f"{disent}__{method}{variant_dir}{model_suffix}"
-        save_per_layer(variants, out_dir)
+        save_per_layer(variants, out_dir, meta=_provenance(token_pos, out_dir))
         n_written += 3 * variants["raw"].size(0)
         print(f"  {pii_type}/{disent}/{method}{variant_dir}{model_suffix}: N={len(data['sensitive'])} -> {out_dir.relative_to(ROOT)}")
     return n_written
@@ -188,7 +208,7 @@ def extract_tone(model, tok, token_pos: str) -> int:
         # → `vectors/tone/comprehension_mode__mean__llama-3-1-8b/`).
         bucket_name = f"{dim}{pos_suffix}{model_suffix}"
         out_dir = VEC_DIR / "tone" / bucket_name
-        save_per_layer(variants, out_dir)
+        save_per_layer(variants, out_dir, meta=_provenance(token_pos, out_dir))
         n_written += 3 * variants["raw"].size(0)
         print(f"  {bucket_name}: N_high={len(data['high'])}, N_low={len(data['low'])} -> {out_dir.relative_to(ROOT)}")
     return n_written
@@ -199,7 +219,8 @@ def main() -> int:
     extraction. --only {privacy,tone} limits which corpus is processed."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--ablate-positions", action="store_true", help="Compare last vs mean on 50 pairs and exit")
-    ap.add_argument("--token-pos", choices=["last", "mean"], default="last")
+    ap.add_argument("--token-pos", choices=["last", "mean", "mean_nobos"], default="last",
+                    help="mean_nobos = masked mean with BOS positions excluded (see core.activations.forward_batch_multi)")
     ap.add_argument("--only", choices=["privacy", "tone"], default=None)
     ap.add_argument("--variant", choices=["v1_rich", "v2_noisy", "v0_minimal", "v1_multipronoun", "v0_ai4privacy"], default="v1_rich",
                     help="v1_rich=_v1_rich suffix (M2 primary); v2_noisy=_v2_noisy; v0_minimal=_v0_minimal (pilot)")

@@ -21,7 +21,15 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-TEX_FILES = [REPO / "paper" / "main.tex", REPO / "paper" / "appendix.tex"]
+# The paper(s) of record are the top-level .tex files under paper/ (paper/archive/ holds
+# superseded builds and is never linted).
+TEX_FILES = sorted((REPO / "paper").glob("*.tex"))
+# Causal language that needs a counterfactual artifact behind it (see CLAUDE.md,
+# "Mechanism and contradiction discipline"). A line matching this must carry
+# \\mech{<key>} (or a "% mech: <key>" comment) whose key is in the manifest's
+# "mechanisms" section with existing protocol + result files.
+CAUSAL = re.compile(r"corpus-driven|driven by|dissolv|caused by|is due to|explained by|artifact of|attributable to", re.I)
+MECH_REF = re.compile(r"\\mech\{([^}]+)\}|%\s*mech:\s*([\w.-]+)")
 MANIFEST = REPO / "results" / "claims_manifest.json"
 
 
@@ -30,8 +38,12 @@ def norm_ci(a: str, b: str) -> str:
 
 
 def main() -> int:
-    tex = "\n".join(f.read_text() for f in TEX_FILES)   # main.tex + appendix.tex
+    if not TEX_FILES:
+        print("no .tex files under paper/ (archive excluded): nothing to lint")
+        return 0
+    tex = "\n".join(f.read_text() for f in TEX_FILES)
     man = json.loads(MANIFEST.read_text())
+    mechanisms = man.get("mechanisms", {})
     ratios_known = {k.replace("\\times", "").strip() for k in man["ratios"]}
     cis_known = {norm_ci(*re.findall(r"[\d.]+", k)) for k in man["cis"]}
     cos_known = set(man["cosines"])
@@ -62,9 +74,28 @@ def main() -> int:
         if v[:5] not in {c[:5] for c in cos_known}:
             unsourced.append(("cos", v, _line(tex, m.start())))
 
+    # mechanism claims: causal phrasing must point at a committed counterfactual
+    n_mech = 0
+    for i, line in enumerate(tex.splitlines(), 1):
+        if line.lstrip().startswith("%") or not CAUSAL.search(line):
+            continue
+        n_mech += 1
+        refs = [a or b for a, b in MECH_REF.findall(line)]
+        if not refs:
+            unsourced.append(("mechanism", "no \\mech{key} on a causal sentence", i))
+            continue
+        for key in refs:
+            entry = mechanisms.get(key)
+            if entry is None:
+                unsourced.append(("mechanism", f"\\mech{{{key}}} not in manifest", i))
+                continue
+            for field in ("protocol", "result"):
+                if not (REPO / entry.get(field, "")).is_file():
+                    unsourced.append(("mechanism", f"{key}: {field} file missing ({entry.get(field)})", i))
+
     n_ratio = len(re.findall(r"\d+\.\d+\\times", tex))
     n_ci = len(re.findall(r"\[\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*\]", clean))
-    print(f"checked {n_ratio} ratio + {n_ci} CI claim instances against {MANIFEST.name}")
+    print(f"checked {n_ratio} ratio + {n_ci} CI + {n_mech} mechanism claim instances against {MANIFEST.name}")
     if unsourced:
         print(f"\nFAIL: {len(unsourced)} UNSOURCED claim(s):")
         for kind, val, ln in unsourced:

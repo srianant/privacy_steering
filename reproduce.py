@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
 import time
 from pathlib import Path
@@ -92,6 +93,13 @@ def stage_smoke(alias: str) -> int:
     from pipelines.hybrid_steer import HybridSteerConfig, HybridSteerer, load_profile
 
     alpha = MODEL_ALPHAS[alias]
+    with _stage(f"smoke[{alias}]: verify deployed vectors against their activation caches"):
+        import subprocess
+        rc = subprocess.call([sys.executable, str(ROOT / "scripts" / "verify_vectors.py"), "--alias", alias, "--strict"],
+                             cwd=ROOT, env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
+        if rc != 0:
+            raise RuntimeError("verify_vectors.py failed: a deployed vector does not match its declared pooling "
+                               "(see results/analysis/vector_provenance.md)")
     with _stage(f"smoke[{alias}]: load steering profile"):
         profile = load_profile(alias)
         LOG.info("  hooks: %s", [(h["name"], h["kind"], h["layer"])
@@ -180,15 +188,15 @@ SCOPE_CHAIN = {
 FIGURE_SCRIPTS = [
     ("CASEVal threshold sensitivity (§3.1)", "results/caseval_sensitivity/verdict_stability.pdf", ["experiments/caseval_sensitivity.py"]),
     ("CASEVal LOO dimension ablation (Table, §4.1)", "results/caseval_ablation/ablation.json", ["experiments/caseval_ablation.py"]),
-    ("Fig 3  steering exemplar", "results/figs/analysis/steering_exemplar_addresses.pdf", ["scripts/render_steering_exemplar.py"]),
-    ("Fig 4  baselines",         "results/figs/analysis/baselines_grouped.pdf",          ["scripts/render_baselines.py"]),
-    ("Fig 5  safety log-ratio",  "results/figs/analysis/safety_logratio.pdf",            ["scripts/render_safety_logratio.py"]),
-    ("Fig 6  composability",     "results/figs/llama-3-2-1b/tone/composability_matrix.pdf", ["scripts/render_composability.py"]),
-    ("Fig 7  SAE monosemanticity", "results/figs/llama-3-2-1b/sae/sae_monosemanticity_counts.pdf", ["scripts/render_sae_monosem.py"]),
-    ("Fig 8  SAE redundancy",    "results/sae_redundancy_curve.pdf",                     ["scripts/sae_redundancy.py", "plot"]),
-    ("Fig 9  length-hist",       "results/figs/analyses/pii_length_hist.pdf",            ["scripts/render_length_hist.py"]),
-    ("Fig 10 orth joint-mode",   "results/figs/llama-3-2-1b/orthogonalization/joint_mode_summary.pdf", ["scripts/render_orth_summary.py"]),
-    ("Fig 11 layer-alpha",       "results/figs/analysis/layer_alpha_decomp.pdf",         ["scripts/render_layer_alpha.py"]),
+    ("Fig 3  steering exemplar", "results/figs/analysis/steering_exemplar_addresses.pdf", ["archive/scripts/render_steering_exemplar.py"]),
+    ("Fig 4  baselines",         "results/figs/analysis/baselines_grouped.pdf",          ["archive/scripts/render_baselines.py"]),
+    ("Fig 5  safety log-ratio",  "results/figs/analysis/safety_logratio.pdf",            ["archive/scripts/render_safety_logratio.py"]),
+    ("Fig 6  composability",     "results/figs/llama-3-2-1b/tone/composability_matrix.pdf", ["archive/scripts/render_composability.py"]),
+    ("Fig 7  SAE monosemanticity", "results/figs/llama-3-2-1b/sae/sae_monosemanticity_counts.pdf", ["archive/scripts/render_sae_monosem.py"]),
+    ("Fig 8  SAE redundancy",    "results/sae_redundancy_curve.pdf",                     ["archive/scripts/sae_redundancy.py", "plot"]),
+    ("Fig 9  length-hist",       "results/figs/analyses/pii_length_hist.pdf",            ["archive/scripts/render_length_hist.py"]),
+    ("Fig 10 orth joint-mode",   "results/figs/llama-3-2-1b/orthogonalization/joint_mode_summary.pdf", ["archive/scripts/render_orth_summary.py"]),
+    ("Fig 11 layer-alpha",       "results/figs/analysis/layer_alpha_decomp.pdf",         ["archive/scripts/render_layer_alpha.py"]),
 ]
 TIKZ_FIGURES = [
     ("Fig 1  pipeline schematic", "paper/figures/fig1_pipeline.pdf", "pdflatex paper/figures/fig1_pipeline.tex"),
