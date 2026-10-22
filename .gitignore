@@ -71,5 +71,5 @@ data/ood_test/mimic_discharge/
 data/ood_test/mimic_injected/
 data/ood_test/deidmedical/
 
-# Archived paper builds (ACL / JUDGe / main of record up to 2026-10-21; moved from paper/archive): claims superseded, kept out of git
-archive/paper/
+# archive/: superseded paper builds, docs, scripts (history keeps them under their old paths); local only
+archive/
