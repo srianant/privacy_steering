@@ -1,0 +1,168 @@
+{
+ "protocol": "PROTOCOL_bos_pooling.md",
+ "protocol_sha256": "82a5f9fe66075d4999c7a7510a5b781890b95e7e94e0317e25ae08e9f81a8a6d",
+ "run_started": "2026-10-21 17:58:21",
+ "inputs": {
+  "addr_pos": "vectors/_activation_cache/priv__addresses__in_domain__pii_varying__sensitive__v0_minimal__mean.pt",
+  "addr_neg": "vectors/_activation_cache/priv__addresses__in_domain__pii_varying__pronoun__v0_minimal__mean.pt",
+  "form_pos": "vectors/_activation_cache/tone__formality__in_domain__high__mean__mean.pt",
+  "form_neg": "vectors/_activation_cache/tone__formality__in_domain__low__mean__mean.pt"
+ },
+ "B1": {
+  "share_addr_L03": 0.7594,
+  "top3_addr": [
+   400,
+   698,
+   2029
+  ],
+  "share_form_L12": 0.7326,
+  "top3_form": [
+   400,
+   698,
+   2029
+  ],
+  "holds": true,
+  "refuted": false
+ },
+ "cos_cache_derived_mean": 0.9925,
+ "bos_token_id_llama": 128000,
+ "B2": {
+  "fits": {
+   "addresses/addr_pos": {
+    "400": {
+     "slope": 218.197,
+     "r2": 0.9999
+    },
+    "698": {
+     "slope": -211.261,
+     "r2": 0.9997
+    },
+    "2029": {
+     "slope": -207.369,
+     "r2": 0.9998
+    }
+   },
+   "addresses/addr_neg": {
+    "400": {
+     "slope": 218.367,
+     "r2": 1.0
+    },
+    "698": {
+     "slope": -209.746,
+     "r2": 1.0
+    },
+    "2029": {
+     "slope": -207.534,
+     "r2": 1.0
+    }
+   },
+   "formality/form_pos": {
+    "400": {
+     "slope": 221.584,
+     "r2": 0.9993
+    },
+    "698": {
+     "slope": -210.968,
+     "r2": 0.9994
+    },
+    "2029": {
+     "slope": -210.093,
+     "r2": 0.9995
+    }
+   },
+   "formality/form_neg": {
+    "400": {
+     "slope": 220.188,
+     "r2": 0.9993
+    },
+    "698": {
+     "slope": -210.414,
+     "r2": 0.9994
+    },
+    "2029": {
+     "slope": -209.372,
+     "r2": 0.9996
+    }
+   }
+  },
+  "min_r2": 0.9993,
+  "holds": true,
+  "refuted": false
+ },
+ "B3": {
+  "per_corpus": {
+   "addresses": {
+    "delta_mean_inv_T": -0.07809,
+    "mean_T": [
+     14.02,
+     6.88
+    ],
+    "coords": {
+     "400": {
+      "raw_diff": -17.0261,
+      "sign_matches_delta_inv_T": true
+     },
+     "698": {
+      "raw_diff": 16.3969,
+      "sign_matches_delta_inv_T": false
+     },
+     "2029": {
+      "raw_diff": 16.2095,
+      "sign_matches_delta_inv_T": false
+     }
+    }
+   },
+   "formality": {
+    "delta_mean_inv_T": -0.0429,
+    "mean_T": [
+     23.8,
+     11.54
+    ],
+    "coords": {
+     "400": {
+      "raw_diff": -9.5508,
+      "sign_matches_delta_inv_T": true
+     },
+     "698": {
+      "raw_diff": 9.0354,
+      "sign_matches_delta_inv_T": false
+     },
+     "2029": {
+      "raw_diff": 8.8999,
+      "sign_matches_delta_inv_T": false
+     }
+    }
+   }
+  },
+  "holds": false,
+  "refuted": true
+ },
+ "B4": {
+  "mean": {
+   "cos_addr_form": 0.9925,
+   "share_addr": 0.7594,
+   "share_form": 0.7326,
+   "cos_vs_cache_derived": 1.0
+  },
+  "mean_nobos": {
+   "cos_addr_form": 0.0679,
+   "share_addr": 0.0646,
+   "share_form": 0.1457
+  },
+  "abs_diff_mean_vs_cache": 0.0,
+  "holds": true,
+  "refuted": false
+ },
+ "B5": {
+  "bos_token_id_qwen": null,
+  "share_addr_L06": 0.0765,
+  "top3": [
+   2058,
+   2276,
+   2421
+  ],
+  "holds": true,
+  "refuted": false
+ },
+ "verdict": "claim NOT accepted as written; see per-prediction rows"
+}

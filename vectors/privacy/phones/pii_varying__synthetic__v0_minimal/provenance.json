@@ -1,0 +1,9 @@
+{
+ "bos_excluded": true,
+ "bucket": "vectors/privacy/phones/pii_varying__synthetic__v0_minimal",
+ "extracted_at": "2026-10-21 18:07:55",
+ "extraction_commit": "64833508",
+ "model": "llama-3-2-1b",
+ "pooling": "mean_nobos",
+ "vector_form_deployed": "norm"
+}
