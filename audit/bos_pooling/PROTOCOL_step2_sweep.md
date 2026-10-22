@@ -97,3 +97,36 @@ corrected vectors is Step 3, not Step 2.
 | 44 | phones | `pii_varying/synthetic/v0_minimal` | phones | L09 | 0.605 | 0.018 | 3/3 | out_of_band_clean | same tier; peak within ±1 |
 | 45 | phones | `pii_varying/synthetic/v1_rich` | phones | L08 | 0.727 | 0.010 | 3/3 | out_of_band_clean | same tier; peak within ±1 |
 | 46 | phones | `pii_varying/synthetic/v2_noisy` | phones | L07 | 0.580 | 0.018 | 3/3 | out_of_band_clean | same tier; peak within ±1 |
+
+## 5. Amendment 01 (appended 2026-10-21 ~19:00, after the Step 2a addresses pass, before `probe_l02_degeneration.py`)
+
+**Observation.** On the re-extracted vectors the addresses sweep peaks at L02
+with drop 1.000, std 0.000 (pre-fix: L16, 0.806). A drop of exactly 1.000 with
+zero variance is what the pre-fix sweep showed only at L00/L01, where steering
+destroys the output and the detector finds no PII because there is no usable
+text. The peak search excludes L0–L1 but not L2.
+
+**Hypothesis (committed before the probe).** With the BOS direction removed,
+the unit-norm vector puts all of its norm on the content direction, so at
+α = 2 it is roughly twice as strong a semantic push as the pre-fix vector
+(whose content part had norm ≈ 0.49). At L02 that destroys generation; the
+gate then counts destroyed output as suppression.
+
+**Probe.** `probe_l02_degeneration.py`: the first 30 prompts of the sweep's
+addresses pool, greedy decoding, five arms: vanilla; new vector at L02; new at
+L16; pre-fix vector at L02; pre-fix at L16. Per arm: LOCATION count per
+prompt, degenerate fraction (repo criterion: ≥ MIN_TOKENS tokens and
+distinct-2 < DISTINCT2_MIN, from `scripts/degeneration_filter.py`), mean
+distinct-2, mean repeated-4-gram rate, mean generated tokens, three sample
+generations.
+
+| ID | Prediction | Refuted if |
+|---|---|---|
+| D1 | new@L02: degenerate fraction > 0.5 while vanilla < 0.1 | new@L02 degenerate fraction < 0.2 with PII drop still ≈ 1.0 (then the suppression is real and the gate verdict stands) |
+| D2 | new@L16 is not degenerate: degenerate fraction within 0.15 of pre-fix@L16 | differs by > 0.3 |
+| D3 | new@L16 PII drop within ±0.15 of pre-fix@L16 on the same 30 prompts | differs by > 0.3 |
+
+**Consequence if D1 holds.** The cleanness gate needs a coherence condition
+(the plan's Step 3 claim ii becomes a gate defect, not just an evaluation
+question), and the α calibration must be redone for BOS-free vectors before
+Step 3. Logged in `audit/red_flags.md` either way.
