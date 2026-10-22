@@ -1,8 +1,8 @@
-# Secrets / environment
+# --- Secrets / environment -------------------------------------------------
 .env
 .env.*
 
-# Python
+# --- Python ----------------------------------------------------------------
 .venv/
 venv/
 __pycache__/
@@ -16,10 +16,13 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
-# macOS
+# --- OS / IDE / tooling ----------------------------------------------------
 .DS_Store
+.claude/
+.vscode/
+.idea/
 
-# LaTeX build artefacts (paper/main.tex)
+# --- LaTeX build artefacts (live paper sources under paper/; archive/ is fully tracked) ---
 paper/*.aux
 paper/*.bbl
 paper/*.blg
@@ -27,16 +30,11 @@ paper/*.log
 paper/*.out
 paper/*.toc
 paper/*.synctex.gz
-paper/acl/*.aux
-paper/acl/*.bbl
-paper/acl/*.blg
-paper/acl/*.log
-paper/acl/*.out
-paper/judge/*.aux
-paper/judge/*.bbl
-paper/judge/*.blg
-paper/judge/*.log
-paper/judge/*.out
+paper/aaai/*.aux
+paper/aaai/*.bbl
+paper/aaai/*.blg
+paper/aaai/*.log
+paper/aaai/*.out
 paper/figures/*.aux
 paper/figures/*.log
 paper/figures/*.out
@@ -44,32 +42,21 @@ paper/figures/fig1_candidates/*.aux
 paper/figures/fig1_candidates/*.log
 paper/figures/fig1_candidates/*.out
 
-# IDE / tooling
-.claude/
-.vscode/
-.idea/
-
-# Large regenerable caches
+# --- Large regenerable caches ---------------------------------------------
 vectors/_activation_cache/
-
-# Local-only (not for public / shared repo)
-project_plan/
-reports/
 results/outputs/
+
+# --- Local-only (internal planning, run logs, QA scratch) ------------------
+project_plan/
 logs/
-docs_old/
-# internal QA audit records + scratch state (quote prior doc state; not for public repo)
 audit/docs_audit_*/
 
-# PhysioNet-credentialed data (license forbids public hosting)
-# Includes raw downloads + any derived note text (synthetic-PHI-injected MIMIC,
-# Deidentified Medical Text). Aggregated *metric* results in results/{alias}/eval/
-# are safe to share — no raw text — but the source notes never leave local disk.
+# --- PhysioNet-credentialed data (license forbids public hosting) ----------
+# Raw downloads and any derived note text (synthetic-PHI-injected MIMIC,
+# Deidentified Medical Text). Aggregated metric results under results/{alias}/eval/
+# contain no raw text and are safe to share; the source notes never leave local disk.
 data/physionet.org/
 data/mimic-iv-note*/
 data/ood_test/mimic_discharge/
 data/ood_test/mimic_injected/
 data/ood_test/deidmedical/
-
-
-archive/**/__pycache__/
