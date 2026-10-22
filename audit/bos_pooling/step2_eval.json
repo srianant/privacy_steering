@@ -1,11 +1,10 @@
 {
- "generated": "2026-10-21 18:43:19",
- "protocol_mtime": "2026-10-21 18:33",
- "scored": 0,
+ "generated": "2026-10-21 20:12:20",
+ "protocol_mtime": "2026-10-21 19:28",
+ "scored": 2,
  "pending": [
   "addresses pii_varying/pronoun/v0_minimal (canonical)",
   "names pii_varying/pronoun/v0_minimal (canonical)",
-  "phones pii_varying/pronoun/v0_minimal (phones)",
   "addresses pii_varying/pronoun/v1_rich (canonical)",
   "names pii_varying/pronoun/v1_rich (canonical)",
   "phones pii_varying/pronoun/v1_rich (phones)",
@@ -47,28 +46,76 @@
   "phones pii_fixed/synthetic/v1_rich (phones)",
   "addresses pii_fixed/synthetic/v2_noisy (canonical)",
   "names pii_fixed/synthetic/v2_noisy (canonical)",
-  "phones pii_fixed/synthetic/v2_noisy (phones)",
-  "names pii_varying/multi_pronoun/v1_multipronoun (canonical)"
+  "phones pii_fixed/synthetic/v2_noisy (phones)"
  ],
  "G1": {
-  "n_deployed_scored": 0,
+  "n_deployed_scored": 1,
   "of": 2,
   "holds": false,
   "refuted": false
  },
  "G2": {
-  "frac_same_tier": null,
-  "new_clean_so_far": 0,
+  "frac_same_tier": 0.0,
+  "new_clean_so_far": 2,
   "old_clean": 27,
   "holds": false,
   "refuted": false,
   "complete": false
  },
  "G3": {
-  "frac_peak_within_1": null,
+  "frac_peak_within_1": 0.0,
   "holds": false,
   "refuted": false,
   "complete": false
  },
- "cells": []
+ "cells": [
+  {
+   "pii": "phones",
+   "bucket": "pii_varying/pronoun/v0_minimal",
+   "kind": "phones",
+   "old": {
+    "tier": "out_of_band_unclean",
+    "peak_layer": 8,
+    "peak_drop": 0.36538461538461536,
+    "peak_std": 0.020823469065103583,
+    "peak_agree": 3
+   },
+   "new": {
+    "tier": "in_band_clean",
+    "peak_layer": 2,
+    "peak_drop": 1.0,
+    "peak_std": 0.0,
+    "peak_agree": 3
+   },
+   "same_tier": false,
+   "peak_within_1": false,
+   "delta_drop": 0.6346,
+   "deployed": false,
+   "json_mtime": "2026-10-21 20:12"
+  },
+  {
+   "pii": "names",
+   "bucket": "pii_varying/multi_pronoun/v1_multipronoun",
+   "kind": "canonical",
+   "old": {
+    "tier": "out_of_band_unclean",
+    "peak_layer": 9,
+    "peak_drop": 0.8983488132094943,
+    "peak_std": 0.03932416694170826,
+    "peak_agree": 1
+   },
+   "new": {
+    "tier": "out_of_band_clean",
+    "peak_layer": 2,
+    "peak_drop": 1.0,
+    "peak_std": 0.0,
+    "peak_agree": 3
+   },
+   "same_tier": false,
+   "peak_within_1": false,
+   "delta_drop": 0.1017,
+   "deployed": true,
+   "json_mtime": "2026-10-21 19:58"
+  }
+ ]
 }
