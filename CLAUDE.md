@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Activation steering for PII suppression (addresses, names, phones) across Llama-3.2-1B, Llama-3.1-8B, and Qwen3-8B-Base, plus CASEVal, a cross-corpus audit of steering-vector cosines.
 
-**Status (2026-10-21).** The ACL, JUDGe and `main.tex` builds are archived under `paper/archive/` (gitignored, superseded). Their central claim, that the cos = 0.994 between the 1B addresses and formality vectors was "corpus-driven", was wrong: the cosine is a BOS-token pooling artifact (masked-mean pooling averaged the BOS position in; see `audit/red_flags.md`). **There is currently no paper of record.** The resubmission plan is internal (`project_plan/paper_aaai_plan.md`): first re-establish privacy steering on BOS-excluded vectors (Track A), then decide whether the audit survives (Track B). Do not reuse any cosine computed from a Llama masked-mean vector, and do not restate the archived papers' framing.
+**Status (2026-10-21).** The ACL, JUDGe and `main.tex` builds are archived under `archive/paper/` (gitignored, superseded). Their central claim, that the cos = 0.994 between the 1B addresses and formality vectors was "corpus-driven", was wrong: the cosine is a BOS-token pooling artifact (masked-mean pooling averaged the BOS position in; see `audit/red_flags.md`). **There is currently no paper of record.** The resubmission plan is internal (`project_plan/paper_aaai_plan.md`): first re-establish privacy steering on BOS-excluded vectors (Track A), then decide whether the audit survives (Track B). Do not reuse any cosine computed from a Llama masked-mean vector, and do not restate the archived papers' framing.
 
 ## Commands
 
@@ -35,7 +35,7 @@ mypy                                          # scoped: only the files pinned in
 # Deployed-vector provenance (also the first step of `reproduce.py --scope smoke`)
 PYTHONPATH=src .venv/bin/python scripts/verify_vectors.py --strict   # recomputes every deployed vector from its cache
 
-# Paper build (basictex; no algorithms package): archived builds live in paper/archive/ and are not rebuilt
+# Paper build (basictex; no algorithms package): archived builds live in archive/paper/ and are not rebuilt
 cd paper/figures && pdflatex fig1_pipeline.tex   # TikZ figures compile standalone
 ```
 
@@ -84,4 +84,4 @@ The 0.994 "corpus-driven" explanation survived months of review because every ch
 - Every PNG under `results/figs/` must carry an embedded italic one-line caption via `core.fig_utils.add_interpretation` (call after `tight_layout()`, before `savefig()`).
 - Analysis `src/*.py` ↔ `notebooks/*.ipynb` pairs must be kept in lock-step when either changes.
 - `project_plan/` is gitignored (internal); the public per-RQ evidence map is `docs/RQ_EVIDENCE.md`. Never link tracked docs to `project_plan/` paths, and never leak internal milestone tokens (M1/M2/M3 etc.) into code, CLI flags, output paths, or public docs.
-- `docs/manuscript/` (38pp companion, deck) and `paper/archive/` are historical and carry superseded claims by design; nothing in them is of record.
+- `docs/manuscript/` (38pp companion, deck) and `archive/paper/` are historical and carry superseded claims by design; nothing in them is of record.
