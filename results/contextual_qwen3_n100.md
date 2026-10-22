@@ -1,5 +1,8 @@
 # Contextual-PII utility tie-break — Qwen3 addresses (expanded n)
 
+
+> **UNVERIFIED notice (2026-10-21).** The deployed Qwen3-8B vectors on disk match no activation cache (`scripts/verify_vectors.py`, `results/analysis/vector_provenance.md`; red flag in `audit/red_flags.md`). No number in this directory is citable until the vectors are re-extracted.
+
 Re-run of the §5.2 4-baseline utility tie-break on the **expanded** contextual-addresses pool (diverse generation + semantic dedup at cosine<0.9). Baselines via `eval.baselines` on qwen-3-8b (α=4.0, max_new=40). sem-sim vs vanilla continuation (all-MiniLM-L6-v2); 4-gram rep-rate; Presidio leakage drop. The original published cell was **n=8**.
 
 ## Primary cell — Presidio v>0

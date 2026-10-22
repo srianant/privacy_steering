@@ -1,5 +1,8 @@
 # Qwen3-8B (`Qwen/Qwen3-8B-Base`) — vendor-axis follow-up
 
+
+> **UNVERIFIED notice (2026-10-21).** The deployed Qwen3-8B vectors on disk match no activation cache (`scripts/verify_vectors.py`, `results/analysis/vector_provenance.md`; red flag in `audit/red_flags.md`). No number in this directory is citable until the vectors are re-extracted.
+
 Placeholder. Vendor-axis transfer testing is not yet executed for this
 model. When it lands, results follow the same per-pipeline subfolder
 convention as [`../llama-3-2-1b/`](../llama-3-2-1b/).

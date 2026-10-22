@@ -1,5 +1,8 @@
 # Results — privacy steering on Llama-class models
 
+
+> **Superseded notice (2026-10-21).** Statements below about the cos = 0.994 addresses × formality collision being "corpus-driven", and any cosine between Llama masked-mean steering vectors, are withdrawn: the cosine is a BOS-token pooling artifact (`audit/red_flags.md`). There is currently no paper of record; see CLAUDE.md "Status". Behavioural suppression numbers are under re-verification (Track A of the internal plan).
+
 > ⚠️ **Reproducing the safety (C4 / RQ-C) numbers — read this first.**
 > The paper's toxicity figures (8B overall **2.3×** [1.4, 4.1], 1B **0.3×**, Qwen3 threat **19.9×**, degeneration Table, etc.) reproduce **only** against the **paper-era vectors**, saved as the `__papervec` parquets (`results/{alias}/safety_n500__papervec.parquet`). The 6 deployed 8B/Qwen3 vectors currently checked in were reverted to commit `acdb1591^` on 2026-06-12 to keep these artifacts reproducible; the C4 effect is fragile and does **not** reproduce against arbitrary later vectors. Running `reproduce.py` with the default committed vectors will **not** return 2.3×. When re-verifying safety numbers, recompute from the `__papervec` parquets, not from a fresh extraction. See `numbers_provenance.md` (Side-Effects/Safety section) and `results/safety_n500_papervec_comparison.md`.
 

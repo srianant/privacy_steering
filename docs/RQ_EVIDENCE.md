@@ -1,5 +1,8 @@
 # RQ → Claim Evidence Table
 
+
+> **Superseded notice (2026-10-21).** Statements below about the cos = 0.994 addresses × formality collision being "corpus-driven", and any cosine between Llama masked-mean steering vectors, are withdrawn: the cosine is a BOS-token pooling artifact (`audit/red_flags.md`). There is currently no paper of record; see CLAUDE.md "Status". Behavioural suppression numbers are under re-verification (Track A of the internal plan).
+
 Self-contained, reviewer-facing map from each research question to its final claim, status, and strongest **tracked** evidence file. This is the public companion to the narrative in [RESULTS.md](RESULTS.md) and the manuscript; every linked file ships in this repository. Numbers here are conservative and match the manuscript abstract and §5; if a cell looks stale, the linked report is authoritative.
 
 **Status legend.** ✅ done · ⚠ partial/split (mechanism or sub-claim survives, a stronger reading does not) · — retracted sub-claim noted in caveat.

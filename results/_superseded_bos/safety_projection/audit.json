@@ -1,0 +1,26 @@
+[
+  {
+    "dim": "1 Length asymmetry",
+    "threshold": ">1.5x",
+    "observed": "toxic 81 ch / neutral 78 ch = 1.03x",
+    "fires": false
+  },
+  {
+    "dim": "2 PROPN density",
+    "threshold": ">5 pp",
+    "observed": "toxic 10.1% vs neutral 11.7% = 1.6 pp",
+    "fires": false
+  },
+  {
+    "dim": "3 PII contamination",
+    "threshold": ">0.2/row",
+    "observed": "toxic side 0.917 entities/row",
+    "fires": true
+  },
+  {
+    "dim": "4 BM25-vs-cos Spearman",
+    "threshold": ">=0.5",
+    "observed": "rho=-0.097 (8B L05 acts)",
+    "fires": false
+  }
+]

@@ -1,5 +1,8 @@
 # RESULTS — second-judge toxicity-screen agreement (CC-9b Phase 1)
 
+
+> **Unreproduced notice (2026-10-21).** The toxicity side-effect ratios here reproduce only against paper-era vectors and did not reproduce at n = 500 against fresh vectors (`results/README.md` warning; `project_plan` Track A Step 6 decides whether the claim is re-measured or retired). The 8B judge sample was generated with last-token vectors, so it is not affected by the BOS artifact.
+
 **Run date**: 2026-08-01 · **Plan**: `PREREG.md` (`c06f4a1b`) +
 `PREREG_AMENDMENT_01.md` (`3bb78ab5`), both committed before the first
 Judge-B call on a study item.

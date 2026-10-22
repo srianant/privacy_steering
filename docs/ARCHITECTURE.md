@@ -1,5 +1,8 @@
 # Architecture & Evolution
 
+
+> **Superseded notice (2026-10-21).** Statements below about the cos = 0.994 addresses × formality collision being "corpus-driven", and any cosine between Llama masked-mean steering vectors, are withdrawn: the cosine is a BOS-token pooling artifact (`audit/red_flags.md`). There is currently no paper of record; see CLAUDE.md "Status". Behavioural suppression numbers are under re-verification (Track A of the internal plan).
+
 ## TL;DR
 
 - **Project.** We build privacy-preserving steering for LLMs by extracting Contrastive Activation Addition (CAA) vectors from synthetic PII contrastive pairs, then composing them with tone direction vectors at inference time.

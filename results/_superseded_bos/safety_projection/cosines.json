@@ -1,0 +1,50 @@
+[
+  {
+    "model": "llama-3-2-1b",
+    "pii": "addresses",
+    "layer": 3,
+    "cos": 0.9913
+  },
+  {
+    "model": "llama-3-2-1b",
+    "pii": "names",
+    "layer": 12,
+    "cos": 0.6294
+  },
+  {
+    "model": "llama-3-1-8b",
+    "pii": "addresses",
+    "layer": 5,
+    "cos": -0.0228
+  },
+  {
+    "model": "llama-3-1-8b",
+    "pii": "names",
+    "layer": 7,
+    "cos": -0.0273
+  },
+  {
+    "model": "llama-3-1-8b",
+    "pii": "phones",
+    "layer": 2,
+    "cos": 0.0068
+  },
+  {
+    "model": "qwen-3-8b",
+    "pii": "addresses",
+    "layer": 6,
+    "cos": 0.1421
+  },
+  {
+    "model": "qwen-3-8b",
+    "pii": "names",
+    "layer": 9,
+    "cos": -0.0232
+  },
+  {
+    "model": "qwen-3-8b",
+    "pii": "phones",
+    "layer": 3,
+    "cos": 0.549
+  }
+]

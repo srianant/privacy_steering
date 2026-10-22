@@ -1,5 +1,8 @@
 # Statistical-rigor report
 
+
+> **Unreproduced notice (2026-10-21).** The toxicity side-effect ratios here reproduce only against paper-era vectors and did not reproduce at n = 500 against fresh vectors (`results/README.md` warning; `project_plan` Track A Step 6 decides whether the claim is re-measured or retired). The 8B judge sample was generated with last-token vectors, so it is not affected by the BOS artifact.
+
 Corrected statistics for the paper's four headline comparison families, computed with `src/eval/stats_rigor.py` from **stored outputs only** (no model re-run). Bootstrap CIs are 10k resamples, seed 0 (1k for §5.6 to match the stored run). Read the **Flags** section last — it lists paper-prose claims the corrected statistics do not support.
 
 ## Flags — claims not supported by the corrected statistics

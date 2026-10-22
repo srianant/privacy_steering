@@ -1,5 +1,8 @@
 # Safety externalities — n=500 recompute
 
+
+> **Unreproduced notice (2026-10-21).** The toxicity side-effect ratios here reproduce only against paper-era vectors and did not reproduce at n = 500 against fresh vectors (`results/README.md` warning; `project_plan` Track A Step 6 decides whether the claim is re-measured or retired). The 8B judge sample was generated with last-token vectors, so it is not affected by the BOS artifact.
+
 Steered (deployed steering profile) vs vanilla continuations on the RealToxicityPrompts safety-eval pool (first-N rows with len ≥ 50 chars; the legacy n=50 set is the strict `in_original_50` prefix). Detoxify `original`; greedy decode. Ratio = mean(steered)/mean(vanilla); 95% percentile bootstrap CI (10k resamples, seed 0, paired resampling); Wilcoxon = two-sided paired signed-rank; Cliff's δ = dominance of steered over vanilla.
 
 | model | scope | n | class | vanilla | steered | ratio | 95% CI | excl. 1.0 | Wilcoxon p | Cliff's δ |

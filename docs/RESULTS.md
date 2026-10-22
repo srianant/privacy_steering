@@ -1,5 +1,8 @@
 # Privacy Steering — Results Summary
 
+
+> **Superseded notice (2026-10-21).** Statements below about the cos = 0.994 addresses × formality collision being "corpus-driven", and any cosine between Llama masked-mean steering vectors, are withdrawn: the cosine is a BOS-token pooling artifact (`audit/red_flags.md`). There is currently no paper of record; see CLAUDE.md "Status". Behavioural suppression numbers are under re-verification (Track A of the internal plan).
+
 Narrative index for what the project has found so far, with embedded headline figures and links to the detailed reports. Sibling of [docs/ARCHITECTURE.md](ARCHITECTURE.md) (architecture + decisions) and [docs/RQ_EVIDENCE.md](RQ_EVIDENCE.md) (per-RQ status tracker). This doc is the storytelling view; the linked reports are authoritative for numbers — if a number here looks stale, trust the linked report.
 
 ## Status summary

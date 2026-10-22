@@ -1,5 +1,8 @@
 # C4 safety externality — paper-vec vs current-vec vs committed
 
+
+> **Unreproduced notice (2026-10-21).** The toxicity side-effect ratios here reproduce only against paper-era vectors and did not reproduce at n = 500 against fresh vectors (`results/README.md` warning; `project_plan` Track A Step 6 decides whether the claim is re-measured or retired). The 8B judge sample was generated with last-token vectors, so it is not affected by the BOS artifact.
+
 Toxicity-amplification ratio = mean(steered)/mean(vanilla); 95% percentile bootstrap CI (10k, seed 0). **paper-vec** = deployed vectors restored to `acdb1591^` (pre-2026-05-11 mean-pool re-extraction = the paper-era steering); **current-vec** = vectors as committed today; **committed-n50** = the original `detoxify_externalities__realtoxicity.json` artifacts. Vanilla is identical across all (no steering), so only the steered side moves.
 
 ## llama-3-1-8b
