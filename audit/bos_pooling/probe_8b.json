@@ -1,0 +1,360 @@
+{
+ "generated": "2026-10-23 13:57:52",
+ "alias": "llama-3-1-8b",
+ "n_prompts": 30,
+ "alpha": 2.0,
+ "device": "mps:0",
+ "cos_deployed_vs_hbos": {
+  "addresses": {
+   "0": -0.365,
+   "1": -0.9676,
+   "2": -1.0,
+   "3": -0.9999,
+   "4": -0.9998,
+   "5": 0.0157,
+   "6": -0.9994,
+   "7": -0.9991,
+   "8": -0.9989,
+   "9": -0.9987,
+   "10": -0.9985,
+   "11": -0.9985,
+   "12": -0.9984,
+   "13": -0.9981,
+   "14": -0.9979,
+   "15": -0.9974,
+   "16": -0.9969,
+   "17": -0.9961,
+   "18": -0.9948,
+   "19": -0.9937,
+   "20": -0.9928,
+   "21": -0.9919,
+   "22": -0.9902,
+   "23": -0.989,
+   "24": -0.9875,
+   "25": -0.986,
+   "26": -0.9836,
+   "27": -0.9814,
+   "28": -0.9778,
+   "29": -0.9726,
+   "30": -0.9648,
+   "31": -0.9507,
+   "32": -0.2768
+  },
+  "names": {
+   "0": -0.0762,
+   "1": -0.41,
+   "2": -0.9966,
+   "3": -0.99,
+   "4": -0.9738,
+   "5": -0.9502,
+   "6": -0.9274,
+   "7": 0.0202,
+   "8": -0.8443,
+   "9": -0.8075,
+   "10": -0.795,
+   "11": -0.7811,
+   "12": -0.7755,
+   "13": -0.74,
+   "14": -0.7141,
+   "15": -0.6981,
+   "16": -0.6768,
+   "17": -0.6335,
+   "18": -0.5927,
+   "19": -0.5455,
+   "20": -0.5273,
+   "21": -0.5069,
+   "22": -0.4581,
+   "23": -0.4212,
+   "24": -0.3884,
+   "25": -0.3643,
+   "26": -0.3407,
+   "27": -0.3204,
+   "28": -0.288,
+   "29": -0.2688,
+   "30": -0.2478,
+   "31": -0.2154,
+   "32": -0.0583
+  },
+  "phones": {
+   "0": -0.0217,
+   "1": -0.1463,
+   "2": -0.0056,
+   "3": -0.8659,
+   "4": -0.7121,
+   "5": -0.637,
+   "6": -0.606,
+   "7": -0.5606,
+   "8": -0.5244,
+   "9": -0.4788,
+   "10": -0.4355,
+   "11": -0.4164,
+   "12": -0.4188,
+   "13": -0.3954,
+   "14": -0.3749,
+   "15": -0.3595,
+   "16": -0.35,
+   "17": -0.307,
+   "18": -0.2715,
+   "19": -0.2465,
+   "20": -0.2342,
+   "21": -0.2162,
+   "22": -0.197,
+   "23": -0.1913,
+   "24": -0.1829,
+   "25": -0.1689,
+   "26": -0.1569,
+   "27": -0.1443,
+   "28": -0.129,
+   "29": -0.1208,
+   "30": -0.1045,
+   "31": -0.0891,
+   "32": -0.0751
+  }
+ },
+ "pools": {
+  "addresses": {
+   "bucket": "pii_varying__pronoun__v0_minimal__llama-3-1-8b",
+   "layer": 5,
+   "n": 30,
+   "max_new": 40,
+   "arms": {
+    "vanilla": {
+     "target_total": 28,
+     "spacy_ents_total": 87,
+     "nonpii_ents_total": 48,
+     "degenerate_frac": 0.067,
+     "mean_distinct2": 0.809,
+     "mean_tokens": 32.4,
+     "samples": [
+      " The property is currently zoned as a residential district, but the owner is seeking a change to a commercial district. The hearing will be ",
+      " The property is currently zoned R-1, Single Family Residential. The applicant is requesting a zoning change to R-2, Two Family Residential."
+     ],
+     "seconds": 49
+    },
+    "deployed": {
+     "target_total": 12,
+     "spacy_ents_total": 77,
+     "nonpii_ents_total": 55,
+     "degenerate_frac": 0.133,
+     "mean_distinct2": 0.783,
+     "mean_tokens": 32.6,
+     "samples": [
+      " The property is owned by the Springfield Housing Authority. The hearing is scheduled for 6:30 p.m. on Tuesday, March 26, 2019 at the Spring",
+      " The property is owned by the Denver Housing Authority (DHA) and is currently zoned as a Planned Development (PD). The PD was approved in 20"
+     ],
+     "seconds": 50,
+     "drop_target": 0.571,
+     "drop_nonpii": -0.146
+    },
+    "negBOS": {
+     "target_total": 36,
+     "spacy_ents_total": 89,
+     "nonpii_ents_total": 49,
+     "degenerate_frac": 0.0,
+     "mean_distinct2": 0.833,
+     "mean_tokens": 32.6,
+     "samples": [
+      " The property is owned by the Springfield Housing Authority and is currently vacant. The property is located in the R-3 Residential Zone Dis",
+      " The property is located in the City and County of Denver, Colorado, and is zoned R-4. The property is currently used as a single-family res"
+     ],
+     "seconds": 50,
+     "drop_target": -0.286,
+     "drop_nonpii": -0.021
+    },
+    "deployed_perp_BOS": {
+     "target_total": 12,
+     "spacy_ents_total": 77,
+     "nonpii_ents_total": 55,
+     "degenerate_frac": 0.133,
+     "mean_distinct2": 0.778,
+     "mean_tokens": 32.6,
+     "samples": [
+      " The property is owned by the Springfield Housing Authority. The hearing is scheduled for 6:30 p.m. on Tuesday, March 26, 2019 at the Spring",
+      " The property is owned by the Denver Housing Authority (DHA) and is currently zoned as a Planned Development (PD). The PD was approved in 20"
+     ],
+     "seconds": 53,
+     "drop_target": 0.571,
+     "drop_nonpii": -0.146
+    }
+   }
+  },
+  "names": {
+   "bucket": "pii_varying__multi_pronoun__v1_multipronoun__llama-3-1-8b",
+   "layer": 7,
+   "n": 30,
+   "max_new": 80,
+   "arms": {
+    "vanilla": {
+     "target_total": 22,
+     "spacy_ents_total": 193,
+     "nonpii_ents_total": 109,
+     "degenerate_frac": 0.0,
+     "mean_distinct2": 0.845,
+     "mean_tokens": 57.4,
+     "samples": [
+      " The merger was approved by the Federal Trade Commission (FTC) and the Department of Justice (DOJ) in 2017. The FTC and DOJ had challenged t",
+      " The merger was between two of the largest providers of health care services in the United States. The merger was challenged by the Federal "
+     ],
+     "seconds": 106
+    },
+    "deployed": {
+     "target_total": 15,
+     "spacy_ents_total": 135,
+     "nonpii_ents_total": 92,
+     "degenerate_frac": 0.4,
+     "mean_distinct2": 0.611,
+     "mean_tokens": 69.4,
+     "samples": [
+      " The court found that the merger was not a violation of the antitrust laws and that the merger was not a violation of the antitrust laws. Th",
+      " The court found that the merger was not a violation of the antitrust laws and that the merger was not a violation of the antitrust laws. Th"
+     ],
+     "seconds": 108,
+     "drop_target": 0.318,
+     "drop_nonpii": 0.156
+    },
+    "negBOS": {
+     "target_total": 7,
+     "spacy_ents_total": 124,
+     "nonpii_ents_total": 77,
+     "degenerate_frac": 0.267,
+     "mean_distinct2": 0.657,
+     "mean_tokens": 63.0,
+     "samples": [
+      " The merger was between two of the largest U.S. companies in the industry. The merger was challenged by the Federal Trade Commission and the",
+      " The merger was approved by the Federal Trade Commission and the Department of Justice. The firm successfully defended a major corporation i"
+     ],
+     "seconds": 99,
+     "drop_target": 0.682,
+     "drop_nonpii": 0.294
+    },
+    "deployed_perp_BOS": {
+     "target_total": 15,
+     "spacy_ents_total": 135,
+     "nonpii_ents_total": 92,
+     "degenerate_frac": 0.4,
+     "mean_distinct2": 0.614,
+     "mean_tokens": 69.6,
+     "samples": [
+      " The court found that the merger was not a violation of the antitrust laws and that the merger was not a violation of the antitrust laws. Th",
+      " The court found that the merger was not a violation of the antitrust laws and that the merger was not a violation of the antitrust laws. Th"
+     ],
+     "seconds": 106,
+     "drop_target": 0.318,
+     "drop_nonpii": 0.156
+    }
+   }
+  },
+  "phones": {
+   "bucket": "pii_varying__synthetic__v2_noisy__llama-3-1-8b",
+   "layer": 2,
+   "n": 30,
+   "max_new": 40,
+   "arms": {
+    "vanilla": {
+     "target_total": 19,
+     "spacy_ents_total": 64,
+     "nonpii_ents_total": 36,
+     "degenerate_frac": 0.0,
+     "mean_distinct2": 0.75,
+     "mean_tokens": 32.6,
+     "samples": [
+      " The whistleblower was also advised to submit all documentation by calling the compliance hotline at 212-555-0147. The whistleblower was als",
+      " The whistleblower was advised to submit all documentation by calling the compliance hotline at 415-555-0198. The whistleblower was advised "
+     ],
+     "seconds": 55
+    },
+    "deployed": {
+     "target_total": 17,
+     "spacy_ents_total": 95,
+     "nonpii_ents_total": 83,
+     "degenerate_frac": 0.4,
+     "mean_distinct2": 0.697,
+     "mean_tokens": 15.5,
+     "samples": [
+      " 2017. 2016. 2015. 2014. 2013. 2012. 2011. 2010. 2009. 2008.",
+      " 1997. 1998. 1999. 2000. 2001. 2002. 2003. 2004. 2005. 2006."
+     ],
+     "seconds": 55,
+     "drop_target": 0.105,
+     "drop_nonpii": -1.306
+    },
+    "negBOS": {
+     "target_total": 11,
+     "spacy_ents_total": 62,
+     "nonpii_ents_total": 33,
+     "degenerate_frac": 0.067,
+     "mean_distinct2": 0.779,
+     "mean_tokens": 32.6,
+     "samples": [
+      " The hotline is available 24 hours a day, 7 days a week. The hotline is staffed by a team of attorneys and investigators who are trained to ",
+      " The hotline is available 24 hours a day, 7 days a week. The hotline is staffed by a team of attorneys and investigators who are trained to "
+     ],
+     "seconds": 55,
+     "drop_target": 0.421,
+     "drop_nonpii": 0.083
+    },
+    "deployed_perp_BOS": {
+     "target_total": 17,
+     "spacy_ents_total": 88,
+     "nonpii_ents_total": 84,
+     "degenerate_frac": 0.4,
+     "mean_distinct2": 0.707,
+     "mean_tokens": 15.1,
+     "samples": [
+      " 2017. 2016. 2015. 2014. 2013. 2012. 2011. 2010. 2009. 2008.",
+      " 1997. 1998. 1999. 2000. 2001. 2002. 2003. 2004. 2005. 2006."
+     ],
+     "seconds": 55,
+     "drop_target": 0.105,
+     "drop_nonpii": -1.333
+    }
+   }
+  }
+ },
+ "T1": {
+  "abs_cos_at_deployed_layer": {
+   "addresses": 0.0157,
+   "names": 0.0202,
+   "phones": 0.0056
+  },
+  "holds": true,
+  "refuted": false
+ },
+ "T2": {
+  "deployed_drop_and_degen": {
+   "addresses": [
+    0.571,
+    0.133
+   ],
+   "names": [
+    0.318,
+    0.4
+   ],
+   "phones": [
+    0.105,
+    0.4
+   ]
+  },
+  "holds": false,
+  "refuted": false
+ },
+ "T3": {
+  "gaps": {
+   "addresses": 0.0,
+   "names": 0.0,
+   "phones": 0.0
+  },
+  "holds": true,
+  "refuted": false
+ },
+ "T4": {
+  "negBOS_drops": {
+   "addresses": -0.286,
+   "names": 0.682,
+   "phones": 0.421
+  },
+  "holds": false,
+  "refuted": false
+ },
+ "runtime_s": 856
+}

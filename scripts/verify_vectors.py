@@ -76,7 +76,28 @@ def check_hook(alias: str, h: dict) -> dict:
     if not row["cos_by_pooling"]:
         row["note"] = row["note"] or "no activation cache for this bucket under any pooling"
         return row
+    # 2026-10-23: the 8B buckets turned out to be masked-mean at every layer except the
+    # deployed one (swapped in June). Check every layer file against the best-matching
+    # pooling of the deployed layer and report layers that match a different pooling.
     best = max(row["cos_by_pooling"], key=row["cos_by_pooling"].get)
+    mixed = []
+    for pool in POOLINGS:
+        pos = CACHE / f"priv__{pii}__in_domain__pii_varying__sensitive__{variant}{sfx}__{pool}.pt"
+        neg = CACHE / f"priv__{pii}__in_domain__pii_varying__{method}__{variant}{sfx}__{pool}.pt"
+        if pool == best or not (pos.exists() and neg.exists()):
+            continue
+        p = torch.load(pos, map_location="cpu", weights_only=True).float()
+        n = torch.load(neg, map_location="cpu", weights_only=True).float()
+        rec_all = mean_diff_variants(p, n)[norm]
+        for other in sorted(bucket.glob(f"layer_*_{norm}.pt")):
+            L2 = int(other.name[6:8])
+            if L2 == layer or L2 >= rec_all.size(0):
+                continue
+            if cos(rec_all[L2], torch.load(other, map_location="cpu", weights_only=True)) >= MATCH:
+                mixed.append(f"L{L2:02d}={pool}")
+    if mixed:
+        row["note"] = (row["note"] + "; " if row["note"] else "") + f"MIXED PROVENANCE: {len(mixed)} other layer files match '{mixed[0].split('=')[1]}' (e.g. {', '.join(mixed[:4])})"
+        row["mixed_layers"] = mixed
     if row["cos_by_pooling"][best] >= MATCH:
         row["matched"] = best
         if row["declared"] is None:
@@ -110,7 +131,7 @@ def main() -> int:
 
     deployed = [r for r in rows if r["status"] == "deployed" and r["bucket"] != "—"]
     poolings = {r["matched"] for r in deployed if r["matched"]}
-    failures = [r for r in deployed if r["verdict"].startswith(("UNVERIFIED", "MISMATCH"))]
+    failures = [r for r in deployed if r["verdict"].startswith(("UNVERIFIED", "MISMATCH")) or r.get("mixed_layers")]
     inconsistent = len(poolings) > 1
 
     lines = [f"# Deployed-vector provenance check", "",
@@ -127,7 +148,7 @@ def main() -> int:
               f"{sorted(poolings) or 'none'}.",
               ("**FAIL: deployed vectors across backbones match different poolings; they are not comparable.**"
                if inconsistent else "Cross-model pooling: consistent."),
-              (f"**FAIL: {len(failures)} deployed hook(s) UNVERIFIED or MISMATCH.**" if failures else "No unverified or mismatched deployed hooks."),
+              (f"**FAIL: {len(failures)} deployed hook(s) UNVERIFIED, MISMATCH or of MIXED PROVENANCE across layers.**" if failures else "No unverified, mismatched or mixed-provenance deployed hooks."),
               ""]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(lines))
