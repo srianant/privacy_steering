@@ -81,20 +81,30 @@ def check_hook(alias: str, h: dict) -> dict:
     # pooling of the deployed layer and report layers that match a different pooling.
     best = max(row["cos_by_pooling"], key=row["cos_by_pooling"].get)
     mixed = []
-    for pool in POOLINGS:
+
+    def _rec(pool: str):
         pos = CACHE / f"priv__{pii}__in_domain__pii_varying__sensitive__{variant}{sfx}__{pool}.pt"
         neg = CACHE / f"priv__{pii}__in_domain__pii_varying__{method}__{variant}{sfx}__{pool}.pt"
-        if pool == best or not (pos.exists() and neg.exists()):
-            continue
+        if not (pos.exists() and neg.exists()):
+            return None
         p = torch.load(pos, map_location="cpu", weights_only=True).float()
         n = torch.load(neg, map_location="cpu", weights_only=True).float()
-        rec_all = mean_diff_variants(p, n)[norm]
+        return mean_diff_variants(p, n)[norm]
+
+    rec_best = _rec(best)
+    others = {pool: _rec(pool) for pool in POOLINGS if pool != best}
+    others = {k: v for k, v in others.items() if v is not None}
+    if rec_best is not None and others:
         for other in sorted(bucket.glob(f"layer_*_{norm}.pt")):
             L2 = int(other.name[6:8])
-            if L2 == layer or L2 >= rec_all.size(0):
+            if L2 == layer or L2 >= rec_best.size(0):
                 continue
-            if cos(rec_all[L2], torch.load(other, map_location="cpu", weights_only=True)) >= MATCH:
-                mixed.append(f"L{L2:02d}={pool}")
+            saved2 = torch.load(other, map_location="cpu", weights_only=True)
+            if cos(rec_best[L2], saved2) >= MATCH:
+                continue   # matches the declared pooling; identical-vector cases (synthetic buckets) are not mixed
+            for pool, rec_all in others.items():
+                if L2 < rec_all.size(0) and cos(rec_all[L2], saved2) >= MATCH:
+                    mixed.append(f"L{L2:02d}={pool}")
     if mixed:
         row["note"] = (row["note"] + "; " if row["note"] else "") + f"MIXED PROVENANCE: {len(mixed)} other layer files match '{mixed[0].split('=')[1]}' (e.g. {', '.join(mixed[:4])})"
         row["mixed_layers"] = mixed
