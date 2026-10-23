@@ -32,14 +32,24 @@ jobs:
           python-version: "3.11"
           cache: pip
 
+      # The runner has ~14 GB free. Since 2026-10 the latest torch wheel resolves to the
+      # CUDA-13 build plus nvidia-*-cu13 and cuda-toolkit (several GB) even on a GPU-less
+      # box, and `pip install -e .` ran out of disk (No space left on device, runs of
+      # 2026-10-22/23). Two guards: drop preinstalled toolchains we never use, and pin
+      # the CPU-only torch wheel BEFORE the editable install so the resolver keeps it.
+      - name: Free runner disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h / | tail -1
+
       - name: Install editable + test deps
         run: |
           pip install --upgrade pip
-          pip install -e .
+          pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --no-cache-dir -e .
           pip install pytest pytest-cov mypy
-          # Project runtime deps that the fast tests touch.
-          pip install \
-            torch \
+          # Project runtime deps that the fast tests touch (torch already installed, CPU build).
+          pip install --no-cache-dir \
             transformers \
             "presidio-analyzer[en_core_web_lg]" \
             rank_bm25 scipy scikit-learn \
