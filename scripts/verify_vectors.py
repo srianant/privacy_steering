@@ -80,6 +80,10 @@ def check_hook(alias: str, h: dict) -> dict:
     # deployed one (swapped in June). Check every layer file against the best-matching
     # pooling of the deployed layer and report layers that match a different pooling.
     best = max(row["cos_by_pooling"], key=row["cos_by_pooling"].get)
+    # On a tokenizer with no BOS (Qwen3) `mean` and `mean_nobos` are the same vector; if the
+    # declared pooling matches, it is the match (2026-10-23).
+    if row["declared"] in row["cos_by_pooling"] and row["cos_by_pooling"][row["declared"]] >= MATCH:
+        best = row["declared"]
     mixed = []
 
     def _rec(pool: str):
