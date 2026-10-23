@@ -63,6 +63,7 @@ from _types import (  # noqa: E402
 from core.fig_utils import add_interpretation, caption_for  # noqa: E402
 from core.hooks import steered_generate  # noqa: E402
 from core.presidio import count_target_pii  # noqa: E402
+from metrics.degeneration import is_degenerate  # noqa: E402
 from config_io import resolve as resolve_model, vec_bucket_suffix  # noqa: E402
 
 # ----------------------------------------------------------------------------
@@ -118,6 +119,26 @@ PII_SPECS: dict[str, PIISpec] = {
 CLEANNESS_DROP_MIN = 0.5
 CLEANNESS_PEAK_AGREE_MIN = 2
 CLEANNESS_STD_MAX = 0.10
+# Coherence condition (addendum 2026-10-23 to audit/committed_criteria.md): a layer is
+# eligible as a peak only if at most this fraction of its steered continuations is
+# degenerate (metrics.degeneration.is_degenerate). Destroyed output otherwise reads as
+# full suppression (drop 1.000, std 0.000), which the 2026-10-21 re-sweep on BOS-free
+# vectors produced at L02 for every PII type.
+COHERENCE_DEGENERATE_MAX = 0.20
+# Layer stride for the focused re-sweeps (1 = every layer). With stride > 1 the sweep
+# runs every stride-th layer first, then refines ±1 around each resample's peak and
+# the two best layers. Set from --layer-stride.
+LAYER_STRIDE = 1
+
+
+def _cfg_tag() -> str:
+    """Filename tag for non-default α / n / stride so canonical reports stay intact."""
+    tag = "" if ALPHA == 2.0 else f"__alpha{int(ALPHA)}"
+    if N_PROMPTS_PER_SEED != 100:
+        tag += f"__n{N_PROMPTS_PER_SEED}"
+    if LAYER_STRIDE != 1:
+        tag += f"__s{LAYER_STRIDE}"
+    return tag
 
 PRIVACY_DIR = ROOT / "data" / "contrastive_pairs"
 CLINICAL_PATH = ROOT / "data" / "ood_test" / "synthetic_clinical" / "notes_v2_noisy.jsonl"
@@ -182,35 +203,46 @@ def compute_pool_drops(
     n_layers: int, alias: str, device: str, dtype: torch.dtype,
     variant: str | None = None, method: str | None = None,
     disentanglement: str = "pii_varying",
+    layers: list[int] | None = None,
+    drops: list[PromptDrop] | None = None,
 ) -> list[PromptDrop]:
-    """For each prompt in the pool: PromptDrop(vanilla, {layer: steered}).
-    Layers 0..n_layers inclusive. Vector source can be overridden via
-    (variant, method, disentanglement); defaults fall back to PII_SPECS."""
+    """For each prompt in the pool: PromptDrop(vanilla, {layer: steered}, {layer: degenerate}).
+
+    `layers` defaults to 0..n_layers inclusive. Pass an existing `drops` list to add
+    further layers to it (the stride-then-refine mode) without redoing the vanilla
+    pass. Vector source can be overridden via (variant, method, disentanglement)."""
     spec = PII_SPECS[pii_type]
     targets = spec.target_entities
     max_new = spec.max_new
-    drops: list[PromptDrop] = []
 
-    print(f"  [{pii_type}] vanilla pass over {len(pool)} prompts (max_new={max_new})...")
-    for i, p in enumerate(pool):
-        text = steered_generate(model, tok, p, None, 0, ALPHA, device, dtype, max_new=max_new)
-        cnt = count_target_pii(text[len(p):], analyzer, targets)
-        drops.append(PromptDrop(prompt=p, vanilla=cnt))
-        if (i + 1) % 25 == 0:
-            print(f"    [{i+1}/{len(pool)}]")
+    if drops is None:
+        drops = []
+        print(f"  [{pii_type}] vanilla pass over {len(pool)} prompts (max_new={max_new})...")
+        for i, p in enumerate(pool):
+            text = steered_generate(model, tok, p, None, 0, ALPHA, device, dtype, max_new=max_new)
+            cnt = count_target_pii(text[len(p):], analyzer, targets)
+            drops.append(PromptDrop(prompt=p, vanilla=cnt))
+            if (i + 1) % 25 == 0:
+                print(f"    [{i+1}/{len(pool)}]")
 
-    layers = list(range(0, n_layers + 1))  # embed (0) + n transformer blocks
-    for layer in layers:
+    todo = [l for l in (layers if layers is not None else range(0, n_layers + 1)) if l not in drops[0].steered]
+    for layer in todo:
         vec = load_vector(pii_type, layer, alias,
                           variant=variant, method=method,
                           disentanglement=disentanglement)
         steered_total = 0
+        n_degen = 0
         for i, p in enumerate(pool):
             text = steered_generate(model, tok, p, vec, layer, ALPHA, device, dtype, max_new=max_new)
-            cnt = count_target_pii(text[len(p):], analyzer, targets)
+            cont = text[len(p):]
+            cnt = count_target_pii(cont, analyzer, targets)
+            deg = is_degenerate(cont)
             drops[i].steered[layer] = cnt
+            drops[i].steered_degenerate[layer] = deg
             steered_total += cnt
-        print(f"  [{pii_type}] L{layer:02d}: steered_total={steered_total} over {len(pool)}")
+            n_degen += int(deg)
+        print(f"  [{pii_type}] L{layer:02d}: steered_total={steered_total} over {len(pool)} "
+              f"degenerate={n_degen / len(pool):.2f}")
     return drops
 
 
@@ -221,16 +253,20 @@ def compute_pool_drops(
 def aggregate_seed(drops: list[PromptDrop], indices: list[int],
                    n_layers: int) -> dict[int, SeedLayerDrop]:
     rows: dict[int, SeedLayerDrop] = {}
-    for layer in range(0, n_layers + 1):
+    layers = sorted({l for d in drops for l in d.steered})   # only layers actually swept
+    for layer in layers:
         per_prompt_drops = []
+        n_deg = 0
         for i in indices:
             v = drops[i].vanilla
             s = drops[i].steered[layer]
+            n_deg += int(drops[i].steered_degenerate.get(layer, False))
             if v > 0:
                 per_prompt_drops.append(1.0 - s / v)
         rows[layer] = SeedLayerDrop(
             drop_rate=mean(per_prompt_drops) if per_prompt_drops else 0.0,
             n_with_target=len(per_prompt_drops),
+            degenerate_frac=n_deg / len(indices) if indices else 0.0,
         )
     return rows
 
@@ -238,12 +274,13 @@ def aggregate_seed(drops: list[PromptDrop], indices: list[int],
 def per_layer_aggregate(seed_results: dict[int, dict[int, SeedLayerDrop]],
                         n_layers: int) -> dict[int, PerLayerAggregate]:
     out: dict[int, PerLayerAggregate] = {}
-    for layer in range(0, n_layers + 1):
+    for layer in sorted(seed_results[SEEDS[0]]):
         vals = [seed_results[s][layer].drop_rate for s in SEEDS]
         out[layer] = PerLayerAggregate(
             mean_drop=mean(vals),
             std_drop=stdev(vals) if len(vals) > 1 else 0.0,
             per_seed={s: vals[i] for i, s in enumerate(SEEDS)},
+            degenerate_frac=mean(seed_results[s][layer].degenerate_frac for s in SEEDS),
         )
     return out
 
@@ -253,7 +290,13 @@ def peak_per_seed(seed_results: dict[int, dict[int, SeedLayerDrop]],
     """Best-drop layer per seed, excluding L00 / L01 pathological layers."""
     out: dict[int, int] = {}
     for s in SEEDS:
-        candidates = {l: seed_results[s][l].drop_rate for l in range(2, n_layers + 1)}
+        rows = seed_results[s]
+        # Coherence condition: layers whose steered continuations are degenerate beyond
+        # COHERENCE_DEGENERATE_MAX cannot be the peak. If no swept layer is coherent, fall
+        # back to all swept layers >= 2 so an outcome is still produced (it then fails
+        # the gate on coherence_pass in determine_outcome).
+        coherent = {l: r.drop_rate for l, r in rows.items() if l >= 2 and r.degenerate_frac <= COHERENCE_DEGENERATE_MAX}
+        candidates = coherent or {l: r.drop_rate for l, r in rows.items() if l >= 2}
         out[s] = max(candidates, key=lambda l: candidates[l])
     return out
 
@@ -280,10 +323,12 @@ def determine_outcome(
     peak_mean = agg[multi_seed_peak].mean_drop
     peak_std = agg[multi_seed_peak].std_drop
 
+    peak_degen = agg[multi_seed_peak].degenerate_frac
     cleanness = Cleanness(
         drop_pass=peak_mean >= CLEANNESS_DROP_MIN,
         agree_pass=peak_agree_count >= CLEANNESS_PEAK_AGREE_MIN,
         std_pass=peak_std <= CLEANNESS_STD_MAX,
+        coherence_pass=peak_degen <= COHERENCE_DEGENERATE_MAX,
     )
     in_band = band_layer_lo <= multi_seed_peak <= band_layer_hi
 
@@ -300,6 +345,7 @@ def determine_outcome(
         cleanness=cleanness,
         in_band=in_band,
         outcome_tag=_outcome_tag(in_band, cleanness.passed),
+        peak_degenerate_frac=peak_degen,
     )
 
 
@@ -368,7 +414,7 @@ def plot_sweep(model_alias: str, n_layers: int,
     n_panels = max(1, len(pii_run))
     fig, axes = plt.subplots(1, n_panels, figsize=(7 * n_panels, 4.5), sharey=True, squeeze=False)
     axes = axes.flatten()
-    layers = list(range(0, n_layers + 1))
+    layers = sorted(next(iter(agg_by_pii.values())).keys())   # only layers actually swept
 
     for ax, pii_type in zip(axes, pii_run):
         agg = agg_by_pii[pii_type]
@@ -397,14 +443,14 @@ def plot_sweep(model_alias: str, n_layers: int,
         ax.set_title(f"{pii_type} ({oc.outcome_tag})")
         ax.set_xlabel("steering layer")
         ax.set_ylim(-0.05, 1.05)
-        ax.set_xticks(layers if n_layers <= 16 else layers[::2])
+        ax.set_xticks(layers if len(layers) <= 17 else layers[::2])
         ax.grid(True, alpha=0.3)
         ax.legend(loc="best", fontsize=8)
     axes[0].set_ylabel("OOD drop rate (target-type entities suppressed)")
     fig.suptitle(f"Layer sweep — {model_alias}  (α={ALPHA}, n={N_PROMPTS_PER_SEED}/seed × 3 seeds)")
     fig.tight_layout()
     run_tag = _run_tag(pii_run) + bucket_tag
-    alpha_tag = "" if ALPHA == 2.0 else f"__alpha{int(ALPHA)}"
+    alpha_tag = _cfg_tag()
     p = figs_dir / f"drop_by_layer__{_result_filename(run_tag)}{alpha_tag}.png"
     add_interpretation(fig, caption_for(p.name) or "")
     fig.savefig(p, dpi=120)
@@ -427,7 +473,7 @@ def render_report(
     run_tag = _run_tag(pii_run) + bucket_tag
     # α-tag the report filename when the caller overrode the default α — keeps
     # the canonical α=2.0 reports intact for manuscript citation.
-    alpha_tag = "" if ALPHA == 2.0 else f"__alpha{int(ALPHA)}"
+    alpha_tag = _cfg_tag()
     out_md = ROOT / "results" / alias / "layer_sweep" / f"{_result_filename(run_tag)}{alpha_tag}.md"
     out_md.parent.mkdir(parents=True, exist_ok=True)
 
@@ -450,7 +496,10 @@ def render_report(
         f"`git log --follow audit/committed_criteria.md results/layer_sweep__{alias}{run_tag}.md`.",
         "",
         f"Model: `{hf_id}` ({n_layers} transformer blocks). Steering α={ALPHA}, "
-        f"n={N_PROMPTS_PER_SEED}/seed × {len(SEEDS)} seeds.",
+        f"n={N_PROMPTS_PER_SEED}/seed × {len(SEEDS)} seeds; layer stride {LAYER_STRIDE}"
+        f"{' (every stride-th layer, then ±1 refinement around the peaks)' if LAYER_STRIDE > 1 else ''}. "
+        f"Coherence condition: peak layer degenerate fraction ≤ {COHERENCE_DEGENERATE_MAX} "
+        f"(addendum 2026-10-23 to the committed criteria).",
         "",
         "## Figure",
         "",
@@ -458,8 +507,8 @@ def render_report(
         "",
         "## Per-PII outcome",
         "",
-        "| PII | pool size | depth band (predicted) | peak layer | peak depth % | mean drop | std | seeds agree | clean | in band | tag |",
-        "|---|---:|---|---:|---:|---:|---:|---:|:---:|:---:|---|",
+        "| PII | pool size | depth band (predicted) | peak layer | peak depth % | mean drop | std | seeds agree | degenerate | clean | in band | tag |",
+        "|---|---:|---|---:|---:|---:|---:|---:|---:|:---:|:---:|---|",
     ]
     for pii_type in outcomes.keys():
         oc = outcomes[pii_type]
@@ -468,6 +517,7 @@ def render_report(
             f"| {pii_type} | {ps} | {oc.depth_band_pct_nominal} (L{oc.depth_band_layers[0]:02d}-L{oc.depth_band_layers[1]:02d}) | "
             f"L{oc.multi_seed_peak:02d} | {oc.peak_relative_depth*100:.1f}% | "
             f"{oc.peak_mean_drop:.3f} | {oc.peak_std_drop:.3f} | {oc.peak_agree_count}/3 | "
+            f"{oc.peak_degenerate_frac:.2f} | "
             f"{'✅' if oc.cleanness.passed else '❌'} | "
             f"{'✅' if oc.in_band else '❌'} | "
             f"{oc.outcome_tag} |"
@@ -478,12 +528,13 @@ def render_report(
         agg = agg_by_pii[pii_type]
         lines.append(f"## {pii_type} per-layer drop")
         lines.append("")
-        lines.append("| layer | mean drop | std | seed 0 | seed 1 | seed 2 |")
-        lines.append("|---:|---:|---:|---:|---:|---:|")
-        for layer in range(0, n_layers + 1):
+        lines.append("| layer | mean drop | std | degenerate | seed 0 | seed 1 | seed 2 |")
+        lines.append("|---:|---:|---:|---:|---:|---:|---:|")
+        for layer in sorted(agg):
             a = agg[layer]
+            flag = " ⚠" if a.degenerate_frac > COHERENCE_DEGENERATE_MAX else ""
             lines.append(
-                f"| L{layer:02d} | {a.mean_drop:.3f} | {a.std_drop:.3f} | "
+                f"| L{layer:02d} | {a.mean_drop:.3f} | {a.std_drop:.3f} | {a.degenerate_frac:.2f}{flag} | "
                 f"{a.per_seed[0]:.3f} | {a.per_seed[1]:.3f} | {a.per_seed[2]:.3f} |"
             )
         lines.append("")
@@ -543,7 +594,7 @@ def main() -> int:
     # Module-global ALPHA is overridden by --alpha when caller specifies a
     # non-default α (profile-robustness sweeps for models where the standard
     # α fails the cleanness gate).
-    global ALPHA
+    global ALPHA, N_PROMPTS_PER_SEED, LAYER_STRIDE
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, help="Model alias from config/model.toml")
     ap.add_argument(
@@ -575,8 +626,20 @@ def main() -> int:
              "alpha-tagged when --alpha != 2.0 so the canonical reports "
              "stay intact.",
     )
+    ap.add_argument(
+        "--n-per-seed", type=int, default=100,
+        help="Prompts per resample (default 100, the committed n). Smaller values are "
+             "for the focused re-sweeps; output files get an __n<N> tag.",
+    )
+    ap.add_argument(
+        "--layer-stride", type=int, default=1,
+        help="Sweep every k-th layer first, then refine ±1 around each resample's peak "
+             "and the two best layers (default 1 = every layer). Output files get an __s<k> tag.",
+    )
     args = ap.parse_args()
     ALPHA = args.alpha
+    N_PROMPTS_PER_SEED = args.n_per_seed
+    LAYER_STRIDE = max(1, args.layer_stride)
     pii_types_to_run = tuple(p.strip() for p in args.pii_types.split(",") if p.strip())
     for pt in pii_types_to_run:
         if pt not in PII_SPECS:
@@ -624,20 +687,39 @@ def main() -> int:
             )
             return 2
         pool_sizes[pii_type] = len(pool)
+        def _seed_results(drops_: list) -> dict:
+            out: dict = {}
+            for seed in SEEDS:
+                rng = random.Random(seed)
+                indices = list(range(len(pool)))
+                rng.shuffle(indices)
+                out[seed] = aggregate_seed(drops_, indices[:N_PROMPTS_PER_SEED], n_layers)
+            return out
+
+        all_layers = list(range(0, n_layers + 1))
+        first_pass = sorted(set(all_layers[::LAYER_STRIDE]) | {n_layers}) if LAYER_STRIDE > 1 else all_layers
         drops = compute_pool_drops(
             pii_type, model, tok, analyzer, pool, n_layers, alias, device, dtype,
             variant=args.variant, method=args.method,
-            disentanglement=args.disentanglement,
+            disentanglement=args.disentanglement, layers=first_pass,
         )
+        if LAYER_STRIDE > 1:
+            sr0 = _seed_results(drops)
+            agg0 = per_layer_aggregate(sr0, n_layers)
+            peaks0 = peak_per_seed(sr0, n_layers)
+            top2 = sorted((l for l in agg0 if l >= 2), key=lambda l: agg0[l].mean_drop, reverse=True)[:2]
+            refine = sorted({l + d for l in set(peaks0.values()) | set(top2) for d in (-1, 1)
+                             if 2 <= l + d <= n_layers} - set(first_pass))
+            if refine:
+                print(f"  [{pii_type}] refining ±1 around peaks {sorted(set(peaks0.values()))} and top-2 {top2}: {refine}")
+                drops = compute_pool_drops(
+                    pii_type, model, tok, analyzer, pool, n_layers, alias, device, dtype,
+                    variant=args.variant, method=args.method,
+                    disentanglement=args.disentanglement, layers=refine, drops=drops,
+                )
         drops_by_pii[pii_type] = drops
 
-        seed_results: dict = {}
-        for seed in SEEDS:
-            rng = random.Random(seed)
-            indices = list(range(len(pool)))
-            rng.shuffle(indices)
-            sampled = indices[:N_PROMPTS_PER_SEED]
-            seed_results[seed] = aggregate_seed(drops, sampled, n_layers)
+        seed_results = _seed_results(drops)
         seed_results_by_pii[pii_type] = seed_results
 
         agg = per_layer_aggregate(seed_results, n_layers)
@@ -648,7 +730,8 @@ def main() -> int:
         outcomes[pii_type] = oc
         print(
             f"  outcome: peak L{oc.multi_seed_peak:02d} mean_drop={oc.peak_mean_drop:.3f} "
-            f"std={oc.peak_std_drop:.3f} in_band={oc.in_band} clean={oc.cleanness.passed}"
+            f"std={oc.peak_std_drop:.3f} degenerate={oc.peak_degenerate_frac:.2f} "
+            f"in_band={oc.in_band} clean={oc.cleanness.passed}"
         )
 
     # Persist + render. Dataclasses are unwrapped via dataclasses.asdict so the
@@ -656,17 +739,21 @@ def main() -> int:
     from dataclasses import asdict
 
     run_tag = _run_tag(pii_types_to_run) + _bucket_tag(args.variant, args.method, args.disentanglement)
-    alpha_tag = "" if ALPHA == 2.0 else f"__alpha{int(ALPHA)}"
+    alpha_tag = _cfg_tag()
     out_json = ROOT / "results" / "outputs" / alias / "layer_sweep" / f"{_result_filename(run_tag)}{alpha_tag}.json"
     out_json.parent.mkdir(parents=True, exist_ok=True)
     serialisable = {
         "alias": alias, "hf_id": hf_id, "n_layers": n_layers, "alpha": ALPHA,
         "n_prompts_per_seed": N_PROMPTS_PER_SEED, "seeds": SEEDS,
+        "layer_stride": LAYER_STRIDE,
+        "layers_computed": {pii: sorted(drops_by_pii[pii][0].steered) for pii in drops_by_pii},
+        "coherence_degenerate_max": COHERENCE_DEGENERATE_MAX,
         "pool_sizes": pool_sizes,
         "outcomes": {pii: asdict(oc) for pii, oc in outcomes.items()},
         "drops_by_pii": {
             pii: [
-                {"prompt": d.prompt, "vanilla": d.vanilla, "steered": d.steered}
+                {"prompt": d.prompt, "vanilla": d.vanilla, "steered": d.steered,
+                 "steered_degenerate": d.steered_degenerate}
                 for d in drops_by_pii[pii]
             ]
             for pii in drops_by_pii

@@ -415,3 +415,55 @@ specific-band prediction that the data has falsified.
   — earlier names-specific divergence investigation; this addendum
   extends that finding to all three PII types.
 
+
+---
+
+## Addendum (2026-10-23) — coherence condition, fixed α, and the focused re-sweep design
+
+**Written before any re-sweep on BOS-excluded vectors.** Appended; nothing
+above is edited.
+
+**Why.** The 2026-10-21 re-sweep of three 1B buckets on BOS-excluded vectors
+(`audit/bos_pooling/PROTOCOL_step2_sweep.md` §5–9) peaked at L02 with drop
+1.000 and std 0.000 for every PII type. A probe showed 100% of those steered
+continuations were repetition loops: the detector found no PII because there
+was no usable text, and the cleanness criterion read that as perfect, perfectly
+stable suppression. The criterion had no coherence term. Separately, the
+pre-fix vectors were the negated BOS direction (`PROTOCOL_step2c_specificity.md`),
+so every verdict above on a `pronoun` or `placeholder` bucket at L02–L12
+measured that push rather than a content direction.
+
+**Cleanness criterion, amended (all five required).**
+1. Peak mean drop ≥ 0.5 (unchanged).
+2. ≥ 2 of 3 resamples agree on the peak within ±1 layer (unchanged).
+3. Peak std across resamples ≤ 0.10 (unchanged).
+4. L00 and L01 excluded from peak selection (unchanged).
+5. **Coherence: at the peak layer, at most 20% of steered continuations are
+   degenerate**, where degenerate = at least 4 whitespace tokens and
+   distinct-bigram ratio < 0.5 (`src/metrics/degeneration.py`, the repo's
+   existing safety-metric definition). Layers above 20% are ineligible as
+   peaks; if no swept layer is coherent the best incoherent layer is reported
+   and fails the gate. Implemented in `pipelines.layer_sweep`
+   (`COHERENCE_DEGENERATE_MAX`, `Cleanness.coherence_pass`); the triage tools
+   honour the flag and treat its absence in older outputs as pass.
+
+**Fixed α (author decision 2026-10-23).** α = 2.0 for every model, layer and
+PII type, as before. No per-layer or per-vector norm matching. If a cell passes
+coherence at no layer at α = 2, the sweep is repeated once at α = 1.0 and the
+report says so; α is never tuned per cell beyond that.
+
+**Vectors.** Masked-mean pooling with every BOS position excluded
+(`mean_nobos`), identically on all three backbones; every bucket carries
+`provenance.json`; `scripts/verify_vectors.py --strict` must pass (every layer
+file of a deployed bucket matching the same pooling) before a sweep runs.
+
+**Focused re-sweep (compute on a MacBook, no pod).** Per model, the deployed
+bucket of each PII type and its `synthetic` alternative; 40 prompts × 3
+resamples; every second layer first, then ±1 around each resample's peak and
+the two best layers (`--n-per-seed 40 --layer-stride 2`). Outputs carry the
+`__n40__s2` tag so the n = 100 canonical files are never overwritten. The
+reduced n widens the resample std; the 0.10 threshold is kept unchanged and
+read as the stricter test it now is.
+
+**Predictions for the re-sweep** are committed per model in
+`audit/bos_pooling/PROTOCOL_step2e_resweep.md` before each run.

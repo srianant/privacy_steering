@@ -57,6 +57,8 @@ class PromptDrop:
     prompt: str
     vanilla: int
     steered: dict[int, int] = field(default_factory=dict)
+    # layer -> continuation was degenerate (metrics.degeneration.is_degenerate); 2026-10-23
+    steered_degenerate: dict[int, bool] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -65,6 +67,7 @@ class SeedLayerDrop:
     prompts; manuscript prose calls these "resamples"."""
     drop_rate: float
     n_with_target: int
+    degenerate_frac: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -74,6 +77,7 @@ class PerLayerAggregate:
     mean_drop: float
     std_drop: float
     per_seed: Mapping[int, float]
+    degenerate_frac: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -83,10 +87,13 @@ class Cleanness:
     drop_pass: bool
     agree_pass: bool
     std_pass: bool
+    # Coherence condition (committed_criteria.md addendum 2026-10-23): the peak layer's
+    # steered continuations must not be degenerate beyond COHERENCE_DEGENERATE_MAX.
+    coherence_pass: bool = True
 
     @property
     def passed(self) -> bool:
-        return self.drop_pass and self.agree_pass and self.std_pass
+        return self.drop_pass and self.agree_pass and self.std_pass and self.coherence_pass
 
 
 @dataclass(frozen=True)
@@ -108,6 +115,7 @@ class Outcome:
     cleanness: Cleanness
     in_band: bool
     outcome_tag: str
+    peak_degenerate_frac: float = 0.0
 
 
 # ---------------------------------------------------------------------------

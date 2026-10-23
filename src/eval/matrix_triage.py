@@ -45,7 +45,9 @@ BUCKETS.append(("pii_varying", "multi_pronoun", "v1_multipronoun", "pii_varying/
 
 def is_clean(outcome: dict) -> bool:
     c = outcome.get("cleanness", {})
-    return c.get("drop_pass", False) and c.get("agree_pass", False) and c.get("std_pass", False)
+    # coherence_pass added 2026-10-23 (committed_criteria.md addendum); absent in older JSONs -> True
+    return (c.get("drop_pass", False) and c.get("agree_pass", False) and c.get("std_pass", False)
+            and c.get("coherence_pass", True))
 
 
 def tier_of(outcome: dict) -> str:

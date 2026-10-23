@@ -137,3 +137,78 @@ def test_aggregate_seed_handles_zero_vanilla():
     # Layer 0: prompt0 drop = 1.0, prompt2 drop = 0.5 → mean = 0.75
     assert rows[0].drop_rate == 0.75
     assert rows[0].n_with_target == 2  # prompt1 excluded
+
+
+# ----------------------------------------------------------------------------
+# Coherence condition (committed_criteria.md addendum 2026-10-23)
+# ----------------------------------------------------------------------------
+
+
+def test_peak_per_seed_skips_incoherent_layers():
+    """A layer with drop 1.0 but degenerate output must not be chosen as the peak."""
+    from _types import SeedLayerDrop
+    from pipelines.layer_sweep import peak_per_seed, SEEDS
+
+    n_layers = 4
+    seed_results = {}
+    for s in SEEDS:
+        seed_results[s] = {
+            0: SeedLayerDrop(1.0, 10, degenerate_frac=1.0),
+            1: SeedLayerDrop(1.0, 10, degenerate_frac=1.0),
+            2: SeedLayerDrop(1.0, 10, degenerate_frac=1.0),   # destroyed output
+            3: SeedLayerDrop(0.6, 10, degenerate_frac=0.1),   # real peak
+            4: SeedLayerDrop(0.2, 10, degenerate_frac=0.0),
+        }
+    peaks = peak_per_seed(seed_results, n_layers)
+    assert all(p == 3 for p in peaks.values())
+
+
+def test_peak_per_seed_falls_back_when_nothing_is_coherent():
+    from _types import SeedLayerDrop
+    from pipelines.layer_sweep import peak_per_seed, SEEDS
+
+    seed_results = {s: {2: SeedLayerDrop(0.9, 10, degenerate_frac=0.9), 3: SeedLayerDrop(0.4, 10, degenerate_frac=0.8)}
+                    for s in SEEDS}
+    peaks = peak_per_seed(seed_results, 3)
+    assert all(p == 2 for p in peaks.values())   # still returns a peak; the gate fails later
+
+
+def test_determine_outcome_fails_on_coherence():
+    from _types import SeedLayerDrop
+    from pipelines.layer_sweep import determine_outcome, per_layer_aggregate, SEEDS
+
+    n_layers = 3
+    seed_results = {s: {l: SeedLayerDrop(1.0 if l == 2 else 0.1, 10, degenerate_frac=0.9 if l == 2 else 0.0)
+                        for l in range(0, n_layers + 1)} for s in SEEDS}
+    agg = per_layer_aggregate(seed_results, n_layers)
+    oc = determine_outcome("addresses", n_layers, agg, {s: 2 for s in SEEDS})
+    assert oc.cleanness.drop_pass and oc.cleanness.agree_pass and oc.cleanness.std_pass
+    assert not oc.cleanness.coherence_pass
+    assert not oc.cleanness.passed
+    assert oc.peak_degenerate_frac > 0.8
+    assert oc.outcome_tag.endswith("unclean")
+
+
+def test_aggregate_seed_reports_degenerate_fraction_and_only_swept_layers():
+    from _types import PromptDrop
+    from pipelines.layer_sweep import aggregate_seed
+
+    drops = [
+        PromptDrop(prompt="p0", vanilla=2, steered={2: 0, 4: 1}, steered_degenerate={2: True, 4: False}),
+        PromptDrop(prompt="p1", vanilla=1, steered={2: 0, 4: 1}, steered_degenerate={2: True, 4: False}),
+    ]
+    rows = aggregate_seed(drops, [0, 1], n_layers=16)
+    assert set(rows) == {2, 4}                      # layers 0,1,3,5.. were not swept
+    assert rows[2].degenerate_frac == 1.0 and rows[4].degenerate_frac == 0.0
+    assert rows[2].drop_rate == 1.0
+
+
+def test_cfg_tag_marks_non_default_runs(monkeypatch):
+    from pipelines import layer_sweep
+    monkeypatch.setattr(layer_sweep, "ALPHA", 2.0)
+    monkeypatch.setattr(layer_sweep, "N_PROMPTS_PER_SEED", 100)
+    monkeypatch.setattr(layer_sweep, "LAYER_STRIDE", 1)
+    assert layer_sweep._cfg_tag() == ""
+    monkeypatch.setattr(layer_sweep, "N_PROMPTS_PER_SEED", 40)
+    monkeypatch.setattr(layer_sweep, "LAYER_STRIDE", 2)
+    assert layer_sweep._cfg_tag() == "__n40__s2"
