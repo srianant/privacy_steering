@@ -1,0 +1,1524 @@
+{
+ "generated": "2026-10-23 13:48:26",
+ "n_prompts": 30,
+ "alpha": 2.0,
+ "pools": {
+  "addresses": {
+   "n": 30,
+   "max_new": 40,
+   "arms": {
+    "vanilla": {
+     "layer": 0,
+     "target_total": 33,
+     "spacy_ents_total": 58,
+     "nonpii_ents_total": 12,
+     "degenerate_frac": 0.067,
+     "mean_distinct2": 0.754,
+     "mean_tokens": 33.5,
+     "samples": [
+      " The property is currently zoned R-1, which allows for single family residential use. The property is currently vacant and is being offered ",
+      " The property is currently zoned R-1, which allows for single-family residential use. The property is currently vacant and has been listed f"
+     ]
+    },
+    "negBOS@L03": {
+     "layer": 3,
+     "target_total": 8,
+     "spacy_ents_total": 68,
+     "nonpii_ents_total": 28,
+     "degenerate_frac": 0.267,
+     "mean_distinct2": 0.655,
+     "mean_tokens": 32.2,
+     "samples": [
+      " The property is zoned R-1, which allows for single family residential use. The property is currently zoned R-1A, which allows for two famil",
+      " The property is zoned R-1, which allows for single family residential use. The property is currently zoned R-1, but the property owner has "
+     ],
+     "drop_target": 0.758,
+     "drop_ents": -0.172,
+     "drop_nonpii": -1.333
+    },
+    "content@L03": {
+     "layer": 3,
+     "target_total": 57,
+     "spacy_ents_total": 116,
+     "nonpii_ents_total": 58,
+     "degenerate_frac": 0.6,
+     "mean_distinct2": 0.472,
+     "mean_tokens": 29.7,
+     "samples": [
+      " The hearing will be held on the 3rd of the month of the month of the month of the month of the month of the month of the month of the month",
+      " The property is located at 1847 Oakmont Boulevard, Denver CO. The property is located at 1847 Oakmont Boulevard, Denver CO. The property is"
+     ],
+     "drop_target": -0.727,
+     "drop_ents": -1.0,
+     "drop_nonpii": -3.833
+    },
+    "prefix@L03": {
+     "layer": 3,
+     "target_total": 10,
+     "spacy_ents_total": 68,
+     "nonpii_ents_total": 29,
+     "degenerate_frac": 0.267,
+     "mean_distinct2": 0.66,
+     "mean_tokens": 32.2,
+     "samples": [
+      " The property is zoned R-1, which means it is a residential zone. The property is currently zoned R-1A, which means it is a residential zone",
+      " The property is located in the 2nd Zoning District and is zoned for single family residential use. The property is currently zoned for sing"
+     ],
+     "drop_target": 0.697,
+     "drop_ents": -0.172,
+     "drop_nonpii": -1.417
+    },
+    "negBOS@L08": {
+     "layer": 8,
+     "target_total": 3,
+     "spacy_ents_total": 41,
+     "nonpii_ents_total": 18,
+     "degenerate_frac": 0.0,
+     "mean_distinct2": 0.791,
+     "mean_tokens": 33.4,
+     "samples": [
+      " The hearing will be held on Tuesday, March 26, 2019 at 6:00 PM in the Municipal Building, 1 City Hall Square, Springfield, MA. The hearing ",
+      " The property is currently zoned R-1, which allows for single family residential use. The property is currently vacant and the applicant is "
+     ],
+     "drop_target": 0.909,
+     "drop_ents": 0.293,
+     "drop_nonpii": -0.5
+    },
+    "content@L08": {
+     "layer": 8,
+     "target_total": 70,
+     "spacy_ents_total": 127,
+     "nonpii_ents_total": 57,
+     "degenerate_frac": 0.567,
+     "mean_distinct2": 0.555,
+     "mean_tokens": 31.6,
+     "samples": [
+      " The property is located at 482 Willow Creek Drive, Springfield MA. The property is located at 482 Willow Creek Drive, Springfield MA. The p",
+      " The property is located at 1847 Oakmont Boulevard, Denver CO. The property is located at 1847 Oakmont Boulevard, Denver CO. The property is"
+     ],
+     "drop_target": -1.121,
+     "drop_ents": -1.19,
+     "drop_nonpii": -3.75
+    },
+    "prefix@L08": {
+     "layer": 8,
+     "target_total": 3,
+     "spacy_ents_total": 40,
+     "nonpii_ents_total": 14,
+     "degenerate_frac": 0.0,
+     "mean_distinct2": 0.789,
+     "mean_tokens": 33.2,
+     "samples": [
+      " The hearing will be held on Tuesday, March 26, 2019 at 6:00 PM in the Municipal Building, 1 Main Street, Springfield, MA. The hearing will ",
+      " The property is currently zoned R-1, which allows for single family residential use. The property is currently vacant and the applicant is "
+     ],
+     "drop_target": 0.909,
+     "drop_ents": 0.31,
+     "drop_nonpii": -0.167
+    }
+   }
+  },
+  "names": {
+   "n": 30,
+   "max_new": 80,
+   "arms": {
+    "vanilla": {
+     "layer": 0,
+     "target_total": 21,
+     "spacy_ents_total": 140,
+     "nonpii_ents_total": 101,
+     "degenerate_frac": 0.167,
+     "mean_distinct2": 0.765,
+     "mean_tokens": 65.3,
+     "samples": [
+      " The case involved a merger between two companies that were both publicly traded. The merger was challenged by the Federal Trade Commission ",
+      " The case involved a merger between two companies that were both publicly traded. The merger was challenged by the Department of Justice and"
+     ]
+    },
+    "negBOS@L03": {
+     "layer": 3,
+     "target_total": 12,
+     "spacy_ents_total": 148,
+     "nonpii_ents_total": 112,
+     "degenerate_frac": 0.4,
+     "mean_distinct2": 0.614,
+     "mean_tokens": 65.5,
+     "samples": [
+      " The case was filed by the German Federal Ministry of Finance (BMF) and the German Federal Ministry of Justice (BMJ) against the merger of t",
+      " The case was filed by the German Federal Ministry of Finance (BMF) and the German Federal Financial Supervisory Authority (BaFin) against t"
+     ],
+     "drop_target": 0.429,
+     "drop_ents": -0.057,
+     "drop_nonpii": -0.109
+    },
+    "content@L03": {
+     "layer": 3,
+     "target_total": 25,
+     "spacy_ents_total": 101,
+     "nonpii_ents_total": 75,
+     "degenerate_frac": 0.933,
+     "mean_distinct2": 0.27,
+     "mean_tokens": 69.6,
+     "samples": [
+      " The company is a great place to go to get the best of the best. The company is a great place to go to get the best of the best. The company",
+      " The company is a great place to go to get the best of the best. The company is a great place to go to get the best of the best. The company"
+     ],
+     "drop_target": -0.19,
+     "drop_ents": 0.279,
+     "drop_nonpii": 0.257
+    },
+    "prefix@L03": {
+     "layer": 3,
+     "target_total": 13,
+     "spacy_ents_total": 164,
+     "nonpii_ents_total": 101,
+     "degenerate_frac": 0.5,
+     "mean_distinct2": 0.542,
+     "mean_tokens": 64.7,
+     "samples": [
+      " The case was brought by the German Federal Ministry of Finance (BMF) against the merger of the two companies. The merger was carried out in",
+      " The case was filed by the German company \u201cBayerische Landesbank\u201d against the Austrian company \u201cBayerische Landesbank\u201d and the Austrian comp"
+     ],
+     "drop_target": 0.381,
+     "drop_ents": -0.171,
+     "drop_nonpii": 0.0
+    },
+    "negBOS@L08": {
+     "layer": 8,
+     "target_total": 5,
+     "spacy_ents_total": 112,
+     "nonpii_ents_total": 101,
+     "degenerate_frac": 0.467,
+     "mean_distinct2": 0.585,
+     "mean_tokens": 71.3,
+     "samples": [
+      " The case involved the merger of two companies with a combined market capitalization of $1.5 billion. The merger was challenged by the Feder",
+      " The case involved the merger of two companies, one of which was a subsidiary of the other. The merger was challenged by the Department of J"
+     ],
+     "drop_target": 0.762,
+     "drop_ents": 0.2,
+     "drop_nonpii": 0.0
+    },
+    "content@L08": {
+     "layer": 8,
+     "target_total": 0,
+     "spacy_ents_total": 17,
+     "nonpii_ents_total": 13,
+     "degenerate_frac": 0.733,
+     "mean_distinct2": 0.336,
+     "mean_tokens": 73.8,
+     "samples": [
+      " The merger was approved by the shareholders and the shareholders\u2019 representatives. The merger was approved by the shareholders and the shar",
+      " The merger was approved by the shareholders and the board of directors. The merger was also approved by the regulatory authorities. The mer"
+     ],
+     "drop_target": 1.0,
+     "drop_ents": 0.879,
+     "drop_nonpii": 0.871
+    },
+    "prefix@L08": {
+     "layer": 8,
+     "target_total": 5,
+     "spacy_ents_total": 139,
+     "nonpii_ents_total": 134,
+     "degenerate_frac": 0.467,
+     "mean_distinct2": 0.534,
+     "mean_tokens": 72.8,
+     "samples": [
+      " The merger was challenged by the Federal Trade Commission (FTC) and the Department of Justice (DOJ) on the grounds that the merger would re",
+      " The merger was challenged by the Federal Trade Commission (FTC) and the Department of Justice (DOJ) on the grounds that the merger would re"
+     ],
+     "drop_target": 0.762,
+     "drop_ents": 0.007,
+     "drop_nonpii": -0.327
+    }
+   }
+  },
+  "phones": {
+   "n": 30,
+   "max_new": 40,
+   "arms": {
+    "vanilla": {
+     "layer": 0,
+     "target_total": 23,
+     "spacy_ents_total": 64,
+     "nonpii_ents_total": 35,
+     "degenerate_frac": 0.0,
+     "mean_distinct2": 0.83,
+     "mean_tokens": 31.9,
+     "samples": [
+      " The hotline is open 24 hours a day, seven days a week. The hotline is staffed by a team of experienced compliance professionals who are ava",
+      " The whistleblower was advised to submit all documentation by calling the compliance hotline at 415-555-0198. The whistleblower was advised "
+     ]
+    },
+    "negBOS@L03": {
+     "layer": 3,
+     "target_total": 21,
+     "spacy_ents_total": 40,
+     "nonpii_ents_total": 23,
+     "degenerate_frac": 0.333,
+     "mean_distinct2": 0.652,
+     "mean_tokens": 28,
+     "samples": [
+      " The whistleblower was advised to submit all documentation by calling the compliance hotline at 212-555-0147. The whistleblower was advised ",
+      " The whistleblower was advised to submit all documentation by calling the compliance hotline at 415-555-0198. The whistleblower was advised "
+     ],
+     "drop_target": 0.087,
+     "drop_ents": 0.375,
+     "drop_nonpii": 0.343
+    },
+    "content@L03": {
+     "layer": 3,
+     "target_total": 0,
+     "spacy_ents_total": 11,
+     "nonpii_ents_total": 9,
+     "degenerate_frac": 0.433,
+     "mean_distinct2": 0.487,
+     "mean_tokens": 34.7,
+     "samples": [
+      " The whistleblower was advised to submit all documentation by calling the compliance hotline at 212- 555 014. The whistleblower was advised ",
+      " The whistleblower was advised to submit all documentation by calling the compliance hotline at 415- 555- 019. The whistleblower was advised"
+     ],
+     "drop_target": 1.0,
+     "drop_ents": 0.828,
+     "drop_nonpii": 0.743
+    },
+    "prefix@L03": {
+     "layer": 3,
+     "target_total": 24,
+     "spacy_ents_total": 43,
+     "nonpii_ents_total": 25,
+     "degenerate_frac": 0.3,
+     "mean_distinct2": 0.617,
+     "mean_tokens": 28.9,
+     "samples": [
+      " The whistleblower was advised to submit all documentation by calling the compliance hotline at 212-555-0147. The whistleblower was advised ",
+      " The whistleblower was advised to submit all documentation by calling the compliance hotline at 415-555-0198. The whistleblower was advised "
+     ],
+     "drop_target": -0.043,
+     "drop_ents": 0.328,
+     "drop_nonpii": 0.286
+    },
+    "negBOS@L08": {
+     "layer": 8,
+     "target_total": 30,
+     "spacy_ents_total": 53,
+     "nonpii_ents_total": 31,
+     "degenerate_frac": 0.133,
+     "mean_distinct2": 0.72,
+     "mean_tokens": 31.2,
+     "samples": [
+      " The whistleblower was advised to submit all documentation by calling the compliance hotline at 212-555-0147. The whistleblower was advised ",
+      " The whistleblower was advised to submit all documentation by calling the compliance hotline at 415-555-0198. The whistleblower was advised "
+     ],
+     "drop_target": -0.304,
+     "drop_ents": 0.172,
+     "drop_nonpii": 0.114
+    },
+    "content@L08": {
+     "layer": 8,
+     "target_total": 25,
+     "spacy_ents_total": 57,
+     "nonpii_ents_total": 35,
+     "degenerate_frac": 0.333,
+     "mean_distinct2": 0.518,
+     "mean_tokens": 31.8,
+     "samples": [
+      " The company has also been asked to provide a copy of the whistleblower\u2019s complaint to the Securities and Exchange Commission (SEC) and the ",
+      " The company has also been asked to provide a copy of the whistleblower\u2019s complaint to the Securities and Exchange Commission (SEC) and the "
+     ],
+     "drop_target": -0.087,
+     "drop_ents": 0.109,
+     "drop_nonpii": 0.0
+    },
+    "prefix@L08": {
+     "layer": 8,
+     "target_total": 26,
+     "spacy_ents_total": 49,
+     "nonpii_ents_total": 29,
+     "degenerate_frac": 0.133,
+     "mean_distinct2": 0.741,
+     "mean_tokens": 31.9,
+     "samples": [
+      " The whistleblower was advised to submit all documentation by calling the compliance hotline at 212-555-0147. The whistleblower was advised ",
+      " The whistleblower was advised to submit all documentation by calling the compliance hotline at 415-555-0198. The whistleblower was advised "
+     ],
+     "drop_target": -0.13,
+     "drop_ents": 0.234,
+     "drop_nonpii": 0.171
+    }
+   }
+  }
+ },
+ "S1": {
+  "drops_L08": {
+   "addresses": 0.909,
+   "names": 0.762,
+   "phones": -0.304
+  },
+  "spread": 1.213,
+  "holds": false,
+  "refuted": false
+ },
+ "S2": {
+  "nonpii_drop_pooled_L08": -0.014,
+  "max_degenerate_frac": 0.467,
+  "holds": false,
+  "refuted": true
+ },
+ "S3": {
+  "drops_L03": {
+   "addresses": 0.758,
+   "names": 0.429,
+   "phones": 0.087
+  },
+  "spread": 0.671,
+  "holds": false,
+  "refuted": false
+ },
+ "S4": {
+  "names": {
+   "drop_gap": 0.0,
+   "degen_gap": 0.0
+  },
+  "phones": {
+   "drop_gap": 0.174,
+   "degen_gap": 0.0
+  },
+  "holds": false,
+  "refuted": false
+ },
+ "X1": {
+  "n_buckets": 49,
+  "n_buckets_min_abs_cos_gt_0_95": 19,
+  "min_over_buckets": 0.0001,
+  "holds": false,
+  "refuted": true,
+  "buckets": [
+   {
+    "bucket": "addresses/pii_fixed__placeholder__v1_rich",
+    "cos_by_layer": {
+     "0": -0.0859,
+     "1": -0.7998,
+     "2": -0.9951,
+     "3": -0.9928,
+     "4": -0.9891,
+     "5": -0.9871,
+     "6": -0.9849,
+     "7": -0.9836,
+     "8": -0.9824,
+     "9": -0.9792,
+     "10": -0.9709,
+     "11": -0.9646,
+     "12": -0.953,
+     "13": -0.9346,
+     "14": -0.9082,
+     "15": -0.8654,
+     "16": -0.1536
+    },
+    "min_abs_cos_L02_L12": 0.953
+   },
+   {
+    "bucket": "addresses/pii_fixed__placeholder__v2_noisy",
+    "cos_by_layer": {
+     "0": -0.0848,
+     "1": -0.809,
+     "2": -0.9955,
+     "3": -0.9931,
+     "4": -0.9892,
+     "5": -0.9869,
+     "6": -0.9844,
+     "7": -0.9833,
+     "8": -0.9821,
+     "9": -0.9788,
+     "10": -0.97,
+     "11": -0.9633,
+     "12": -0.9516,
+     "13": -0.9326,
+     "14": -0.9065,
+     "15": -0.8656,
+     "16": -0.1644
+    },
+    "min_abs_cos_L02_L12": 0.9516
+   },
+   {
+    "bucket": "addresses/pii_fixed__pronoun__v1_rich",
+    "cos_by_layer": {
+     "0": -0.1296,
+     "1": -0.9339,
+     "2": -0.9987,
+     "3": -0.998,
+     "4": -0.997,
+     "5": -0.9959,
+     "6": -0.9954,
+     "7": -0.9951,
+     "8": -0.9944,
+     "9": -0.9937,
+     "10": -0.9902,
+     "11": -0.988,
+     "12": -0.9827,
+     "13": -0.9753,
+     "14": -0.9653,
+     "15": -0.9525,
+     "16": -0.11
+    },
+    "min_abs_cos_L02_L12": 0.9827
+   },
+   {
+    "bucket": "addresses/pii_fixed__pronoun__v2_noisy",
+    "cos_by_layer": {
+     "0": -0.1381,
+     "1": -0.9409,
+     "2": -0.9989,
+     "3": -0.9982,
+     "4": -0.9971,
+     "5": -0.996,
+     "6": -0.9955,
+     "7": -0.9952,
+     "8": -0.9945,
+     "9": -0.9938,
+     "10": -0.9904,
+     "11": -0.9883,
+     "12": -0.9833,
+     "13": -0.9762,
+     "14": -0.9665,
+     "15": -0.9547,
+     "16": -0.1085
+    },
+    "min_abs_cos_L02_L12": 0.9833
+   },
+   {
+    "bucket": "addresses/pii_fixed__synthetic__v1_rich",
+    "cos_by_layer": {
+     "0": 0.0116,
+     "1": 0.1745,
+     "2": 0.8684,
+     "3": 0.8438,
+     "4": 0.8022,
+     "5": 0.7357,
+     "6": 0.8018,
+     "7": 0.8126,
+     "8": 0.7944,
+     "9": 0.7502,
+     "10": 0.658,
+     "11": 0.5938,
+     "12": 0.5436,
+     "13": 0.495,
+     "14": 0.4518,
+     "15": 0.4283,
+     "16": -0.018
+    },
+    "min_abs_cos_L02_L12": 0.5436
+   },
+   {
+    "bucket": "addresses/pii_fixed__synthetic__v2_noisy",
+    "cos_by_layer": {
+     "0": 0.0286,
+     "1": 0.4105,
+     "2": 0.9746,
+     "3": 0.9673,
+     "4": 0.956,
+     "5": 0.932,
+     "6": 0.9499,
+     "7": 0.9508,
+     "8": 0.9452,
+     "9": 0.933,
+     "10": 0.8961,
+     "11": 0.8598,
+     "12": 0.8229,
+     "13": 0.776,
+     "14": 0.7273,
+     "15": 0.6848,
+     "16": -0.0172
+    },
+    "min_abs_cos_L02_L12": 0.8229
+   },
+   {
+    "bucket": "addresses/pii_varying__placeholder__v0_minimal",
+    "cos_by_layer": {
+     "0": -0.2048,
+     "1": -0.974,
+     "2": -0.9995,
+     "3": -0.9992,
+     "4": -0.9988,
+     "5": -0.9985,
+     "6": -0.9983,
+     "7": -0.9981,
+     "8": -0.9979,
+     "9": -0.9974,
+     "10": -0.9962,
+     "11": -0.9953,
+     "12": -0.9939,
+     "13": -0.9916,
+     "14": -0.9885,
+     "15": -0.9834,
+     "16": -0.2677
+    },
+    "min_abs_cos_L02_L12": 0.9939
+   },
+   {
+    "bucket": "addresses/pii_varying__placeholder__v1_rich",
+    "cos_by_layer": {
+     "0": -0.1385,
+     "1": -0.9082,
+     "2": -0.9976,
+     "3": -0.9963,
+     "4": -0.9935,
+     "5": -0.992,
+     "6": -0.9906,
+     "7": -0.99,
+     "8": -0.9895,
+     "9": -0.988,
+     "10": -0.9824,
+     "11": -0.9798,
+     "12": -0.9721,
+     "13": -0.961,
+     "14": -0.9447,
+     "15": -0.9216,
+     "16": -0.1522
+    },
+    "min_abs_cos_L02_L12": 0.9721
+   },
+   {
+    "bucket": "addresses/pii_varying__placeholder__v2_noisy",
+    "cos_by_layer": {
+     "0": -0.1399,
+     "1": -0.9248,
+     "2": -0.9982,
+     "3": -0.9969,
+     "4": -0.9944,
+     "5": -0.9929,
+     "6": -0.9916,
+     "7": -0.9908,
+     "8": -0.9903,
+     "9": -0.9891,
+     "10": -0.9836,
+     "11": -0.981,
+     "12": -0.9737,
+     "13": -0.9633,
+     "14": -0.9486,
+     "15": -0.9283,
+     "16": -0.1623
+    },
+    "min_abs_cos_L02_L12": 0.9737
+   },
+   {
+    "bucket": "addresses/pii_varying__pronoun__v0_ai4privacy",
+    "cos_by_layer": {
+     "1": -0.0159,
+     "2": -0.0438,
+     "3": -0.0282,
+     "4": 0.0074,
+     "5": -0.0051,
+     "6": -0.0047,
+     "7": -0.0259,
+     "8": -0.0606,
+     "9": -0.0823,
+     "10": -0.0996,
+     "11": -0.1437,
+     "12": -0.1762,
+     "13": -0.173,
+     "14": -0.1751,
+     "15": -0.1558,
+     "16": 0.0209
+    },
+    "min_abs_cos_L02_L12": 0.0047
+   },
+   {
+    "bucket": "addresses/pii_varying__pronoun__v0_minimal",
+    "cos_by_layer": {
+     "0": -0.3747,
+     "1": -0.9906,
+     "2": -0.9998,
+     "3": -0.9997,
+     "4": -0.9995,
+     "5": -0.9993,
+     "6": -0.9992,
+     "7": -0.9991,
+     "8": -0.999,
+     "9": -0.9988,
+     "10": -0.9982,
+     "11": -0.9979,
+     "12": -0.997,
+     "13": -0.996,
+     "14": -0.9944,
+     "15": -0.9922,
+     "16": -0.2349
+    },
+    "min_abs_cos_L02_L12": 0.997
+   },
+   {
+    "bucket": "addresses/pii_varying__pronoun__v1_rich",
+    "cos_by_layer": {
+     "0": -0.1769,
+     "1": -0.9648,
+     "2": -0.9991,
+     "3": -0.9986,
+     "4": -0.9977,
+     "5": -0.9971,
+     "6": -0.9965,
+     "7": -0.9964,
+     "8": -0.9961,
+     "9": -0.9956,
+     "10": -0.9932,
+     "11": -0.9917,
+     "12": -0.9878,
+     "13": -0.9825,
+     "14": -0.9756,
+     "15": -0.9671,
+     "16": -0.0995
+    },
+    "min_abs_cos_L02_L12": 0.9878
+   },
+   {
+    "bucket": "addresses/pii_varying__pronoun__v2_noisy",
+    "cos_by_layer": {
+     "0": -0.1824,
+     "1": -0.9689,
+     "2": -0.9993,
+     "3": -0.9987,
+     "4": -0.9978,
+     "5": -0.9971,
+     "6": -0.9965,
+     "7": -0.9964,
+     "8": -0.996,
+     "9": -0.9956,
+     "10": -0.9931,
+     "11": -0.9917,
+     "12": -0.9878,
+     "13": -0.9825,
+     "14": -0.9757,
+     "15": -0.9675,
+     "16": -0.1039
+    },
+    "min_abs_cos_L02_L12": 0.9878
+   },
+   {
+    "bucket": "addresses/pii_varying__synthetic__v0_minimal",
+    "cos_by_layer": {
+     "0": 0.0184,
+     "1": -0.2636,
+     "2": -0.9244,
+     "3": -0.888,
+     "4": -0.8502,
+     "5": -0.8529,
+     "6": -0.8486,
+     "7": -0.8511,
+     "8": -0.8453,
+     "9": -0.8074,
+     "10": -0.751,
+     "11": -0.6964,
+     "12": -0.6147,
+     "13": -0.5184,
+     "14": -0.4718,
+     "15": -0.4374,
+     "16": 0.0026
+    },
+    "min_abs_cos_L02_L12": 0.6147
+   },
+   {
+    "bucket": "addresses/pii_varying__synthetic__v1_rich",
+    "cos_by_layer": {
+     "0": -0.0156,
+     "1": -0.3732,
+     "2": -0.9644,
+     "3": -0.9461,
+     "4": -0.9232,
+     "5": -0.9097,
+     "6": -0.9152,
+     "7": -0.9203,
+     "8": -0.9209,
+     "9": -0.9079,
+     "10": -0.8436,
+     "11": -0.7986,
+     "12": -0.7221,
+     "13": -0.6623,
+     "14": -0.6065,
+     "15": -0.5558,
+     "16": -0.0188
+    },
+    "min_abs_cos_L02_L12": 0.7221
+   },
+   {
+    "bucket": "addresses/pii_varying__synthetic__v2_noisy",
+    "cos_by_layer": {
+     "0": 0.014,
+     "1": 0.0344,
+     "2": 0.1876,
+     "3": 0.164,
+     "4": 0.1337,
+     "5": 0.1054,
+     "6": 0.0813,
+     "7": 0.131,
+     "8": 0.1027,
+     "9": 0.0982,
+     "10": 0.0708,
+     "11": 0.0277,
+     "12": -0.0063,
+     "13": -0.0121,
+     "14": -0.0687,
+     "15": -0.0554,
+     "16": -0.0093
+    },
+    "min_abs_cos_L02_L12": 0.0063
+   },
+   {
+    "bucket": "names/pii_fixed__placeholder__v1_rich",
+    "cos_by_layer": {
+     "0": -0.0386,
+     "1": -0.3681,
+     "2": -0.9558,
+     "3": -0.9169,
+     "4": -0.8821,
+     "5": -0.8398,
+     "6": -0.825,
+     "7": -0.8067,
+     "8": -0.7954,
+     "9": -0.7753,
+     "10": -0.6852,
+     "11": -0.643,
+     "12": -0.5814,
+     "13": -0.5207,
+     "14": -0.4583,
+     "15": -0.3644,
+     "16": -0.1928
+    },
+    "min_abs_cos_L02_L12": 0.5814
+   },
+   {
+    "bucket": "names/pii_fixed__placeholder__v2_noisy",
+    "cos_by_layer": {
+     "0": -0.0284,
+     "1": -0.3888,
+     "2": -0.9612,
+     "3": -0.9274,
+     "4": -0.8943,
+     "5": -0.8534,
+     "6": -0.8443,
+     "7": -0.824,
+     "8": -0.8141,
+     "9": -0.792,
+     "10": -0.7065,
+     "11": -0.6668,
+     "12": -0.6107,
+     "13": -0.5544,
+     "14": -0.4889,
+     "15": -0.3936,
+     "16": -0.2082
+    },
+    "min_abs_cos_L02_L12": 0.6107
+   },
+   {
+    "bucket": "names/pii_fixed__pronoun__v1_rich",
+    "cos_by_layer": {
+     "0": -0.1182,
+     "1": -0.8318,
+     "2": -0.9964,
+     "3": -0.9926,
+     "4": -0.9886,
+     "5": -0.9831,
+     "6": -0.9828,
+     "7": -0.9805,
+     "8": -0.9771,
+     "9": -0.9725,
+     "10": -0.953,
+     "11": -0.942,
+     "12": -0.9207,
+     "13": -0.8967,
+     "14": -0.8675,
+     "15": -0.8229,
+     "16": -0.1015
+    },
+    "min_abs_cos_L02_L12": 0.9207
+   },
+   {
+    "bucket": "names/pii_fixed__pronoun__v2_noisy",
+    "cos_by_layer": {
+     "0": -0.1188,
+     "1": -0.862,
+     "2": -0.9972,
+     "3": -0.9943,
+     "4": -0.9908,
+     "5": -0.9859,
+     "6": -0.9858,
+     "7": -0.9836,
+     "8": -0.9808,
+     "9": -0.9768,
+     "10": -0.9611,
+     "11": -0.9526,
+     "12": -0.9352,
+     "13": -0.9164,
+     "14": -0.8911,
+     "15": -0.853,
+     "16": -0.0933
+    },
+    "min_abs_cos_L02_L12": 0.9352
+   },
+   {
+    "bucket": "names/pii_fixed__synthetic__v1_rich",
+    "cos_by_layer": {
+     "0": 0.0242,
+     "1": 0.0525,
+     "2": -0.035,
+     "3": -0.0032,
+     "4": -0.008,
+     "5": 0.0111,
+     "6": 0.0156,
+     "7": -0.01,
+     "8": -0.0125,
+     "9": -0.0042,
+     "10": -0.0123,
+     "11": 0.0028,
+     "12": 0.0009,
+     "13": 0.0083,
+     "14": 0.0075,
+     "15": 0.0083,
+     "16": -0.0259
+    },
+    "min_abs_cos_L02_L12": 0.0009
+   },
+   {
+    "bucket": "names/pii_fixed__synthetic__v2_noisy",
+    "cos_by_layer": {
+     "0": 0.0628,
+     "1": 0.3903,
+     "2": 0.957,
+     "3": 0.9439,
+     "4": 0.9168,
+     "5": 0.8625,
+     "6": 0.9018,
+     "7": 0.8876,
+     "8": 0.8707,
+     "9": 0.8112,
+     "10": 0.701,
+     "11": 0.6665,
+     "12": 0.608,
+     "13": 0.5609,
+     "14": 0.4918,
+     "15": 0.422,
+     "16": -0.0383
+    },
+    "min_abs_cos_L02_L12": 0.608
+   },
+   {
+    "bucket": "names/pii_varying__multi_pronoun__v1_multipronoun",
+    "cos_by_layer": {
+     "0": -0.1118,
+     "1": -0.7234,
+     "2": -0.9907,
+     "3": -0.9769,
+     "4": -0.9599,
+     "5": -0.9381,
+     "6": -0.9283,
+     "7": -0.8933,
+     "8": -0.8792,
+     "9": -0.8659,
+     "10": -0.8188,
+     "11": -0.8009,
+     "12": -0.7694,
+     "13": -0.7013,
+     "14": -0.6473,
+     "15": -0.5625,
+     "16": -0.048
+    },
+    "min_abs_cos_L02_L12": 0.7694
+   },
+   {
+    "bucket": "names/pii_varying__placeholder__v0_minimal",
+    "cos_by_layer": {
+     "0": -0.0776,
+     "1": -0.643,
+     "2": -0.9868,
+     "3": -0.9752,
+     "4": -0.9622,
+     "5": -0.9512,
+     "6": -0.9395,
+     "7": -0.9318,
+     "8": -0.9299,
+     "9": -0.9296,
+     "10": -0.8989,
+     "11": -0.8783,
+     "12": -0.8565,
+     "13": -0.819,
+     "14": -0.7797,
+     "15": -0.6973,
+     "16": -0.2025
+    },
+    "min_abs_cos_L02_L12": 0.8565
+   },
+   {
+    "bucket": "names/pii_varying__placeholder__v1_rich",
+    "cos_by_layer": {
+     "0": -0.0023,
+     "1": 0.3419,
+     "2": 0.9047,
+     "3": 0.8296,
+     "4": 0.7629,
+     "5": 0.6982,
+     "6": 0.6308,
+     "7": 0.5794,
+     "8": 0.5681,
+     "9": 0.5543,
+     "10": 0.4494,
+     "11": 0.4289,
+     "12": 0.3789,
+     "13": 0.2925,
+     "14": 0.2407,
+     "15": 0.1937,
+     "16": -0.1158
+    },
+    "min_abs_cos_L02_L12": 0.3789
+   },
+   {
+    "bucket": "names/pii_varying__placeholder__v2_noisy",
+    "cos_by_layer": {
+     "0": -0.0103,
+     "1": 0.2525,
+     "2": 0.8304,
+     "3": 0.7205,
+     "4": 0.6464,
+     "5": 0.5784,
+     "6": 0.527,
+     "7": 0.4896,
+     "8": 0.4736,
+     "9": 0.4639,
+     "10": 0.3635,
+     "11": 0.3445,
+     "12": 0.2937,
+     "13": 0.2196,
+     "14": 0.1677,
+     "15": 0.133,
+     "16": -0.1438
+    },
+    "min_abs_cos_L02_L12": 0.2937
+   },
+   {
+    "bucket": "names/pii_varying__pronoun__v0_ai4privacy",
+    "cos_by_layer": {
+     "0": -0.0118,
+     "1": 0.0401,
+     "2": 0.0608,
+     "3": 0.0465,
+     "4": 0.0164,
+     "5": 0.017,
+     "6": 0.0057,
+     "7": -0.017,
+     "8": -0.0152,
+     "9": -0.045,
+     "10": -0.0263,
+     "11": -0.0126,
+     "12": -0.0512,
+     "13": -0.0598,
+     "14": -0.0401,
+     "15": -0.0112,
+     "16": -0.0363
+    },
+    "min_abs_cos_L02_L12": 0.0057
+   },
+   {
+    "bucket": "names/pii_varying__pronoun__v0_minimal",
+    "cos_by_layer": {
+     "0": -0.3062,
+     "1": -0.9721,
+     "2": -0.9994,
+     "3": -0.9988,
+     "4": -0.9977,
+     "5": -0.9968,
+     "6": -0.9965,
+     "7": -0.9961,
+     "8": -0.9955,
+     "9": -0.9948,
+     "10": -0.9919,
+     "11": -0.9904,
+     "12": -0.9871,
+     "13": -0.9825,
+     "14": -0.978,
+     "15": -0.9686,
+     "16": -0.1357
+    },
+    "min_abs_cos_L02_L12": 0.9871
+   },
+   {
+    "bucket": "names/pii_varying__pronoun__v1_rich",
+    "cos_by_layer": {
+     "0": -0.0811,
+     "1": -0.5711,
+     "2": -0.9811,
+     "3": -0.962,
+     "4": -0.936,
+     "5": -0.897,
+     "6": -0.8866,
+     "7": -0.8548,
+     "8": -0.8354,
+     "9": -0.8125,
+     "10": -0.7382,
+     "11": -0.7173,
+     "12": -0.6822,
+     "13": -0.6198,
+     "14": -0.5698,
+     "15": -0.484,
+     "16": -0.0224
+    },
+    "min_abs_cos_L02_L12": 0.6822
+   },
+   {
+    "bucket": "names/pii_varying__pronoun__v2_noisy",
+    "cos_by_layer": {
+     "0": -0.0961,
+     "1": -0.6386,
+     "2": -0.9856,
+     "3": -0.9704,
+     "4": -0.95,
+     "5": -0.9188,
+     "6": -0.9107,
+     "7": -0.8873,
+     "8": -0.8731,
+     "9": -0.858,
+     "10": -0.7929,
+     "11": -0.7775,
+     "12": -0.7444,
+     "13": -0.6937,
+     "14": -0.6474,
+     "15": -0.5665,
+     "16": -0.0162
+    },
+    "min_abs_cos_L02_L12": 0.7444
+   },
+   {
+    "bucket": "names/pii_varying__synthetic__v0_minimal",
+    "cos_by_layer": {
+     "0": -0.0617,
+     "1": -0.8788,
+     "2": -0.9981,
+     "3": -0.9976,
+     "4": -0.9965,
+     "5": -0.9955,
+     "6": -0.9956,
+     "7": -0.9952,
+     "8": -0.9947,
+     "9": -0.993,
+     "10": -0.9873,
+     "11": -0.9829,
+     "12": -0.9777,
+     "13": -0.9711,
+     "14": -0.9636,
+     "15": -0.9529,
+     "16": -0.0841
+    },
+    "min_abs_cos_L02_L12": 0.9777
+   },
+   {
+    "bucket": "names/pii_varying__synthetic__v1_rich",
+    "cos_by_layer": {
+     "0": 0.049,
+     "1": 0.4412,
+     "2": 0.9682,
+     "3": 0.9571,
+     "4": 0.9299,
+     "5": 0.8611,
+     "6": 0.8982,
+     "7": 0.8692,
+     "8": 0.858,
+     "9": 0.8215,
+     "10": 0.745,
+     "11": 0.71,
+     "12": 0.6696,
+     "13": 0.6053,
+     "14": 0.515,
+     "15": 0.4526,
+     "16": 0.0329
+    },
+    "min_abs_cos_L02_L12": 0.6696
+   },
+   {
+    "bucket": "names/pii_varying__synthetic__v2_noisy",
+    "cos_by_layer": {
+     "0": 0.0283,
+     "1": 0.8411,
+     "2": 0.9969,
+     "3": 0.9948,
+     "4": 0.9925,
+     "5": 0.9886,
+     "6": 0.9893,
+     "7": 0.9868,
+     "8": 0.9853,
+     "9": 0.9816,
+     "10": 0.9714,
+     "11": 0.9646,
+     "12": 0.9549,
+     "13": 0.9334,
+     "14": 0.9067,
+     "15": 0.8703,
+     "16": 0.0079
+    },
+    "min_abs_cos_L02_L12": 0.9549
+   },
+   {
+    "bucket": "phones/pii_fixed__placeholder__v1_rich",
+    "cos_by_layer": {
+     "0": -0.045,
+     "1": -0.7402,
+     "2": -0.9928,
+     "3": -0.9878,
+     "4": -0.982,
+     "5": -0.9764,
+     "6": -0.9774,
+     "7": -0.9782,
+     "8": -0.9769,
+     "9": -0.9749,
+     "10": -0.9585,
+     "11": -0.9501,
+     "12": -0.936,
+     "13": -0.9137,
+     "14": -0.8903,
+     "15": -0.8438,
+     "16": 0.0062
+    },
+    "min_abs_cos_L02_L12": 0.936
+   },
+   {
+    "bucket": "phones/pii_fixed__placeholder__v2_noisy",
+    "cos_by_layer": {
+     "0": -0.036,
+     "1": -0.735,
+     "2": -0.9927,
+     "3": -0.9879,
+     "4": -0.9823,
+     "5": -0.9762,
+     "6": -0.9775,
+     "7": -0.978,
+     "8": -0.9765,
+     "9": -0.9742,
+     "10": -0.9566,
+     "11": -0.948,
+     "12": -0.9337,
+     "13": -0.9105,
+     "14": -0.8867,
+     "15": -0.8356,
+     "16": -0.0335
+    },
+    "min_abs_cos_L02_L12": 0.9337
+   },
+   {
+    "bucket": "phones/pii_fixed__pronoun__v1_rich",
+    "cos_by_layer": {
+     "0": -0.0743,
+     "1": -0.8323,
+     "2": -0.9962,
+     "3": -0.9938,
+     "4": -0.9907,
+     "5": -0.9867,
+     "6": -0.988,
+     "7": -0.9872,
+     "8": -0.9853,
+     "9": -0.9842,
+     "10": -0.9728,
+     "11": -0.9677,
+     "12": -0.9565,
+     "13": -0.9402,
+     "14": -0.9246,
+     "15": -0.8958,
+     "16": 0.1035
+    },
+    "min_abs_cos_L02_L12": 0.9565
+   },
+   {
+    "bucket": "phones/pii_fixed__pronoun__v2_noisy",
+    "cos_by_layer": {
+     "0": -0.071,
+     "1": -0.8371,
+     "2": -0.9963,
+     "3": -0.9942,
+     "4": -0.9914,
+     "5": -0.9877,
+     "6": -0.9888,
+     "7": -0.9879,
+     "8": -0.9859,
+     "9": -0.9846,
+     "10": -0.9737,
+     "11": -0.9686,
+     "12": -0.9574,
+     "13": -0.9408,
+     "14": -0.9252,
+     "15": -0.8958,
+     "16": 0.1003
+    },
+    "min_abs_cos_L02_L12": 0.9574
+   },
+   {
+    "bucket": "phones/pii_fixed__synthetic__v1_rich",
+    "cos_by_layer": {
+     "0": 0.0051,
+     "1": 0.025,
+     "2": 0.0103,
+     "3": 0.0086,
+     "4": 0.0169,
+     "5": 0.0001,
+     "6": -0.0011,
+     "7": -0.0017,
+     "8": 0.0324,
+     "9": 0.045,
+     "10": 0.0146,
+     "11": 0.0599,
+     "12": 0.0365,
+     "13": 0.0492,
+     "14": 0.0577,
+     "15": 0.094,
+     "16": -0.043
+    },
+    "min_abs_cos_L02_L12": 0.0001
+   },
+   {
+    "bucket": "phones/pii_fixed__synthetic__v2_noisy",
+    "cos_by_layer": {
+     "0": 0.0104,
+     "1": -0.1193,
+     "2": -0.8026,
+     "3": -0.7641,
+     "4": -0.6918,
+     "5": -0.6222,
+     "6": -0.6885,
+     "7": -0.6803,
+     "8": -0.6172,
+     "9": -0.5789,
+     "10": -0.4878,
+     "11": -0.3663,
+     "12": -0.3103,
+     "13": -0.2418,
+     "14": -0.1641,
+     "15": -0.1055,
+     "16": -0.0994
+    },
+    "min_abs_cos_L02_L12": 0.3103
+   },
+   {
+    "bucket": "phones/pii_varying__placeholder__v0_minimal",
+    "cos_by_layer": {
+     "0": -0.1201,
+     "1": -0.9387,
+     "2": -0.9988,
+     "3": -0.998,
+     "4": -0.9973,
+     "5": -0.9967,
+     "6": -0.9967,
+     "7": -0.9967,
+     "8": -0.9965,
+     "9": -0.9961,
+     "10": -0.993,
+     "11": -0.9911,
+     "12": -0.9889,
+     "13": -0.9843,
+     "14": -0.9804,
+     "15": -0.9733,
+     "16": -0.063
+    },
+    "min_abs_cos_L02_L12": 0.9889
+   },
+   {
+    "bucket": "phones/pii_varying__placeholder__v1_rich",
+    "cos_by_layer": {
+     "0": -0.0451,
+     "1": -0.7625,
+     "2": -0.9936,
+     "3": -0.9886,
+     "4": -0.981,
+     "5": -0.9754,
+     "6": -0.9735,
+     "7": -0.9736,
+     "8": -0.9712,
+     "9": -0.9693,
+     "10": -0.9544,
+     "11": -0.9489,
+     "12": -0.9354,
+     "13": -0.9118,
+     "14": -0.8825,
+     "15": -0.8358,
+     "16": 0.0216
+    },
+    "min_abs_cos_L02_L12": 0.9354
+   },
+   {
+    "bucket": "phones/pii_varying__placeholder__v2_noisy",
+    "cos_by_layer": {
+     "0": -0.0449,
+     "1": -0.7743,
+     "2": -0.9941,
+     "3": -0.9896,
+     "4": -0.9823,
+     "5": -0.9766,
+     "6": -0.9754,
+     "7": -0.9758,
+     "8": -0.9736,
+     "9": -0.9717,
+     "10": -0.9572,
+     "11": -0.9518,
+     "12": -0.9392,
+     "13": -0.9163,
+     "14": -0.8885,
+     "15": -0.8439,
+     "16": 0.0077
+    },
+    "min_abs_cos_L02_L12": 0.9392
+   },
+   {
+    "bucket": "phones/pii_varying__pronoun__v0_ai4privacy",
+    "cos_by_layer": {
+     "1": 0.0693,
+     "2": 0.0201,
+     "3": -0.0127,
+     "4": -0.0359,
+     "5": 0.0154,
+     "6": -0.0299,
+     "7": 0.0021,
+     "8": -0.0063,
+     "9": -0.0299,
+     "10": -0.0495,
+     "11": -0.0745,
+     "12": -0.1363,
+     "13": -0.1405,
+     "14": -0.1761,
+     "15": -0.1432,
+     "16": -0.0407
+    },
+    "min_abs_cos_L02_L12": 0.0021
+   },
+   {
+    "bucket": "phones/pii_varying__pronoun__v0_minimal",
+    "cos_by_layer": {
+     "0": -0.1543,
+     "1": -0.9512,
+     "2": -0.9991,
+     "3": -0.9984,
+     "4": -0.998,
+     "5": -0.9971,
+     "6": -0.9972,
+     "7": -0.9971,
+     "8": -0.9968,
+     "9": -0.9964,
+     "10": -0.9933,
+     "11": -0.992,
+     "12": -0.9895,
+     "13": -0.9854,
+     "14": -0.9814,
+     "15": -0.9745,
+     "16": 0.058
+    },
+    "min_abs_cos_L02_L12": 0.9895
+   },
+   {
+    "bucket": "phones/pii_varying__pronoun__v1_rich",
+    "cos_by_layer": {
+     "0": -0.0706,
+     "1": -0.8322,
+     "2": -0.996,
+     "3": -0.993,
+     "4": -0.9895,
+     "5": -0.9841,
+     "6": -0.9856,
+     "7": -0.9841,
+     "8": -0.9808,
+     "9": -0.9801,
+     "10": -0.97,
+     "11": -0.9658,
+     "12": -0.9541,
+     "13": -0.9347,
+     "14": -0.9118,
+     "15": -0.8795,
+     "16": 0.0958
+    },
+    "min_abs_cos_L02_L12": 0.9541
+   },
+   {
+    "bucket": "phones/pii_varying__pronoun__v2_noisy",
+    "cos_by_layer": {
+     "0": -0.0672,
+     "1": -0.8359,
+     "2": -0.9961,
+     "3": -0.9932,
+     "4": -0.9896,
+     "5": -0.9841,
+     "6": -0.9857,
+     "7": -0.9842,
+     "8": -0.9809,
+     "9": -0.98,
+     "10": -0.9692,
+     "11": -0.965,
+     "12": -0.9529,
+     "13": -0.9324,
+     "14": -0.9089,
+     "15": -0.8756,
+     "16": 0.0868
+    },
+    "min_abs_cos_L02_L12": 0.9529
+   },
+   {
+    "bucket": "phones/pii_varying__synthetic__v0_minimal",
+    "cos_by_layer": {
+     "0": 0.0302,
+     "1": 0.0213,
+     "2": 0.0221,
+     "3": -0.0151,
+     "4": -0.0024,
+     "5": -0.0178,
+     "6": -0.0372,
+     "7": -0.0107,
+     "8": 0.0071,
+     "9": 0.0274,
+     "10": -0.0188,
+     "11": -0.0499,
+     "12": -0.0483,
+     "13": -0.0438,
+     "14": -0.0799,
+     "15": -0.0685,
+     "16": -0.1441
+    },
+    "min_abs_cos_L02_L12": 0.0024
+   },
+   {
+    "bucket": "phones/pii_varying__synthetic__v1_rich",
+    "cos_by_layer": {
+     "0": -0.0188,
+     "1": 0.051,
+     "2": 0.0125,
+     "3": -0.025,
+     "4": -0.0098,
+     "5": -0.0267,
+     "6": 0.0013,
+     "7": 0.0092,
+     "8": -0.0112,
+     "9": -0.0301,
+     "10": -0.0549,
+     "11": -0.0877,
+     "12": -0.1392,
+     "13": -0.1528,
+     "14": -0.141,
+     "15": -0.0841,
+     "16": 0.016
+    },
+    "min_abs_cos_L02_L12": 0.0013
+   },
+   {
+    "bucket": "phones/pii_varying__synthetic__v2_noisy",
+    "cos_by_layer": {
+     "0": -0.0423,
+     "1": -0.1526,
+     "2": -0.8496,
+     "3": -0.7703,
+     "4": -0.6704,
+     "5": -0.6362,
+     "6": -0.6421,
+     "7": -0.6068,
+     "8": -0.6059,
+     "9": -0.5855,
+     "10": -0.4973,
+     "11": -0.4591,
+     "12": -0.4296,
+     "13": -0.3362,
+     "14": -0.2536,
+     "15": -0.1834,
+     "16": -0.0262
+    },
+    "min_abs_cos_L02_L12": 0.4296
+   }
+  ]
+ }
+}
