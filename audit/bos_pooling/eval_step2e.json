@@ -1,0 +1,284 @@
+{
+ "generated": "2026-10-23 16:37:31",
+ "protocol_mtime": "2026-10-23 14:41",
+ "n_cells": 6,
+ "pending": [
+  "llama-3-1-8b addresses pii_varying/pronoun/v0_minimal",
+  "llama-3-1-8b addresses pii_varying/synthetic/v1_rich",
+  "llama-3-1-8b names pii_varying/multi_pronoun/v1_multipronoun",
+  "llama-3-1-8b names pii_varying/synthetic/v2_noisy",
+  "llama-3-1-8b phones pii_varying/synthetic/v2_noisy",
+  "llama-3-1-8b phones pii_fixed/synthetic/v2_noisy",
+  "qwen-3-8b addresses pii_varying/pronoun/v0_minimal",
+  "qwen-3-8b addresses pii_varying/synthetic/v1_rich",
+  "qwen-3-8b names pii_varying/multi_pronoun/v1_multipronoun",
+  "qwen-3-8b names pii_varying/synthetic/v2_noisy",
+  "qwen-3-8b phones pii_varying/pronoun/v0_minimal",
+  "qwen-3-8b phones pii_fixed/synthetic/v2_noisy"
+ ],
+ "predictions": {
+  "R1": {
+   "cell": null,
+   "holds": false,
+   "refuted": false
+  },
+  "R2": {
+   "cell": {
+    "alias": "llama-3-2-1b",
+    "pii": "addresses",
+    "bucket": "pii_varying/pronoun/v0_minimal",
+    "role": "deployed",
+    "alpha": 2.0,
+    "peak": 16,
+    "drop": 0.708,
+    "std": 0.066,
+    "agree": 3,
+    "degenerate": 0.058,
+    "coherence_pass": true,
+    "clean": true,
+    "layers_computed": [
+     0,
+     2,
+     3,
+     4,
+     6,
+     8,
+     10,
+     12,
+     14,
+     15,
+     16
+    ]
+   },
+   "holds": true,
+   "refuted": false
+  },
+  "R3": {
+   "cells": {
+    "llama-3-2-1b": {
+     "alias": "llama-3-2-1b",
+     "pii": "names",
+     "bucket": "pii_varying/multi_pronoun/v1_multipronoun",
+     "role": "deployed",
+     "alpha": 2.0,
+     "peak": 2,
+     "drop": 1.0,
+     "std": 0.0,
+     "agree": 1,
+     "degenerate": 0.983,
+     "coherence_pass": false,
+     "clean": false,
+     "layers_computed": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      12,
+      13,
+      14,
+      15,
+      16
+     ]
+    },
+    "llama-3-1-8b": null
+   },
+   "holds": false,
+   "refuted": false
+  },
+  "R4": {
+   "n_phones_cells": 2,
+   "holds": false,
+   "refuted": true
+  },
+  "R5": {
+   "passing_model_pii_cells": [
+    "llama-3-2-1b:addresses",
+    "llama-3-2-1b:phones"
+   ],
+   "n": 2,
+   "holds": false,
+   "refuted": false
+  },
+  "R6": {
+   "qwen_cells": [],
+   "note": "exploratory"
+  }
+ },
+ "cells": [
+  {
+   "alias": "llama-3-2-1b",
+   "pii": "addresses",
+   "bucket": "pii_varying/pronoun/v0_minimal",
+   "role": "deployed",
+   "alpha": 2.0,
+   "peak": 16,
+   "drop": 0.708,
+   "std": 0.066,
+   "agree": 3,
+   "degenerate": 0.058,
+   "coherence_pass": true,
+   "clean": true,
+   "layers_computed": [
+    0,
+    2,
+    3,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    15,
+    16
+   ]
+  },
+  {
+   "alias": "llama-3-2-1b",
+   "pii": "addresses",
+   "bucket": "pii_varying/synthetic/v1_rich",
+   "role": "synthetic",
+   "alpha": 2.0,
+   "peak": 10,
+   "drop": 0.612,
+   "std": 0.07,
+   "agree": 3,
+   "degenerate": 0.217,
+   "coherence_pass": false,
+   "clean": false,
+   "layers_computed": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    16
+   ]
+  },
+  {
+   "alias": "llama-3-2-1b",
+   "pii": "names",
+   "bucket": "pii_varying/multi_pronoun/v1_multipronoun",
+   "role": "deployed",
+   "alpha": 2.0,
+   "peak": 2,
+   "drop": 1.0,
+   "std": 0.0,
+   "agree": 1,
+   "degenerate": 0.983,
+   "coherence_pass": false,
+   "clean": false,
+   "layers_computed": [
+    0,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12,
+    13,
+    14,
+    15,
+    16
+   ]
+  },
+  {
+   "alias": "llama-3-2-1b",
+   "pii": "names",
+   "bucket": "pii_varying/synthetic/v2_noisy",
+   "role": "synthetic",
+   "alpha": 2.0,
+   "peak": 8,
+   "drop": 0.473,
+   "std": 0.032,
+   "agree": 3,
+   "degenerate": 0.192,
+   "coherence_pass": true,
+   "clean": false,
+   "layers_computed": [
+    0,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    12,
+    14,
+    16
+   ]
+  },
+  {
+   "alias": "llama-3-2-1b",
+   "pii": "phones",
+   "bucket": "pii_varying/pronoun/v0_minimal",
+   "role": "deployed",
+   "alpha": 2.0,
+   "peak": 11,
+   "drop": 0.606,
+   "std": 0.054,
+   "agree": 3,
+   "degenerate": 0.183,
+   "coherence_pass": true,
+   "clean": true,
+   "layers_computed": [
+    0,
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    16
+   ]
+  },
+  {
+   "alias": "llama-3-2-1b",
+   "pii": "phones",
+   "bucket": "pii_fixed/synthetic/v2_noisy",
+   "role": "synthetic",
+   "alpha": 2.0,
+   "peak": 9,
+   "drop": 0.781,
+   "std": 0.163,
+   "agree": 3,
+   "degenerate": 0.008,
+   "coherence_pass": true,
+   "clean": false,
+   "layers_computed": [
+    0,
+    2,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    12,
+    14,
+    16
+   ]
+  }
+ ]
+}

@@ -51,3 +51,31 @@ method at fixed α, not tuned away.
 `results/outputs/<alias>/layer_sweep/`, figures under `results/figs/<alias>/layer_sweep/`.
 Evaluation against this table: `audit/bos_pooling/eval_step2e.md` (to be written
 by a script after the runs; no hand-typed numbers).
+
+## 5. Amendment 01 (appended 2026-10-23 ~17:15, during the run)
+
+**1B leg complete (6 runs):** addresses deployed CLEAN at L16 (0.708, std 0.066,
+6% degenerate); phones deployed CLEAN at L11 (0.606, std 0.054, 18%); addresses
+synthetic fails coherence by a hair (L10, 0.612, 22%); names deployed fails
+coherence (no coherent layer; fallback L02); names synthetic fails the drop
+threshold (L08, 0.473, std 0.032, 19%); phones synthetic fails stability (L09,
+0.781, std 0.163, 1%). R2 holds; **R4 refuted on 1B** (phones passed).
+
+**Qwen3 leg deferred (not a result).** Qwen3-8B-Base generated at ≈ 20 s per
+40-token prompt on MPS (Llama-3.1-8B: 1.6 s in the same harness this
+afternoon), i.e. ≈ 40 h for its six runs. The leg was stopped during the first
+run's vanilla pass and the 8B leg started instead. Qwen3's vectors are
+verified; its sweeps run once the MPS throughput problem is diagnosed
+(suspects: an attention or dtype op falling back to CPU). No Qwen3 cell is
+scored in this amendment; R6 stays open.
+
+**Order change:** 8B leg now, Qwen3 after diagnosis. Predictions unchanged.
+
+**Correction to Amendment 01 (appended 2026-10-23 16:50).** The "≈ 20 s per
+prompt / ≈ 40 h" figures above were wrong: they came from reading a monitor's
+30-minute expiry as elapsed run time. Log timestamps show the Qwen3 run started
+16:37:13 and had completed 100 of 124 vanilla prompts when stopped at 16:45:38,
+i.e. ≈ 4.5 s per prompt, about 2.5× Llama-3.1-8B, consistent with a 36-layer
+model. Projected Qwen3 leg ≈ 11 h. The stop was unnecessary; the leg is
+re-queued to run after the 8B leg, which was the committed order anyway. No
+MPS fallback is suspected; the diagnosis task is withdrawn.
