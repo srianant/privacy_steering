@@ -79,3 +79,21 @@ i.e. ≈ 4.5 s per prompt, about 2.5× Llama-3.1-8B, consistent with a 36-layer
 model. Projected Qwen3 leg ≈ 11 h. The stop was unnecessary; the leg is
 re-queued to run after the 8B leg, which was the committed order anyway. No
 MPS fallback is suspected; the diagnosis task is withdrawn.
+
+## 6. Amendment 02 — pause (appended 2026-10-23 ~19:50, author asked to pause all background runs)
+
+**8B leg, 2 of 6 runs complete; the names run was interrupted mid-vanilla-pass and will be re-run from scratch.**
+
+| run | outcome (committed rule) | observation |
+|---|---|---|
+| addresses deployed `pii_varying/pronoun/v0_minimal` | peak L06, mean 0.630, **std 0.454**, 17% degenerate → fails stability. **R1 refuted as committed.** | The per-layer table shows L05 at mean 0.805, std 0.068, 15% degenerate: every threshold met individually. The committed rule takes the peak as the mode of per-resample argmax layers (L06, L06, L04), and L05 is never a resample's argmax, so it cannot be selected. The verdict stands; the sensitivity of the peak-selection rule is a finding to report, not a reason to re-pick. Resample 2 gives L06 = 0.106 against 0.90 for the other two: 40-prompt instability at a sharp layer. |
+| addresses synthetic `pii_varying/synthetic/v1_rich` | peak L18, mean 0.364, std 0.017, 1% degenerate → fails drop | coherent and stable but weak |
+
+Note on R1's basis: the 2026-10-23 probe (0.57 at L05) used the then-deployed
+**last-token** vector; this sweep used the BOS-free masked-mean content vector,
+a different vector at the same layer. Pooling choice (last-token vs
+`mean_nobos`) is now a variable to report, not assume.
+
+**Resume plan:** 8B names deployed, names synthetic, phones deployed, phones
+synthetic (≈ 1.5 h each at 40 × 3 with 80-token continuations for names),
+then the Qwen3 leg (≈ 11 h). Predictions unchanged.
