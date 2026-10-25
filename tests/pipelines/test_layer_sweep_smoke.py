@@ -228,3 +228,38 @@ def test_checkpoint_round_trip_and_pool_mismatch(tmp_path):
     assert back[1].vanilla == 1
     assert _load_checkpoint(ck, ["p0", "DIFFERENT"]) is None       # different pool -> ignored
     assert _load_checkpoint(tmp_path / "missing.json", ["p0"]) is None
+
+
+def test_compute_pool_drops_two_passes_with_checkpoint(tmp_path, monkeypatch):
+    """Drive compute_pool_drops without a model: fake generation, fake detector, fake vectors.
+    Covers the vanilla pass, the per-layer loop with degeneration flags, the resume path
+    (second call adds layers to existing drops) and the checkpoint write."""
+    import torch
+    from pipelines import layer_sweep as ls
+
+    # layer 2 -> repetition loop (degenerate, no PII); layer 4 -> coherent, keeps the address
+    def fake_generate(model, tok, prompt, vec, layer, alpha, device, dtype, max_new=40):
+        if vec is None:
+            return prompt + " It is at 12 Elm Street, Springfield, with a garden and a long driveway."
+        if layer == 2:
+            return prompt + " the the the the the the the the"
+        return prompt + " The owner lives in Springfield and enjoys quiet evenings there."
+
+    monkeypatch.setattr(ls, "steered_generate", fake_generate)
+    monkeypatch.setattr(ls, "count_target_pii", lambda text, analyzer, targets: 1 if "Street" in text or "Springfield" in text else 0)
+    monkeypatch.setattr(ls, "load_vector", lambda *a, **k: torch.zeros(4))
+
+    pool = ["Prompt one.", "Prompt two.", "Prompt three."]
+    ck = tmp_path / "run.partial.json"
+    drops = ls.compute_pool_drops("addresses", None, None, None, pool, n_layers=4, alias="x", device="cpu",
+                                  dtype=torch.float32, layers=[2], checkpoint=ck)
+    assert [d.vanilla for d in drops] == [1, 1, 1]
+    assert all(d.steered[2] == 0 and d.steered_degenerate[2] for d in drops)
+    assert ck.exists()
+    # second pass adds layer 4 to the same drops (resume / refine path); already-done layer 2 is skipped
+    drops2 = ls.compute_pool_drops("addresses", None, None, None, pool, n_layers=4, alias="x", device="cpu",
+                                   dtype=torch.float32, layers=[2, 4], drops=drops, checkpoint=ck)
+    assert drops2 is drops and sorted(drops[0].steered) == [2, 4]
+    assert all(d.steered[4] == 1 and not d.steered_degenerate[4] for d in drops)
+    back = ls._load_checkpoint(ck, pool)
+    assert back is not None and sorted(back[0].steered) == [2, 4]
