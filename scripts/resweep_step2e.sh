@@ -4,7 +4,7 @@
 # Runs every (model, PII, bucket) of the protocol with the amended gate at fixed alpha 2,
 # 40 prompts x 3 resamples, every second layer then +-1 refinement. A run whose output
 # JSON already exists is skipped, so the script can be stopped and restarted at any time;
-# only the run in progress is lost (a run writes its outputs at the very end).
+# a stopped run resumes at layer granularity from its .partial.json checkpoint (2026-10-24).
 #
 #   nohup scripts/resweep_step2e.sh > logs/resweep_step2e_$(date +%Y%m%d_%H%M).log 2>&1 &
 #   scripts/resweep_step2e.sh --models llama-3-1-8b          # one model only

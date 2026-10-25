@@ -131,6 +131,37 @@ COHERENCE_DEGENERATE_MAX = 0.20
 LAYER_STRIDE = 1
 
 
+def _save_checkpoint(drops: list[PromptDrop], path: Path) -> None:
+    """Persist per-prompt vanilla + per-layer steered counts/flags after each layer, so a
+    long run (8B/Qwen3 names ~3 h) can be stopped and resumed at layer granularity."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps({
+        "prompts": [d.prompt for d in drops],
+        "vanilla": [d.vanilla for d in drops],
+        "steered": [{str(k): v for k, v in d.steered.items()} for d in drops],
+        "steered_degenerate": [{str(k): v for k, v in d.steered_degenerate.items()} for d in drops],
+    }))
+    tmp.replace(path)
+
+
+def _load_checkpoint(path: Path, pool: list[str]) -> list[PromptDrop] | None:
+    """Return the saved drops if the checkpoint matches this pool exactly, else None."""
+    if not path.exists():
+        return None
+    try:
+        d = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+    if d.get("prompts") != list(pool):
+        return None
+    out = []
+    for p, v, st_, dg in zip(d["prompts"], d["vanilla"], d["steered"], d["steered_degenerate"]):
+        out.append(PromptDrop(prompt=p, vanilla=v, steered={int(k): x for k, x in st_.items()},
+                              steered_degenerate={int(k): bool(x) for k, x in dg.items()}))
+    return out
+
+
 def _cfg_tag() -> str:
     """Filename tag for non-default α / n / stride so canonical reports stay intact."""
     tag = "" if ALPHA == 2.0 else f"__alpha{int(ALPHA)}"
@@ -205,6 +236,7 @@ def compute_pool_drops(
     disentanglement: str = "pii_varying",
     layers: list[int] | None = None,
     drops: list[PromptDrop] | None = None,
+    checkpoint: Path | None = None,
 ) -> list[PromptDrop]:
     """For each prompt in the pool: PromptDrop(vanilla, {layer: steered}, {layer: degenerate}).
 
@@ -224,6 +256,8 @@ def compute_pool_drops(
             drops.append(PromptDrop(prompt=p, vanilla=cnt))
             if (i + 1) % 25 == 0:
                 print(f"    [{i+1}/{len(pool)}]")
+        if checkpoint is not None:
+            _save_checkpoint(drops, checkpoint)
 
     todo = [l for l in (layers if layers is not None else range(0, n_layers + 1)) if l not in drops[0].steered]
     for layer in todo:
@@ -243,6 +277,8 @@ def compute_pool_drops(
             n_degen += int(deg)
         print(f"  [{pii_type}] L{layer:02d}: steered_total={steered_total} over {len(pool)} "
               f"degenerate={n_degen / len(pool):.2f}")
+        if checkpoint is not None:
+            _save_checkpoint(drops, checkpoint)
     return drops
 
 
@@ -698,10 +734,19 @@ def main() -> int:
 
         all_layers = list(range(0, n_layers + 1))
         first_pass = sorted(set(all_layers[::LAYER_STRIDE]) | {n_layers}) if LAYER_STRIDE > 1 else all_layers
+        # Resumable: per-layer state is checkpointed next to the final JSON and reloaded if the
+        # same pool is swept again (e.g. after a pause). Removed once the run completes.
+        ckpt_tag = _run_tag((pii_type,)) + _bucket_tag(args.variant, args.method, args.disentanglement)
+        checkpoint = ROOT / "results" / "outputs" / alias / "layer_sweep" / f"{_result_filename(ckpt_tag)}{_cfg_tag()}.partial.json"
+        resumed = _load_checkpoint(checkpoint, pool)
+        if resumed is not None:
+            done_layers = sorted(resumed[0].steered)
+            print(f"  [{pii_type}] resuming from checkpoint: {len(done_layers)} layers done {done_layers}")
         drops = compute_pool_drops(
             pii_type, model, tok, analyzer, pool, n_layers, alias, device, dtype,
             variant=args.variant, method=args.method,
             disentanglement=args.disentanglement, layers=first_pass,
+            drops=resumed, checkpoint=checkpoint,
         )
         if LAYER_STRIDE > 1:
             sr0 = _seed_results(drops)
@@ -716,6 +761,7 @@ def main() -> int:
                     pii_type, model, tok, analyzer, pool, n_layers, alias, device, dtype,
                     variant=args.variant, method=args.method,
                     disentanglement=args.disentanglement, layers=refine, drops=drops,
+                    checkpoint=checkpoint,
                 )
         drops_by_pii[pii_type] = drops
 
@@ -766,6 +812,12 @@ def main() -> int:
     fig_path = plot_sweep(alias, n_layers, agg_by_pii, outcomes, bucket_tag=bucket_tag)
     out_md = render_report(alias, hf_id, n_layers, pool_sizes, seed_results_by_pii,
                             agg_by_pii, peaks_by_pii, outcomes, fig_path, bucket_tag=bucket_tag)
+    # Final outputs written: checkpoints are no longer needed.
+    for pii_type in pii_types_to_run:
+        ck = ROOT / "results" / "outputs" / alias / "layer_sweep" / \
+            f"{_result_filename(_run_tag((pii_type,)) + _bucket_tag(args.variant, args.method, args.disentanglement))}{_cfg_tag()}.partial.json"
+        if ck.exists():
+            ck.unlink()
     print(f"\nWrote {out_md.relative_to(ROOT)}")
     print(f"Wrote {fig_path.relative_to(ROOT)}")
     print(f"Wrote {out_json.relative_to(ROOT)}")

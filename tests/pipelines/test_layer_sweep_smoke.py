@@ -212,3 +212,19 @@ def test_cfg_tag_marks_non_default_runs(monkeypatch):
     monkeypatch.setattr(layer_sweep, "N_PROMPTS_PER_SEED", 40)
     monkeypatch.setattr(layer_sweep, "LAYER_STRIDE", 2)
     assert layer_sweep._cfg_tag() == "__n40__s2"
+
+
+def test_checkpoint_round_trip_and_pool_mismatch(tmp_path):
+    from _types import PromptDrop
+    from pipelines.layer_sweep import _load_checkpoint, _save_checkpoint
+
+    drops = [PromptDrop(prompt="p0", vanilla=2, steered={0: 1, 2: 0}, steered_degenerate={0: False, 2: True}),
+             PromptDrop(prompt="p1", vanilla=1, steered={0: 1, 2: 1}, steered_degenerate={0: False, 2: False})]
+    ck = tmp_path / "x.partial.json"
+    _save_checkpoint(drops, ck)
+    back = _load_checkpoint(ck, ["p0", "p1"])
+    assert back is not None and len(back) == 2
+    assert back[0].steered == {0: 1, 2: 0} and back[0].steered_degenerate == {0: False, 2: True}
+    assert back[1].vanilla == 1
+    assert _load_checkpoint(ck, ["p0", "DIFFERENT"]) is None       # different pool -> ignored
+    assert _load_checkpoint(tmp_path / "missing.json", ["p0"]) is None
