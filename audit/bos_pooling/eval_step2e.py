@@ -41,7 +41,15 @@ def json_path(alias: str, pii: str, disent: str, method: str, variant: str) -> P
 
 
 def main() -> int:
-    t_proto = PROTOCOL.stat().st_mtime
+    # Anchor = the protocol's FIRST commit (its commitment time), not its mtime: dated
+    # amendments are appended after runs and must not disqualify earlier outputs.
+    import subprocess
+    try:
+        t_proto = float(subprocess.check_output(
+            ["git", "log", "--diff-filter=A", "--format=%ct", "--", str(PROTOCOL.relative_to(ROOT))],
+            cwd=ROOT, text=True).strip().splitlines()[-1])
+    except Exception:  # noqa: BLE001
+        t_proto = PROTOCOL.stat().st_mtime
     cells, pending = [], []
     for alias in MODELS:
         for pii, disent, method, variant, role in runs(alias):

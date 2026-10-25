@@ -38,7 +38,14 @@ def json_path(bucket: str, kind: str) -> Path:
 
 
 def main() -> int:
-    t_proto = PROTOCOL.stat().st_mtime
+    # Anchor = the protocol's first commit time, not its mtime (amendments are appended after runs).
+    import subprocess
+    try:
+        t_proto = float(subprocess.check_output(
+            ["git", "log", "--diff-filter=A", "--format=%ct", "--", str(PROTOCOL.relative_to(ROOT))],
+            cwd=ROOT, text=True).strip().splitlines()[-1])
+    except Exception:  # noqa: BLE001
+        t_proto = PROTOCOL.stat().st_mtime
     old_cells = json.load(OLD.open())
     rows, pending = [], []
     for c in old_cells:
