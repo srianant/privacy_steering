@@ -97,3 +97,50 @@ a different vector at the same layer. Pooling choice (last-token vs
 **Resume plan:** 8B names deployed, names synthetic, phones deployed, phones
 synthetic (≈ 1.5 h each at 40 × 3 with 80-token continuations for names),
 then the Qwen3 leg (≈ 11 h). Predictions unchanged.
+
+## 7. Amendment 03 — re-aggregation at the committed n = 100, and the α = 1 queue (appended 2026-10-25 ~10:30; author approved both follow-ups)
+
+**A fact about the pipeline that changes the cost picture.** `compute_pool_drops`
+generates every pool prompt (124/125) at every swept layer; `--n-per-seed` only
+sets how many of them each resample aggregates. Greedy decoding is
+deterministic, so an n = 40 run contains everything an n = 100 run would have
+generated. The "re-run at the committed n" is therefore a re-aggregation
+(`reaggregate_n100.py`, no model), applied to every finished cell.
+
+**Caveat that must travel with every n = 100 number.** With 100 of 124 prompts
+per resample the three subsets overlap by ≈ 80%, so the between-resample std
+shrinks toward zero by construction (8B phones `pii_fixed` synthetic: std 0.001).
+The original matrix (pool cap 125, n = 100) had the same property: its std ≤ 0.10
+criterion was close to vacuous. At n = 40 the subsets overlap far less and the
+std criterion is a real test. Both readings are reported; the paper should
+treat n = 40 as the stricter and n = 100 as the originally committed one.
+
+**The two borderline 8B cells (`reaggregate_n100.md`):**
+- addresses deployed: n = 40 → L06, std 0.454, fail (stability); n = 100 → the
+  rule now selects **L05** (resample peaks 7/5/6, agree 2/3), drop 0.591,
+  std 0.019, **degenerate 0.213**, fail (coherence by 0.013). Fails under both n
+  for different reasons. Not a clean cell.
+- names synthetic: n = 40 → L16, 0.882, std 0.103, fail (stability by 0.003);
+  n = 100 → L16, 0.809, std 0.022, 9% degenerate, but resample peaks 16/4/6,
+  **agree 1/3**, fail (agreement). Fails under both n. Not a clean cell.
+
+**Cells that flip to CLEAN at n = 100** (all via the std shrinkage described
+above, so reported with that caveat): 1B addresses synthetic (L09, 0.676,
+std 0.062, 7%); 1B phones synthetic (L09, 0.790, std 0.009, 2%); 8B phones
+`pii_fixed` synthetic (L12, 0.527, std 0.001, 5%). Unchanged: 1B addresses
+deployed and 1B phones deployed CLEAN at both n; every names cell fails at both;
+both Qwen3 addresses cells fail at both.
+
+**Model × PII cells with at least one clean bucket:** n = 40: 2 (1B addresses,
+1B phones). n = 100: 3 (1B addresses, 1B phones, 8B phones). 8B addresses and
+all names cells: none at either n. R5 is refuted under both readings (8B
+addresses never passes).
+
+**α = 1 queue (`scripts/resweep_alpha1_names.sh`, behind the Qwen3 leg).** Per
+the addendum, the deployed names bucket is repeated at α = 1.0 on every model
+whose α = 2 outcome failed `coherence_pass` (1B and 8B; Qwen3 decided from its
+outcome when it lands). Outputs are tagged `__alpha1__n40__s2`. Prediction
+(committed now): at α = 1 the names content vectors are coherent at mid layers
+but drop below 0.5 on 1B; on 8B at least one coherent layer reaches drop ≥ 0.5
+with std ≤ 0.10 (the 8B names content effect is strong at α = 2, 0.93 at L12,
+and only incoherent). Refuted if 8B names at α = 1 has no coherent layer ≥ 0.4.

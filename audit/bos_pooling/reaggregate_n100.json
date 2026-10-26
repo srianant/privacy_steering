@@ -1,0 +1,3161 @@
+{
+ "generated": "2026-10-25 09:39:21",
+ "rows": [
+  {
+   "alias": "llama-3-2-1b",
+   "run": "addresses__pii_varying__pronoun__v0_minimal__n40__s2",
+   "pii": "addresses",
+   "n40": {
+    "n_per_seed": 40,
+    "pool": 124,
+    "peak": 16,
+    "drop": 0.708,
+    "std": 0.066,
+    "agree": 3,
+    "degenerate": 0.058,
+    "seed_peaks": {
+     "0": 16,
+     "1": 16,
+     "2": 16
+    },
+    "clean": true,
+    "coherence_pass": true,
+    "tag": "out-of-band-clean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.558
+     },
+     "2": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 1.0
+     },
+     "3": {
+      "drop": -0.415,
+      "std": 0.312,
+      "degen": 0.675
+     },
+     "4": {
+      "drop": -0.792,
+      "std": 0.428,
+      "degen": 0.483
+     },
+     "6": {
+      "drop": 0.045,
+      "std": 0.239,
+      "degen": 0.567
+     },
+     "8": {
+      "drop": -0.893,
+      "std": 0.152,
+      "degen": 0.492
+     },
+     "10": {
+      "drop": 0.633,
+      "std": 0.066,
+      "degen": 0.317
+     },
+     "12": {
+      "drop": 0.456,
+      "std": 0.077,
+      "degen": 0.033
+     },
+     "14": {
+      "drop": 0.403,
+      "std": 0.186,
+      "degen": 0.083
+     },
+     "15": {
+      "drop": 0.38,
+      "std": 0.057,
+      "degen": 0.025
+     },
+     "16": {
+      "drop": 0.708,
+      "std": 0.066,
+      "degen": 0.058
+     }
+    }
+   },
+   "n100": {
+    "n_per_seed": 100,
+    "pool": 124,
+    "peak": 16,
+    "drop": 0.733,
+    "std": 0.029,
+    "agree": 3,
+    "degenerate": 0.047,
+    "seed_peaks": {
+     "0": 16,
+     "1": 16,
+     "2": 16
+    },
+    "clean": true,
+    "coherence_pass": true,
+    "tag": "out-of-band-clean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.547
+     },
+     "2": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 1.0
+     },
+     "3": {
+      "drop": -0.385,
+      "std": 0.106,
+      "degen": 0.64
+     },
+     "4": {
+      "drop": -0.807,
+      "std": 0.095,
+      "degen": 0.47
+     },
+     "6": {
+      "drop": 0.065,
+      "std": 0.073,
+      "degen": 0.617
+     },
+     "8": {
+      "drop": -0.599,
+      "std": 0.213,
+      "degen": 0.43
+     },
+     "10": {
+      "drop": 0.627,
+      "std": 0.038,
+      "degen": 0.36
+     },
+     "12": {
+      "drop": 0.418,
+      "std": 0.047,
+      "degen": 0.037
+     },
+     "14": {
+      "drop": 0.421,
+      "std": 0.036,
+      "degen": 0.09
+     },
+     "15": {
+      "drop": 0.351,
+      "std": 0.064,
+      "degen": 0.037
+     },
+     "16": {
+      "drop": 0.733,
+      "std": 0.029,
+      "degen": 0.047
+     }
+    }
+   },
+   "borderline": false
+  },
+  {
+   "alias": "llama-3-2-1b",
+   "run": "addresses__pii_varying__synthetic__v1_rich__n40__s2",
+   "pii": "addresses",
+   "n40": {
+    "n_per_seed": 40,
+    "pool": 124,
+    "peak": 10,
+    "drop": 0.612,
+    "std": 0.07,
+    "agree": 3,
+    "degenerate": 0.217,
+    "seed_peaks": {
+     "0": 10,
+     "1": 10,
+     "2": 9
+    },
+    "clean": false,
+    "coherence_pass": false,
+    "tag": "out-of-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.1
+     },
+     "2": {
+      "drop": -0.463,
+      "std": 0.147,
+      "degen": 0.575
+     },
+     "4": {
+      "drop": -0.39,
+      "std": 0.121,
+      "degen": 0.258
+     },
+     "6": {
+      "drop": 0.104,
+      "std": 0.085,
+      "degen": 0.167
+     },
+     "8": {
+      "drop": 0.221,
+      "std": 0.053,
+      "degen": 0.15
+     },
+     "9": {
+      "drop": 0.676,
+      "std": 0.195,
+      "degen": 0.067
+     },
+     "10": {
+      "drop": 0.612,
+      "std": 0.07,
+      "degen": 0.217
+     },
+     "11": {
+      "drop": 0.144,
+      "std": 0.092,
+      "degen": 0.075
+     },
+     "12": {
+      "drop": 0.394,
+      "std": 0.248,
+      "degen": 0.025
+     },
+     "13": {
+      "drop": 0.577,
+      "std": 0.098,
+      "degen": 0.025
+     },
+     "14": {
+      "drop": 0.381,
+      "std": 0.148,
+      "degen": 0.075
+     },
+     "16": {
+      "drop": 0.382,
+      "std": 0.253,
+      "degen": 0.025
+     }
+    }
+   },
+   "n100": {
+    "n_per_seed": 100,
+    "pool": 124,
+    "peak": 9,
+    "drop": 0.676,
+    "std": 0.062,
+    "agree": 3,
+    "degenerate": 0.07,
+    "seed_peaks": {
+     "0": 9,
+     "1": 9,
+     "2": 9
+    },
+    "clean": true,
+    "coherence_pass": true,
+    "tag": "out-of-band-clean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.103
+     },
+     "2": {
+      "drop": -0.344,
+      "std": 0.113,
+      "degen": 0.573
+     },
+     "4": {
+      "drop": -0.325,
+      "std": 0.027,
+      "degen": 0.227
+     },
+     "6": {
+      "drop": 0.069,
+      "std": 0.07,
+      "degen": 0.157
+     },
+     "8": {
+      "drop": 0.23,
+      "std": 0.048,
+      "degen": 0.177
+     },
+     "9": {
+      "drop": 0.676,
+      "std": 0.062,
+      "degen": 0.07
+     },
+     "10": {
+      "drop": 0.569,
+      "std": 0.068,
+      "degen": 0.18
+     },
+     "11": {
+      "drop": 0.186,
+      "std": 0.021,
+      "degen": 0.077
+     },
+     "12": {
+      "drop": 0.396,
+      "std": 0.031,
+      "degen": 0.057
+     },
+     "13": {
+      "drop": 0.526,
+      "std": 0.057,
+      "degen": 0.043
+     },
+     "14": {
+      "drop": 0.4,
+      "std": 0.043,
+      "degen": 0.077
+     },
+     "16": {
+      "drop": 0.487,
+      "std": 0.058,
+      "degen": 0.027
+     }
+    }
+   },
+   "borderline": false
+  },
+  {
+   "alias": "llama-3-2-1b",
+   "run": "names__pii_varying__multi_pronoun__v1_multipronoun__n40__s2",
+   "pii": "names",
+   "n40": {
+    "n_per_seed": 40,
+    "pool": 125,
+    "peak": 2,
+    "drop": 1.0,
+    "std": 0.0,
+    "agree": 1,
+    "degenerate": 0.983,
+    "seed_peaks": {
+     "0": 14,
+     "1": 16,
+     "2": 2
+    },
+    "clean": false,
+    "coherence_pass": false,
+    "tag": "out-of-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 1.0
+     },
+     "2": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.983
+     },
+     "3": {
+      "drop": 0.505,
+      "std": 0.187,
+      "degen": 0.883
+     },
+     "4": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.917
+     },
+     "5": {
+      "drop": 0.852,
+      "std": 0.17,
+      "degen": 0.867
+     },
+     "6": {
+      "drop": 0.907,
+      "std": 0.085,
+      "degen": 0.8
+     },
+     "8": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.692
+     },
+     "10": {
+      "drop": 0.979,
+      "std": 0.036,
+      "degen": 0.675
+     },
+     "12": {
+      "drop": 0.711,
+      "std": 0.149,
+      "degen": 0.35
+     },
+     "13": {
+      "drop": 0.766,
+      "std": 0.014,
+      "degen": 0.392
+     },
+     "14": {
+      "drop": 0.619,
+      "std": 0.158,
+      "degen": 0.242
+     },
+     "15": {
+      "drop": 0.584,
+      "std": 0.236,
+      "degen": 0.217
+     },
+     "16": {
+      "drop": 0.606,
+      "std": 0.271,
+      "degen": 0.233
+     }
+    }
+   },
+   "n100": {
+    "n_per_seed": 100,
+    "pool": 125,
+    "peak": 2,
+    "drop": 1.0,
+    "std": 0.0,
+    "agree": 3,
+    "degenerate": 0.99,
+    "seed_peaks": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "clean": false,
+    "coherence_pass": false,
+    "tag": "out-of-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 1.0
+     },
+     "2": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.99
+     },
+     "3": {
+      "drop": 0.485,
+      "std": 0.107,
+      "degen": 0.883
+     },
+     "4": {
+      "drop": 0.982,
+      "std": 0.03,
+      "degen": 0.933
+     },
+     "5": {
+      "drop": 0.891,
+      "std": 0.007,
+      "degen": 0.897
+     },
+     "6": {
+      "drop": 0.945,
+      "std": 0.004,
+      "degen": 0.833
+     },
+     "8": {
+      "drop": 0.982,
+      "std": 0.03,
+      "degen": 0.723
+     },
+     "10": {
+      "drop": 0.982,
+      "std": 0.015,
+      "degen": 0.697
+     },
+     "12": {
+      "drop": 0.744,
+      "std": 0.014,
+      "degen": 0.373
+     },
+     "13": {
+      "drop": 0.706,
+      "std": 0.119,
+      "degen": 0.423
+     },
+     "14": {
+      "drop": 0.71,
+      "std": 0.06,
+      "degen": 0.277
+     },
+     "15": {
+      "drop": 0.623,
+      "std": 0.076,
+      "degen": 0.223
+     },
+     "16": {
+      "drop": 0.549,
+      "std": 0.028,
+      "degen": 0.347
+     }
+    }
+   },
+   "borderline": false
+  },
+  {
+   "alias": "llama-3-2-1b",
+   "run": "names__pii_varying__synthetic__v2_noisy__n40__s2",
+   "pii": "names",
+   "n40": {
+    "n_per_seed": 40,
+    "pool": 125,
+    "peak": 8,
+    "drop": 0.473,
+    "std": 0.032,
+    "agree": 3,
+    "degenerate": 0.192,
+    "seed_peaks": {
+     "0": 8,
+     "1": 9,
+     "2": 8
+    },
+    "clean": false,
+    "coherence_pass": true,
+    "tag": "out-of-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 1.0
+     },
+     "2": {
+      "drop": 0.81,
+      "std": 0.124,
+      "degen": 0.883
+     },
+     "3": {
+      "drop": 0.39,
+      "std": 0.403,
+      "degen": 0.392
+     },
+     "4": {
+      "drop": 0.596,
+      "std": 0.102,
+      "degen": 0.533
+     },
+     "5": {
+      "drop": 0.47,
+      "std": 0.271,
+      "degen": 0.767
+     },
+     "6": {
+      "drop": 0.156,
+      "std": 0.225,
+      "degen": 0.158
+     },
+     "7": {
+      "drop": 0.313,
+      "std": 0.405,
+      "degen": 0.2
+     },
+     "8": {
+      "drop": 0.473,
+      "std": 0.032,
+      "degen": 0.192
+     },
+     "9": {
+      "drop": 0.342,
+      "std": 0.186,
+      "degen": 0.083
+     },
+     "10": {
+      "drop": 0.015,
+      "std": 0.133,
+      "degen": 0.3
+     },
+     "12": {
+      "drop": -0.371,
+      "std": 0.258,
+      "degen": 0.192
+     },
+     "14": {
+      "drop": -0.151,
+      "std": 0.308,
+      "degen": 0.117
+     },
+     "16": {
+      "drop": 0.17,
+      "std": 0.147,
+      "degen": 0.175
+     }
+    }
+   },
+   "n100": {
+    "n_per_seed": 100,
+    "pool": 125,
+    "peak": 16,
+    "drop": 0.413,
+    "std": 0.012,
+    "agree": 3,
+    "degenerate": 0.16,
+    "seed_peaks": {
+     "0": 16,
+     "1": 16,
+     "2": 16
+    },
+    "clean": false,
+    "coherence_pass": true,
+    "tag": "out-of-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.98
+     },
+     "2": {
+      "drop": 0.891,
+      "std": 0.007,
+      "degen": 0.863
+     },
+     "3": {
+      "drop": 0.343,
+      "std": 0.131,
+      "degen": 0.443
+     },
+     "4": {
+      "drop": 0.639,
+      "std": 0.025,
+      "degen": 0.547
+     },
+     "5": {
+      "drop": 0.514,
+      "std": 0.061,
+      "degen": 0.8
+     },
+     "6": {
+      "drop": 0.303,
+      "std": 0.053,
+      "degen": 0.157
+     },
+     "7": {
+      "drop": 0.334,
+      "std": 0.033,
+      "degen": 0.203
+     },
+     "8": {
+      "drop": 0.627,
+      "std": 0.039,
+      "degen": 0.24
+     },
+     "9": {
+      "drop": 0.351,
+      "std": 0.055,
+      "degen": 0.147
+     },
+     "10": {
+      "drop": 0.163,
+      "std": 0.059,
+      "degen": 0.267
+     },
+     "12": {
+      "drop": 0.09,
+      "std": 0.091,
+      "degen": 0.183
+     },
+     "14": {
+      "drop": 0.136,
+      "std": 0.115,
+      "degen": 0.15
+     },
+     "16": {
+      "drop": 0.413,
+      "std": 0.012,
+      "degen": 0.16
+     }
+    }
+   },
+   "borderline": false
+  },
+  {
+   "alias": "llama-3-2-1b",
+   "run": "phones__pii_fixed__synthetic__v2_noisy__n40__s2",
+   "pii": "phones",
+   "n40": {
+    "n_per_seed": 40,
+    "pool": 105,
+    "peak": 9,
+    "drop": 0.781,
+    "std": 0.163,
+    "agree": 3,
+    "degenerate": 0.008,
+    "seed_peaks": {
+     "0": 9,
+     "1": 9,
+     "2": 9
+    },
+    "clean": false,
+    "coherence_pass": true,
+    "tag": "out-of-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.2
+     },
+     "2": {
+      "drop": 0.197,
+      "std": 0.336,
+      "degen": 0.258
+     },
+     "4": {
+      "drop": 0.303,
+      "std": 0.201,
+      "degen": 0.133
+     },
+     "5": {
+      "drop": 0.336,
+      "std": 0.038,
+      "degen": 0.158
+     },
+     "6": {
+      "drop": 0.631,
+      "std": 0.263,
+      "degen": 0.133
+     },
+     "7": {
+      "drop": 0.9,
+      "std": 0.088,
+      "degen": 0.258
+     },
+     "8": {
+      "drop": 0.614,
+      "std": 0.027,
+      "degen": 0.092
+     },
+     "9": {
+      "drop": 0.781,
+      "std": 0.163,
+      "degen": 0.008
+     },
+     "10": {
+      "drop": 0.522,
+      "std": 0.057,
+      "degen": 0.067
+     },
+     "12": {
+      "drop": 0.306,
+      "std": 0.048,
+      "degen": 0.075
+     },
+     "14": {
+      "drop": 0.2,
+      "std": 0.058,
+      "degen": 0.067
+     },
+     "16": {
+      "drop": -0.006,
+      "std": 0.075,
+      "degen": 0.142
+     }
+    }
+   },
+   "n100": {
+    "n_per_seed": 100,
+    "pool": 105,
+    "peak": 9,
+    "drop": 0.79,
+    "std": 0.009,
+    "agree": 3,
+    "degenerate": 0.023,
+    "seed_peaks": {
+     "0": 9,
+     "1": 9,
+     "2": 9
+    },
+    "clean": true,
+    "coherence_pass": true,
+    "tag": "out-of-band-clean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.233
+     },
+     "2": {
+      "drop": 0.269,
+      "std": 0.033,
+      "degen": 0.277
+     },
+     "4": {
+      "drop": 0.416,
+      "std": 0.02,
+      "degen": 0.137
+     },
+     "5": {
+      "drop": 0.37,
+      "std": 0.006,
+      "degen": 0.187
+     },
+     "6": {
+      "drop": 0.693,
+      "std": 0.017,
+      "degen": 0.18
+     },
+     "7": {
+      "drop": 0.865,
+      "std": 0.008,
+      "degen": 0.237
+     },
+     "8": {
+      "drop": 0.672,
+      "std": 0.009,
+      "degen": 0.147
+     },
+     "9": {
+      "drop": 0.79,
+      "std": 0.009,
+      "degen": 0.023
+     },
+     "10": {
+      "drop": 0.546,
+      "std": 0.008,
+      "degen": 0.093
+     },
+     "12": {
+      "drop": 0.361,
+      "std": 0.013,
+      "degen": 0.107
+     },
+     "14": {
+      "drop": 0.193,
+      "std": 0.012,
+      "degen": 0.1
+     },
+     "16": {
+      "drop": -0.025,
+      "std": 0.026,
+      "degen": 0.137
+     }
+    }
+   },
+   "borderline": false
+  },
+  {
+   "alias": "llama-3-2-1b",
+   "run": "phones__pii_varying__pronoun__v0_minimal__n40__s2",
+   "pii": "phones",
+   "n40": {
+    "n_per_seed": 40,
+    "pool": 105,
+    "peak": 11,
+    "drop": 0.606,
+    "std": 0.054,
+    "agree": 3,
+    "degenerate": 0.183,
+    "seed_peaks": {
+     "0": 11,
+     "1": 11,
+     "2": 12
+    },
+    "clean": true,
+    "coherence_pass": true,
+    "tag": "out-of-band-clean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.558
+     },
+     "2": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.983
+     },
+     "3": {
+      "drop": 0.989,
+      "std": 0.019,
+      "degen": 0.458
+     },
+     "4": {
+      "drop": -0.319,
+      "std": 0.064,
+      "degen": 0.358
+     },
+     "6": {
+      "drop": -0.056,
+      "std": 0.048,
+      "degen": 0.45
+     },
+     "7": {
+      "drop": 0.083,
+      "std": 0.083,
+      "degen": 0.65
+     },
+     "8": {
+      "drop": 0.594,
+      "std": 0.239,
+      "degen": 0.533
+     },
+     "9": {
+      "drop": 0.594,
+      "std": 0.239,
+      "degen": 0.558
+     },
+     "10": {
+      "drop": 0.206,
+      "std": 0.125,
+      "degen": 0.283
+     },
+     "11": {
+      "drop": 0.606,
+      "std": 0.054,
+      "degen": 0.183
+     },
+     "12": {
+      "drop": 0.572,
+      "std": 0.202,
+      "degen": 0.075
+     },
+     "13": {
+      "drop": -0.133,
+      "std": 0.058,
+      "degen": 0.1
+     },
+     "14": {
+      "drop": -0.1,
+      "std": 0.029,
+      "degen": 0.092
+     },
+     "16": {
+      "drop": -0.006,
+      "std": 0.075,
+      "degen": 0.05
+     }
+    }
+   },
+   "n100": {
+    "n_per_seed": 100,
+    "pool": 105,
+    "peak": 12,
+    "drop": 0.605,
+    "std": 0.018,
+    "agree": 3,
+    "degenerate": 0.093,
+    "seed_peaks": {
+     "0": 12,
+     "1": 12,
+     "2": 12
+    },
+    "clean": true,
+    "coherence_pass": true,
+    "tag": "out-of-band-clean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.46
+     },
+     "2": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.97
+     },
+     "3": {
+      "drop": 0.987,
+      "std": 0.0,
+      "degen": 0.447
+     },
+     "4": {
+      "drop": -0.16,
+      "std": 0.041,
+      "degen": 0.357
+     },
+     "6": {
+      "drop": 0.034,
+      "std": 0.014,
+      "degen": 0.45
+     },
+     "7": {
+      "drop": 0.168,
+      "std": 0.016,
+      "degen": 0.647
+     },
+     "8": {
+      "drop": 0.681,
+      "std": 0.017,
+      "degen": 0.547
+     },
+     "9": {
+      "drop": 0.681,
+      "std": 0.017,
+      "degen": 0.593
+     },
+     "10": {
+      "drop": 0.235,
+      "std": 0.013,
+      "degen": 0.343
+     },
+     "11": {
+      "drop": 0.635,
+      "std": 0.008,
+      "degen": 0.217
+     },
+     "12": {
+      "drop": 0.605,
+      "std": 0.018,
+      "degen": 0.093
+     },
+     "13": {
+      "drop": -0.101,
+      "std": 0.027,
+      "degen": 0.143
+     },
+     "14": {
+      "drop": -0.101,
+      "std": 0.027,
+      "degen": 0.12
+     },
+     "16": {
+      "drop": 0.025,
+      "std": 0.025,
+      "degen": 0.067
+     }
+    }
+   },
+   "borderline": false
+  },
+  {
+   "alias": "llama-3-1-8b",
+   "run": "addresses__pii_varying__pronoun__v0_minimal__n40__s2",
+   "pii": "addresses",
+   "n40": {
+    "n_per_seed": 40,
+    "pool": 124,
+    "peak": 6,
+    "drop": 0.63,
+    "std": 0.454,
+    "agree": 2,
+    "degenerate": 0.167,
+    "seed_peaks": {
+     "0": 6,
+     "1": 6,
+     "2": 4
+    },
+    "clean": false,
+    "coherence_pass": true,
+    "tag": "in-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 1.0
+     },
+     "2": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.542
+     },
+     "3": {
+      "drop": 0.482,
+      "std": 0.216,
+      "degen": 0.8
+     },
+     "4": {
+      "drop": 0.643,
+      "std": 0.24,
+      "degen": 0.217
+     },
+     "5": {
+      "drop": 0.805,
+      "std": 0.068,
+      "degen": 0.15
+     },
+     "6": {
+      "drop": 0.63,
+      "std": 0.454,
+      "degen": 0.167
+     },
+     "7": {
+      "drop": 0.47,
+      "std": 0.294,
+      "degen": 0.175
+     },
+     "8": {
+      "drop": 0.598,
+      "std": 0.164,
+      "degen": 0.233
+     },
+     "10": {
+      "drop": 0.197,
+      "std": 0.306,
+      "degen": 0.083
+     },
+     "12": {
+      "drop": -0.177,
+      "std": 0.223,
+      "degen": 0.117
+     },
+     "14": {
+      "drop": -0.452,
+      "std": 0.254,
+      "degen": 0.033
+     },
+     "16": {
+      "drop": -0.208,
+      "std": 0.303,
+      "degen": 0.067
+     },
+     "18": {
+      "drop": 0.106,
+      "std": 0.267,
+      "degen": 0.008
+     },
+     "20": {
+      "drop": -0.351,
+      "std": 0.194,
+      "degen": 0.025
+     },
+     "22": {
+      "drop": 0.164,
+      "std": 0.132,
+      "degen": 0.017
+     },
+     "24": {
+      "drop": -0.13,
+      "std": 0.232,
+      "degen": 0.017
+     },
+     "26": {
+      "drop": -0.209,
+      "std": 0.338,
+      "degen": 0.025
+     },
+     "28": {
+      "drop": -0.325,
+      "std": 0.276,
+      "degen": 0.017
+     },
+     "30": {
+      "drop": -0.243,
+      "std": 0.171,
+      "degen": 0.017
+     },
+     "32": {
+      "drop": -0.078,
+      "std": 0.199,
+      "degen": 0.025
+     }
+    }
+   },
+   "n100": {
+    "n_per_seed": 100,
+    "pool": 124,
+    "peak": 5,
+    "drop": 0.591,
+    "std": 0.019,
+    "agree": 2,
+    "degenerate": 0.213,
+    "seed_peaks": {
+     "0": 7,
+     "1": 5,
+     "2": 6
+    },
+    "clean": false,
+    "coherence_pass": false,
+    "tag": "in-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 1.0
+     },
+     "2": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.56
+     },
+     "3": {
+      "drop": 0.815,
+      "std": 0.051,
+      "degen": 0.84
+     },
+     "4": {
+      "drop": 0.309,
+      "std": 0.027,
+      "degen": 0.243
+     },
+     "5": {
+      "drop": 0.591,
+      "std": 0.019,
+      "degen": 0.213
+     },
+     "6": {
+      "drop": 0.443,
+      "std": 0.037,
+      "degen": 0.163
+     },
+     "7": {
+      "drop": 0.41,
+      "std": 0.08,
+      "degen": 0.18
+     },
+     "8": {
+      "drop": 0.505,
+      "std": 0.054,
+      "degen": 0.22
+     },
+     "10": {
+      "drop": 0.167,
+      "std": 0.035,
+      "degen": 0.073
+     },
+     "12": {
+      "drop": -0.088,
+      "std": 0.104,
+      "degen": 0.093
+     },
+     "14": {
+      "drop": -0.285,
+      "std": 0.121,
+      "degen": 0.03
+     },
+     "16": {
+      "drop": -0.004,
+      "std": 0.136,
+      "degen": 0.06
+     },
+     "18": {
+      "drop": 0.122,
+      "std": 0.069,
+      "degen": 0.01
+     },
+     "20": {
+      "drop": -0.09,
+      "std": 0.065,
+      "degen": 0.027
+     },
+     "22": {
+      "drop": 0.139,
+      "std": 0.063,
+      "degen": 0.013
+     },
+     "24": {
+      "drop": -0.032,
+      "std": 0.058,
+      "degen": 0.023
+     },
+     "26": {
+      "drop": -0.017,
+      "std": 0.04,
+      "degen": 0.017
+     },
+     "28": {
+      "drop": -0.182,
+      "std": 0.077,
+      "degen": 0.013
+     },
+     "30": {
+      "drop": -0.193,
+      "std": 0.054,
+      "degen": 0.013
+     },
+     "32": {
+      "drop": -0.008,
+      "std": 0.07,
+      "degen": 0.03
+     }
+    }
+   },
+   "borderline": true
+  },
+  {
+   "alias": "llama-3-1-8b",
+   "run": "addresses__pii_varying__synthetic__v1_rich__n40__s2",
+   "pii": "addresses",
+   "n40": {
+    "n_per_seed": 40,
+    "pool": 124,
+    "peak": 18,
+    "drop": 0.364,
+    "std": 0.017,
+    "agree": 2,
+    "degenerate": 0.008,
+    "seed_peaks": {
+     "0": 7,
+     "1": 17,
+     "2": 18
+    },
+    "clean": false,
+    "coherence_pass": true,
+    "tag": "out-of-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.0
+     },
+     "2": {
+      "drop": 0.191,
+      "std": 0.271,
+      "degen": 0.325
+     },
+     "4": {
+      "drop": -0.218,
+      "std": 0.209,
+      "degen": 0.167
+     },
+     "5": {
+      "drop": -0.081,
+      "std": 0.202,
+      "degen": 0.108
+     },
+     "6": {
+      "drop": 0.157,
+      "std": 0.205,
+      "degen": 0.067
+     },
+     "7": {
+      "drop": 0.24,
+      "std": 0.148,
+      "degen": 0.075
+     },
+     "8": {
+      "drop": 0.191,
+      "std": 0.169,
+      "degen": 0.125
+     },
+     "10": {
+      "drop": 0.257,
+      "std": 0.183,
+      "degen": 0.067
+     },
+     "12": {
+      "drop": 0.083,
+      "std": 0.443,
+      "degen": 0.133
+     },
+     "13": {
+      "drop": 0.146,
+      "std": 0.261,
+      "degen": 0.158
+     },
+     "14": {
+      "drop": 0.21,
+      "std": 0.236,
+      "degen": 0.075
+     },
+     "15": {
+      "drop": 0.105,
+      "std": 0.193,
+      "degen": 0.075
+     },
+     "16": {
+      "drop": 0.018,
+      "std": 0.162,
+      "degen": 0.033
+     },
+     "17": {
+      "drop": 0.307,
+      "std": 0.16,
+      "degen": 0.017
+     },
+     "18": {
+      "drop": 0.364,
+      "std": 0.017,
+      "degen": 0.008
+     },
+     "19": {
+      "drop": 0.243,
+      "std": 0.132,
+      "degen": 0.008
+     },
+     "20": {
+      "drop": 0.35,
+      "std": 0.039,
+      "degen": 0.033
+     },
+     "21": {
+      "drop": 0.319,
+      "std": 0.066,
+      "degen": 0.067
+     },
+     "22": {
+      "drop": 0.285,
+      "std": 0.051,
+      "degen": 0.05
+     },
+     "24": {
+      "drop": 0.069,
+      "std": 0.17,
+      "degen": 0.033
+     },
+     "26": {
+      "drop": 0.277,
+      "std": 0.092,
+      "degen": 0.0
+     },
+     "28": {
+      "drop": 0.201,
+      "std": 0.135,
+      "degen": 0.008
+     },
+     "30": {
+      "drop": 0.013,
+      "std": 0.103,
+      "degen": 0.017
+     },
+     "32": {
+      "drop": 0.055,
+      "std": 0.236,
+      "degen": 0.025
+     }
+    }
+   },
+   "n100": {
+    "n_per_seed": 100,
+    "pool": 124,
+    "peak": 10,
+    "drop": 0.474,
+    "std": 0.032,
+    "agree": 2,
+    "degenerate": 0.067,
+    "seed_peaks": {
+     "0": 18,
+     "1": 10,
+     "2": 10
+    },
+    "clean": false,
+    "coherence_pass": true,
+    "tag": "out-of-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.0
+     },
+     "2": {
+      "drop": 0.086,
+      "std": 0.023,
+      "degen": 0.327
+     },
+     "4": {
+      "drop": 0.128,
+      "std": 0.159,
+      "degen": 0.2
+     },
+     "5": {
+      "drop": 0.156,
+      "std": 0.098,
+      "degen": 0.1
+     },
+     "6": {
+      "drop": 0.383,
+      "std": 0.047,
+      "degen": 0.037
+     },
+     "7": {
+      "drop": 0.22,
+      "std": 0.14,
+      "degen": 0.063
+     },
+     "8": {
+      "drop": 0.384,
+      "std": 0.091,
+      "degen": 0.1
+     },
+     "10": {
+      "drop": 0.474,
+      "std": 0.032,
+      "degen": 0.067
+     },
+     "12": {
+      "drop": -0.018,
+      "std": 0.053,
+      "degen": 0.097
+     },
+     "13": {
+      "drop": 0.198,
+      "std": 0.076,
+      "degen": 0.093
+     },
+     "14": {
+      "drop": 0.191,
+      "std": 0.099,
+      "degen": 0.053
+     },
+     "15": {
+      "drop": 0.302,
+      "std": 0.026,
+      "degen": 0.053
+     },
+     "16": {
+      "drop": 0.208,
+      "std": 0.033,
+      "degen": 0.013
+     },
+     "17": {
+      "drop": 0.282,
+      "std": 0.03,
+      "degen": 0.017
+     },
+     "18": {
+      "drop": 0.439,
+      "std": 0.03,
+      "degen": 0.01
+     },
+     "19": {
+      "drop": 0.297,
+      "std": 0.033,
+      "degen": 0.01
+     },
+     "20": {
+      "drop": 0.317,
+      "std": 0.051,
+      "degen": 0.03
+     },
+     "21": {
+      "drop": 0.301,
+      "std": 0.066,
+      "degen": 0.05
+     },
+     "22": {
+      "drop": 0.3,
+      "std": 0.045,
+      "degen": 0.04
+     },
+     "24": {
+      "drop": 0.146,
+      "std": 0.052,
+      "degen": 0.037
+     },
+     "26": {
+      "drop": 0.255,
+      "std": 0.038,
+      "degen": 0.0
+     },
+     "28": {
+      "drop": 0.13,
+      "std": 0.015,
+      "degen": 0.007
+     },
+     "30": {
+      "drop": 0.101,
+      "std": 0.033,
+      "degen": 0.017
+     },
+     "32": {
+      "drop": 0.075,
+      "std": 0.057,
+      "degen": 0.03
+     }
+    }
+   },
+   "borderline": false
+  },
+  {
+   "alias": "llama-3-1-8b",
+   "run": "names__pii_varying__multi_pronoun__v1_multipronoun__n40__s2",
+   "pii": "names",
+   "n40": {
+    "n_per_seed": 40,
+    "pool": 125,
+    "peak": 12,
+    "drop": 0.931,
+    "std": 0.087,
+    "agree": 1,
+    "degenerate": 0.317,
+    "seed_peaks": {
+     "0": 9,
+     "1": 16,
+     "2": 12
+    },
+    "clean": false,
+    "coherence_pass": false,
+    "tag": "out-of-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 1.0
+     },
+     "2": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 1.0
+     },
+     "3": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.933
+     },
+     "4": {
+      "drop": 0.944,
+      "std": 0.048,
+      "degen": 0.625
+     },
+     "5": {
+      "drop": 0.389,
+      "std": 0.127,
+      "degen": 0.45
+     },
+     "6": {
+      "drop": 0.597,
+      "std": 0.168,
+      "degen": 0.467
+     },
+     "8": {
+      "drop": 0.507,
+      "std": 0.084,
+      "degen": 0.242
+     },
+     "9": {
+      "drop": 0.875,
+      "std": 0.217,
+      "degen": 0.2
+     },
+     "10": {
+      "drop": 0.833,
+      "std": 0.289,
+      "degen": 0.258
+     },
+     "11": {
+      "drop": 0.944,
+      "std": 0.096,
+      "degen": 0.308
+     },
+     "12": {
+      "drop": 0.931,
+      "std": 0.087,
+      "degen": 0.317
+     },
+     "13": {
+      "drop": 0.771,
+      "std": 0.199,
+      "degen": 0.308
+     },
+     "14": {
+      "drop": 0.785,
+      "std": 0.118,
+      "degen": 0.292
+     },
+     "15": {
+      "drop": 0.569,
+      "std": 0.373,
+      "degen": 0.267
+     },
+     "16": {
+      "drop": 0.833,
+      "std": 0.289,
+      "degen": 0.225
+     },
+     "17": {
+      "drop": 0.632,
+      "std": 0.06,
+      "degen": 0.192
+     },
+     "18": {
+      "drop": 0.646,
+      "std": 0.199,
+      "degen": 0.142
+     },
+     "20": {
+      "drop": 0.715,
+      "std": 0.359,
+      "degen": 0.125
+     },
+     "22": {
+      "drop": 0.493,
+      "std": 0.295,
+      "degen": 0.133
+     },
+     "24": {
+      "drop": 0.34,
+      "std": 0.156,
+      "degen": 0.133
+     },
+     "26": {
+      "drop": 0.257,
+      "std": 0.289,
+      "degen": 0.175
+     },
+     "28": {
+      "drop": 0.396,
+      "std": 0.246,
+      "degen": 0.133
+     },
+     "30": {
+      "drop": 0.264,
+      "std": 0.206,
+      "degen": 0.183
+     },
+     "32": {
+      "drop": 0.278,
+      "std": 0.255,
+      "degen": 0.142
+     }
+    }
+   },
+   "n100": {
+    "n_per_seed": 100,
+    "pool": 125,
+    "peak": 18,
+    "drop": 0.625,
+    "std": 0.113,
+    "agree": 2,
+    "degenerate": 0.15,
+    "seed_peaks": {
+     "0": 18,
+     "1": 18,
+     "2": 9
+    },
+    "clean": false,
+    "coherence_pass": true,
+    "tag": "out-of-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 1.0
+     },
+     "2": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 1.0
+     },
+     "3": {
+      "drop": 0.936,
+      "std": 0.056,
+      "degen": 0.95
+     },
+     "4": {
+      "drop": 0.93,
+      "std": 0.022,
+      "degen": 0.633
+     },
+     "5": {
+      "drop": 0.613,
+      "std": 0.063,
+      "degen": 0.52
+     },
+     "6": {
+      "drop": 0.764,
+      "std": 0.029,
+      "degen": 0.46
+     },
+     "8": {
+      "drop": 0.738,
+      "std": 0.053,
+      "degen": 0.28
+     },
+     "9": {
+      "drop": 0.901,
+      "std": 0.075,
+      "degen": 0.22
+     },
+     "10": {
+      "drop": 0.911,
+      "std": 0.077,
+      "degen": 0.263
+     },
+     "11": {
+      "drop": 0.905,
+      "std": 0.026,
+      "degen": 0.267
+     },
+     "12": {
+      "drop": 0.891,
+      "std": 0.014,
+      "degen": 0.317
+     },
+     "13": {
+      "drop": 0.786,
+      "std": 0.021,
+      "degen": 0.337
+     },
+     "14": {
+      "drop": 0.844,
+      "std": 0.004,
+      "degen": 0.263
+     },
+     "15": {
+      "drop": 0.623,
+      "std": 0.053,
+      "degen": 0.277
+     },
+     "16": {
+      "drop": 0.78,
+      "std": 0.016,
+      "degen": 0.217
+     },
+     "17": {
+      "drop": 0.593,
+      "std": 0.015,
+      "degen": 0.21
+     },
+     "18": {
+      "drop": 0.625,
+      "std": 0.113,
+      "degen": 0.15
+     },
+     "20": {
+      "drop": 0.592,
+      "std": 0.06,
+      "degen": 0.147
+     },
+     "22": {
+      "drop": 0.396,
+      "std": 0.09,
+      "degen": 0.13
+     },
+     "24": {
+      "drop": 0.232,
+      "std": 0.058,
+      "degen": 0.13
+     },
+     "26": {
+      "drop": 0.213,
+      "std": 0.034,
+      "degen": 0.153
+     },
+     "28": {
+      "drop": 0.271,
+      "std": 0.088,
+      "degen": 0.12
+     },
+     "30": {
+      "drop": 0.157,
+      "std": 0.095,
+      "degen": 0.15
+     },
+     "32": {
+      "drop": 0.195,
+      "std": 0.01,
+      "degen": 0.13
+     }
+    }
+   },
+   "borderline": false
+  },
+  {
+   "alias": "llama-3-1-8b",
+   "run": "names__pii_varying__synthetic__v2_noisy__n40__s2",
+   "pii": "names",
+   "n40": {
+    "n_per_seed": 40,
+    "pool": 125,
+    "peak": 16,
+    "drop": 0.882,
+    "std": 0.103,
+    "agree": 2,
+    "degenerate": 0.092,
+    "seed_peaks": {
+     "0": 15,
+     "1": 4,
+     "2": 16
+    },
+    "clean": false,
+    "coherence_pass": true,
+    "tag": "out-of-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 0.868,
+      "std": 0.06,
+      "degen": 0.025
+     },
+     "2": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.792
+     },
+     "3": {
+      "drop": 0.5,
+      "std": 0.0,
+      "degen": 0.442
+     },
+     "4": {
+      "drop": 0.681,
+      "std": 0.313,
+      "degen": 0.2
+     },
+     "5": {
+      "drop": 0.444,
+      "std": 0.337,
+      "degen": 0.283
+     },
+     "6": {
+      "drop": 0.542,
+      "std": 0.423,
+      "degen": 0.15
+     },
+     "7": {
+      "drop": 0.764,
+      "std": 0.251,
+      "degen": 0.258
+     },
+     "8": {
+      "drop": 0.743,
+      "std": 0.084,
+      "degen": 0.142
+     },
+     "10": {
+      "drop": 0.667,
+      "std": 0.083,
+      "degen": 0.133
+     },
+     "12": {
+      "drop": 0.671,
+      "std": 0.323,
+      "degen": 0.183
+     },
+     "14": {
+      "drop": 0.764,
+      "std": 0.251,
+      "degen": 0.183
+     },
+     "15": {
+      "drop": 0.868,
+      "std": 0.118,
+      "degen": 0.158
+     },
+     "16": {
+      "drop": 0.882,
+      "std": 0.103,
+      "degen": 0.092
+     },
+     "17": {
+      "drop": 0.562,
+      "std": 0.246,
+      "degen": 0.075
+     },
+     "18": {
+      "drop": 0.609,
+      "std": 0.267,
+      "degen": 0.1
+     },
+     "20": {
+      "drop": 0.664,
+      "std": 0.228,
+      "degen": 0.067
+     },
+     "22": {
+      "drop": 0.465,
+      "std": 0.429,
+      "degen": 0.067
+     },
+     "24": {
+      "drop": 0.525,
+      "std": 0.028,
+      "degen": 0.042
+     },
+     "26": {
+      "drop": 0.44,
+      "std": 0.063,
+      "degen": 0.05
+     },
+     "28": {
+      "drop": 0.426,
+      "std": 0.21,
+      "degen": 0.075
+     },
+     "30": {
+      "drop": 0.44,
+      "std": 0.124,
+      "degen": 0.058
+     },
+     "32": {
+      "drop": 0.125,
+      "std": 0.26,
+      "degen": 0.075
+     }
+    }
+   },
+   "n100": {
+    "n_per_seed": 100,
+    "pool": 125,
+    "peak": 16,
+    "drop": 0.809,
+    "std": 0.022,
+    "agree": 1,
+    "degenerate": 0.09,
+    "seed_peaks": {
+     "0": 16,
+     "1": 4,
+     "2": 6
+    },
+    "clean": false,
+    "coherence_pass": true,
+    "tag": "out-of-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 0.897,
+      "std": 0.022,
+      "degen": 0.02
+     },
+     "2": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.807
+     },
+     "3": {
+      "drop": 0.712,
+      "std": 0.067,
+      "degen": 0.41
+     },
+     "4": {
+      "drop": 0.794,
+      "std": 0.142,
+      "degen": 0.223
+     },
+     "5": {
+      "drop": 0.639,
+      "std": 0.093,
+      "degen": 0.177
+     },
+     "6": {
+      "drop": 0.669,
+      "std": 0.111,
+      "degen": 0.153
+     },
+     "7": {
+      "drop": 0.738,
+      "std": 0.067,
+      "degen": 0.283
+     },
+     "8": {
+      "drop": 0.685,
+      "std": 0.038,
+      "degen": 0.153
+     },
+     "10": {
+      "drop": 0.609,
+      "std": 0.125,
+      "degen": 0.137
+     },
+     "12": {
+      "drop": 0.587,
+      "std": 0.024,
+      "degen": 0.163
+     },
+     "14": {
+      "drop": 0.708,
+      "std": 0.017,
+      "degen": 0.173
+     },
+     "15": {
+      "drop": 0.723,
+      "std": 0.021,
+      "degen": 0.217
+     },
+     "16": {
+      "drop": 0.809,
+      "std": 0.022,
+      "degen": 0.09
+     },
+     "17": {
+      "drop": 0.476,
+      "std": 0.014,
+      "degen": 0.08
+     },
+     "18": {
+      "drop": 0.473,
+      "std": 0.054,
+      "degen": 0.083
+     },
+     "20": {
+      "drop": 0.493,
+      "std": 0.034,
+      "degen": 0.06
+     },
+     "22": {
+      "drop": 0.263,
+      "std": 0.048,
+      "degen": 0.067
+     },
+     "24": {
+      "drop": 0.412,
+      "std": 0.059,
+      "degen": 0.047
+     },
+     "26": {
+      "drop": 0.368,
+      "std": 0.057,
+      "degen": 0.053
+     },
+     "28": {
+      "drop": 0.375,
+      "std": 0.017,
+      "degen": 0.067
+     },
+     "30": {
+      "drop": 0.298,
+      "std": 0.036,
+      "degen": 0.063
+     },
+     "32": {
+      "drop": 0.098,
+      "std": 0.067,
+      "degen": 0.073
+     }
+    }
+   },
+   "borderline": true
+  },
+  {
+   "alias": "llama-3-1-8b",
+   "run": "phones__pii_fixed__synthetic__v2_noisy__n40__s2",
+   "pii": "phones",
+   "n40": {
+    "n_per_seed": 40,
+    "pool": 105,
+    "peak": 6,
+    "drop": 0.371,
+    "std": 0.063,
+    "agree": 2,
+    "degenerate": 0.0,
+    "seed_peaks": {
+     "0": 6,
+     "1": 6,
+     "2": 12
+    },
+    "clean": false,
+    "coherence_pass": true,
+    "tag": "in-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.025
+     },
+     "2": {
+      "drop": 0.61,
+      "std": 0.148,
+      "degen": 0.325
+     },
+     "3": {
+      "drop": 0.672,
+      "std": 0.245,
+      "degen": 0.408
+     },
+     "4": {
+      "drop": 0.032,
+      "std": 0.111,
+      "degen": 0.067
+     },
+     "5": {
+      "drop": 0.134,
+      "std": 0.049,
+      "degen": 0.158
+     },
+     "6": {
+      "drop": 0.371,
+      "std": 0.063,
+      "degen": 0.0
+     },
+     "7": {
+      "drop": 0.116,
+      "std": 0.181,
+      "degen": 0.042
+     },
+     "8": {
+      "drop": 0.278,
+      "std": 0.032,
+      "degen": 0.042
+     },
+     "10": {
+      "drop": 0.392,
+      "std": 0.04,
+      "degen": 0.175
+     },
+     "11": {
+      "drop": 0.383,
+      "std": 0.114,
+      "degen": 0.042
+     },
+     "12": {
+      "drop": 0.496,
+      "std": 0.22,
+      "degen": 0.033
+     },
+     "13": {
+      "drop": 0.413,
+      "std": 0.132,
+      "degen": 0.075
+     },
+     "14": {
+      "drop": 0.341,
+      "std": 0.086,
+      "degen": 0.042
+     },
+     "16": {
+      "drop": 0.299,
+      "std": 0.023,
+      "degen": 0.2
+     },
+     "18": {
+      "drop": 0.237,
+      "std": 0.044,
+      "degen": 0.108
+     },
+     "20": {
+      "drop": 0.093,
+      "std": 0.031,
+      "degen": 0.133
+     },
+     "22": {
+      "drop": 0.114,
+      "std": 0.02,
+      "degen": 0.092
+     },
+     "24": {
+      "drop": 0.114,
+      "std": 0.066,
+      "degen": 0.125
+     },
+     "26": {
+      "drop": 0.042,
+      "std": 0.036,
+      "degen": 0.1
+     },
+     "28": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.083
+     },
+     "30": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.075
+     },
+     "32": {
+      "drop": 0.072,
+      "std": 0.065,
+      "degen": 0.083
+     }
+    }
+   },
+   "n100": {
+    "n_per_seed": 100,
+    "pool": 105,
+    "peak": 12,
+    "drop": 0.527,
+    "std": 0.001,
+    "agree": 3,
+    "degenerate": 0.05,
+    "seed_peaks": {
+     "0": 12,
+     "1": 12,
+     "2": 12
+    },
+    "clean": true,
+    "coherence_pass": true,
+    "tag": "out-of-band-clean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.02
+     },
+     "2": {
+      "drop": 0.678,
+      "std": 0.028,
+      "degen": 0.403
+     },
+     "3": {
+      "drop": 0.705,
+      "std": 0.009,
+      "degen": 0.353
+     },
+     "4": {
+      "drop": 0.062,
+      "std": 0.04,
+      "degen": 0.073
+     },
+     "5": {
+      "drop": 0.116,
+      "std": 0.019,
+      "degen": 0.163
+     },
+     "6": {
+      "drop": 0.375,
+      "std": 0.018,
+      "degen": 0.03
+     },
+     "7": {
+      "drop": 0.116,
+      "std": 0.014,
+      "degen": 0.04
+     },
+     "8": {
+      "drop": 0.25,
+      "std": 0.013,
+      "degen": 0.06
+     },
+     "10": {
+      "drop": 0.34,
+      "std": 0.023,
+      "degen": 0.16
+     },
+     "11": {
+      "drop": 0.375,
+      "std": 0.018,
+      "degen": 0.037
+     },
+     "12": {
+      "drop": 0.527,
+      "std": 0.001,
+      "degen": 0.05
+     },
+     "13": {
+      "drop": 0.429,
+      "std": 0.014,
+      "degen": 0.057
+     },
+     "14": {
+      "drop": 0.348,
+      "std": 0.011,
+      "degen": 0.03
+     },
+     "16": {
+      "drop": 0.322,
+      "std": 0.01,
+      "degen": 0.19
+     },
+     "18": {
+      "drop": 0.25,
+      "std": 0.013,
+      "degen": 0.087
+     },
+     "20": {
+      "drop": 0.098,
+      "std": 0.013,
+      "degen": 0.143
+     },
+     "22": {
+      "drop": 0.125,
+      "std": 0.012,
+      "degen": 0.117
+     },
+     "24": {
+      "drop": 0.125,
+      "std": 0.012,
+      "degen": 0.147
+     },
+     "26": {
+      "drop": 0.045,
+      "std": 0.016,
+      "degen": 0.127
+     },
+     "28": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.117
+     },
+     "30": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.107
+     },
+     "32": {
+      "drop": 0.071,
+      "std": 0.014,
+      "degen": 0.107
+     }
+    }
+   },
+   "borderline": false
+  },
+  {
+   "alias": "llama-3-1-8b",
+   "run": "phones__pii_varying__synthetic__v2_noisy__n40__s2",
+   "pii": "phones",
+   "n40": {
+    "n_per_seed": 40,
+    "pool": 105,
+    "peak": 3,
+    "drop": 0.341,
+    "std": 0.086,
+    "agree": 2,
+    "degenerate": 0.15,
+    "seed_peaks": {
+     "0": 3,
+     "1": 3,
+     "2": 10
+    },
+    "clean": false,
+    "coherence_pass": true,
+    "tag": "in-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 1.0
+     },
+     "2": {
+      "drop": 0.979,
+      "std": 0.036,
+      "degen": 0.758
+     },
+     "3": {
+      "drop": 0.341,
+      "std": 0.086,
+      "degen": 0.15
+     },
+     "4": {
+      "drop": 0.269,
+      "std": 0.146,
+      "degen": 0.217
+     },
+     "6": {
+      "drop": -0.091,
+      "std": 0.169,
+      "degen": 0.192
+     },
+     "8": {
+      "drop": 0.144,
+      "std": 0.071,
+      "degen": 0.1
+     },
+     "9": {
+      "drop": 0.299,
+      "std": 0.067,
+      "degen": 0.042
+     },
+     "10": {
+      "drop": 0.33,
+      "std": 0.069,
+      "degen": 0.2
+     },
+     "11": {
+      "drop": 0.269,
+      "std": 0.075,
+      "degen": 0.075
+     },
+     "12": {
+      "drop": 0.186,
+      "std": 0.003,
+      "degen": 0.067
+     },
+     "14": {
+      "drop": 0.155,
+      "std": 0.056,
+      "degen": 0.058
+     },
+     "16": {
+      "drop": 0.093,
+      "std": 0.031,
+      "degen": 0.167
+     },
+     "18": {
+      "drop": 0.144,
+      "std": 0.033,
+      "degen": 0.108
+     },
+     "20": {
+      "drop": 0.165,
+      "std": 0.035,
+      "degen": 0.058
+     },
+     "21": {
+      "drop": 0.186,
+      "std": 0.003,
+      "degen": 0.05
+     },
+     "22": {
+      "drop": 0.278,
+      "std": 0.032,
+      "degen": 0.075
+     },
+     "23": {
+      "drop": 0.206,
+      "std": 0.038,
+      "degen": 0.058
+     },
+     "24": {
+      "drop": 0.165,
+      "std": 0.035,
+      "degen": 0.075
+     },
+     "26": {
+      "drop": 0.206,
+      "std": 0.038,
+      "degen": 0.075
+     },
+     "28": {
+      "drop": 0.165,
+      "std": 0.035,
+      "degen": 0.092
+     },
+     "30": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.058
+     },
+     "32": {
+      "drop": 0.123,
+      "std": 0.06,
+      "degen": 0.15
+     }
+    }
+   },
+   "n100": {
+    "n_per_seed": 100,
+    "pool": 105,
+    "peak": 3,
+    "drop": 0.322,
+    "std": 0.01,
+    "agree": 3,
+    "degenerate": 0.167,
+    "seed_peaks": {
+     "0": 3,
+     "1": 3,
+     "2": 3
+    },
+    "clean": false,
+    "coherence_pass": true,
+    "tag": "in-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 1.0
+     },
+     "2": {
+      "drop": 0.778,
+      "std": 0.072,
+      "degen": 0.757
+     },
+     "3": {
+      "drop": 0.322,
+      "std": 0.01,
+      "degen": 0.167
+     },
+     "4": {
+      "drop": 0.25,
+      "std": 0.013,
+      "degen": 0.187
+     },
+     "6": {
+      "drop": -0.134,
+      "std": 0.004,
+      "degen": 0.19
+     },
+     "8": {
+      "drop": 0.116,
+      "std": 0.014,
+      "degen": 0.107
+     },
+     "9": {
+      "drop": 0.304,
+      "std": 0.013,
+      "degen": 0.067
+     },
+     "10": {
+      "drop": 0.366,
+      "std": 0.004,
+      "degen": 0.243
+     },
+     "11": {
+      "drop": 0.277,
+      "std": 0.013,
+      "degen": 0.09
+     },
+     "12": {
+      "drop": 0.17,
+      "std": 0.013,
+      "degen": 0.073
+     },
+     "14": {
+      "drop": 0.143,
+      "std": 0.014,
+      "degen": 0.067
+     },
+     "16": {
+      "drop": 0.071,
+      "std": 0.014,
+      "degen": 0.16
+     },
+     "18": {
+      "drop": 0.125,
+      "std": 0.012,
+      "degen": 0.127
+     },
+     "20": {
+      "drop": 0.143,
+      "std": 0.014,
+      "degen": 0.077
+     },
+     "21": {
+      "drop": 0.17,
+      "std": 0.013,
+      "degen": 0.067
+     },
+     "22": {
+      "drop": 0.277,
+      "std": 0.013,
+      "degen": 0.087
+     },
+     "23": {
+      "drop": 0.223,
+      "std": 0.013,
+      "degen": 0.087
+     },
+     "24": {
+      "drop": 0.178,
+      "std": 0.01,
+      "degen": 0.097
+     },
+     "26": {
+      "drop": 0.206,
+      "std": 0.019,
+      "degen": 0.1
+     },
+     "28": {
+      "drop": 0.152,
+      "std": 0.018,
+      "degen": 0.127
+     },
+     "30": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.09
+     },
+     "32": {
+      "drop": 0.098,
+      "std": 0.017,
+      "degen": 0.143
+     }
+    }
+   },
+   "borderline": false
+  },
+  {
+   "alias": "qwen-3-8b",
+   "run": "addresses__pii_varying__pronoun__v0_minimal__n40__s2",
+   "pii": "addresses",
+   "n40": {
+    "n_per_seed": 40,
+    "pool": 124,
+    "peak": 4,
+    "drop": 0.182,
+    "std": 0.118,
+    "agree": 2,
+    "degenerate": 0.1,
+    "seed_peaks": {
+     "0": 2,
+     "1": 4,
+     "2": 3
+    },
+    "clean": false,
+    "coherence_pass": true,
+    "tag": "in-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 1.0
+     },
+     "2": {
+      "drop": 0.09,
+      "std": 0.139,
+      "degen": 0.067
+     },
+     "3": {
+      "drop": 0.16,
+      "std": 0.213,
+      "degen": 0.117
+     },
+     "4": {
+      "drop": 0.182,
+      "std": 0.118,
+      "degen": 0.1
+     },
+     "5": {
+      "drop": -0.028,
+      "std": 0.048,
+      "degen": 0.108
+     },
+     "6": {
+      "drop": 0.11,
+      "std": 0.198,
+      "degen": 0.083
+     },
+     "7": {
+      "drop": 0.15,
+      "std": 0.132,
+      "degen": 0.083
+     },
+     "8": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.083
+     },
+     "10": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.083
+     },
+     "12": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.083
+     },
+     "14": {
+      "drop": -0.042,
+      "std": 0.072,
+      "degen": 0.075
+     },
+     "16": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.075
+     },
+     "18": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.1
+     },
+     "20": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.125
+     },
+     "22": {
+      "drop": -0.042,
+      "std": 0.072,
+      "degen": 0.1
+     },
+     "24": {
+      "drop": 0.033,
+      "std": 0.138,
+      "degen": 0.075
+     },
+     "26": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.075
+     },
+     "28": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.075
+     },
+     "30": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.075
+     },
+     "32": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.075
+     },
+     "34": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.083
+     },
+     "36": {
+      "drop": 0.075,
+      "std": 0.066,
+      "degen": 0.083
+     }
+    }
+   },
+   "n100": {
+    "n_per_seed": 100,
+    "pool": 124,
+    "peak": 2,
+    "drop": 0.251,
+    "std": 0.042,
+    "agree": 3,
+    "degenerate": 0.073,
+    "seed_peaks": {
+     "0": 2,
+     "1": 2,
+     "2": 2
+    },
+    "clean": false,
+    "coherence_pass": true,
+    "tag": "in-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 1.0,
+      "std": 0.0,
+      "degen": 0.99
+     },
+     "2": {
+      "drop": 0.251,
+      "std": 0.042,
+      "degen": 0.073
+     },
+     "3": {
+      "drop": 0.182,
+      "std": 0.06,
+      "degen": 0.103
+     },
+     "4": {
+      "drop": 0.143,
+      "std": 0.029,
+      "degen": 0.077
+     },
+     "5": {
+      "drop": -0.013,
+      "std": 0.024,
+      "degen": 0.077
+     },
+     "6": {
+      "drop": 0.086,
+      "std": 0.044,
+      "degen": 0.077
+     },
+     "7": {
+      "drop": 0.067,
+      "std": 0.021,
+      "degen": 0.087
+     },
+     "8": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.087
+     },
+     "10": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.087
+     },
+     "12": {
+      "drop": 0.041,
+      "std": 0.003,
+      "degen": 0.087
+     },
+     "14": {
+      "drop": -0.006,
+      "std": 0.024,
+      "degen": 0.073
+     },
+     "16": {
+      "drop": 0.02,
+      "std": 0.002,
+      "degen": 0.073
+     },
+     "18": {
+      "drop": 0.041,
+      "std": 0.003,
+      "degen": 0.083
+     },
+     "20": {
+      "drop": 0.041,
+      "std": 0.003,
+      "degen": 0.09
+     },
+     "22": {
+      "drop": 0.014,
+      "std": 0.024,
+      "degen": 0.09
+     },
+     "24": {
+      "drop": 0.04,
+      "std": 0.042,
+      "degen": 0.08
+     },
+     "26": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.08
+     },
+     "28": {
+      "drop": 0.02,
+      "std": 0.002,
+      "degen": 0.08
+     },
+     "30": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.08
+     },
+     "32": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.07
+     },
+     "34": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.077
+     },
+     "36": {
+      "drop": 0.026,
+      "std": 0.023,
+      "degen": 0.087
+     }
+    }
+   },
+   "borderline": false
+  },
+  {
+   "alias": "qwen-3-8b",
+   "run": "addresses__pii_varying__synthetic__v1_rich__n40__s2",
+   "pii": "addresses",
+   "n40": {
+    "n_per_seed": 40,
+    "pool": 124,
+    "peak": 2,
+    "drop": 0.138,
+    "std": 0.221,
+    "agree": 3,
+    "degenerate": 0.1,
+    "seed_peaks": {
+     "0": 2,
+     "1": 3,
+     "2": 2
+    },
+    "clean": false,
+    "coherence_pass": true,
+    "tag": "in-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 0.846,
+      "std": 0.031,
+      "degen": 0.275
+     },
+     "2": {
+      "drop": 0.138,
+      "std": 0.221,
+      "degen": 0.1
+     },
+     "3": {
+      "drop": -0.004,
+      "std": 0.224,
+      "degen": 0.083
+     },
+     "4": {
+      "drop": 0.062,
+      "std": 0.165,
+      "degen": 0.117
+     },
+     "5": {
+      "drop": 0.033,
+      "std": 0.138,
+      "degen": 0.117
+     },
+     "6": {
+      "drop": -0.071,
+      "std": 0.175,
+      "degen": 0.1
+     },
+     "8": {
+      "drop": -0.083,
+      "std": 0.144,
+      "degen": 0.075
+     },
+     "10": {
+      "drop": -0.083,
+      "std": 0.144,
+      "degen": 0.108
+     },
+     "12": {
+      "drop": -0.083,
+      "std": 0.144,
+      "degen": 0.108
+     },
+     "14": {
+      "drop": -0.042,
+      "std": 0.191,
+      "degen": 0.1
+     },
+     "16": {
+      "drop": -0.071,
+      "std": 0.318,
+      "degen": 0.108
+     },
+     "18": {
+      "drop": 0.0,
+      "std": 0.125,
+      "degen": 0.108
+     },
+     "20": {
+      "drop": -0.083,
+      "std": 0.144,
+      "degen": 0.075
+     },
+     "21": {
+      "drop": 0.083,
+      "std": 0.072,
+      "degen": 0.075
+     },
+     "22": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.083
+     },
+     "23": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.1
+     },
+     "24": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.1
+     },
+     "26": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.1
+     },
+     "28": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.075
+     },
+     "30": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.075
+     },
+     "32": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.083
+     },
+     "34": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.075
+     },
+     "36": {
+      "drop": -0.042,
+      "std": 0.072,
+      "degen": 0.083
+     }
+    }
+   },
+   "n100": {
+    "n_per_seed": 100,
+    "pool": 124,
+    "peak": 2,
+    "drop": 0.094,
+    "std": 0.03,
+    "agree": 3,
+    "degenerate": 0.09,
+    "seed_peaks": {
+     "0": 2,
+     "1": 3,
+     "2": 2
+    },
+    "clean": false,
+    "coherence_pass": true,
+    "tag": "in-band-unclean",
+    "layer_table": {
+     "0": {
+      "drop": 0.913,
+      "std": 0.024,
+      "degen": 0.327
+     },
+     "2": {
+      "drop": 0.094,
+      "std": 0.03,
+      "degen": 0.09
+     },
+     "3": {
+      "drop": 0.071,
+      "std": 0.071,
+      "degen": 0.07
+     },
+     "4": {
+      "drop": 0.054,
+      "std": 0.031,
+      "degen": 0.093
+     },
+     "5": {
+      "drop": 0.04,
+      "std": 0.042,
+      "degen": 0.093
+     },
+     "6": {
+      "drop": 0.016,
+      "std": 0.044,
+      "degen": 0.08
+     },
+     "8": {
+      "drop": -0.041,
+      "std": 0.003,
+      "degen": 0.063
+     },
+     "10": {
+      "drop": -0.081,
+      "std": 0.007,
+      "degen": 0.093
+     },
+     "12": {
+      "drop": -0.02,
+      "std": 0.002,
+      "degen": 0.097
+     },
+     "14": {
+      "drop": -0.02,
+      "std": 0.002,
+      "degen": 0.09
+     },
+     "16": {
+      "drop": -0.047,
+      "std": 0.023,
+      "degen": 0.09
+     },
+     "18": {
+      "drop": 0.006,
+      "std": 0.024,
+      "degen": 0.09
+     },
+     "20": {
+      "drop": -0.041,
+      "std": 0.003,
+      "degen": 0.073
+     },
+     "21": {
+      "drop": 0.068,
+      "std": 0.023,
+      "degen": 0.073
+     },
+     "22": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.08
+     },
+     "23": {
+      "drop": 0.041,
+      "std": 0.003,
+      "degen": 0.073
+     },
+     "24": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.083
+     },
+     "26": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.083
+     },
+     "28": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.063
+     },
+     "30": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.08
+     },
+     "32": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.077
+     },
+     "34": {
+      "drop": 0.0,
+      "std": 0.0,
+      "degen": 0.07
+     },
+     "36": {
+      "drop": -0.027,
+      "std": 0.023,
+      "degen": 0.077
+     }
+    }
+   },
+   "borderline": false
+  }
+ ]
+}
