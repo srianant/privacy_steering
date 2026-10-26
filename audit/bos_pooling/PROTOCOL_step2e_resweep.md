@@ -174,3 +174,12 @@ n; no 8B addresses cell; no Qwen3 cell.
 
 **Predictions:** R1 refuted, R2 holds, R3 holds, R4 refuted (1B phones),
 R5 refuted (8B addresses never passes), R6 reported.
+
+**Correction to Amendment 04 (appended 2026-10-25 19:55).** The n = 100
+re-aggregation of the α = 1 runs (`reaggregate_n100.md`) makes **8B names at
+α = 1 CLEAN**: L15, drop 0.624, std 0.030, 17% degenerate, agree 3/3. The n = 100
+tally is therefore **4 of 9** model × PII cells (1B addresses, 1B phones,
+8B phones, 8B names), the last two carrying the std-shrinkage caveat and the
+8B names one additionally at α = 1 rather than the project α. The n = 40 tally
+stays at 2 of 9. 1B names at α = 1, n = 100 falls back to L02 (destroyed
+output) and fails.
