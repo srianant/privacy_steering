@@ -1,0 +1,9 @@
+{
+ "bos_excluded": true,
+ "bucket": "vectors/privacy/names/pii_fixed__placeholder__v1_rich__qwen-3-8b",
+ "extracted_at": "2026-10-23 14:44:36",
+ "extraction_commit": "aabe92aa",
+ "model": "qwen-3-8b",
+ "pooling": "mean_nobos",
+ "vector_form_deployed": "norm"
+}

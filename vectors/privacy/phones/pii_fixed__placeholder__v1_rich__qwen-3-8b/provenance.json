@@ -1,0 +1,9 @@
+{
+ "bos_excluded": true,
+ "bucket": "vectors/privacy/phones/pii_fixed__placeholder__v1_rich__qwen-3-8b",
+ "extracted_at": "2026-10-23 14:45:01",
+ "extraction_commit": "cd34950a",
+ "model": "qwen-3-8b",
+ "pooling": "mean_nobos",
+ "vector_form_deployed": "norm"
+}

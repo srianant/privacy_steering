@@ -144,3 +144,33 @@ outcome when it lands). Outputs are tagged `__alpha1__n40__s2`. Prediction
 but drop below 0.5 on 1B; on 8B at least one coherent layer reaches drop ≥ 0.5
 with std ≤ 0.10 (the 8B names content effect is strong at α = 2, 0.93 at L12,
 and only incoherent). Refuted if 8B names at α = 1 has no coherent layer ≥ 0.4.
+
+## 8. Amendment 04 — all 18 committed runs and the α = 1 repeats complete (appended 2026-10-25 19:50)
+
+The Qwen3 leg finished at 15:29 and the α = 1 queue at 18:39; the author
+asked at ~19:40 to stop for the night, by which time nothing was running.
+(Progress reports given during the day were based on monitor notifications
+that arrived hours late; the log timestamps are authoritative.)
+
+**Qwen3 (R6, exploratory): 0 of 6 clean.** Every cell is coherent (≤ 15%
+degenerate) and weak: addresses 0.182 / 0.138; names 0.299 / 0.453; phones
+0.402 (std 0.327) / 0.000. The Qwen3 content vectors at α = 2 barely move the
+counts. Qwen3 names passed coherence at α = 2, so no α = 1 repeat was due.
+
+**α = 1 repeats (deployed names bucket).**
+- 1B: peak L16, drop 0.519, std 0.089, **degenerate 0.22** → fails coherence by
+  0.02. Prediction ("coherent but drop < 0.5") wrong in direction: the drop
+  clears 0.5, the coherence does not.
+- 8B: peak L15, drop 0.785, std **0.187**, degenerate 0.17 → coherent and strong,
+  fails stability. Prediction ("coherent, stable, ≥ 0.5") refuted on stability.
+- At n = 100 (re-aggregation): see `reaggregate_n100.md`.
+
+**Final tally, committed gate, n = 40, α = 2 (α = 1 where required):**
+2 of 9 model × PII cells have a clean bucket: 1B addresses (deployed, L16,
+0.708) and 1B phones (deployed, L11, 0.606). At the originally committed
+n = 100, 3 of 9 (adds 8B phones `pii_fixed` synthetic, L12, 0.527, with the
+std caveat of Amendment 03). No names cell passes on any model at either α or
+n; no 8B addresses cell; no Qwen3 cell.
+
+**Predictions:** R1 refuted, R2 holds, R3 holds, R4 refuted (1B phones),
+R5 refuted (8B addresses never passes), R6 reported.
