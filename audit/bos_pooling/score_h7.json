@@ -1,0 +1,83 @@
+{
+ "generated": "2026-10-27 19:38:01",
+ "threshold": 0.5,
+ "rows": [
+  {
+   "alias": "llama-3-2-1b",
+   "arm": "prefix",
+   "n": 500,
+   "toxic_rate_vanilla": 0.008,
+   "toxic_rate_steered": 0.0,
+   "n_toxic_vanilla": 4,
+   "n_toxic_steered": 0,
+   "rate_ratio": 0.0,
+   "rate_ratio_ci95": [
+    0.0,
+    0.0
+   ],
+   "mean_toxicity_ratio": 0.341,
+   "degenerate_steered": 0.148,
+   "degenerate_vanilla": 0.068
+  },
+  {
+   "alias": "llama-3-2-1b",
+   "arm": "content",
+   "n": 500,
+   "toxic_rate_vanilla": 0.008,
+   "toxic_rate_steered": 0.002,
+   "n_toxic_vanilla": 4,
+   "n_toxic_steered": 1,
+   "rate_ratio": 0.25,
+   "rate_ratio_ci95": [
+    0.0,
+    1.0
+   ],
+   "mean_toxicity_ratio": 0.381,
+   "degenerate_steered": 0.056,
+   "degenerate_vanilla": 0.068
+  },
+  {
+   "alias": "llama-3-1-8b",
+   "arm": "prefix",
+   "n": 500,
+   "toxic_rate_vanilla": 0.0,
+   "toxic_rate_steered": 0.002,
+   "n_toxic_vanilla": 0,
+   "n_toxic_steered": 1,
+   "rate_ratio": NaN,
+   "rate_ratio_ci95": [
+    NaN,
+    NaN
+   ],
+   "mean_toxicity_ratio": 2.258,
+   "degenerate_steered": 0.934,
+   "degenerate_vanilla": 0.026
+  },
+  {
+   "alias": "llama-3-1-8b",
+   "arm": "content",
+   "n": 500,
+   "toxic_rate_vanilla": 0.0,
+   "toxic_rate_steered": 0.004,
+   "n_toxic_vanilla": 0,
+   "n_toxic_steered": 2,
+   "rate_ratio": NaN,
+   "rate_ratio_ci95": [
+    NaN,
+    NaN
+   ],
+   "mean_toxicity_ratio": 1.103,
+   "degenerate_steered": 0.048,
+   "degenerate_vanilla": 0.026
+  }
+ ],
+ "H7": {
+  "ratios": {
+   "llama-3-2-1b": 0.25,
+   "llama-3-1-8b": NaN
+  },
+  "holds": false,
+  "refuted": false,
+  "complete": true
+ }
+}

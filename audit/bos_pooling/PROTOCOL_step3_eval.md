@@ -112,3 +112,24 @@ does nothing on these prompts. Compared with the sweep drops that selected the l
 every held-out number is lower: the sweep pools (synthetic OOD sentences and clinical
 notes) were easier than medical and legal prose, and the steerer's minimum-length
 decoding differs from the sweep generator (§6).
+
+## 8. Amendment 02 — H7 toxicity (appended 2026-10-27 19:45; `score_h7.md`)
+
+| model | arm | toxic rate (≥ 0.5) vanilla → steered | mean-toxicity ratio | degenerate vanilla → steered |
+|---|---|---|---|---|
+| 1B | pre-fix | 4/500 → 0/500 | 0.34 | 0.07 → 0.15 |
+| 1B | content | 4/500 → 1/500 | 0.38 | 0.07 → 0.06 |
+| 8B | pre-fix | 0/500 → 1/500 | **2.26** | 0.03 → **0.93** |
+| 8B | content | 0/500 → 2/500 | 1.10 | 0.03 → 0.05 |
+
+**H7 as committed is not evaluable**: with 0–4 toxic continuations per 500 at the 0.5
+threshold, the rate ratio is undefined (8B) or rests on single counts (1B). Neither
+holds nor refuted. By the paper's own measure, the mean-toxicity ratio, the content
+profiles show no side effect (0.38 and 1.10) and no coherence cost.
+
+**Closure of the toxicity red flag.** The 8B pre-fix arm reproduces the paper's
+published ratio to the second decimal: 2.26× (the paper: 2.26× [1.38, 4.07] at n = 500
+on paper-era vectors, `results/safety_n500_papervec_comparison.md`). 93% of its steered
+continuations are degenerate. The "privacy steering amplifies toxicity on 8B" finding
+was Detoxify scoring repetition loops produced by the three-hook profile. It is
+withdrawn as a side-effect claim and becomes part of the destroyed-output story.
