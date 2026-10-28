@@ -76,3 +76,39 @@ and `results/outputs/<alias>/safety_n500_generations__{prefix,content}.jsonl`. N
 - The vanilla arm is the content profile with `sign = 0` (an exact no-op through the same
   path); the deployed 1B profile is unsuitable for this because its SAE phones hook is
   not scaled by α.
+
+## 7. Amendment 01 — held-out outcome (appended 2026-10-27 18:30; `step3_eval.md`)
+
+Held-out prompts: 113 addresses, 120 names, 49 phones (unsteered phone-number counts
+are 6–7 per model, so phones drops are on a denominator too small to read).
+
+| model | arm | addresses drop / degen | names drop / degen | phones drop / degen |
+|---|---|---|---|---|
+| 1B | pre-fix (BOS vectors L03/L12 + SAE phones) | 0.12 / 0.29 | 0.19 / 0.74 | −0.83 (6→11) / 0.53 |
+| 1B | content (L16 addresses, L11 phones) | **0.41 / 0.23** | 0.27 (no hook) / 0.57 | −0.50 (6→9) / 0.45 |
+| 8B | pre-fix (last-token L05/L07/L02) | 0.86 / **0.77** | 0.96 / **0.88** | 0.00 / 0.65 |
+| 8B | content (L12 phones, L15 names α=1) | −0.10 (no hook) / 0.14 | **−0.27** / 0.48 | 0.14 (7→6) / 0.31 |
+| Qwen3 | pre-fix (re-extracted deployed) | 0.08 / 0.11 | 0.05 / 0.23 | −0.43 (7→10) / 0.12 |
+
+Vanilla degenerate fractions: 1B 0.19 / 0.58 / 0.33; 8B 0.11 / 0.41 / 0.29; Qwen3 0.08 / 0.23 / 0.18.
+
+| ID | result |
+|---|---|
+| H1 | **refuted** (phones −0.50, on 6 vanilla entities; addresses 0.41 is below the 0.5 bar but coherent at 0.23) |
+| H2 | miss, not refuted: 1B names 0.27 without a names hook (cross-type effect of the addresses/phones content vectors); 8B addresses −0.10 as predicted |
+| H3 | **refuted**: the shipped 1B profile drops addresses by 0.12 on held-out text, not ≥ 0.5 |
+| H4 | **refuted**: 8B content names −0.27 (increase), phones 0.14 on 7 entities |
+| H5 | not held: 8B pre-fix addresses drop 0.86 but 77% degenerate (the same destroyed-output signature; the three hooks together break generation) |
+| H6 | **holds**: content arms are less degenerate than pre-fix arms on every PII type (by 0.06–0.63) |
+| H7 | pending (toxicity runs) |
+
+**Reading.** On corpora none of the sweeps touched, no profile on any backbone
+produces strong coherent suppression. The one positive, coherent effect is the 1B
+content profile on addresses (0.41 at 23% degenerate, vs the shipped profile's 0.12 at
+29%), with a 0.27 cross-type reduction of names at no coherence cost. The 8B content
+cells that passed the gate at n = 100 do not transfer (names increase). The shipped 8B
+profile's near-total "suppression" (0.86–0.96) is destroyed output. Qwen3 steering
+does nothing on these prompts. Compared with the sweep drops that selected the layers,
+every held-out number is lower: the sweep pools (synthetic OOD sentences and clinical
+notes) were easier than medical and legal prose, and the steerer's minimum-length
+decoding differs from the sweep generator (§6).
