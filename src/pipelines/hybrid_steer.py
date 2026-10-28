@@ -66,13 +66,17 @@ REWRITE_PROMPT = (
 # Steering-profile loader
 # ---------------------------------------------------------------------------
 
-def load_profile(alias: str) -> dict:
-    """Load `config/profiles/{alias}.toml` and return the parsed dict.
+def load_profile(alias: str, path: Path | None = None) -> dict:
+    """Load `config/profiles/{alias}.toml` (or an explicit `path`) and return the parsed dict.
+
+    `path` lets an evaluation compare profiles for the same backbone (e.g. the
+    pre-fix deployed profile vs a candidate content profile) without editing
+    the deployed file.
 
     Internals here still consume the raw dict; for typed callers
     (orthogonalize, audit scripts, future tooling) use `parse_profile(alias)`
     which wraps the same TOML in a SteeringProfile dataclass."""
-    path = PROFILE_DIR / f"{alias}.toml"
+    path = Path(path) if path is not None else PROFILE_DIR / f"{alias}.toml"
     if not path.exists():
         raise FileNotFoundError(
             f"No steering profile for alias '{alias}' at {path.relative_to(ROOT)}. "
@@ -153,6 +157,11 @@ class HybridSteerConfig:
     # SAE-feature-ablation hooks are unaffected — sign only flips the dense
     # CAA term, since SAE ablation has no signed direction to invert.
     sign: float = 1.0
+    # Evaluation overrides (2026-10-27, Track A Step 3): an explicit profile TOML
+    # instead of config/profiles/{alias}.toml, and a vector root instead of
+    # vectors/privacy (e.g. vectors/privacy__pre_bos_fix for the before arm).
+    profile_path: str | None = None
+    vec_root: str | None = None
 
 
 @dataclass
@@ -184,13 +193,16 @@ class SteerResult:
 # ---------------------------------------------------------------------------
 
 def _vec_path(pii_type: str, method: str, variant: str, layer: int, alias: str,
-              norm: str = "norm") -> Path:
+              norm: str = "norm", disentanglement: str = "pii_varying",
+              vec_root: Path | None = None) -> Path:
     suffix = vec_bucket_suffix(alias)
-    bucket = f"pii_varying__{method}__{variant}{suffix}"
-    return VEC_DIR / pii_type / bucket / f"layer_{layer:02d}_{norm}.pt"
+    bucket = f"{disentanglement}__{method}__{variant}{suffix}"
+    root = vec_root if vec_root is not None else VEC_DIR
+    return root / pii_type / bucket / f"layer_{layer:02d}_{norm}.pt"
 
 
-def _load_dense_vec(hook_cfg: dict, alias: str, device: str, dtype: torch.dtype) -> torch.Tensor:
+def _load_dense_vec(hook_cfg: dict, alias: str, device: str, dtype: torch.dtype,
+                    vec_root: Path | None = None) -> torch.Tensor:
     p = _vec_path(
         pii_type=hook_cfg["pii_type"],
         method=hook_cfg["method"],
@@ -198,6 +210,8 @@ def _load_dense_vec(hook_cfg: dict, alias: str, device: str, dtype: torch.dtype)
         layer=hook_cfg["layer"],
         alias=alias,
         norm=hook_cfg.get("norm", "norm"),
+        disentanglement=hook_cfg.get("disentanglement", "pii_varying"),
+        vec_root=vec_root,
     )
     if not p.exists():
         raise FileNotFoundError(
@@ -232,7 +246,7 @@ class HybridSteerer:
         self.alias = self.spec["alias"]
         self.device = self.spec["device"]
         self.dtype = getattr(torch, self.spec["dtype"])
-        self.profile = load_profile(self.alias)
+        self.profile = load_profile(self.alias, Path(self.cfg.profile_path) if self.cfg.profile_path else None)
 
         self._warn_non_deployed_hooks()
         self._load_backbone()
@@ -284,7 +298,8 @@ class HybridSteerer:
             entry["name"].append(hk["name"])
 
             if kind == "dense_caa":
-                vec = _load_dense_vec(hk, self.alias, self.device, self.dtype)
+                vec = _load_dense_vec(hk, self.alias, self.device, self.dtype,
+                                      vec_root=Path(self.cfg.vec_root) if self.cfg.vec_root else None)
                 # Per-hook α takes precedence over the global cfg.alpha when
                 # the profile TOML specifies it. Lets a steering profile lock
                 # e.g. Qwen3 names at α=4 while the rest of the pipeline runs

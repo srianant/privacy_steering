@@ -135,3 +135,41 @@ def test_build_prompt_rewrite_wraps_in_template():
     assert "Rewrite the following text" in out
     assert "Hello PII" in out
     assert "Output:" in out
+
+
+# ----------------------------------------------------------------------------
+# Evaluation overrides (2026-10-27): explicit profile path, vector root, pii_fixed buckets
+# ----------------------------------------------------------------------------
+
+
+def test_vec_path_supports_disentanglement_and_vec_root(tmp_path):
+    from pipelines import hybrid_steer
+    p = hybrid_steer._vec_path("phones", "synthetic", "v2_noisy", 12, "llama-3-1-8b",
+                               disentanglement="pii_fixed", vec_root=tmp_path)
+    assert p == tmp_path / "phones" / "pii_fixed__synthetic__v2_noisy__llama-3-1-8b" / "layer_12_norm.pt"
+    q = hybrid_steer._vec_path("addresses", "pronoun", "v0_minimal", 16, "llama-3-2-1b")
+    assert q.parts[-3:] == ("addresses", "pii_varying__pronoun__v0_minimal", "layer_16_norm.pt")
+
+
+def test_load_profile_explicit_path(tmp_path):
+    from pipelines import hybrid_steer
+    toml = tmp_path / "x__content.toml"
+    toml.write_text('[meta]\nalias="llama-3-2-1b"\n[[hooks]]\nname="h"\nkind="dense_caa"\npii_type="addresses"\n'
+                    'layer=16\nvariant="v0_minimal"\nmethod="pronoun"\nprofile_status="candidate"\n')
+    prof = hybrid_steer.load_profile("llama-3-2-1b", toml)
+    assert prof["hooks"][0]["layer"] == 16 and prof["hooks"][0]["profile_status"] == "candidate"
+
+
+def test_candidate_content_profiles_parse():
+    """The two Step 3 candidate profiles resolve to existing vector files."""
+    import tomllib
+    from pathlib import Path
+    from pipelines import hybrid_steer
+    for alias in ("llama-3-2-1b", "llama-3-1-8b"):
+        path = hybrid_steer.PROFILE_DIR / f"{alias}__content.toml"
+        prof = hybrid_steer.load_profile(alias, path)
+        for hk in prof["hooks"]:
+            vp = hybrid_steer._vec_path(hk["pii_type"], hk["method"], hk["variant"], int(hk["layer"]), alias,
+                                        disentanglement=hk.get("disentanglement", "pii_varying"))
+            assert vp.exists(), vp
+            assert hk["profile_status"] == "candidate"

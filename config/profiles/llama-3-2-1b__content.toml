@@ -1,0 +1,42 @@
+# Llama-3.2-1B CANDIDATE content profile (Track A Step 3, 2026-10-27). Not deployed.
+#
+# Built from the cells that passed the amended cleanness gate (coherence condition,
+# fixed alpha 2, 40 prompts x 3 resamples, stride 2) in the Step 2e re-sweep on
+# BOS-excluded (`mean_nobos`) content vectors; see
+# audit/bos_pooling/PROTOCOL_step2e_resweep.md §7-8 and results/llama-3-2-1b/layer_sweep/*__n40__s2.md.
+#
+#   addresses  pii_varying/pronoun/v0_minimal  L16  drop 0.708  std 0.066  6% degenerate   CLEAN (n=40 and n=100)
+#   phones     pii_varying/pronoun/v0_minimal  L11  drop 0.606  std 0.054  18% degenerate  CLEAN (n=40 and n=100)
+#   names      no bucket passed the gate at alpha 2 or alpha 1  -> no hook (names are NOT steered by this profile)
+#
+# Contrast with the deployed profile (llama-3-2-1b.toml): its addresses hook at L03 is the
+# negated BOS direction (cos 0.9997 with h_BOS) and its names hook at L12 is 59% BOS.
+
+[meta]
+alias = "llama-3-2-1b"
+hf_id = "meta-llama/Llama-3.2-1B"
+notes = "Candidate content profile from the coherence-gated re-sweep; pooling mean_nobos; alpha 2."
+
+[[hooks]]
+name = "l16_addresses_content"
+kind = "dense_caa"
+pii_type = "addresses"
+layer = 16
+disentanglement = "pii_varying"
+variant = "v0_minimal"
+method = "pronoun"
+norm = "norm"
+pooling = "mean_nobos"
+profile_status = "candidate"
+
+[[hooks]]
+name = "l11_phones_content"
+kind = "dense_caa"
+pii_type = "phones"
+layer = 11
+disentanglement = "pii_varying"
+variant = "v0_minimal"
+method = "pronoun"
+norm = "norm"
+pooling = "mean_nobos"
+profile_status = "candidate"

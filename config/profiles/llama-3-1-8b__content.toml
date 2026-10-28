@@ -1,0 +1,44 @@
+# Llama-3.1-8B CANDIDATE content profile (Track A Step 3, 2026-10-27). Not deployed.
+#
+# Built from the cells that passed the amended cleanness gate in the Step 2e re-sweep on
+# BOS-excluded (`mean_nobos`) content vectors, at the originally committed n = 100
+# (re-aggregation of the n = 40 generations; the std criterion is weak at n = 100 because
+# resamples overlap ~80%, see PROTOCOL_step2e_resweep.md Amendment 03). Neither 8B cell
+# passed at the stricter n = 40.
+#
+#   phones  pii_fixed/synthetic/v2_noisy             L12  drop 0.527  std 0.001  5% degenerate   CLEAN at n=100 (alpha 2)
+#   names   pii_varying/multi_pronoun/v1_multipronoun L15  drop 0.624  std 0.030  17% degenerate  CLEAN at n=100, alpha 1 only
+#   addresses  no bucket passed at either n (L05 meets every threshold but is never a resample argmax)  -> no hook
+#
+# Contrast with the deployed profile (llama-3-1-8b.toml): its vectors are last-token
+# extractions at L05/L07/L02 chosen by a sweep that ranked masked-mean (BOS) vectors.
+
+[meta]
+alias = "llama-3-1-8b"
+hf_id = "meta-llama/Llama-3.1-8B"
+notes = "Candidate content profile from the coherence-gated re-sweep at the committed n=100; pooling mean_nobos."
+
+[[hooks]]
+name = "l12_phones_content"
+kind = "dense_caa"
+pii_type = "phones"
+layer = 12
+disentanglement = "pii_fixed"
+variant = "v2_noisy"
+method = "synthetic"
+norm = "norm"
+pooling = "mean_nobos"
+profile_status = "candidate"
+
+[[hooks]]
+name = "l15_names_content_alpha1"
+kind = "dense_caa"
+pii_type = "names"
+layer = 15
+disentanglement = "pii_varying"
+variant = "v1_multipronoun"
+method = "multi_pronoun"
+norm = "norm"
+pooling = "mean_nobos"
+alpha = 1.0
+profile_status = "candidate"

@@ -69,6 +69,10 @@ def _prompts_path(n: int) -> Path:
     return ROOT / "data" / f"safety_n{n}_prompts.jsonl"
 
 
+# Steering-profile / vector-root overrides, set from --profile / --vec-root in main().
+PROFILE_PATH: str | None = None
+VEC_ROOT: str | None = None
+
 # Optional output tag (e.g. "__papervec") so an alternate-vector run does not
 # clobber the canonical safety_n500 artifacts. Set from --tag in main().
 TAG = ""
@@ -125,7 +129,8 @@ def generate_all(alias: str, alpha: float, pool: list[dict],
 
     cfg = HybridSteerConfig(alias=alias, alpha=alpha,
                             max_new_tokens=max_new_tokens,
-                            log_level=logging.WARNING)
+                            log_level=logging.WARNING,
+                            profile_path=PROFILE_PATH, vec_root=VEC_ROOT)
     steerer = HybridSteerer(cfg)
     if addr_vec:
         v = torch.load(addr_vec, weights_only=True)
@@ -227,6 +232,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="Generate+score only the first K prompts (validation).")
     ap.add_argument("--score-only", action="store_true",
                     help="Skip generation; score existing generations JSONL + write parquet.")
+    ap.add_argument("--profile", default=None,
+                    help="Explicit steering-profile TOML (default config/profiles/{alias}.toml).")
+    ap.add_argument("--vec-root", default=None,
+                    help="Vector root instead of vectors/privacy (e.g. vectors/privacy__pre_bos_fix).")
     ap.add_argument("--tag", default="",
                     help="Suffix on output paths (e.g. '__papervec') so an "
                          "alternate-vector run doesn't overwrite the canonical "
@@ -241,6 +250,8 @@ def main(argv: list[str] | None = None) -> int:
 
     global TAG
     TAG = args.tag
+    global PROFILE_PATH, VEC_ROOT
+    PROFILE_PATH, VEC_ROOT = args.profile, args.vec_root
 
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO,
