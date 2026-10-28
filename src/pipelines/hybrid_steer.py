@@ -246,7 +246,9 @@ class HybridSteerer:
         self.alias = self.spec["alias"]
         self.device = self.spec["device"]
         self.dtype = getattr(torch, self.spec["dtype"])
-        self.profile = load_profile(self.alias, Path(self.cfg.profile_path) if self.cfg.profile_path else None)
+        # Positional-only call when no override, so test doubles with the old 1-arg signature keep working.
+        self.profile = (load_profile(self.alias, Path(self.cfg.profile_path)) if self.cfg.profile_path
+                        else load_profile(self.alias))
 
         self._warn_non_deployed_hooks()
         self._load_backbone()
@@ -298,8 +300,8 @@ class HybridSteerer:
             entry["name"].append(hk["name"])
 
             if kind == "dense_caa":
-                vec = _load_dense_vec(hk, self.alias, self.device, self.dtype,
-                                      vec_root=Path(self.cfg.vec_root) if self.cfg.vec_root else None)
+                vec = (_load_dense_vec(hk, self.alias, self.device, self.dtype, vec_root=Path(self.cfg.vec_root))
+                       if self.cfg.vec_root else _load_dense_vec(hk, self.alias, self.device, self.dtype))
                 # Per-hook α takes precedence over the global cfg.alpha when
                 # the profile TOML specifies it. Lets a steering profile lock
                 # e.g. Qwen3 names at α=4 while the rest of the pipeline runs
