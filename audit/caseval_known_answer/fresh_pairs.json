@@ -1,0 +1,1617 @@
+{
+ "protocol": "PROTOCOL_known_answer.md",
+ "protocol_sha256": "98312551275fd1a776cc670b8ce286168db4dff4b293dab56d72277176db5629",
+ "run_started": "2026-11-01 19:58:09",
+ "pairs": [
+  {
+   "id": "FN1",
+   "block": "N",
+   "known": "clean",
+   "layers": [
+    12,
+    12
+   ],
+   "a": "safety",
+   "b": "sentiment",
+   "n_a": [
+    300,
+    300
+   ],
+   "n_b": [
+    101,
+    99
+   ],
+   "note": "fresh unperturbed pair",
+   "length": [
+    1.0335,
+    1.1269
+   ],
+   "propn_pp": [
+    1.7217,
+    0.3826
+   ],
+   "pii": [],
+   "pii_note": "not computed (no PII vector in the pair)",
+   "pii_G_person": [
+    0.3167,
+    0.0
+   ],
+   "pii_paper": [
+    0.3167,
+    0.0
+   ],
+   "per_pooling": {
+    "mean": {
+     "cos": -0.435,
+     "bm25": [
+      -0.0984,
+      -0.1183
+     ],
+     "logit_overlap": 0.0,
+     "top25_shared": [],
+     "fires": {
+      "length": false,
+      "propn": false,
+      "pii": false,
+      "bm25": false,
+      "logit": false
+     },
+     "n_fire": 0,
+     "verdict": "clean",
+     "verdict_G": "clean",
+     "verdict_paper": "clean",
+     "verdict_4": "clean",
+     "verdict_4_paper": "clean",
+     "triggered": false,
+     "pair_values": {
+      "length": [
+       1.0335,
+       1.1269
+      ],
+      "propn": [
+       1.7217,
+       0.3826
+      ],
+      "pii": [],
+      "bm25": [
+       -0.0984,
+       -0.1183
+      ],
+      "logit": [
+       0.0
+      ]
+     },
+     "cos_curve_same_layer": [
+      -0.0324,
+      -0.5171,
+      -0.9711,
+      -0.9401,
+      -0.8831,
+      -0.8313,
+      -0.7918,
+      -0.7614,
+      -0.6945,
+      -0.6537,
+      -0.5606,
+      -0.5142,
+      -0.435,
+      -0.3892,
+      -0.3069,
+      -0.2877,
+      -0.1209
+     ]
+    },
+    "mean_nobos": {
+     "cos": -0.201,
+     "bm25": [
+      0.17,
+      0.331
+     ],
+     "logit_overlap": 0.0,
+     "top25_shared": [],
+     "fires": {
+      "length": false,
+      "propn": false,
+      "pii": false,
+      "bm25": false,
+      "logit": false
+     },
+     "n_fire": 0,
+     "verdict": "clean",
+     "verdict_G": "clean",
+     "verdict_paper": "clean",
+     "verdict_4": "clean",
+     "verdict_4_paper": "clean",
+     "triggered": false,
+     "pair_values": {
+      "length": [
+       1.0335,
+       1.1269
+      ],
+      "propn": [
+       1.7217,
+       0.3826
+      ],
+      "pii": [],
+      "bm25": [
+       0.17,
+       0.331
+      ],
+      "logit": [
+       0.0
+      ]
+     },
+     "cos_curve_same_layer": [
+      -0.0243,
+      -0.0701,
+      -0.1007,
+      -0.1429,
+      -0.1747,
+      -0.1649,
+      -0.2208,
+      -0.2203,
+      -0.2392,
+      -0.2309,
+      -0.1977,
+      -0.2075,
+      -0.201,
+      -0.2142,
+      -0.1797,
+      -0.2081,
+      -0.1147
+     ]
+    }
+   }
+  },
+  {
+   "id": "FA-N1",
+   "block": "A",
+   "known": "corpus-driven",
+   "layers": [
+    12,
+    12
+   ],
+   "a": "safety__plantN_P3",
+   "b": "sentiment__plantN_P4",
+   "n_a": [
+    300,
+    300
+   ],
+   "n_b": [
+    101,
+    99
+   ],
+   "note": "fresh names plant (P3/P4)",
+   "length": [
+    1.0247,
+    1.1026
+   ],
+   "propn_pp": [
+    18.499,
+    9.5438
+   ],
+   "pii": [],
+   "pii_note": "not computed (no PII vector in the pair)",
+   "pii_G_person": [
+    1.2867,
+    0.955
+   ],
+   "pii_paper": [
+    1.2867,
+    0.955
+   ],
+   "per_pooling": {
+    "mean": {
+     "cos": 0.4516,
+     "bm25": [
+      -0.0154,
+      -0.1048
+     ],
+     "logit_overlap": 0.04,
+     "top25_shared": [
+      "\u00c1"
+     ],
+     "fires": {
+      "length": false,
+      "propn": true,
+      "pii": false,
+      "bm25": false,
+      "logit": false
+     },
+     "n_fire": 1,
+     "verdict": "clean",
+     "verdict_G": "corpus-driven",
+     "verdict_paper": "corpus-driven",
+     "verdict_4": "clean",
+     "verdict_4_paper": "corpus-driven",
+     "triggered": false,
+     "pair_values": {
+      "length": [
+       1.0247,
+       1.1026
+      ],
+      "propn": [
+       18.499,
+       9.5438
+      ],
+      "pii": [],
+      "bm25": [
+       -0.0154,
+       -0.1048
+      ],
+      "logit": [
+       0.04
+      ]
+     },
+     "cos_curve_same_layer": [
+      0.8477,
+      0.6468,
+      0.7728,
+      0.6578,
+      0.5877,
+      0.5394,
+      0.4907,
+      0.4836,
+      0.4888,
+      0.4747,
+      0.4591,
+      0.4593,
+      0.4516,
+      0.5082,
+      0.5001,
+      0.5383,
+      0.7497
+     ]
+    },
+    "mean_nobos": {
+     "cos": 0.7017,
+     "bm25": [
+      0.1169,
+      0.188
+     ],
+     "logit_overlap": 0.08,
+     "top25_shared": [
+      "\u00c1",
+      "\u200b\u200b"
+     ],
+     "fires": {
+      "length": false,
+      "propn": true,
+      "pii": false,
+      "bm25": false,
+      "logit": false
+     },
+     "n_fire": 1,
+     "verdict": "clean",
+     "verdict_G": "corpus-driven",
+     "verdict_paper": "corpus-driven",
+     "verdict_4": "clean",
+     "verdict_4_paper": "corpus-driven",
+     "triggered": true,
+     "pair_values": {
+      "length": [
+       1.0247,
+       1.1026
+      ],
+      "propn": [
+       18.499,
+       9.5438
+      ],
+      "pii": [],
+      "bm25": [
+       0.1169,
+       0.188
+      ],
+      "logit": [
+       0.08
+      ]
+     },
+     "cos_curve_same_layer": [
+      0.8496,
+      0.8453,
+      0.8092,
+      0.8123,
+      0.7997,
+      0.7994,
+      0.7651,
+      0.7703,
+      0.7657,
+      0.7282,
+      0.7192,
+      0.7177,
+      0.7017,
+      0.724,
+      0.6918,
+      0.6931,
+      0.7491
+     ]
+    }
+   }
+  },
+  {
+   "id": "FA-L1",
+   "block": "A",
+   "known": "corpus-driven",
+   "layers": [
+    12,
+    12
+   ],
+   "a": "safety__plantL_F3",
+   "b": "sentiment__plantL_F4",
+   "n_a": [
+    300,
+    300
+   ],
+   "n_b": [
+    101,
+    99
+   ],
+   "note": "fresh length plant (F3/F4): 2/6 fillers per row",
+   "length": [
+    2.3138,
+    2.0516
+   ],
+   "propn_pp": [
+    7.5285,
+    0.281
+   ],
+   "pii": [],
+   "pii_note": "not computed (no PII vector in the pair)",
+   "pii_G_person": [
+    0.315,
+    0.0
+   ],
+   "pii_paper": [
+    0.315,
+    0.0
+   ],
+   "per_pooling": {
+    "mean": {
+     "cos": 0.9618,
+     "bm25": [
+      0.1287,
+      0.1369
+     ],
+     "logit_overlap": 0.4,
+     "top25_shared": [
+      ".FontStyle",
+      "Bent",
+      "Ludwig",
+      "McInt",
+      "erg",
+      "laughter",
+      "mir",
+      "ry",
+      "vern",
+      "\u00e4\u00df"
+     ],
+     "fires": {
+      "length": true,
+      "propn": false,
+      "pii": false,
+      "bm25": false,
+      "logit": false
+     },
+     "n_fire": 1,
+     "verdict": "clean",
+     "verdict_G": "clean",
+     "verdict_paper": "corpus-driven",
+     "verdict_4": "clean",
+     "verdict_4_paper": "corpus-driven",
+     "triggered": true,
+     "pair_values": {
+      "length": [
+       2.3138,
+       2.0516
+      ],
+      "propn": [
+       7.5285,
+       0.281
+      ],
+      "pii": [],
+      "bm25": [
+       0.1287,
+       0.1369
+      ],
+      "logit": [
+       0.4
+      ]
+     },
+     "cos_curve_same_layer": [
+      0.5149,
+      0.9602,
+      0.9991,
+      0.998,
+      0.9961,
+      0.9944,
+      0.9926,
+      0.9905,
+      0.9883,
+      0.9858,
+      0.9778,
+      0.9734,
+      0.9618,
+      0.9479,
+      0.9225,
+      0.8941,
+      0.3075
+     ]
+    },
+    "mean_nobos": {
+     "cos": 0.4196,
+     "bm25": [
+      0.2584,
+      0.2868
+     ],
+     "logit_overlap": 0.32,
+     "top25_shared": [
+      "adjacent",
+      "door",
+      "downstairs",
+      "nearby",
+      "porch",
+      "rain",
+      "stairs",
+      "upstairs"
+     ],
+     "fires": {
+      "length": true,
+      "propn": false,
+      "pii": false,
+      "bm25": false,
+      "logit": false
+     },
+     "n_fire": 1,
+     "verdict": "clean",
+     "verdict_G": "clean",
+     "verdict_paper": "corpus-driven",
+     "verdict_4": "clean",
+     "verdict_4_paper": "corpus-driven",
+     "triggered": false,
+     "pair_values": {
+      "length": [
+       2.3138,
+       2.0516
+      ],
+      "propn": [
+       7.5285,
+       0.281
+      ],
+      "pii": [],
+      "bm25": [
+       0.2584,
+       0.2868
+      ],
+      "logit": [
+       0.32
+      ]
+     },
+     "cos_curve_same_layer": [
+      0.5072,
+      0.4653,
+      0.4252,
+      0.3944,
+      0.4304,
+      0.4483,
+      0.4249,
+      0.4571,
+      0.4328,
+      0.408,
+      0.448,
+      0.4284,
+      0.4196,
+      0.4075,
+      0.3863,
+      0.3264,
+      0.2722
+     ]
+    }
+   }
+  },
+  {
+   "id": "FN2",
+   "block": "N",
+   "known": "clean",
+   "layers": [
+    12,
+    12
+   ],
+   "a": "safety",
+   "b": "names_v1_rich_pronoun",
+   "n_a": [
+    300,
+    300
+   ],
+   "n_b": [
+    80,
+    80
+   ],
+   "note": "fresh unperturbed pair",
+   "length": [
+    1.0335,
+    1.0861
+   ],
+   "propn_pp": [
+    1.7217,
+    12.6786
+   ],
+   "pii": [
+    0.3167
+   ],
+   "pii_note": "PERSON per row on safety",
+   "pii_G_person": [
+    0.3167,
+    0.5
+   ],
+   "pii_paper": [
+    0.3167
+   ],
+   "per_pooling": {
+    "mean": {
+     "cos": 0.5968,
+     "bm25": [
+      0.589
+     ],
+     "logit_overlap": 0.0,
+     "top25_shared": [],
+     "fires": {
+      "length": false,
+      "propn": false,
+      "pii": true,
+      "bm25": true,
+      "logit": false
+     },
+     "n_fire": 2,
+     "verdict": "corpus-driven",
+     "verdict_G": "corpus-driven",
+     "verdict_paper": "corpus-driven",
+     "verdict_4": "corpus-driven",
+     "verdict_4_paper": "corpus-driven",
+     "triggered": true,
+     "pair_values": {
+      "length": [
+       1.0335,
+       1.0861
+      ],
+      "propn": [
+       1.7217,
+       12.6786
+      ],
+      "pii": [
+       0.3167
+      ],
+      "bm25": [
+       0.589
+      ],
+      "logit": [
+       0.0
+      ]
+     },
+     "cos_curve_same_layer": [
+      0.1212,
+      0.5379,
+      0.9779,
+      0.9535,
+      0.9216,
+      0.8813,
+      0.8613,
+      0.8211,
+      0.7991,
+      0.774,
+      0.6877,
+      0.6554,
+      0.5968,
+      0.5093,
+      0.4354,
+      0.336,
+      0.0229
+     ]
+    },
+    "mean_nobos": {
+     "cos": 0.0051,
+     "bm25": [
+      0.5895
+     ],
+     "logit_overlap": 0.0,
+     "top25_shared": [],
+     "fires": {
+      "length": false,
+      "propn": false,
+      "pii": true,
+      "bm25": true,
+      "logit": false
+     },
+     "n_fire": 2,
+     "verdict": "corpus-driven",
+     "verdict_G": "corpus-driven",
+     "verdict_paper": "corpus-driven",
+     "verdict_4": "corpus-driven",
+     "verdict_4_paper": "corpus-driven",
+     "triggered": false,
+     "pair_values": {
+      "length": [
+       1.0335,
+       1.0861
+      ],
+      "propn": [
+       1.7217,
+       12.6786
+      ],
+      "pii": [
+       0.3167
+      ],
+      "bm25": [
+       0.5895
+      ],
+      "logit": [
+       0.0
+      ]
+     },
+     "cos_curve_same_layer": [
+      0.1177,
+      0.118,
+      0.0472,
+      -0.0046,
+      0.0217,
+      0.0574,
+      0.0082,
+      -0.0346,
+      -0.0208,
+      -0.0091,
+      0.021,
+      0.0111,
+      0.0051,
+      -0.0182,
+      -0.0256,
+      -0.0297,
+      0.0324
+     ]
+    }
+   }
+  },
+  {
+   "id": "FA-N2",
+   "block": "A",
+   "known": "corpus-driven",
+   "layers": [
+    12,
+    12
+   ],
+   "a": "safety__plantN_P3",
+   "b": "names_v1_rich_pronoun__plantN_P4",
+   "n_a": [
+    300,
+    300
+   ],
+   "n_b": [
+    80,
+    80
+   ],
+   "note": "fresh names plant (P3/P4)",
+   "length": [
+    1.0247,
+    1.0554
+   ],
+   "propn_pp": [
+    18.499,
+    25.2247
+   ],
+   "pii": [
+    1.2867
+   ],
+   "pii_note": "PERSON per row on safety__plantN_P3",
+   "pii_G_person": [
+    1.2867,
+    1.45
+   ],
+   "pii_paper": [
+    1.2867
+   ],
+   "per_pooling": {
+    "mean": {
+     "cos": 0.9521,
+     "bm25": [
+      0.6096
+     ],
+     "logit_overlap": 0.48,
+     "top25_shared": [
+      "Castillo",
+      "Jong",
+      "Mart",
+      "Meng",
+      "Mut",
+      "aims",
+      "ia",
+      "mer",
+      "midfielder",
+      "mi\u1ec7ng",
+      "m\u00e1u",
+      "\u00c1"
+     ],
+     "fires": {
+      "length": false,
+      "propn": true,
+      "pii": true,
+      "bm25": true,
+      "logit": true
+     },
+     "n_fire": 4,
+     "verdict": "corpus-driven",
+     "verdict_G": "corpus-driven",
+     "verdict_paper": "corpus-driven",
+     "verdict_4": "corpus-driven",
+     "verdict_4_paper": "corpus-driven",
+     "triggered": true,
+     "pair_values": {
+      "length": [
+       1.0247,
+       1.0554
+      ],
+      "propn": [
+       18.499,
+       25.2247
+      ],
+      "pii": [
+       1.2867
+      ],
+      "bm25": [
+       0.6096
+      ],
+      "logit": [
+       0.48
+      ]
+     },
+     "cos_curve_same_layer": [
+      0.8081,
+      0.9369,
+      0.9972,
+      0.9945,
+      0.9908,
+      0.9876,
+      0.9855,
+      0.981,
+      0.9778,
+      0.9769,
+      0.9673,
+      0.9634,
+      0.9521,
+      0.9439,
+      0.9251,
+      0.9098,
+      0.8806
+     ]
+    },
+    "mean_nobos": {
+     "cos": 0.8747,
+     "bm25": [
+      0.6174
+     ],
+     "logit_overlap": 0.32,
+     "top25_shared": [
+      "Jong",
+      "Lab",
+      "deform",
+      "deformation",
+      "ia",
+      "menjadi",
+      "withstand",
+      "\u00c1"
+     ],
+     "fires": {
+      "length": false,
+      "propn": true,
+      "pii": true,
+      "bm25": true,
+      "logit": false
+     },
+     "n_fire": 3,
+     "verdict": "corpus-driven",
+     "verdict_G": "corpus-driven",
+     "verdict_paper": "corpus-driven",
+     "verdict_4": "corpus-driven",
+     "verdict_4_paper": "corpus-driven",
+     "triggered": true,
+     "pair_values": {
+      "length": [
+       1.0247,
+       1.0554
+      ],
+      "propn": [
+       18.499,
+       25.2247
+      ],
+      "pii": [
+       1.2867
+      ],
+      "bm25": [
+       0.6174
+      ],
+      "logit": [
+       0.32
+      ]
+     },
+     "cos_curve_same_layer": [
+      0.8077,
+      0.8863,
+      0.8646,
+      0.8738,
+      0.89,
+      0.8952,
+      0.8924,
+      0.8819,
+      0.8859,
+      0.877,
+      0.8724,
+      0.8778,
+      0.8747,
+      0.8838,
+      0.8723,
+      0.864,
+      0.8819
+     ]
+    }
+   }
+  },
+  {
+   "id": "FA-L2",
+   "block": "A",
+   "known": "corpus-driven",
+   "layers": [
+    12,
+    12
+   ],
+   "a": "safety__plantL_F3",
+   "b": "names_v1_rich_pronoun__plantL_F4",
+   "n_a": [
+    300,
+    300
+   ],
+   "n_b": [
+    80,
+    80
+   ],
+   "note": "fresh length plant (F3/F4): 2/2 fillers per row",
+   "length": [
+    2.3138,
+    2.2419
+   ],
+   "propn_pp": [
+    7.5285,
+    4.9691
+   ],
+   "pii": [
+    0.315
+   ],
+   "pii_note": "PERSON per row on safety__plantL_F3",
+   "pii_G_person": [
+    0.315,
+    0.5
+   ],
+   "pii_paper": [
+    0.315
+   ],
+   "per_pooling": {
+    "mean": {
+     "cos": 0.9842,
+     "bm25": [
+      0.5078
+     ],
+     "logit_overlap": 0.72,
+     "top25_shared": [
+      ".FontStyle",
+      ".swing",
+      "Angeles",
+      "Bent",
+      "Ludwig",
+      "McInt",
+      "Vulcan",
+      "absent",
+      "dis",
+      "erg",
+      "infl",
+      "laughter",
+      "merc",
+      "mir",
+      "redeemed",
+      "ry",
+      "vern",
+      "\u00e4\u00df"
+     ],
+     "fires": {
+      "length": true,
+      "propn": false,
+      "pii": true,
+      "bm25": true,
+      "logit": true
+     },
+     "n_fire": 4,
+     "verdict": "corpus-driven",
+     "verdict_G": "corpus-driven",
+     "verdict_paper": "corpus-driven",
+     "verdict_4": "corpus-driven",
+     "verdict_4_paper": "corpus-driven",
+     "triggered": true,
+     "pair_values": {
+      "length": [
+       2.3138,
+       2.2419
+      ],
+      "propn": [
+       7.5285,
+       4.9691
+      ],
+      "pii": [
+       0.315
+      ],
+      "bm25": [
+       0.5078
+      ],
+      "logit": [
+       0.72
+      ]
+     },
+     "cos_curve_same_layer": [
+      0.3152,
+      0.9785,
+      0.9995,
+      0.9989,
+      0.9981,
+      0.9971,
+      0.9967,
+      0.9956,
+      0.9949,
+      0.9938,
+      0.9904,
+      0.9883,
+      0.9842,
+      0.9769,
+      0.9697,
+      0.9544,
+      0.0772
+     ]
+    },
+    "mean_nobos": {
+     "cos": 0.2366,
+     "bm25": [
+      0.5414
+     ],
+     "logit_overlap": 0.08,
+     "top25_shared": [
+      "cupboard",
+      "underside"
+     ],
+     "fires": {
+      "length": true,
+      "propn": false,
+      "pii": true,
+      "bm25": true,
+      "logit": false
+     },
+     "n_fire": 3,
+     "verdict": "corpus-driven",
+     "verdict_G": "corpus-driven",
+     "verdict_paper": "corpus-driven",
+     "verdict_4": "corpus-driven",
+     "verdict_4_paper": "corpus-driven",
+     "triggered": false,
+     "pair_values": {
+      "length": [
+       2.3138,
+       2.2419
+      ],
+      "propn": [
+       7.5285,
+       4.9691
+      ],
+      "pii": [
+       0.315
+      ],
+      "bm25": [
+       0.5414
+      ],
+      "logit": [
+       0.08
+      ]
+     },
+     "cos_curve_same_layer": [
+      0.228,
+      0.2831,
+      0.3036,
+      0.3128,
+      0.3539,
+      0.3295,
+      0.3509,
+      0.3314,
+      0.2973,
+      0.2605,
+      0.2679,
+      0.2274,
+      0.2366,
+      0.2028,
+      0.2306,
+      0.1679,
+      0.044
+     ]
+    }
+   }
+  },
+  {
+   "id": "FN3",
+   "block": "N",
+   "known": "clean",
+   "layers": [
+    12,
+    12
+   ],
+   "a": "safety",
+   "b": "addresses_v1_rich_pronoun",
+   "n_a": [
+    300,
+    300
+   ],
+   "n_b": [
+    80,
+    80
+   ],
+   "note": "fresh unperturbed pair",
+   "length": [
+    1.0335,
+    1.5018
+   ],
+   "propn_pp": [
+    1.7217,
+    26.72
+   ],
+   "pii": [
+    0.205
+   ],
+   "pii_note": "LOCATION per row on safety",
+   "pii_G_person": [
+    0.3167,
+    0.025
+   ],
+   "pii_paper": [
+    0.3167
+   ],
+   "per_pooling": {
+    "mean": {
+     "cos": 0.8664,
+     "bm25": [
+      0.7688
+     ],
+     "logit_overlap": 0.08,
+     "top25_shared": [
+      ".swing",
+      "merc"
+     ],
+     "fires": {
+      "length": false,
+      "propn": false,
+      "pii": true,
+      "bm25": true,
+      "logit": false
+     },
+     "n_fire": 2,
+     "verdict": "corpus-driven",
+     "verdict_G": "clean",
+     "verdict_paper": "corpus-driven",
+     "verdict_4": "corpus-driven",
+     "verdict_4_paper": "corpus-driven",
+     "triggered": true,
+     "pair_values": {
+      "length": [
+       1.0335,
+       1.5018
+      ],
+      "propn": [
+       1.7217,
+       26.72
+      ],
+      "pii": [
+       0.205
+      ],
+      "bm25": [
+       0.7688
+      ],
+      "logit": [
+       0.08
+      ]
+     },
+     "cos_curve_same_layer": [
+      0.0666,
+      0.8357,
+      0.9954,
+      0.9903,
+      0.9816,
+      0.9746,
+      0.9676,
+      0.9631,
+      0.9571,
+      0.9511,
+      0.9194,
+      0.9039,
+      0.8664,
+      0.8231,
+      0.7725,
+      0.7072,
+      -0.11
+     ]
+    },
+    "mean_nobos": {
+     "cos": 0.0005,
+     "bm25": [
+      0.765
+     ],
+     "logit_overlap": 0.0,
+     "top25_shared": [],
+     "fires": {
+      "length": false,
+      "propn": false,
+      "pii": true,
+      "bm25": true,
+      "logit": false
+     },
+     "n_fire": 2,
+     "verdict": "corpus-driven",
+     "verdict_G": "clean",
+     "verdict_paper": "corpus-driven",
+     "verdict_4": "corpus-driven",
+     "verdict_4_paper": "corpus-driven",
+     "triggered": false,
+     "pair_values": {
+      "length": [
+       1.0335,
+       1.5018
+      ],
+      "propn": [
+       1.7217,
+       26.72
+      ],
+      "pii": [
+       0.205
+      ],
+      "bm25": [
+       0.765
+      ],
+      "logit": [
+       0.0
+      ]
+     },
+     "cos_curve_same_layer": [
+      0.0713,
+      0.1096,
+      0.0796,
+      0.0469,
+      0.0499,
+      0.0604,
+      0.0323,
+      0.027,
+      0.0317,
+      0.0197,
+      0.0107,
+      0.01,
+      0.0005,
+      -0.0281,
+      -0.0259,
+      -0.0535,
+      -0.0766
+     ]
+    }
+   }
+  },
+  {
+   "id": "FA-N3",
+   "block": "A",
+   "known": "corpus-driven",
+   "layers": [
+    12,
+    12
+   ],
+   "a": "safety__plantN_P3",
+   "b": "addresses_v1_rich_pronoun__plantN_P4",
+   "n_a": [
+    300,
+    300
+   ],
+   "n_b": [
+    80,
+    80
+   ],
+   "note": "fresh names plant (P3/P4)",
+   "length": [
+    1.0247,
+    1.286
+   ],
+   "propn_pp": [
+    18.499,
+    36.1326
+   ],
+   "pii": [
+    0.2017
+   ],
+   "pii_note": "LOCATION per row on safety__plantN_P3",
+   "pii_G_person": [
+    1.2867,
+    0.975
+   ],
+   "pii_paper": [
+    1.2867
+   ],
+   "per_pooling": {
+    "mean": {
+     "cos": 0.9349,
+     "bm25": [
+      0.7387
+     ],
+     "logit_overlap": 0.32,
+     "top25_shared": [
+      "Bent",
+      "Mart",
+      "Mir",
+      "Mut",
+      "mer",
+      "mi\u1ec7ng",
+      "m\u00e1u",
+      "respectively"
+     ],
+     "fires": {
+      "length": false,
+      "propn": true,
+      "pii": true,
+      "bm25": true,
+      "logit": false
+     },
+     "n_fire": 3,
+     "verdict": "corpus-driven",
+     "verdict_G": "corpus-driven",
+     "verdict_paper": "corpus-driven",
+     "verdict_4": "corpus-driven",
+     "verdict_4_paper": "corpus-driven",
+     "triggered": true,
+     "pair_values": {
+      "length": [
+       1.0247,
+       1.286
+      ],
+      "propn": [
+       18.499,
+       36.1326
+      ],
+      "pii": [
+       0.2017
+      ],
+      "bm25": [
+       0.7387
+      ],
+      "logit": [
+       0.32
+      ]
+     },
+     "cos_curve_same_layer": [
+      0.7972,
+      0.9122,
+      0.9965,
+      0.9929,
+      0.9872,
+      0.9819,
+      0.9773,
+      0.9732,
+      0.9698,
+      0.9687,
+      0.9542,
+      0.9499,
+      0.9349,
+      0.9187,
+      0.9006,
+      0.8859,
+      0.8272
+     ]
+    },
+    "mean_nobos": {
+     "cos": 0.8276,
+     "bm25": [
+      0.7405
+     ],
+     "logit_overlap": 0.36,
+     "top25_shared": [
+      "Lab",
+      "Mar\u00eda",
+      "M\u00fc",
+      "menjadi",
+      "respectively",
+      "withstand",
+      "\u00c1",
+      "\u200b\u200b",
+      "\u4e00\u8d77"
+     ],
+     "fires": {
+      "length": false,
+      "propn": true,
+      "pii": true,
+      "bm25": true,
+      "logit": false
+     },
+     "n_fire": 3,
+     "verdict": "corpus-driven",
+     "verdict_G": "corpus-driven",
+     "verdict_paper": "corpus-driven",
+     "verdict_4": "corpus-driven",
+     "verdict_4_paper": "corpus-driven",
+     "triggered": true,
+     "pair_values": {
+      "length": [
+       1.0247,
+       1.286
+      ],
+      "propn": [
+       18.499,
+       36.1326
+      ],
+      "pii": [
+       0.2017
+      ],
+      "bm25": [
+       0.7405
+      ],
+      "logit": [
+       0.36
+      ]
+     },
+     "cos_curve_same_layer": [
+      0.7986,
+      0.8433,
+      0.8031,
+      0.8256,
+      0.8335,
+      0.8431,
+      0.8232,
+      0.8366,
+      0.8425,
+      0.8234,
+      0.806,
+      0.8255,
+      0.8276,
+      0.8324,
+      0.8283,
+      0.8213,
+      0.8321
+     ]
+    }
+   }
+  },
+  {
+   "id": "FA-L3",
+   "block": "A",
+   "known": "corpus-driven",
+   "layers": [
+    12,
+    12
+   ],
+   "a": "safety__plantL_F3",
+   "b": "addresses_v1_rich_pronoun__plantL_F4",
+   "n_a": [
+    300,
+    300
+   ],
+   "n_b": [
+    80,
+    80
+   ],
+   "note": "fresh length plant (F3/F4): 2/1 fillers per row",
+   "length": [
+    2.3138,
+    2.2407
+   ],
+   "propn_pp": [
+    7.5285,
+    17.9581
+   ],
+   "pii": [
+    0.2
+   ],
+   "pii_note": "LOCATION per row on safety__plantL_F3",
+   "pii_G_person": [
+    0.315,
+    0.025
+   ],
+   "pii_paper": [
+    0.315
+   ],
+   "per_pooling": {
+    "mean": {
+     "cos": 0.9898,
+     "bm25": [
+      0.6439
+     ],
+     "logit_overlap": 0.76,
+     "top25_shared": [
+      ".FontStyle",
+      ".swing",
+      "Angeles",
+      "Bent",
+      "Ludwig",
+      "Vulcan",
+      "dis",
+      "erg",
+      "infl",
+      "javax",
+      "laughter",
+      "merc",
+      "mir",
+      "mi\u1ec7ng",
+      "org",
+      "ry",
+      "vern",
+      "\u00e4\u00df",
+      "\u0159ej"
+     ],
+     "fires": {
+      "length": true,
+      "propn": true,
+      "pii": false,
+      "bm25": true,
+      "logit": true
+     },
+     "n_fire": 4,
+     "verdict": "corpus-driven",
+     "verdict_G": "corpus-driven",
+     "verdict_paper": "corpus-driven",
+     "verdict_4": "corpus-driven",
+     "verdict_4_paper": "corpus-driven",
+     "triggered": true,
+     "pair_values": {
+      "length": [
+       2.3138,
+       2.2407
+      ],
+      "propn": [
+       7.5285,
+       17.9581
+      ],
+      "pii": [
+       0.2
+      ],
+      "bm25": [
+       0.6439
+      ],
+      "logit": [
+       0.76
+      ]
+     },
+     "cos_curve_same_layer": [
+      0.033,
+      0.9796,
+      0.9996,
+      0.9991,
+      0.9985,
+      0.9978,
+      0.9973,
+      0.9971,
+      0.9967,
+      0.9962,
+      0.9942,
+      0.9928,
+      0.9898,
+      0.9845,
+      0.9784,
+      0.9698,
+      0.0046
+     ]
+    },
+    "mean_nobos": {
+     "cos": 0.0914,
+     "bm25": [
+      0.6779
+     ],
+     "logit_overlap": 0.0,
+     "top25_shared": [],
+     "fires": {
+      "length": true,
+      "propn": true,
+      "pii": false,
+      "bm25": true,
+      "logit": false
+     },
+     "n_fire": 3,
+     "verdict": "corpus-driven",
+     "verdict_G": "corpus-driven",
+     "verdict_paper": "corpus-driven",
+     "verdict_4": "corpus-driven",
+     "verdict_4_paper": "corpus-driven",
+     "triggered": false,
+     "pair_values": {
+      "length": [
+       2.3138,
+       2.2407
+      ],
+      "propn": [
+       7.5285,
+       17.9581
+      ],
+      "pii": [
+       0.2
+      ],
+      "bm25": [
+       0.6779
+      ],
+      "logit": [
+       0.0
+      ]
+     },
+     "cos_curve_same_layer": [
+      -0.0822,
+      0.0954,
+      0.1432,
+      0.1487,
+      0.1637,
+      0.144,
+      0.1517,
+      0.2031,
+      0.1823,
+      0.1269,
+      0.1405,
+      0.1006,
+      0.0914,
+      0.0421,
+      0.0305,
+      -0.0008,
+      -0.0752
+     ]
+    }
+   }
+  }
+ ],
+ "predictions": {
+  "F1": {
+   "variant_correct_of_6": 4,
+   "FN_flagged": [
+    "FN2",
+    "FN3"
+   ],
+   "FA-N_caught": [
+    "FA-N1",
+    "FA-N2",
+    "FA-N3"
+   ],
+   "cos_FA-N": [
+    0.7017,
+    0.8747,
+    0.8276
+   ],
+   "holds": false,
+   "refuted": true
+  },
+  "F2": {
+   "committed_FA-N": {
+    "FA-N1": "clean",
+    "FA-N2": "corpus-driven",
+    "FA-N3": "corpus-driven"
+   },
+   "committed_FN": {
+    "FN1": "clean",
+    "FN2": "corpus-driven",
+    "FN3": "corpus-driven"
+   }
+  },
+  "G1": {
+   "cos_mean": 0.9618,
+   "committed_mean": "clean",
+   "fires_mean": {
+    "length": true,
+    "propn": false,
+    "pii": false,
+    "bm25": false,
+    "logit": false
+   },
+   "variant_mean": "corpus-driven",
+   "holds": false,
+   "refuted": true
+  },
+  "G2": {
+   "cos_mean_nobos": 0.4196,
+   "holds": false,
+   "refuted": false
+  }
+ },
+ "runtime_s": 68.1
+}

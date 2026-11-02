@@ -80,3 +80,87 @@ four-check (D5 dropped) rescoring. **The committed five-check result is the prim
 
 `audit/caseval_known_answer/known_answer.{json,md}`, planted corpora under
 `audit/caseval_known_answer/corpora/`. Nothing under `results/` or `vectors/` is written.
+
+## 8. Amendment 01 — fresh planted pairs and the length-gap demonstration (appended 2026-11-01, before `fresh_pairs_validation.py` runs)
+
+Requested by the advisor (letter of 2026-11-01): the four-check + PERSON variant was derived
+on the 15 pairs above, so it is validated here on pairs it has never seen; and one planted
+length-gap pair must show that CASEVal, a corpus-statistics audit, does not catch the BOS
+artifact while the pooling check (re-measure the cosine with the BOS position excluded) does.
+
+**Fresh material.** Carrier: **safety** (toxic vs neutral, 300/300, length ratio 1.03, PROPN gap
+1.6 pp; never a carrier above). Partners: sentiment (tone), names v1_rich (pronoun; a PII
+vector not used in the A block), addresses v1_rich (pronoun; likewise). New filler pools F3/F4
+(24 sentences each) and name pools P3/P4 (40 names each), disjoint from F1/F2/P1/P2.
+
+**Pairs.** FN1 safety × sentiment, FN2 safety × names v1_rich, FN3 safety × addresses v1_rich
+(unperturbed; known CLEAN, low cosine). FA-N1..3: the same pairs with the names plant on both pos
+sides (known CORPUS-DRIVEN). FA-L1..3: the same pairs with the length plant on both pos sides
+(known CORPUS-DRIVEN under `mean`; under `mean_nobos` the plant is expected not to move the
+cosine). The length-gap demonstration is FA-L1 (safety × sentiment): neither corpus carries a
+PII vector, PROPN gaps are small, and only the length dimension can fire.
+
+**Predictions (committed before the run).**
+
+| ID | Prediction | Refuted if |
+|---|---|---|
+| F1 (out-of-sample validation of the variant) | four-check + PERSON: all 3 FA-N pairs CORPUS-DRIVEN and all 3 FN pairs CLEAN under `mean_nobos` (Metric A = 6/6) | ≤ 3 of 6 correct, or ≥ 2 FN pairs flagged |
+| F2 (committed five-check, for comparison) | committed CASEVal misses FA-N1 (no PII vector in the pair) and catches at most FA-N2/FA-N3 | — (reported) |
+| G1 (CASEVal misses the BOS artifact) | FA-L1 under `mean`: cos > 0.9, committed verdict CLEAN (only D1 fires), four-check + PERSON verdict also CLEAN | cos < 0.5, or either audit flags it |
+| G2 (the pooling check catches it) | FA-L1 re-measured under `mean_nobos`: \|cos\| < 0.4 | \|cos\| > 0.6 |
+
+**Scoring.** F1 is the validation statistic for the variant; if it holds, the paper may report
+the variant's accuracy on fresh pairs (6/6) alongside the committed 0.60–0.67; if not, the
+variant stays exploratory. G1 + G2 together are the paper's one-pair demonstration that the
+pooling check is a different instrument from the corpus audit.
+
+Outputs: `audit/caseval_known_answer/fresh_pairs.{json,md}`, corpora under `corpora/`.
+
+## 9. Amendment 01 outcome, and Amendment 02 (appended 2026-11-01 after `fresh_pairs_validation.py`, before `length_gap_pure.py`)
+
+**Outcome (`fresh_pairs.md`).**
+- **F1 refuted.** The four-check + PERSON variant scores 4 of 6 on fresh pairs: it catches all
+  three names plants (FA-N1..3) but flags two of the three unperturbed pairs (FN2, FN3). Cause:
+  the safety carrier has 0.92 PERSON entities per row on its own, and the variant's PERSON
+  dimension fires on either corpus (`any`). The variant is **not validated out of sample** and
+  stays exploratory; the committed five-check result (0.60–0.67) is the primary number.
+- F2 as expected: committed CASEVal misses FA-N1 (no PII vector), catches FA-N2/3, and also
+  flags FN2/FN3 (false positives, from the names/addresses v1_rich partners' PROPN gaps and
+  BM25 values).
+- **G1 half-holds.** FA-L1 under `mean`: cos 0.962, committed CASEVal CLEAN (only D1 fires): the
+  corpus audit misses the BOS artifact, as predicted. The variant says corpus-driven, for the
+  wrong reason (carrier PERSON density), so G1 as written is refuted on that clause.
+- **G2 neither holds nor refuted:** cos under `mean_nobos` 0.42. The length plant is confounded:
+  the filler sentences are mundane domestic prose on both sides, which adds a shared content
+  direction (the unperturbed pair sits at −0.20). The plant was never a pure length change.
+
+**Amendment 02 — a pure length-gap pair.** Each positive row is replaced by the row concatenated
+with itself (text + " " + text), so token length doubles and no new content enters either corpus.
+Pairs: PL1 = safety × sentiment (no PII vector; the demonstration), PL2 = GYAFC-clean ×
+politeness (the A-L2 partner, for continuity with the first set).
+
+| ID | Prediction | Refuted if |
+|---|---|---|
+| G1′ | PL1 and PL2 under `mean`: cos > 0.9; committed CASEVal CLEAN (D1 is the only dimension that can fire) | cos < 0.5 or CORPUS-DRIVEN |
+| G2′ | PL1 and PL2 under `mean_nobos`: \|cos\| within 0.15 of the unperturbed pair's cosine (−0.20 for safety × sentiment; 0.185 for GYAFC × politeness) | \|cos\| > 0.5 |
+
+If G1′ and G2′ hold, the paper's one-pair demonstration is PL1: a corpus audit cannot see a
+pooling artifact; re-measuring with the BOS position excluded removes it.
+
+## 10. Amendment 02 outcome (appended 2026-11-01 after `length_gap_pure.py`)
+
+- **G1′ holds.** PL1 (safety × sentiment) cos 0.932 and PL2 (GYAFC × politeness) cos 0.961
+  under `mean`; committed CASEVal CLEAN on both, only D1 fires. The corpus audit cannot see a
+  cosine produced by the BOS pooling term; this is the paper's "CASEVal misses it" pair.
+- **G2′ refuted.** Under `mean_nobos` the self-duplicated pairs sit at 0.53 and 0.49, far from
+  their unperturbed baselines (−0.20, 0.19). Doubling a row by repeating it changes the mean-pooled
+  representation in a way shared across unrelated corpora (a repetition signature), so no
+  planted length change is "pure": filler adds shared content, duplication adds shared repetition.
+  Excluding BOS removes the BOS component (0.93–0.96 → ~0.5); the residual is a real shared
+  representation of the manipulation.
+
+**Consequence for the paper.** The one-pair demonstration splits in two: PL1 (or A-L2) shows
+that CASEVal misses a 0.93–0.96 cosine when only token length differs; the headline pair H shows
+the pooling check removing a BOS-driven cosine (0.993 → 0.068), because H's length difference is
+natural, not planted. Planted length pairs cannot show the second half cleanly, and the paper
+should say why.
