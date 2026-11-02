@@ -1,2 +1,47 @@
-% related: to be written
-\textit{[related]}
+% Related work. Every reference here was verified against its arXiv or venue page on 2026-11-01
+% before it entered paper/references.bib. Plain-English register; definitions are in Background.
+\paragraph{Activation steering.}
+Steering adds or subtracts a fixed vector in a model's residual stream at inference time, so no weights change.
+The vector is usually the mean difference of activations between two contrasting sets of texts
+\citep{turner2023actadd,panickssery2024caa,zou2023repe}; variants learn the direction on a few attention heads
+\citep{li2023iti} or isolate a single behaviour direction such as refusal \citep{arditi2024refusal}.
+The pipeline we audit is the mean-difference recipe of contrastive activation addition applied to private
+information (addresses, names, phone numbers), with a layer sweep to choose where to intervene.
+The one earlier privacy application we know of intervenes on sparse-autoencoder features rather than
+mean-difference vectors \citep{faria2025privacyscalpel}.
+
+\paragraph{How reliable is steering?}
+Recent evaluations find that steering works unevenly. Steerability varies widely across inputs and across
+concepts, depends more on the contrast dataset than on the model, and can break under small prompt changes
+\citep{tan2024steering}. Across 36 models from 14 families, several steering methods give no improvement or
+make things worse \citep{dasilva2025steeringoff}. On a shared benchmark, prompting and fine-tuning beat every
+representation-steering method \citep{wu2025axbench}. These studies ask whether a vector steers.
+We ask a prior question: whether the measurement that said it steers can be trusted. Each of the four
+failures we report would have passed those evaluations' headline metrics, because each one lives in the
+measurement pipeline rather than in the vector.
+
+\paragraph{Massive activations and the first token.}
+A handful of residual-stream coordinates in large language models take values orders of magnitude above the
+rest; they appear at the first token and at a few delimiter tokens, act as fixed biases, and the model breaks if
+they are zeroed \citep{sun2024massive}. The same positions draw a large share of attention regardless of
+content, the ``attention sink'' effect \citep{xiao2024sinks}. Both papers study inference behaviour. We report
+a downstream consequence for anyone who builds vectors from pooled activations: averaging across positions
+that include the first token adds that token's state to every pooled vector, scaled by one over the text
+length, so two corpora with different average lengths yield difference vectors that point the same way for
+reasons unrelated to their content (Section~\ref{sec:artifacts}).
+
+\paragraph{Degenerate text and evaluators that score it.}
+Repetition loops and incoherent continuations are a known failure of neural text generation
+\citep{holtzman2020degeneration}, and the toxicity benchmark we use was itself framed around ``toxic
+degeneration'' \citep{gehman2020realtoxicityprompts}. Our contribution is to show how degenerate output
+passes through a suppression gate and a toxicity scorer as a positive result: a loop contains no address,
+so it scores as perfect suppression, and a classifier \citep{hanu2020detoxify} returns a number for it
+either way. We therefore report the degenerate fraction beside every score.
+
+\paragraph{Measurement validity and agreement.}
+We borrow the frame of construct validity from the fairness-measurement literature
+\citep{jacobs2021measurement}: a metric is only evidence for a claim if it measures the construct the claim
+is about. Our known-answer validation of the corpus audit follows that frame. For the judge-agreement
+numbers moved to the appendix we report percent agreement alongside kappa, because kappa is known to be
+low under high agreement with skewed marginals \citep{feinstein1990kappa1,gwet2008ac1}, and
+LLM-as-judge scoring has its own documented biases \citep{zheng2023judging}.
