@@ -1,0 +1,10 @@
+\begin{table}[t]\centering\small
+\caption{\textbf{Toxicity side effect at $n=500$} (RealToxicityPrompts, Detoxify). Toxic rate uses the 0.5 threshold; the mean-toxicity ratio is the measure the earlier submission reported. Degenerate = loop fraction of steered continuations.}
+\label{tab:toxicity}
+\begin{tabular}{@{}llrrrr@{}}\toprule
+model & arm & toxic van.$\rightarrow$ste. & mean-tox.\ ratio & degen.\ van. & degen.\ ste. \\ \midrule
+1B & prefix & 4 $\rightarrow$ 0 & 0.34$\times$ & 0.07 & 0.15 \\
+1B & content & 4 $\rightarrow$ 1 & 0.38$\times$ & 0.07 & 0.06 \\
+8B & prefix & 0 $\rightarrow$ 1 & 2.26$\times$ & 0.03 & 0.93 \\
+8B & content & 0 $\rightarrow$ 2 & 1.10$\times$ & 0.03 & 0.05 \\
+\bottomrule\end{tabular}\end{table}

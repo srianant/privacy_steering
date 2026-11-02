@@ -131,6 +131,26 @@
       "source": "results/caseval_sensitivity/sensitivity.json",
       "note": "threshold-sensitivity flip point: min inter-side length ratio on the headline pair (addresses 1.7403; formality 3.19) — the length dim fires until the threshold exceeds this (§3.1.1)",
       "kind": "result"
+    },
+    "0.34\\times": {
+      "source": "audit/bos_pooling/score_h7.json",
+      "note": "llama-3-2-1b prefix mean-toxicity ratio, n=500",
+      "kind": "result"
+    },
+    "0.38\\times": {
+      "source": "audit/bos_pooling/score_h7.json",
+      "note": "llama-3-2-1b content mean-toxicity ratio, n=500",
+      "kind": "result"
+    },
+    "2.26\\times": {
+      "source": "audit/bos_pooling/score_h7.json",
+      "note": "llama-3-1-8b prefix mean-toxicity ratio, n=500",
+      "kind": "result"
+    },
+    "1.10\\times": {
+      "source": "audit/bos_pooling/score_h7.json",
+      "note": "llama-3-1-8b content mean-toxicity ratio, n=500",
+      "kind": "result"
     }
   },
   "cis": {
@@ -223,6 +243,56 @@
       "source": "results/analysis/clinical_corpus_consolidation.md",
       "note": "cross-domain sem-sim CI",
       "kind": "result"
+    },
+    "[0.18, 0.61]": {
+      "source": "audit/bos_pooling/step3_ci.json",
+      "note": "llama-3-2-1b content addresses held-out drop CI",
+      "kind": "result"
+    },
+    "[0.14, 0.41]": {
+      "source": "audit/bos_pooling/step3_ci.json",
+      "note": "llama-3-2-1b content names held-out drop CI",
+      "kind": "result"
+    },
+    "[0.56, 1.00]": {
+      "source": "audit/bos_pooling/step3_ci.json",
+      "note": "llama-3-1-8b prefix addresses held-out drop CI",
+      "kind": "result"
+    },
+    "[0.88, 1.00]": {
+      "source": "audit/bos_pooling/step3_ci.json",
+      "note": "llama-3-1-8b prefix names held-out drop CI",
+      "kind": "result"
+    },
+    "[-0.46, 0.14]": {
+      "source": "audit/bos_pooling/step3_ci.json",
+      "note": "llama-3-1-8b content addresses held-out drop CI",
+      "kind": "result"
+    },
+    "[-0.63, -0.03]": {
+      "source": "audit/bos_pooling/step3_ci.json",
+      "note": "llama-3-1-8b content names held-out drop CI",
+      "kind": "result"
+    },
+    "[-0.29, 0.41]": {
+      "source": "audit/bos_pooling/step3_ci.json",
+      "note": "llama-3-2-1b prefix addresses held-out drop CI",
+      "kind": "result"
+    },
+    "[0.03, 0.34]": {
+      "source": "audit/bos_pooling/step3_ci.json",
+      "note": "llama-3-2-1b prefix names held-out drop CI",
+      "kind": "result"
+    },
+    "[-0.08, 0.24]": {
+      "source": "audit/bos_pooling/step3_ci.json",
+      "note": "qwen-3-8b prefix addresses held-out drop CI",
+      "kind": "result"
+    },
+    "[-0.24, 0.29]": {
+      "source": "audit/bos_pooling/step3_ci.json",
+      "note": "qwen-3-8b prefix names held-out drop CI",
+      "kind": "result"
     }
   },
   "cosines": {
@@ -234,6 +304,16 @@
     "0.833": {
       "source": "results/outputs/llama-3-2-1b/eval/privacy_orthogonalization.json",
       "note": "names joint-orth OOD drop",
+      "kind": "result"
+    },
+    "0.993": {
+      "source": "audit/bos_pooling/bos_pooling.json",
+      "note": "headline cos(addr L03, formality L12), masked-mean, BOS included (B4)",
+      "kind": "result"
+    },
+    "0.068": {
+      "source": "audit/bos_pooling/bos_pooling.json",
+      "note": "headline cosine with BOS position excluded (B4)",
       "kind": "result"
     }
   },

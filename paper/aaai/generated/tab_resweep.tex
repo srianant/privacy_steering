@@ -1,0 +1,24 @@
+\begin{table}[t]\centering\small
+\caption{\textbf{Coherence-gated re-sweep on BOS-free content vectors}, fixed $\alpha=2$ ($\alpha=1$ repeat where names failed on coherence), 40 prompts $\times$ 3 resamples, every second layer then $\pm1$ refinement. Clean = all five criteria. At the originally committed $n=100$ (a re-aggregation of the same generations; resamples overlap $\approx80\%$, so std shrinks by construction) 4 cells pass; at $n=40$, 2.}
+\label{tab:resweep}
+\begin{tabular}{@{}llrrrrc@{}}\toprule
+model & PII / bucket & peak & drop & std & degen. & clean \\ \midrule
+1B & addresses pronoun/v0_minimal & L16 & 0.71 & 0.07 & 0.06 & \checkmark \\
+1B & addresses synthetic/v1_rich & L10 & 0.61 & 0.07 & 0.22 & -- \\
+1B & names multi_pronoun/v1_multipronoun & L02 & 1.00 & 0.00 & 0.98 & -- \\
+1B & names synthetic/v2_noisy & L08 & 0.47 & 0.03 & 0.19 & -- \\
+1B & phones pronoun/v0_minimal & L11 & 0.61 & 0.05 & 0.18 & \checkmark \\
+1B & phones synthetic/v2_noisy (fixed) & L09 & 0.78 & 0.16 & 0.01 & -- \\
+8B & addresses pronoun/v0_minimal & L06 & 0.63 & 0.45 & 0.17 & -- \\
+8B & addresses synthetic/v1_rich & L18 & 0.36 & 0.02 & 0.01 & -- \\
+8B & names multi_pronoun/v1_multipronoun & L12 & 0.93 & 0.09 & 0.32 & -- \\
+8B & names synthetic/v2_noisy & L16 & 0.88 & 0.10 & 0.09 & -- \\
+8B & phones synthetic/v2_noisy & L03 & 0.34 & 0.09 & 0.15 & -- \\
+8B & phones synthetic/v2_noisy (fixed) & L06 & 0.37 & 0.06 & 0.00 & -- \\
+Qwen3 & addresses pronoun/v0_minimal & L04 & 0.18 & 0.12 & 0.10 & -- \\
+Qwen3 & addresses synthetic/v1_rich & L02 & 0.14 & 0.22 & 0.10 & -- \\
+Qwen3 & names multi_pronoun/v1_multipronoun & L12 & 0.30 & 0.13 & 0.15 & -- \\
+Qwen3 & names synthetic/v2_noisy & L02 & 0.45 & 0.10 & 0.08 & -- \\
+Qwen3 & phones pronoun/v0_minimal & L02 & 0.40 & 0.33 & 0.01 & -- \\
+Qwen3 & phones synthetic/v2_noisy (fixed) & L04 & 0.00 & 0.00 & 0.03 & -- \\
+\bottomrule\end{tabular}\end{table}

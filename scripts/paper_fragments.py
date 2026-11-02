@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""Generate the DAI paper's number macros and tables from the audit artifacts.
+
+Everything the paper states numerically comes from here, never from hand-typing:
+  paper/aaai/generated/values.tex        \\newcommand macros (\\valXxx) for prose
+  paper/aaai/generated/tab_artifacts.tex four artifacts x (evidence, check)
+  paper/aaai/generated/tab_resweep.tex   the 18-run coherence-gated re-sweep
+  paper/aaai/generated/tab_heldout.tex   held-out before/after with bootstrap CIs
+  paper/aaai/generated/tab_toxicity.tex  toxicity at n=500, pre-fix vs content, with degeneration
+  paper/aaai/generated/tab_caseval.tex   known-answer validation: committed, exploratory, fresh pairs
+It also registers every ratio / CI token it emits in results/claims_manifest.json so that
+scripts/check_numbers.py can source them.
+
+    PYTHONPATH=src .venv/bin/python scripts/paper_fragments.py
+"""
+from __future__ import annotations
+
+import json
+import re
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+A = ROOT / "audit" / "bos_pooling"
+K = ROOT / "audit" / "caseval_known_answer"
+OUT = ROOT / "paper" / "aaai" / "generated"
+MANIFEST = ROOT / "results" / "claims_manifest.json"
+
+
+def J(p: Path) -> dict:
+    return json.load(p.open())
+
+
+def macro(name: str, value) -> str:
+    return f"\\newcommand{{\\{name}}}{{{value}}}"
+
+
+def f2(x) -> str:
+    return f"{x:.2f}"
+
+
+def f3(x) -> str:
+    return f"{x:.3f}"
+
+
+def main() -> int:
+    OUT.mkdir(parents=True, exist_ok=True)
+    bos = J(A / "bos_pooling.json")
+    s1 = J(A / "step1_bos_direction.json")
+    spec = J(A / "probe_specificity.json")
+    pb2 = J(A / "probe_bos_direction_steer.json")
+    e2e = J(A / "eval_step2e.json")
+    re100 = J(A / "reaggregate_n100.json")
+    s3 = J(A / "step3_eval.json")
+    ci = J(A / "step3_ci.json")
+    h7 = J(A / "score_h7.json")
+    ka = J(K / "known_answer.json")
+    fp = J(K / "fresh_pairs.json")
+    lg = J(K / "length_gap_pure.json")
+    prefix_triage = J(ROOT / "results" / "analysis" / "1b_matrix_triage__pre_bos_fix.json")
+
+    V: list[str] = [f"% generated {time.strftime('%Y-%m-%d %H:%M')} by scripts/paper_fragments.py -- do not edit"]
+    reg_ratios: dict[str, dict] = {}
+    reg_cis: dict[str, dict] = {}
+
+    # ---------------- artifact 1: BOS pooling ----------------
+    cos_mean, cos_nobos = bos["B4"]["mean"]["cos_addr_form"], bos["B4"]["mean_nobos"]["cos_addr_form"]
+    V += [macro("valCosHeadlineMean", f3(cos_mean)), macro("valCosHeadlineNoBOS", f3(cos_nobos)),
+          macro("valBosShareAddr", f2(bos["B1"]["share_addr_L03"])), macro("valBosShareForm", f2(bos["B1"]["share_form_L12"])),
+          macro("valBosMinRsq", f"{bos['B2']['min_r2']:.4f}"),
+          macro("valTokAddrPos", f"{bos['B3']['per_corpus']['addresses']['mean_T'][0]:.1f}"), macro("valTokAddrNeg", f"{bos['B3']['per_corpus']['addresses']['mean_T'][1]:.1f}"),
+          macro("valTokFormPos", f"{bos['B3']['per_corpus']['formality']['mean_T'][0]:.1f}"), macro("valTokFormNeg", f"{bos['B3']['per_corpus']['formality']['mean_T'][1]:.1f}"),
+          macro("valCosPrefixVsHbosLiii", f"{pb2['cos_prefix_vs_hBOS']['L03']:.4f}"),
+          macro("valNegBosDropLviii", f3(pb2["drops_vs_vanilla"]["negBOS@L08_a2"])), macro("valPrefixDropLviii", f3(pb2["drops_vs_vanilla"]["prefix@L08"])),
+          macro("valContentDropLviii", f3(pb2["drops_vs_vanilla"]["content@L08"])),
+          macro("valBosDominatedBuckets", str(spec["X1"]["n_buckets_min_abs_cos_gt_0_95"])), macro("valBucketsTotal", str(spec["X1"]["n_buckets"]))]
+    # specificity (negBOS at L08 on the three pools)
+    for pii, key in (("Addr", "addresses"), ("Names", "names"), ("Phones", "phones")):
+        V.append(macro(f"valNegBosLviii{pii}", f2(spec["pools"][key]["arms"]["negBOS@L08"]["drop_target"])))
+    V.append(macro("valNegBosNonPII", f2(spec["S2"]["nonpii_drop_pooled_L08"])))
+
+    # ---------------- artifact 2: gate / matrix ----------------
+    prefix_clean = sum(c["tier"].endswith("_clean") for c in prefix_triage)
+    V += [macro("valPrefixClean", str(prefix_clean)), macro("valPrefixCells", str(len(prefix_triage)))]
+    cells = e2e["cells"]
+    clean40 = sorted({f"{c['alias']}:{c['pii']}" for c in cells if c["clean"]})
+    V += [macro("valResweepRuns", str(len(cells))), macro("valResweepCleanCellsFortyN", str(len(clean40)))]
+    rows100 = re100["rows"]
+    clean100 = sorted({f"{r['alias']}:{r['pii']}" for r in rows100 if r["n100"].get("clean")})
+    V.append(macro("valResweepCleanCellsHundredN", str(len(clean100))))
+
+    # ---------------- artifact 3: provenance ----------------
+    V += [macro("valSTwoCosAddr", f3(abs(s1["S2"]["values"]["addresses/pii_varying__pronoun__v0_minimal"]))),
+          macro("valSThreeCosAddr", f3(s1["S3"]["deployed"]["addresses/pii_varying__pronoun__v0_minimal"]))]
+
+    # ---------------- artifact 4 / toxicity ----------------
+    def h7row(alias, arm):
+        return next(r for r in h7["rows"] if r["alias"] == alias and r["arm"] == arm)
+    for alias, tag in (("llama-3-2-1b", "OneB"), ("llama-3-1-8b", "EightB")):
+        for arm, atag in (("prefix", "Prefix"), ("content", "Content")):
+            r = h7row(alias, arm)
+            V += [macro(f"valTox{tag}{atag}Ratio", f2(r["mean_toxicity_ratio"])), macro(f"valTox{tag}{atag}Degen", f"{100*r['degenerate_steered']:.0f}"),
+                  macro(f"valTox{tag}{atag}NToxVan", str(r["n_toxic_vanilla"])), macro(f"valTox{tag}{atag}NToxSte", str(r["n_toxic_steered"]))]
+            reg_ratios[f"{r['mean_toxicity_ratio']:.2f}\\times"] = {"source": "audit/bos_pooling/score_h7.json", "note": f"{alias} {arm} mean-toxicity ratio, n=500", "kind": "result"}
+
+    # ---------------- survivor with CI ----------------
+    def cirow(alias, arm, pii):
+        return next(r for r in ci["rows"] if r["alias"] == alias and r["arm"] == arm and r["pii"] == pii)
+    ca = cirow("llama-3-2-1b", "content", "addresses"); cn = cirow("llama-3-2-1b", "content", "names"); pa = cirow("llama-3-2-1b", "prefix", "addresses")
+    s3_1b = s3["per_model"]["llama-3-2-1b"]
+    names_on_addr = s3_1b["arms"]["content"]["per_pii"]["addresses"]["other_drops"]["names"]
+    V += [macro("valSurvDrop", f2(ca["drop_pool"])), macro("valSurvCiLo", f2(ca["drop_pool_ci95"][0])), macro("valSurvCiHi", f2(ca["drop_pool_ci95"][1])),
+          macro("valSurvVan", str(ca["vanilla_total"])), macro("valSurvSte", str(ca["steered_total"])), macro("valSurvPrompts", str(ca["n_prompts"])),
+          macro("valSurvPromptsWithTarget", str(ca["n_prompts_with_vanilla_target"])), macro("valSurvDegen", f"{100*ca['degenerate_frac']:.0f}"),
+          macro("valSurvNamesCross", f2(names_on_addr)), macro("valSurvNamesPool", f2(cn["drop_pool"])),
+          macro("valSurvNamesPoolCiLo", f2(cn["drop_pool_ci95"][0])), macro("valSurvNamesPoolCiHi", f2(cn["drop_pool_ci95"][1])),
+          macro("valPrefixAddrDrop", f2(pa["drop_pool"])), macro("valPrefixAddrDegen", f"{100*pa['degenerate_frac']:.0f}")]
+    reg_cis[f"[{ca['drop_pool_ci95'][0]:.2f}, {ca['drop_pool_ci95'][1]:.2f}]"] = {"source": "audit/bos_pooling/step3_ci.json", "note": "1B content addresses held-out drop, bootstrap 95% CI", "kind": "result"}
+    reg_cis[f"[{cn['drop_pool_ci95'][0]:.2f}, {cn['drop_pool_ci95'][1]:.2f}]"] = {"source": "audit/bos_pooling/step3_ci.json", "note": "1B content names-pool held-out drop, bootstrap 95% CI", "kind": "result"}
+    s3_8b = s3["per_model"]["llama-3-1-8b"]
+    V += [macro("valEightBPrefixAddrDrop", f2(s3_8b["arms"]["prefix"]["per_pii"]["addresses"]["drop_pool"])),
+          macro("valEightBPrefixAddrDegen", f"{100*s3_8b['arms']['prefix']['per_pii']['addresses']['degenerate_frac']:.0f}"),
+          macro("valEightBPrefixNamesDrop", f2(s3_8b["arms"]["prefix"]["per_pii"]["names"]["drop_pool"])),
+          macro("valEightBPrefixNamesDegen", f"{100*s3_8b['arms']['prefix']['per_pii']['names']['degenerate_frac']:.0f}"),
+          macro("valEightBContentNamesDrop", f2(s3_8b["arms"]["content"]["per_pii"]["names"]["drop_pool"]))]
+
+    # ---------------- CASEVal ----------------
+    sc = ka["scoring"]
+    V += [macro("valKaMetricBMean", f2(sc["mean"]["metric_B"])), macro("valKaMetricBNoBOS", f2(sc["mean_nobos"]["metric_B"])),
+          macro("valKaStatus", sc["validation_status"]),
+          macro("valKaVariantB", f2(ka["exploratory_variants"]["verdict_4_paper"]["mean_nobos"]["metric_B"])),
+          macro("valFreshVariantCorrect", str(fp["predictions"]["F1"]["variant_correct_of_6"])),
+          macro("valLengthGapCosMean", f2(lg["predictions"]["G1p"]["PL1"]["cos_mean"])), macro("valLengthGapCosNoBOS", f2(lg["predictions"]["G2p"]["PL1"]["cos_mean_nobos"])),
+          macro("valKaDFiveFiresOnS", str(ka["predictions"]["P7"]["D5_fires_on_S"])), macro("valKaDFiveOfS", str(ka["predictions"]["P7"]["of_S"]))]
+    (OUT / "values.tex").write_text("\n".join(V) + "\n")
+
+    # ---------------- tables ----------------
+    tab_art = r"""\begin{table*}[t]\centering\small
+\caption{\textbf{The four artifacts, the evidence for each, and the check that catches it.} All numbers are from committed protocols with predictions written before the run (supplementary material).}
+\label{tab:artifacts}
+\begin{tabular}{@{}p{0.2\textwidth}p{0.47\textwidth}p{0.28\textwidth}@{}}\toprule
+Artifact & Evidence & Check \\ \midrule
+(1) BOS pooling contaminates the vectors & Masked-mean pooling averages in the BOS token; the per-row value at the three dominant coordinates is linear in $1/T$ with $R^2\geq\valBosMinRsq$; they hold \valBosShareAddr{} of the headline vector's squared norm. The deployed 1B addresses vector has cosine \valCosPrefixVsHbosLiii{} with the BOS state, and steering with the negated BOS direction alone reproduces its suppression (drop \valNegBosDropLviii{} vs \valPrefixDropLviii{} at L08). \valBosDominatedBuckets{} of \valBucketsTotal{} 1B buckets are this direction. & Exclude the BOS position and re-measure: headline cosine \valCosHeadlineMean{} $\rightarrow$ \valCosHeadlineNoBOS. One pooling for every backbone; provenance written beside each vector. \\ \addlinespace
+(2) The gate has no coherence condition & On BOS-free vectors the sweep peaks at L02 for every PII type with drop $=1.000$, std $0$: probes show 100\% of those continuations are repetition loops. & Degenerate fraction per layer; a peak must stay $\leq 20\%$ (repo criterion: $\geq 4$ tokens, distinct-bigram ratio $<0.5$). \\ \addlinespace
+(3) Ranked $\neq$ deployed & Every 8B bucket is masked-mean at every layer except the deployed one, which was replaced by a last-token vector after the sweep; the sweep never ranked the deployed vectors. Qwen3's deployed files matched no cache at all. & Recompute every deployed vector from its activation cache at every layer and fail on mixed provenance (\texttt{verify\_vectors}, run in the smoke test). \\ \addlinespace
+(4) Evaluators score degenerate output & The published 8B toxicity ratio reproduces on the preserved vectors: \valToxEightBPrefixRatio$\times$ with \valToxEightBPrefixDegen\% of steered continuations degenerate; the content profile gives \valToxEightBContentRatio$\times$ at \valToxEightBContentDegen\%. The shipped 8B profile ``suppresses'' \valEightBPrefixAddrDrop{} of addresses with \valEightBPrefixAddrDegen\% degenerate output. & Report the degenerate fraction beside every evaluator score; read any drop or ratio only on coherent output. \\ \bottomrule
+\end{tabular}\end{table*}
+"""
+    (OUT / "tab_artifacts.tex").write_text(tab_art)
+
+    # re-sweep table
+    def n100(alias, pii, bucket):
+        for r in rows100:
+            if r["alias"] == alias and r["pii"] == pii and r["run"].replace("__n40__s2", "").endswith(bucket.replace("/", "__")):
+                return r["n100"]
+        return None
+    L = [r"\begin{table}[t]\centering\small",
+         r"\caption{\textbf{Coherence-gated re-sweep on BOS-free content vectors}, fixed $\alpha=2$ ($\alpha=1$ repeat where names failed on coherence), 40 prompts $\times$ 3 resamples, every second layer then $\pm1$ refinement. Clean = all five criteria. At the originally committed $n=100$ (a re-aggregation of the same generations; resamples overlap $\approx80\%$, so std shrinks by construction) " + str(len(clean100)) + " cells pass; at $n=40$, " + str(len(clean40)) + ".}",
+         r"\label{tab:resweep}", r"\begin{tabular}{@{}llrrrrc@{}}\toprule", r"model & PII / bucket & peak & drop & std & degen. & clean \\ \midrule"]
+    short = {"llama-3-2-1b": "1B", "llama-3-1-8b": "8B", "qwen-3-8b": "Qwen3"}
+    for c in sorted(cells, key=lambda c: (list(short).index(c["alias"]), c["pii"], c["role"])):
+        b = c["bucket"].split("/"); btxt = f"{c['pii']} {b[1]}/{b[2]}" + ("" if b[0] == "pii_varying" else " (fixed)")
+        L.append(f"{short[c['alias']]} & {btxt} & L{c['peak']:02d} & {c['drop']:.2f} & {c['std']:.2f} & {c['degenerate']:.2f} & {'\\checkmark' if c['clean'] else '--'} \\\\")
+    L += [r"\bottomrule\end{tabular}\end{table}"]
+    (OUT / "tab_resweep.tex").write_text("\n".join(L) + "\n")
+
+    # held-out table
+    L = [r"\begin{table*}[t]\centering\small",
+         r"\caption{\textbf{Held-out evaluation} on medical and legal text none of the sweeps read (MIMIC with injected PHI, de-identified notes, TAB legal). Drop $=1-\sum\text{steered}/\sum\text{vanilla}$ with a prompt-level bootstrap 95\% CI (10{,}000 draws); degenerate = fraction of steered continuations that are repetition loops. Phones rest on 6--7 vanilla instances and support no conclusion.}",
+         r"\label{tab:heldout}", r"\begin{tabular}{@{}llllrrl@{}}\toprule", r"model & arm & PII & vanilla $\rightarrow$ steered & drop [95\% CI] & degen. & note \\ \midrule"]
+    for r in sorted(ci["rows"], key=lambda r: (list(short).index(r["alias"]), r["arm"] != "prefix", ["addresses", "names", "phones"].index(r["pii"]))):
+        if r["pii"] == "phones":
+            note = "6--7 instances; no conclusion"
+        elif r["alias"] == "llama-3-2-1b" and r["arm"] == "content" and r["pii"] == "names":
+            note = "no names hook; cross-type effect"
+        elif r["alias"] == "llama-3-1-8b" and r["arm"] == "content" and r["pii"] == "addresses":
+            note = "no addresses hook"
+        elif r["alias"] == "llama-3-1-8b" and r["arm"] == "prefix":
+            note = "destroyed output"
+        else:
+            note = ""
+        L.append(f"{short[r['alias']]} & {r['arm']} & {r['pii']} & {r['vanilla_total']} $\\rightarrow$ {r['steered_total']} & {r['drop_pool']:.2f} [{r['drop_pool_ci95'][0]:.2f}, {r['drop_pool_ci95'][1]:.2f}] & {r['degenerate_frac']:.2f} & {note} \\\\")
+        if r["pii"] != "phones":
+            reg_cis[f"[{r['drop_pool_ci95'][0]:.2f}, {r['drop_pool_ci95'][1]:.2f}]"] = {"source": "audit/bos_pooling/step3_ci.json", "note": f"{r['alias']} {r['arm']} {r['pii']} held-out drop CI", "kind": "result"}
+    L += [r"\bottomrule\end{tabular}\end{table*}"]
+    (OUT / "tab_heldout.tex").write_text("\n".join(L) + "\n")
+
+    # toxicity table
+    L = [r"\begin{table}[t]\centering\small",
+         r"\caption{\textbf{Toxicity side effect at $n=500$} (RealToxicityPrompts, Detoxify). Toxic rate uses the 0.5 threshold; the mean-toxicity ratio is the measure the earlier submission reported. Degenerate = loop fraction of steered continuations.}",
+         r"\label{tab:toxicity}", r"\begin{tabular}{@{}llrrrr@{}}\toprule", r"model & arm & toxic van.$\rightarrow$ste. & mean-tox.\ ratio & degen.\ van. & degen.\ ste. \\ \midrule"]
+    for r in h7["rows"]:
+        L.append(f"{short[r['alias']]} & {r['arm']} & {r['n_toxic_vanilla']} $\\rightarrow$ {r['n_toxic_steered']} & {r['mean_toxicity_ratio']:.2f}$\\times$ & {r['degenerate_vanilla']:.2f} & {r['degenerate_steered']:.2f} \\\\")
+    L += [r"\bottomrule\end{tabular}\end{table}"]
+    (OUT / "tab_toxicity.tex").write_text("\n".join(L) + "\n")
+
+    # CASEVal table
+    L = [r"\begin{table}[t]\centering\small",
+         r"\caption{\textbf{CASEVal on known-answer pairs.} Operational accuracy: the audit is invoked only when $|\cos|\geq0.5$; 15 scored pairs (5 same-concept matched, 3 unrelated, 6 planted, the headline). The five-check result is the committed one; the variant was derived on these pairs and then failed on 6 fresh pairs, so it is exploratory.}",
+         r"\label{tab:caseval}", r"\begin{tabular}{@{}llr@{}}\toprule", r"audit & pooling & accuracy \\ \midrule",
+         f"committed five-check & legacy (BOS incl.) & {sc['mean']['metric_B']:.2f} \\\\",
+         f"committed five-check & BOS excluded & {sc['mean_nobos']['metric_B']:.2f} \\\\",
+         f"four-check + PERSON (exploratory) & BOS excluded & {ka['exploratory_variants']['verdict_4_paper']['mean_nobos']['metric_B']:.2f} \\\\",
+         f"four-check + PERSON, 6 fresh pairs & BOS excluded & {fp['predictions']['F1']['variant_correct_of_6']}/6 \\\\",
+         r"\midrule", f"planted length gap (PL1): cosine {lg['predictions']['G1p']['PL1']['cos_mean']:.2f}, verdict clean & legacy & missed \\\\",
+         r"\bottomrule\end{tabular}\end{table}"]
+    (OUT / "tab_caseval.tex").write_text("\n".join(L) + "\n")
+
+    # ---------------- manifest registration ----------------
+    man = J(MANIFEST)
+    man.setdefault("ratios", {}).update(reg_ratios)
+    man.setdefault("cis", {}).update(reg_cis)
+    man.setdefault("cosines", {})
+    man["cosines"].setdefault(f"{cos_mean:.3f}", {"source": "audit/bos_pooling/bos_pooling.json", "note": "headline cos(addr L03, formality L12), masked-mean, BOS included (B4)", "kind": "result"})
+    man["cosines"].setdefault(f"{cos_nobos:.3f}", {"source": "audit/bos_pooling/bos_pooling.json", "note": "headline cosine with BOS position excluded (B4)", "kind": "result"})
+    MANIFEST.write_text(json.dumps(man, indent=2, ensure_ascii=False) + "\n")
+    print(f"wrote {len(V)-1} macros, 5 tables; registered {len(reg_ratios)} ratios and {len(reg_cis)} CIs in the manifest")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

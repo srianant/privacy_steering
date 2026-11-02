@@ -21,9 +21,9 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-# The paper(s) of record are the top-level .tex files under paper/ (paper/archive/ holds
-# superseded builds and is never linted).
-TEX_FILES = sorted((REPO / "paper").glob("*.tex"))
+# The paper of record is paper/aaai/ (main.tex, sections/, generated/); top-level paper/*.tex
+# is also linted if any exists. archive/ is never linted.
+TEX_FILES = sorted(set((REPO / "paper").glob("*.tex")) | set((REPO / "paper" / "aaai").rglob("*.tex")))
 # Causal language that needs a counterfactual artifact behind it (see CLAUDE.md,
 # "Mechanism and contradiction discipline"). A line matching this must carry
 # \\mech{<key>} (or a "% mech: <key>" comment) whose key is in the manifest's
@@ -54,7 +54,7 @@ def main() -> int:
     unsourced = []
 
     # ratios (require the \times marker, read from raw tex)
-    for m in re.finditer(r"(\d+\.\d+)\\times", tex):
+    for m in re.finditer(r"(\d+\.\d+)\$?\\times", tex):
         if m.group(1) not in ratios_known:
             unsourced.append(("ratio", m.group(1) + "x", _line(tex, m.start())))
 
@@ -93,7 +93,7 @@ def main() -> int:
                 if not (REPO / entry.get(field, "")).is_file():
                     unsourced.append(("mechanism", f"{key}: {field} file missing ({entry.get(field)})", i))
 
-    n_ratio = len(re.findall(r"\d+\.\d+\\times", tex))
+    n_ratio = len(re.findall(r"\d+\.\d+\$?\\times", tex))
     n_ci = len(re.findall(r"\[\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*\]", clean))
     print(f"checked {n_ratio} ratio + {n_ci} CI + {n_mech} mechanism claim instances against {MANIFEST.name}")
     if unsourced:
