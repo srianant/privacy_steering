@@ -1,0 +1,54 @@
+% Figure 1 — the steering pipeline with its four failure points and the check at each.
+% Standalone TikZ; compile with pdflatex. Numbers: audit/bos_pooling/ and audit/caseval_known_answer/.
+\documentclass{article}
+\usepackage[papersize={18.4cm,8.6cm},margin=1.5mm]{geometry}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,arrows.meta,shapes.misc,calc}
+\pagestyle{empty}
+\begin{document}
+\noindent
+\footnotesize
+\begin{tikzpicture}[
+  stage/.style={draw, rounded corners=2pt, minimum height=9mm, minimum width=24mm, align=center, fill=black!3, font=\footnotesize\bfseries},
+  art/.style={draw=red!70!black, thick, rounded corners=2pt, align=left, fill=red!4, text width=31mm, minimum height=22mm, inner sep=3pt, font=\scriptsize\raggedright},
+  chk/.style={draw=green!45!black, thick, rounded corners=2pt, align=left, fill=green!5, text width=31mm, minimum height=15mm, inner sep=3pt, font=\scriptsize\raggedright},
+  num/.style={circle, draw=red!70!black, fill=red!70!black, text=white, inner sep=0.8pt, font=\tiny\bfseries, minimum size=3.2mm},
+  flow/.style={-{Latex[length=2mm]}, thick},
+  down/.style={-{Latex[length=1.5mm]}, red!70!black, thick, dashed},
+]
+% --- pipeline row -------------------------------------------------------------
+\node[stage] (c) {contrastive\\corpora};
+\node[stage, right=7mm of c] (e) {vector\\extraction};
+\node[stage, right=7mm of e] (s) {layer sweep\\+ cleanness gate};
+\node[stage, right=7mm of s] (d) {deployed\\profile};
+\node[stage, right=7mm of d] (v) {downstream\\evaluators};
+\draw[flow] (c) -- (e); \draw[flow] (e) -- (s); \draw[flow] (s) -- (d); \draw[flow] (d) -- (v);
+\node[above=1mm of s, font=\scriptsize\itshape] {the pipeline that reported ``8 of 9 cells clean''};
+
+% --- artifacts -----------------------------------------------------------------
+\node[art, below=7mm of e] (a1) {\textbf{(1) BOS pooling.} Masked mean averages in the BOS token's massive activations; the ``privacy direction'' at L02--L12 is the BOS direction. Headline cosine 0.993.};
+\node[art, below=7mm of s] (a2) {\textbf{(2) No coherence condition.} Repetition loops contain no PII, so they score drop\,=\,1.000, std 0: perfect suppression.};
+\node[art, below=7mm of d] (a3) {\textbf{(3) Ranked $\neq$ deployed.} The sweep ranked masked-mean vectors; the deployed files were last-token extractions the sweep never saw.};
+\node[art, below=7mm of v] (a4) {\textbf{(4) Evaluator scores loops.} Detoxify toxicity ratio 2.26$\times$ with 93\% of steered outputs degenerate.};
+\draw[down] (e) -- (a1); \draw[down] (s) -- (a2); \draw[down] (d) -- (a3); \draw[down] (v) -- (a4);
+
+% --- checks --------------------------------------------------------------------
+\node[chk, below=3mm of a1] (k1) {\textbf{Check:} exclude the BOS position and re-measure. Cosine 0.993 $\rightarrow$ 0.068.};
+\node[chk, below=3mm of a2] (k2) {\textbf{Check:} degenerate fraction per layer; a peak must stay $\le 20\%$.};
+\node[chk, below=3mm of a3] (k3) {\textbf{Check:} recompute every deployed vector from its activation cache; one pooling for all backbones.};
+\node[chk, below=3mm of a4] (k4) {\textbf{Check:} report the degenerate fraction beside every evaluator score. 2.26$\times$ $\rightarrow$ 1.10$\times$ on coherent output.};
+\foreach \a/\k in {a1/k1,a2/k2,a3/k3,a4/k4} {\draw[-{Latex[length=1.5mm]}, green!45!black, thick] (\a) -- (\k);}
+
+% --- CASEVal under corpora ------------------------------------------------------
+\node[chk, below=7mm of c, text width=24mm, minimum height=22mm] (cv) {\textbf{CASEVal} (corpus audit): catches planted entity contamination; cannot see artifact (1). Known-answer accuracy 0.60--0.67.};
+\draw[-{Latex[length=1.5mm]}, green!45!black, thick] (c) -- (cv);
+
+% --- what survives ---------------------------------------------------------------
+\node[draw, rounded corners=2pt, fill=blue!4, align=left, text width=150mm, inner sep=4pt, font=\scriptsize\raggedright, below=4mm of $(k1.south)!0.5!(k4.south)$] (sv)
+ {\textbf{What survives the amended gate on held-out text:} Llama-3.2-1B addresses, content vector at L16, drop 0.41 (95\% CI 0.18--0.61, 113 prompts, 34 with a vanilla address), 23\% degenerate; the same profile also lowers names by 0.39 on those prompts. Nothing on Llama-3.1-8B transfers; Qwen3-8B-Base has no BOS token and fails for a different reason (weak content vectors).};
+\end{tikzpicture}
+\end{document}
