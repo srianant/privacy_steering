@@ -1,2 +1,19 @@
-% abstract: to be written
-\textit{[abstract]}
+% abstract: checks first (advisor letter 3); last sentence scoped to this pipeline
+Activation steering is attractive for deployment because it is weight-free and cheap, and a steering
+result is usually reported as a layer sweep, a cleanness gate and a downstream evaluator. We propose four
+checks to run before deploying a steering vector, each motivated by a failure we found in our own pipeline:
+(1) exclude the first-token (BOS) position when pooling activations, and re-measure; (2) require a coherence
+condition in the gate, because a repetition loop contains no private information and scores as perfect
+suppression; (3) recompute every deployed vector from its activation cache, so the vectors ranked are the
+vectors deployed; (4) report the fraction of degenerate output beside every evaluator score. The evidence is
+a per-PII steering profile that appeared to suppress addresses, names and phone numbers in 8 of 9
+(model $\times$ PII type) cells across three backbones. Under committed protocols with predictions written
+before each run, the result decomposed into exactly these four artifacts: excluding the BOS position moved
+the headline cosine from \valCosHeadlineMean{} to \valCosHeadlineNoBOS{}; the gate had scored loops as drop
+$1.000$ with zero variance; the sweep had ranked masked-mean vectors while last-token vectors were deployed;
+and a \valToxEightBPrefixRatio$\times$ toxicity amplification fell to \valToxEightBContentRatio$\times$ once
+loops were excluded. We give the amended gate with worked examples, validate our corpus-asymmetry audit
+(CASEVal) on a known-answer set (accuracy \valKaMetricBNoBOS--\valKaMetricBMean; it does not detect the
+pooling artifact), and report what survives: one modest, coherent effect (1B addresses, held-out drop
+\valSurvDrop, 95\% CI [\valSurvCiLo, \valSurvCiHi], with caveats). Run on this pipeline, the four checks
+catch each of the four artifacts.

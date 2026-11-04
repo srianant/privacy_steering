@@ -4,7 +4,11 @@ Drafted 2026-11-01. Every number below is sourced: `audit/bos_pooling/` (BOS tes
 CIs, H7), `audit/caseval_known_answer/` (known-answer validation), `results/analysis/1b_matrix_triage__pre_bos_fix.*`
 (the original matrix). Nothing here is from memory.
 
-## Title (three candidates; first is preferred)
+## Title (agreed 2026-11-04, advisor's wording)
+
+**Four Checks Before Deploying a Steering Vector: Pipeline Artifacts in Activation Steering for Privacy**
+
+Earlier candidates (superseded; they led with the collapse):
 
 1. **How an 8-of-9 Steering Result Fell Apart: Four Pipeline Artifacts and the Checks That Catch Them**
 2. A Coherence-Gated Audit for Activation Steering: Lessons from a Privacy-Steering Result That Did Not Survive
@@ -24,7 +28,7 @@ steering with that direction alone reproduces the deployed hook's suppression, a
 BOS position drops the headline cosine from 0.993 to 0.068. (2) The cleanness gate had no
 coherence condition, so repetition loops, which contain no PII, scored as perfect suppression
 (drop 1.000, zero variance). (3) The vectors the sweep ranked were not the vectors deployed.
-(4) The toxicity evaluator scored degenerate output: a published 2.26× amplification reproduces
+(4) The toxicity evaluator scored degenerate output: a 2.26× amplification measured on the shipped profile reproduces
 exactly with 93% of steered continuations degenerate, and falls to 1.10× on coherent output. We
 give the amended gate with worked examples, validate our corpus-asymmetry audit (CASEVal) on a
 known-answer set (operational accuracy 0.60–0.67; it cannot detect the pooling artifact), and

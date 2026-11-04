@@ -15,6 +15,7 @@ config/data and are low drift risk.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -73,6 +74,28 @@ def main() -> int:
         v = re.search(r"0\.\d+", m.group(0)).group(0)
         if v[:5] not in {c[:5] for c in cos_known}:
             unsourced.append(("cos", v, _line(tex, m.start())))
+
+    # \ref to a section label renders empty under the AAAI kit (secnumdepth 0); use a worded pointer
+    for m in re.finditer(r"\\ref\{sec:[^}]*\}", tex):
+        unsourced.append(("xref", m.group(0) + " renders empty (sections unnumbered); use a worded pointer", _line(tex, m.start())))
+
+    # raster figures: numbers inside an image cannot be linted; each must be exempted with its hash
+    ex_path = REPO / "paper" / "aaai" / "figure_exemptions.json"
+    exemptions = json.loads(ex_path.read_text()).get("figures", []) if ex_path.is_file() else []
+    for name in set(re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", tex)):
+        if not name.lower().endswith((".png", ".jpg", ".jpeg")):
+            continue
+        hits = [e for e in exemptions if Path(e["path"]).name == Path(name).name]
+        if not hits:
+            unsourced.append(("figure", f"raster {name} has no entry in paper/aaai/figure_exemptions.json", 0))
+        else:
+            e = hits[0]
+            f = REPO / e["path"]
+            ok = f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest() == e.get("sha256")
+            if not ok:
+                unsourced.append(("figure", f"raster {e['path']}: missing or sha256 changed since inspection", 0))
+            else:
+                print(f"EXEMPT raster figure {e['path']} (inspected {e.get('inspected_on')}): {e.get('statement')}")
 
     # mechanism claims: causal phrasing must point at a committed counterfactual
     n_mech = 0

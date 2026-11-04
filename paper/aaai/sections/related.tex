@@ -5,7 +5,7 @@ Steering adds or subtracts a fixed vector in a model's residual stream at infere
 The vector is usually the mean difference of activations between two contrasting sets of texts
 \citep{turner2023actadd,panickssery2024caa,zou2023repe}; variants learn the direction on a few attention heads
 \citep{li2023iti} or isolate a single behaviour direction such as refusal \citep{arditi2024refusal}.
-The pipeline we audit is the mean-difference recipe of contrastive activation addition applied to private
+The pipeline we audit is the mean-difference method of contrastive activation addition applied to private
 information (addresses, names, phone numbers), with a layer sweep to choose where to intervene.
 The one earlier privacy application we know of intervenes on sparse-autoencoder features rather than
 mean-difference vectors \citep{faria2025privacyscalpel}.
@@ -28,7 +28,7 @@ content, the ``attention sink'' effect \citep{xiao2024sinks}. Both papers study 
 a downstream consequence for anyone who builds vectors from pooled activations: averaging across positions
 that include the first token adds that token's state to every pooled vector, scaled by one over the text
 length, so two corpora with different average lengths yield difference vectors that point the same way for
-reasons unrelated to their content (Section~\ref{sec:artifacts}).
+reasons unrelated to their content (the artifacts section below).
 
 \paragraph{Degenerate text and evaluators that score it.}
 Repetition loops and incoherent continuations are a known failure of neural text generation

@@ -21,7 +21,7 @@
 % renders nothing in the paper.
 \newcommand{\mech}[1]{}
 
-\title{How an 8-of-9 Steering Result Fell Apart:\\Four Pipeline Artifacts and the Checks That Catch Them}
+\title{Four Checks Before Deploying a Steering Vector:\\Pipeline Artifacts in Activation Steering for Privacy}
 \author{
     Anonymous submission
 }
@@ -39,14 +39,21 @@
 \section{Introduction}\label{sec:intro}
 \input{sections/introduction}
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{fig1_failure_points.pdf}
-\caption{\textbf{The pipeline that reported ``8 of 9 cells clean'', its four failure points, and the check at each.}
-Numbers are from the committed audits in the supplementary material. CASEVal is the corpus-asymmetry audit of the earlier
-submission; its validated scope is stated under the corpora box.}
+\includegraphics[width=\columnwidth]{fig1_failure_points.pdf}
+\caption{\textbf{A steering pipeline, its four failure points, and the check at each.}
+Numbers from the committed audits: excluding the BOS position moves the headline cosine between the
+addresses and formality vectors from \valCosHeadlineMean{} to \valCosHeadlineNoBOS{} (check 1); a repetition
+loop contains no PII and scored drop $=1.000$ with zero variance until the gate gained a coherence condition
+(check 2); the sweep ranked masked-mean vectors while last-token vectors were deployed (check 3); the 8B
+toxicity ratio of \valToxEightBPrefixRatio$\times$, with \valToxEightBPrefixDegen\% of steered continuations
+degenerate, is \valToxEightBContentRatio$\times$ on coherent output (check 4). CASEVal, the corpus audit under
+the first stage, catches planted entity contamination and does not detect the pooling artifact. What
+survives on held-out text: 1B addresses, drop \valSurvDrop{} (95\% CI [\valSurvCiLo, \valSurvCiHi]),
+\valSurvDegen\% degenerate.}
 \label{fig:pipeline}
-\end{figure*}
+\end{figure}
 
 \section{Background and Definitions}\label{sec:background}
 \input{sections/background}
