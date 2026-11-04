@@ -223,7 +223,7 @@ Artifact & Evidence & Check \\ \midrule
          r"\label{tab:caseval}", r"\begin{tabular}{@{}p{0.5\columnwidth}lr@{}}\toprule", r"audit & pooling & accuracy \\ \midrule",
          f"committed five-check & legacy (BOS incl.) & {sc['mean']['metric_B']:.2f} \\\\",
          f"committed five-check & BOS excluded & {sc['mean_nobos']['metric_B']:.2f} \\\\",
-         f"four-check + PERSON (exploratory) & BOS excluded & {ka['exploratory_variants']['verdict_4_paper']['mean_nobos']['metric_B']:.2f} \\\\",
+         f"four-check + PERSON variant & BOS excluded & {ka['exploratory_variants']['verdict_4_paper']['mean_nobos']['metric_B']:.2f} \\\\",
          f"same variant, 6 fresh planted pairs & BOS excluded & {fp['predictions']['F1']['variant_correct_of_6']}/6 \\\\",
          r"\midrule", f"planted length gap, cosine {lg['predictions']['G1p']['PL1']['cos_mean']:.2f}, verdict ``clean'' & legacy & missed \\\\",
          r"\bottomrule\end{tabular}\end{table}"]

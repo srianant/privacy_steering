@@ -1,0 +1,12 @@
+{
+  "_doc": "Raster figures the text lints cannot read. Each entry: the file, its sha256 at inspection, who inspected it for stray numbers and identity strings, and the statement the lints print.",
+  "figures": [
+    {
+      "path": "paper/figures/fig1_checks.png",
+      "sha256": "29d7a8efa63fdafadd59d6a7657b5044544e390236b5062b1021757a04f9c14a",
+      "inspected_on": "2026-11-04",
+      "inspected_by": "agent visual check against fig1_labels.md (author re-inspection pending)",
+      "statement": "Figure 1 image: contains only the labels listed in paper/figures/fig1_labels.md (all 13 labels exact, no other text; iter_2 of run_20261104_100536_0772c5, white margins cropped); every number is in the caption as text; 2708x1267px, 818 dpi at column width"
+    }
+  ]
+}

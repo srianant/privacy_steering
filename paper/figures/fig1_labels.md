@@ -35,4 +35,4 @@ CASEVal, the surviving effect, all numbers (0.993 → 0.068, drop = 1.000, 2.26�
 
 | date | file | sha256 | checked by | result |
 |---|---|---|---|---|
-| (filled after generation) | | | | |
+| 2026-11-04 | paper/figures/fig1_checks.png | 29d7a8efa63fdafa… | agent visual check against fig1_labels.md (author re-inspection pending) | all 13 labels exact, no other text; iter_2 of run_20261104_100536_0772c5, white margins cropped; 2708x1267px, 818 dpi |
