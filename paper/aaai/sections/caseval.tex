@@ -1,2 +1,51 @@
-% caseval: to be written
-\textit{[caseval]}
+% What CASEVal can and cannot detect. Numbers: audit/caseval_known_answer/{known_answer,fresh_pairs,length_gap_pure}.json
+CASEVal was built to answer a different question than the four checks: when two steering vectors for
+unrelated concepts have a high cosine, is the cosine a property of the model or of the two contrastive
+corpora? It tests five corpus-level dimensions and returns ``corpus-driven'' when at least two fire. Before
+the audit above we had used it on the headline pair and it returned ``corpus-driven''. That verdict was
+right in its conclusion and wrong in its reason, and the known-answer validation below is what lets us say
+which parts of it to keep.
+
+\paragraph{Why the old verdict looked right.}
+The BOS term in a masked-mean vector scales as $1/T$, so two corpora whose texts differ in length by a
+factor of two differ in their BOS term by the same factor, on both sides of the difference. The
+addresses corpora have \valTokAddrPos{} versus \valTokAddrNeg{} tokens per text and the formality corpora
+\valTokFormPos{} versus \valTokFormNeg{}. CASEVal's length dimension fired on exactly this, and a second
+dimension pushed the pair over the two-dimension threshold. So the audit said ``not a genuine shared
+direction'', which was true, and we wrote ``because the corpora are asymmetric'', which was not: the
+asymmetry that mattered was in token count, acting through the pooling, not in content. The length
+dimension is a proxy for the pooling artifact, not a detector of it, and a corpus audit cannot separate the
+two because both live in the corpora.
+
+\paragraph{Known-answer validation.}
+We built 15 pairs with known answers: five pairs of same-concept vectors from matched corpora (should
+read ``clean''), three pairs of unrelated concepts, six pairs with contamination planted by construction
+(shared names or shared filler text inserted into both corpora; should read ``corpus-driven''), and the
+headline pair. Predictions were committed before the run. Table~\ref{tab:caseval} gives the result as
+operational accuracy, counting only pairs on which the audit would be invoked ($|\cos| \geq 0.5$). The
+committed five-check audit scores \valKaMetricBMean{} with the legacy pooling and \valKaMetricBNoBOS{}
+with BOS excluded; its status is \valKaStatus. Two failure modes account for the misses. The fifth
+dimension (overlap of the tokens the two vectors promote) fires on \valKaDFiveFiresOnS{} of
+\valKaDFiveOfS{} same-concept pairs, where a shared promoted vocabulary is the correct answer rather than
+a defect. The third dimension (PII density) is defined differently in the audit's documentation and in
+its sensitivity script, and the two definitions disagree on these pairs. Dropping the fifth dimension and
+using the documented third definition gives \valKaVariantB{} on the same 15 pairs, but that variant was
+derived on those pairs; tested on six fresh planted pairs with new carrier corpora, new name pools and new
+filler, it scores \valFreshVariantCorrect{} of 6. We therefore report the committed result as the result
+and the variant as exploratory.
+
+\input{generated/tab_caseval}
+
+\paragraph{What it cannot see.}
+We planted a pure length gap: every positive text in a pair of unrelated-concept corpora was
+concatenated with itself, so token count doubles and no content enters. The cosine between the two
+resulting masked-mean vectors is \valLengthGapCosMean{}, and CASEVal returns ``clean'' with only the
+length dimension firing. The pooling check, re-measuring with BOS excluded, lowers the cosine to
+\valLengthGapCosNoBOS{}, not to the baseline of the unperturbed pair, because duplicating a text also
+duplicates its content and the two halves share whatever the first half promoted. We report that as
+measured: the planted pair shows that CASEVal does not detect the BOS artifact; it does not give a clean
+before/after for the pooling check, which the headline pair does (\valCosHeadlineMean{} to
+\valCosHeadlineNoBOS). CASEVal's validated scope is therefore narrow and specific: it catches contamination
+that is in the corpora's content (planted entities and shared filler), at the accuracy above, and it is
+blind to anything the pooling adds. Check (1) is not optional for users of a corpus audit; it is the
+condition under which the audit's verdicts mean what they say.

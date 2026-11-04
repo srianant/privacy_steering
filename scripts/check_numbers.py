@@ -100,7 +100,9 @@ def main() -> int:
     # mechanism claims: causal phrasing must point at a committed counterfactual
     n_mech = 0
     for i, line in enumerate(tex.splitlines(), 1):
-        if line.lstrip().startswith("%") or not CAUSAL.search(line):
+        # the quoted verdict name ``corpus-driven'' is a mention of CASEVal's label, not a causal claim
+        probe = line.replace("``corpus-driven''", "").replace("\\emph{corpus-driven}", "")
+        if line.lstrip().startswith("%") or not CAUSAL.search(probe):
             continue
         n_mech += 1
         refs = [a or b for a, b in MECH_REF.findall(line)]

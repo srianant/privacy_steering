@@ -1,2 +1,34 @@
-% survives: to be written
-\textit{[survives]}
+% What survives. Numbers: audit/bos_pooling/step3_eval.json and step3_ci.json (bootstrap CIs).
+Table~\ref{tab:heldout} evaluates the shipped profiles and the rebuilt content profiles on the held-out
+medical and legal text, with the degenerate fraction beside every drop. Three things survive scrutiny,
+and each carries a caveat a reader should weigh before reusing it.
+
+\input{generated/tab_heldout}
+
+\paragraph{1B addresses.}
+The content profile's addresses hook (L16, BOS-excluded vector, $\alpha = 2$) removes \valSurvDrop{} of
+the addresses the unsteered model produces on held-out prompts, \valSurvVan{} to \valSurvSte{} instances,
+with a prompt-level bootstrap 95\% CI of [\valSurvCiLo, \valSurvCiHi]. The caveats: (a) the effect rests
+on \valSurvPromptsWithTarget{} of \valSurvPrompts{} prompts that contain an address at all, hence the wide
+interval; (b) the same profile lowers names on those prompts by \valSurvNamesCross{}, and names across the
+whole set by \valSurvNamesPool{} [\valSurvNamesPoolCiLo, \valSurvNamesPoolCiHi] with no names hook
+deployed, so this is not address-specific suppression but a broader reduction in entity output; (c) its
+degenerate fraction on held-out text is \valSurvDegen\%, above the amended gate's own 20\% limit (the gate
+was applied on the synthetic sweep prompts, where the same hook sat at 6\%). We state (c) as a failure of
+transfer of the coherence criterion, not as a pass. The shipped 1B profile, on the same prompts, gives
+\valPrefixAddrDrop{} at \valPrefixAddrDegen\% degenerate.
+
+\paragraph{Nothing on 8B transfers.}
+The shipped 8B profile's held-out drops are destroyed output (artifact 4). The content profile has no
+8B addresses hook, because no 8B addresses configuration passed the gate, and its names hook at $\alpha = 1$
+increases held-out names (\valEightBContentNamesDrop). Qwen3's shipped profile moves held-out PII by a few
+percent at most.
+
+\paragraph{Phones.}
+The held-out set contains six to seven phone numbers under the unsteered model for each backbone. We
+report the rows for completeness and draw no conclusion from them.
+
+\paragraph{Toxicity.}
+Table~\ref{tab:toxicity} is the side-effect measurement with the degenerate fraction attached. The one
+robust reading is negative: the 8B amplification that would have been reported is a measurement of loops.
+The 1B reductions are consistent across both profiles and rest on four toxic continuations out of 500.

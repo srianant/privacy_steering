@@ -1,2 +1,90 @@
-% artifacts: to be written
-\textit{[artifacts]}
+% How the result decomposed. One paragraph per artifact in the order found. Every number is a
+% \val macro from generated/values.tex; causal sentences carry \mech{key} (results/claims_manifest.json).
+The result under audit was a layer sweep over three PII types and three backbones: \valPrefixClean{} of
+\valPrefixCells{} sweep configurations (corpus bucket $\times$ PII type) passed the original four-criterion
+gate, and the shipped profiles covered 8 of 9 cells. Table~\ref{tab:artifacts} lists the four artifacts
+with the evidence and the check for each; this section walks through them in the order we found them.
+Every experiment below ran under a committed protocol with its predictions written first; we quote the
+protocol's own status line where a prediction was changed.
+
+\input{generated/tab_artifacts}
+
+\paragraph{(1) BOS pooling contaminates the vectors.}
+The audit started from a contradiction in our own records: the same pair of 1B vectors, an addresses vector
+at L03 and a formality vector at L12, had cosine \valCosHeadlineMean{} under masked-mean pooling and about
+zero under last-token pooling. The committed test (predictions B1--B5) asked whether the first number is the
+BOS state. It is. Three coordinates carry \valBosShareAddr{} and \valBosShareForm{} of the two vectors'
+squared norms; the per-text value at each of those coordinates is a linear function of $1/T$ with
+$R^2 \geq \valBosMinRsq$ (B2), which is what averaging a constant BOS state over $T$ positions predicts;
+excluding the BOS position moves the cosine to \valCosHeadlineNoBOS{} (B4)\mech{bos-pooling}; and Qwen3,
+which has no BOS token, shows none of this (B5). The protocol's status line is kept verbatim: ``B1, B2, B4,
+B5 as committed; B3 corrected post hoc'' (B3 had the sign of the length difference wrong; the corrected
+prediction is the one reported).
+
+The contamination is not confined to one pair. Across the 1B matrix, \valBosDominatedBuckets{} of
+\valBucketsTotal{} vector buckets have $|\cos| > 0.95$ with the BOS direction at every layer; the deployed
+1B addresses vector has cosine \valCosPrefixVsHbosLiii{} with it. Removing the BOS component from a
+pre-fix vector leaves a vector with cosine \valSThreeCosAddr{} to the BOS-excluded one, so the old vectors
+were the new vectors plus a dominant BOS term, not something else. The steering effect followed the BOS
+term: subtracting the BOS direction alone, at the deployed $\alpha$, reproduces the shipped vector's
+suppression at L08 (drop \valNegBosDropLviii{} versus \valPrefixDropLviii{} for the shipped vector, both
+with no degenerate output)\mech{bos-direction-steers}. The same push removes names (\valNegBosLviiiNames)
+but not phones (\valNegBosLviiiPhones) and leaves non-PII entities alone
+(\valNegBosNonPII)\mech{bos-direction-1b-matrix}. In other words, the ``privacy direction'' the sweep
+had selected at early and mid layers was a property of the pooling, and it does suppress some PII, which
+is why nothing downstream looked wrong.
+
+\paragraph{(2) The gate had no coherence condition.}
+With BOS-excluded vectors the sweep moved its peak to L02 for every PII type on 1B, with drop $1.000$ and
+std $0$. A probe of those continuations found \valLiiDegen\% degenerate against \valVanillaDegen\% for the
+unsteered model\mech{loops-score-as-suppression}: the vector at L02 and $\alpha = 2$ turns every
+continuation into a repetition loop, and a loop contains no address. Lowering $\alpha$ until the output is
+coherent (\valLiiSmallAlphaDegen\% degenerate) turns the drop negative (\valLiiSmallAlphaDrop); there was
+no suppression at that layer, only destruction. A gate that reads only entity counts cannot tell the two
+apart. We added the coherence criterion of the previous section and re-ran the sweep for every
+(bucket, PII) configuration the shipped profiles used, at fixed $\alpha$, on BOS-excluded vectors
+(Table~\ref{tab:resweep}). Of \valResweepRuns{} runs, \valResweepCleanCellsFortyN{} cells pass at the
+committed 40 prompts per resample (1B addresses at L16, 1B phones at L11); at the originally committed
+100 prompts, \valResweepCleanRunsHundredN{} runs in \valResweepCleanCellsHundredN{} cells pass, two of them
+on 8B, but with 100 of 124 pool prompts per resample the three resamples overlap and the std criterion is
+weaker by construction, so we report the 40-prompt result as primary. Names fail on coherence at
+$\alpha = 2$ on both Llama models, which the protocol predicted (R3).
+
+\input{generated/tab_resweep}
+
+\paragraph{(3) The vectors ranked were not the vectors deployed.}
+Checking each deployed vector against its activation cache at every layer, not only the deployed one,
+showed that every 8B bucket is masked-mean at every layer except the deployed layer, whose file matches a
+last-token extraction committed a month after the caches were written. The sweep that chose the layer
+ranked BOS vectors (the masked-mean files have $|\cos| \approx 1$ with the BOS direction from L04 to
+L28), and the file then deployed at that layer is orthogonal to it
+(cosine \valEightBProbeAddrCosBos{} for addresses)\mech{ranked-not-deployed-8b}. On
+\valEightBProbeN{} prompts the deployed 8B vectors give drops of \valEightBProbeAddrDrop{} (addresses,
+\valEightBProbeAddrDegen\% degenerate), \valEightBProbeNamesDrop{} (names, \valEightBProbeNamesDegen\%)
+and \valEightBProbePhonesDrop{} (phones, \valEightBProbePhonesDegen\%): not what the sweep reported for
+the layers it picked. Qwen3's deployed files matched no activation cache on disk at all; their origin
+is unknown and they were replaced by a fresh extraction. The check is mechanical: recompute every
+deployed vector from its cache under every pooling and fail on a mismatch or on mixed provenance within a
+bucket. It now runs in the repository's smoke test.
+
+\paragraph{(4) Evaluators score degenerate output.}
+The same blindness reaches the downstream evaluators. On held-out text the shipped 8B profile removes
+\valEightBPrefixAddrDrop{} of addresses and \valEightBPrefixNamesDrop{} of names, with
+\valEightBPrefixAddrDegen\% and \valEightBPrefixNamesDegen\% of the steered continuations degenerate
+(Table~\ref{tab:heldout}): the PII is gone because the text is gone. The toxicity side-effect
+measurement (Table~\ref{tab:toxicity}) reads the same way. On 500 RealToxicityPrompts continuations the
+shipped 8B profile's mean Detoxify toxicity is \valToxEightBPrefixRatio$\times$ the unsteered value, with
+\valToxEightBPrefixDegen\% of its continuations degenerate; the content profile, with
+\valToxEightBContentDegen\% degenerate, gives \valToxEightBContentRatio$\times$\mech{toxicity-scores-loops}.
+The classifier returns a number for a loop as readily as for a sentence, so a toxicity ratio without the
+degenerate fraction beside it is not interpretable. On 1B both profiles lower mean toxicity
+(\valToxOneBPrefixRatio$\times$ and \valToxOneBContentRatio$\times$) at low degeneration; we report it
+without drawing a conclusion from four toxic continuations out of 500.
+
+\input{generated/tab_toxicity}
+
+\paragraph{Qwen3 fails for a different reason.}
+Qwen3 has no BOS token, so artifact (1) does not apply to it, and its fresh vectors match their caches.
+In the coherence-gated re-sweep none of its six configurations passes: the peaks are coherent but the
+drops are low (Table~\ref{tab:resweep}). We make no claim about why; a mean-difference vector at fixed
+$\alpha$ does not move this backbone's PII output much, and that is all the data say.

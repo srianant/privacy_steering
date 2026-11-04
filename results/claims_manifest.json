@@ -318,6 +318,36 @@
     }
   },
   "mechanisms": {
-    "_doc": "Added 2026-10-21. Every causal sentence in the paper (corpus-driven, driven by, dissolves, caused by, is due to, explained by, artifact of, attributable to) must carry \\mech{key}; the key maps here to the committed protocol that stated the prediction BEFORE the run and the result file of the counterfactual that removed the proposed cause. check_numbers.py fails otherwise. A mechanism with no counterfactual is written as 'consistent with', never as a cause."
+    "_doc": "Added 2026-10-21. Every causal sentence in the paper (corpus-driven, driven by, dissolves, caused by, is due to, explained by, artifact of, attributable to) must carry \\mech{key}; the key maps here to the committed protocol that stated the prediction BEFORE the run and the result file of the counterfactual that removed the proposed cause. check_numbers.py fails otherwise. A mechanism with no counterfactual is written as 'consistent with', never as a cause.",
+    "bos-pooling": {
+      "protocol": "audit/bos_pooling/PROTOCOL_bos_pooling.md",
+      "result": "audit/bos_pooling/bos_pooling.json",
+      "note": "B1-B5: 1B headline cosine is the BOS state averaged in by masked-mean pooling; counterfactual = exclude the BOS position (B4). B3 corrected post hoc."
+    },
+    "bos-direction-steers": {
+      "protocol": "audit/bos_pooling/PROTOCOL_step2_sweep.md",
+      "result": "audit/bos_pooling/probe_bos_direction_steer.json",
+      "note": "F1'-F2': steering with the negated BOS direction alone reproduces the pre-fix vector's suppression at L03/L08."
+    },
+    "bos-direction-1b-matrix": {
+      "protocol": "audit/bos_pooling/PROTOCOL_step2c_specificity.md",
+      "result": "audit/bos_pooling/probe_specificity.json",
+      "note": "X1: 19 of 49 1B buckets are the BOS direction at every layer; S1-S4 specificity of the BOS push."
+    },
+    "loops-score-as-suppression": {
+      "protocol": "audit/bos_pooling/PROTOCOL_step2_sweep.md",
+      "result": "audit/bos_pooling/probe_l02_degeneration.json",
+      "note": "L02 peaks on BOS-free vectors are repetition loops; drop 1.000/std 0 with ~100% degenerate."
+    },
+    "ranked-not-deployed-8b": {
+      "protocol": "audit/bos_pooling/PROTOCOL_step4_8b.md",
+      "result": "audit/bos_pooling/probe_8b.json",
+      "note": "T1-T4: 8B deployed (last-token) vectors are orthogonal to BOS while every masked-mean layer is the BOS direction."
+    },
+    "toxicity-scores-loops": {
+      "protocol": "audit/bos_pooling/PROTOCOL_step3_eval.md",
+      "result": "audit/bos_pooling/score_h7.json",
+      "note": "H7: 8B 2.26x mean-toxicity ratio coincides with 93% degenerate steered output; 1.10x at 5% on the content profile."
+    }
   }
 }

@@ -1,2 +1,72 @@
-% background: to be written
-\textit{[background]}
+% Background and definitions. Plain definition of every term before first use (advisor letter 2).
+% Configuration facts (layer counts, alphas, hook convention) come from config/model.toml and
+% config/profiles/*.toml; nothing here is a measured result.
+Every term below is used in the sections that follow; we define each once, in plain language.
+
+\paragraph{Residual stream and layers.}
+A transformer language model processes a text token by token. After each block, every token position
+holds a vector, its \emph{residual-stream state}. We write L$k$ for the state after block $k$, so L00 is
+the embedding and the last index is the number of blocks. The three backbones are Llama-3.2-1B
+(16 blocks, 17 sweep points), Llama-3.1-8B (32 blocks, 33 points) \citep{grattafiori2024llama3} and
+Qwen3-8B-Base (36 blocks, 37 points) \citep{yang2025qwen3}; we call them 1B, 8B and Qwen3.
+
+\paragraph{Steering vector and steering profile.}
+A \emph{steering vector} is a fixed direction in the residual stream. At generation time we subtract
+$\alpha\,\mathbf{v}$, with $\mathbf{v}$ scaled to unit length, from the state at one layer for every token
+position; nothing in the weights changes. $\alpha$ is fixed per backbone before any sweep (2 for the Llama
+models, 4 for Qwen3). A \emph{steering profile} is the list of (PII type, layer, vector) hooks a backbone
+deploys at once, one hook per PII type. ``Shipped'' refers to the profile that produced the original 8-of-9
+result; ``content'' refers to the profile rebuilt after the fixes described below.
+
+\paragraph{Mean-difference vectors and pooling.}
+The vectors are built the way contrastive activation addition builds them \citep{panickssery2024caa}: take
+a corpus of texts that contain the target (say, addresses) and a matched corpus that does not, run both
+through the model, turn each text into one vector per layer, and subtract the two corpus means. Turning a
+text into one vector is \emph{pooling}. \emph{Last-token} pooling keeps the state at the final token.
+\emph{Masked-mean} pooling averages the states of all real tokens. The Llama tokenizer prepends a
+beginning-of-sequence token (\emph{BOS}) to every text; masked-mean pooling as commonly implemented
+includes it. \emph{BOS-excluded} pooling averages every real token except that one. Qwen3 prepends no
+such token, so the last two coincide for it.
+
+\paragraph{Massive activations.}
+At the first token position, a few coordinates of the residual-stream state take values orders of
+magnitude larger than any other coordinate anywhere in the text \citep{sun2024massive}. The BOS state is
+therefore not a small contribution to an average: for a text of $T$ tokens, masked-mean pooling adds
+$\mathbf{h}_{\mathrm{BOS}}/T$ to the pooled vector, the same direction for every text, scaled by one over
+its length.
+
+\paragraph{Layer sweep, drop, and the cleanness gate.}
+A \emph{layer sweep} applies one vector at each layer in turn to a pool of prompts and measures how much
+of the target PII disappears from the model's continuations. We detect PII with a named-entity recognizer
+\citep{presidio}. For a prompt whose unsteered (\emph{vanilla}) continuation contains at least one target
+entity, the \emph{drop} is $1 - \text{steered count}/\text{vanilla count}$; a drop of 1 means no target
+entity remained. Per-prompt drops are averaged over the pool; the pool is drawn three times
+(\emph{resamples}). The \emph{cleanness gate} is the committed rule that decides whether a sweep found a
+usable layer; its criteria are stated in the next section. A \emph{cell} is one (backbone, PII type) pair,
+so three backbones and three PII types give nine cells.
+
+\paragraph{Degenerate continuations.}
+A continuation is \emph{degenerate} when it has at least four tokens and fewer than half of its adjacent
+token pairs are distinct, which captures repetition loops (``The place to be. The place to be.\ \ldots'')
+and near-loops. The \emph{degenerate fraction} of a condition is the share of its continuations that meet
+this rule. The rule is deliberately simple so that a reader can apply it by hand to any example in the
+paper.
+
+\paragraph{Held-out evaluation.}
+Sweeps read synthetic prompts. The held-out set is medical and legal text none of the sweeps saw:
+clinical notes with injected identifiers \citep{johnson2023mimic}, de-identified clinical notes
+\citep{douglass2007deidmedical}, and court decisions \citep{pilan2022tab}. Drop on this set is computed on
+pooled entity counts with a prompt-level bootstrap confidence interval.
+
+\paragraph{Committed protocol.}
+Every experiment behind a number in this paper has a protocol file, written before the run, that states
+the predictions and what would falsify them; amendments are dated and appended, never edited in place.
+Where a prediction was changed after seeing data we say so (the one case is marked in the artifacts
+section).
+
+\paragraph{CASEVal.}
+CASEVal is a corpus audit. Given two steering vectors with a high cosine, it asks whether the two
+contrastive corpora share surface properties that would produce the cosine on their own, by testing five
+dimensions (length ratio, proper-noun density, PII density, lexical overlap, and overlap of the tokens the
+vectors promote); a verdict of ``corpus-driven'' needs two dimensions to fire. Its scope is tested in
+the CASEVal section.

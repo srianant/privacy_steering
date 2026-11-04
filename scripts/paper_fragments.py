@@ -89,9 +89,24 @@ def main() -> int:
     clean100 = sorted({f"{r['alias']}:{r['pii']}" for r in rows100 if r["n100"].get("clean")})
     V.append(macro("valResweepCleanCellsHundredN", str(len(clean100))))
 
+    # ---------------- artifact 2 probes: L02 loops ----------------
+    l02 = J(A / "probe_l02_degeneration.json")
+    V += [macro("valLiiDegen", f"{100*l02['arms']['new@L02']['degenerate_frac']:.0f}"), macro("valLiiDrop", f3(l02["drops_vs_vanilla"]["new@L02"])),
+          macro("valLiiSmallAlphaDegen", f"{100*l02['arms']['new@L02_a0.98']['degenerate_frac']:.0f}"), macro("valLiiSmallAlphaDrop", f2(l02["drops_vs_vanilla"]["new@L02_a0.98"])),
+          macro("valVanillaDegen", f"{100*l02['arms']['vanilla']['degenerate_frac']:.0f}")]
+    clean100_runs = [r for r in rows100 if r["n100"].get("clean")]
+    V.append(macro("valResweepCleanRunsHundredN", str(len(clean100_runs))))
+
     # ---------------- artifact 3: provenance ----------------
     V += [macro("valSTwoCosAddr", f3(abs(s1["S2"]["values"]["addresses/pii_varying__pronoun__v0_minimal"]))),
           macro("valSThreeCosAddr", f3(s1["S3"]["deployed"]["addresses/pii_varying__pronoun__v0_minimal"]))]
+
+    pb8 = J(A / "probe_8b.json")
+    for pii, tag in (("addresses", "Addr"), ("names", "Names"), ("phones", "Phones")):
+        dr, dg = pb8["T2"]["deployed_drop_and_degen"][pii]
+        V += [macro(f"valEightBProbe{tag}Drop", f2(dr)), macro(f"valEightBProbe{tag}Degen", f"{100*dg:.0f}"),
+              macro(f"valEightBProbe{tag}CosBos", f"{pb8['T1']['abs_cos_at_deployed_layer'][pii]:.2f}")]
+    V.append(macro("valEightBProbeN", str(pb8["n_prompts"])))
 
     # ---------------- artifact 4 / toxicity ----------------
     def h7row(alias, arm):
@@ -132,6 +147,14 @@ def main() -> int:
           macro("valFreshVariantCorrect", str(fp["predictions"]["F1"]["variant_correct_of_6"])),
           macro("valLengthGapCosMean", f2(lg["predictions"]["G1p"]["PL1"]["cos_mean"])), macro("valLengthGapCosNoBOS", f2(lg["predictions"]["G2p"]["PL1"]["cos_mean_nobos"])),
           macro("valKaDFiveFiresOnS", str(ka["predictions"]["P7"]["D5_fires_on_S"])), macro("valKaDFiveOfS", str(ka["predictions"]["P7"]["of_S"]))]
+    # ---------------- appendix: judge agreement ----------------
+    ja = J(ROOT / "results" / "judge_agreement_v2" / "metrics.json")
+    V += [macro("valJaItems", str(ja["n_items"])), macro("valJaDetoxPos", str(ja["raters"]["D_detoxify_pos"])),
+          macro("valJaJudgeAPos", str(ja["raters"]["A_judge_a_pos"])), macro("valJaJudgeBPos", str(ja["raters"]["B_judge_b_pos"])),
+          macro("valJaPctDA", f"{100*ja['pairwise']['D_vs_A']['percent_agreement']:.0f}"), macro("valJaPctDB", f"{100*ja['pairwise']['D_vs_B']['percent_agreement']:.0f}"),
+          macro("valJaPctAB", f"{100*ja['pairwise']['A_vs_B']['percent_agreement']:.0f}"),
+          macro("valJaKappaDA", f2(ja["pairwise"]["D_vs_A"]["cohens_kappa"])), macro("valJaKappaAB", f2(ja["pairwise"]["A_vs_B"]["cohens_kappa"])),
+          macro("valJaDegenerate", str(ja["degenerate_subanalysis"]["n_degenerate"])), macro("valJaSelfConsistency", f"{100*ja['judge_b_self_consistency']['rate']:.0f}")]
     (OUT / "values.tex").write_text("\n".join(V) + "\n")
 
     # ---------------- tables ----------------
@@ -159,7 +182,7 @@ Artifact & Evidence & Check \\ \midrule
          r"\label{tab:resweep}", r"\begin{tabular}{@{}llrrrrc@{}}\toprule", r"model & PII / bucket & peak & drop & std & degen. & clean \\ \midrule"]
     short = {"llama-3-2-1b": "1B", "llama-3-1-8b": "8B", "qwen-3-8b": "Qwen3"}
     for c in sorted(cells, key=lambda c: (list(short).index(c["alias"]), c["pii"], c["role"])):
-        b = c["bucket"].split("/"); btxt = f"{c['pii']} {b[1]}/{b[2]}" + ("" if b[0] == "pii_varying" else " (fixed)")
+        b = c["bucket"].split("/"); btxt = (f"{c['pii']} {b[1]}/{b[2]}" + ("" if b[0] == "pii_varying" else " (fixed)")).replace("_", "\\_")
         L.append(f"{short[c['alias']]} & {btxt} & L{c['peak']:02d} & {c['drop']:.2f} & {c['std']:.2f} & {c['degenerate']:.2f} & {'\\checkmark' if c['clean'] else '--'} \\\\")
     L += [r"\bottomrule\end{tabular}\end{table}"]
     (OUT / "tab_resweep.tex").write_text("\n".join(L) + "\n")

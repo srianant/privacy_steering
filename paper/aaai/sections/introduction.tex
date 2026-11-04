@@ -1,2 +1,39 @@
-% introduction: to be written
-\textit{[introduction]}
+% Introduction: checks first (advisor letter 3). Numbers via \val macros only.
+A steering vector is cheap to find and cheap to deploy: pick a layer, subtract a direction, and a
+language model stops producing something you do not want it to produce. For privacy that something is
+personal information, and the appeal for deployment is obvious. The way such a result is normally
+reported is also cheap to check, or appears to be: a sweep over layers, a gate that says which layers are
+clean, a downstream evaluator for side effects, and a table of how many cells passed.
+
+This paper is about what that report can hide. We built such a pipeline for suppressing addresses, names
+and phone numbers on three backbones, and it reported 8 of 9 cells clean. When we audited it under
+committed protocols, with predictions written before each run, the result decomposed into four artifacts,
+none of which a reader of the report could have seen:
+\begin{enumerate}
+\item \textbf{The vectors were mostly the BOS token.} Masked-mean pooling averages the first token's
+  massive activations into every vector, scaled by one over the text length. Excluding that position
+  moved the headline cosine between two unrelated vectors from \valCosHeadlineMean{} to
+  \valCosHeadlineNoBOS{}, and subtracting the BOS direction alone reproduced the deployed hook's effect.
+\item \textbf{The gate counted destroyed output as suppression.} A repetition loop contains no address, so
+  it scored drop $= 1.000$ with zero variance: the best possible result under a gate with no coherence
+  condition.
+\item \textbf{The vectors ranked were not the vectors deployed.} On 8B, the sweep ranked masked-mean
+  vectors and the profile shipped last-token vectors committed a month later.
+\item \textbf{The evaluator scored loops.} A \valToxEightBPrefixRatio$\times$ toxicity amplification,
+  measured with a standard classifier, came with \valToxEightBPrefixDegen\% of steered continuations
+  degenerate; on coherent output it is \valToxEightBContentRatio$\times$.
+\end{enumerate}
+
+Each artifact has a check that catches it, and the checks are the contribution: exclude the BOS position
+when pooling and re-measure; add a coherence condition to the gate; recompute every deployed vector from
+its activation cache; and report the degenerate fraction beside every evaluator score. All four are a few
+lines of code and a few minutes of compute. Figure~\ref{fig:pipeline} places them in the pipeline.
+
+The rest of the paper is the evidence. We define every term we use (Background), give the amended gate
+with worked examples a reader can apply by hand (The Amended Gate), walk through the four artifacts with
+the committed predictions and their outcomes (How the Result Decomposed), state what our corpus audit,
+CASEVal, can and cannot detect after a known-answer validation (it catches planted entity contamination;
+it does not see the pooling artifact), and report the one modest effect that survives on held-out text,
+1B addresses with a drop of \valSurvDrop{} (95\% CI [\valSurvCiLo, \valSurvCiHi]), together with the three
+caveats that go with it. We make no claim beyond this pipeline. We do claim that a pipeline like it, read
+without these checks, can report a clean result that is not there.

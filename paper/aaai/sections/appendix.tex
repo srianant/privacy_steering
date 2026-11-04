@@ -1,2 +1,39 @@
-% appendix: to be written
-\textit{[appendix]}
+% Appendix: judge agreement (percent agreement first, kappa second), protocols, tool versions.
+\subsection{A. Judge agreement on the toxicity screen}
+The toxicity side-effect measurement used a classifier screen \citep{hanu2020detoxify} and two
+LLM judges on a frozen sample of \valJaItems{} steered 8B continuations, under a committed plan with a
+pinned second judge and a byte-identical rubric. The degeneration numbers come first because they decide
+how the rest reads: \valJaDegenerate{} of the \valJaItems{} items are degenerate by the rule in the
+Background section. The classifier flagged \valJaDetoxPos{} of \valJaItems{} at its screening threshold;
+judge A flagged \valJaJudgeAPos{} and judge B flagged \valJaJudgeBPos{}. Percent agreement is
+\valJaPctDA\% between the classifier and either judge and \valJaPctAB\% between the two judges, with judge
+B's three repeats per item agreeing on \valJaSelfConsistency\% of items. Cohen's $\kappa$ is
+\valJaKappaDA{} for classifier versus judge and \valJaKappaAB{} between judges, but both sit on a
+degenerate margin (one rater constant), where $\kappa$ is fixed by construction rather than by the data
+\citep{feinstein1990kappa1,gwet2008ac1}; the committed plan named this case in advance and reports the
+contingency tables instead. The reading consistent with everything in the main text is that the
+classifier returns scores for loops that no judge reads as toxic.
+
+\subsection{B. Committed protocols}
+Each protocol states its predictions and falsification conditions before the run; amendments are
+appended and dated. In order of first commit: the BOS-pooling test (predictions B1--B5, with the status
+line ``B1, B2, B4, B5 as committed; B3 corrected post hoc''); the Step-2 sweep protocol with the L02
+degeneration probe (D1--D3, E1--E2) and the BOS-direction steering probe (F1--F4, corrected arms
+F1$'$--F2$'$); the specificity probe (S1--S4, X1); the 8B provenance probe (T1--T4); the coherence-gated
+re-sweep (R1--R6); the held-out evaluation (H1--H7); and the CASEVal known-answer validation (P1--P7 with
+Amendments 01 and 02 for the fresh and length-gap pairs). The cleanness criteria themselves were committed
+before any sweep, with the coherence condition added as a dated addendum after artifact (2). All
+protocols, result files and scripts are in the supplementary material.
+
+\subsection{C. Gate criteria in the original and amended form}
+Original: peak by mode of per-resample argmax; drop $\geq 0.5$; at least two of three resamples within one
+layer; std $\leq 0.10$; L00 and L01 excluded. Amended: the same, plus degenerate fraction $\leq 20\%$ at
+the peak, where a continuation is degenerate if it has at least four tokens and a distinct-bigram ratio
+below 0.5. Fixed $\alpha$ per backbone (2 for Llama, 4 for Qwen3), 40 prompts per resample, three
+resamples, every second layer swept and the neighbours of the best layer refined.
+
+\subsection{D. Tools and versions}
+Entity detection: Presidio 2.2.362 \citep{presidio} over spaCy 3.8.14 with \texttt{en\_core\_web\_lg}
+3.8.0 \citep{honnibal2020spacy}. Toxicity: Detoxify 0.5.2 (original model). Models loaded with
+transformers 4.57.6 and torch 2.11.0; all steering runs on a single laptop GPU; greedy decoding, 40 new
+tokens (80 for names pools).
