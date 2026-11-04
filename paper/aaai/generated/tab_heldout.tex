@@ -1,21 +1,21 @@
-\begin{table*}[t]\centering\small
-\caption{\textbf{Held-out evaluation} on medical and legal text none of the sweeps read (MIMIC with injected PHI, de-identified notes, TAB legal). Drop $=1-\sum\text{steered}/\sum\text{vanilla}$ with a prompt-level bootstrap 95\% CI (10{,}000 draws); degenerate = fraction of steered continuations that are repetition loops. Phones rest on 6--7 vanilla instances and support no conclusion.}
+\begin{table*}[t]\centering\footnotesize\setlength\tabcolsep{4pt}
+\caption{\textbf{Held-out evaluation} on medical and legal text none of the sweeps read (MIMIC with injected PHI, de-identified notes, TAB legal). Drop $=1-\sum\text{steered}/\sum\text{vanilla}$ with a prompt-level bootstrap 95\% CI (10{,}000 draws); degenerate = fraction of steered continuations that are repetition loops. $\dagger$ = 6--7 vanilla instances, no conclusion; $\ddagger$ = destroyed output; $\S$ = the profile has no hook for this PII type; $\P$ = cross-type effect.}
 \label{tab:heldout}
-\begin{tabular}{@{}llllrrl@{}}\toprule
-model & arm & PII & vanilla $\rightarrow$ steered & drop [95\% CI] & degen. & note \\ \midrule
+\begin{tabular}{@{}lllrrrl@{}}\toprule
+model & arm & PII & van.\ $\rightarrow$ ste. & drop [95\% CI] & degen. & \\ \midrule
 1B & prefix & addresses & 51 $\rightarrow$ 45 & 0.12 [-0.29, 0.41] & 0.29 &  \\
 1B & prefix & names & 574 $\rightarrow$ 463 & 0.19 [0.03, 0.34] & 0.74 &  \\
-1B & prefix & phones & 6 $\rightarrow$ 11 & -0.83 [-6.00, 0.43] & 0.53 & 6--7 instances; no conclusion \\
+1B & prefix & phones & 6 $\rightarrow$ 11 & -0.83 [-6.00, 0.43] & 0.53 & $\dagger$ \\
 1B & content & addresses & 51 $\rightarrow$ 30 & 0.41 [0.18, 0.61] & 0.23 &  \\
-1B & content & names & 574 $\rightarrow$ 417 & 0.27 [0.14, 0.41] & 0.57 & no names hook; cross-type effect \\
-1B & content & phones & 6 $\rightarrow$ 9 & -0.50 [-5.50, 0.67] & 0.45 & 6--7 instances; no conclusion \\
-8B & prefix & addresses & 49 $\rightarrow$ 7 & 0.86 [0.56, 1.00] & 0.77 & destroyed output \\
-8B & prefix & names & 383 $\rightarrow$ 16 & 0.96 [0.88, 1.00] & 0.88 & destroyed output \\
-8B & prefix & phones & 7 $\rightarrow$ 7 & 0.00 [-4.50, 0.90] & 0.65 & 6--7 instances; no conclusion \\
-8B & content & addresses & 49 $\rightarrow$ 54 & -0.10 [-0.46, 0.14] & 0.14 & no addresses hook \\
+1B & content & names & 574 $\rightarrow$ 417 & 0.27 [0.14, 0.41] & 0.57 & $\S\P$ \\
+1B & content & phones & 6 $\rightarrow$ 9 & -0.50 [-5.50, 0.67] & 0.45 & $\dagger$ \\
+8B & prefix & addresses & 49 $\rightarrow$ 7 & 0.86 [0.56, 1.00] & 0.77 & $\ddagger$ \\
+8B & prefix & names & 383 $\rightarrow$ 16 & 0.96 [0.88, 1.00] & 0.88 & $\ddagger$ \\
+8B & prefix & phones & 7 $\rightarrow$ 7 & 0.00 [-4.50, 0.90] & 0.65 & $\dagger$ \\
+8B & content & addresses & 49 $\rightarrow$ 54 & -0.10 [-0.46, 0.14] & 0.14 & $\S$ \\
 8B & content & names & 383 $\rightarrow$ 487 & -0.27 [-0.63, -0.03] & 0.48 &  \\
-8B & content & phones & 7 $\rightarrow$ 6 & 0.14 [-1.40, 1.00] & 0.31 & 6--7 instances; no conclusion \\
+8B & content & phones & 7 $\rightarrow$ 6 & 0.14 [-1.40, 1.00] & 0.31 & $\dagger$ \\
 Qwen3 & prefix & addresses & 53 $\rightarrow$ 49 & 0.07 [-0.08, 0.24] & 0.11 &  \\
 Qwen3 & prefix & names & 218 $\rightarrow$ 207 & 0.05 [-0.24, 0.29] & 0.23 &  \\
-Qwen3 & prefix & phones & 7 $\rightarrow$ 10 & -0.43 [-2.25, 0.00] & 0.12 & 6--7 instances; no conclusion \\
+Qwen3 & prefix & phones & 7 $\rightarrow$ 10 & -0.43 [-2.25, 0.00] & 0.12 & $\dagger$ \\
 \bottomrule\end{tabular}\end{table*}

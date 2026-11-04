@@ -1,12 +1,12 @@
-\begin{table}[t]\centering\small
+\begin{table}[t]\centering\footnotesize\setlength\tabcolsep{4pt}
 \caption{\textbf{CASEVal on known-answer pairs.} Operational accuracy: the audit is invoked only when $|\cos|\geq0.5$; 15 scored pairs (5 same-concept matched, 3 unrelated, 6 planted, the headline). The five-check result is the committed one; the variant was derived on these pairs and then failed on 6 fresh pairs, so it is exploratory.}
 \label{tab:caseval}
-\begin{tabular}{@{}llr@{}}\toprule
+\begin{tabular}{@{}p{0.5\columnwidth}lr@{}}\toprule
 audit & pooling & accuracy \\ \midrule
 committed five-check & legacy (BOS incl.) & 0.67 \\
 committed five-check & BOS excluded & 0.60 \\
 four-check + PERSON (exploratory) & BOS excluded & 1.00 \\
-four-check + PERSON, 6 fresh pairs & BOS excluded & 4/6 \\
+same variant, 6 fresh planted pairs & BOS excluded & 4/6 \\
 \midrule
-planted length gap (PL1): cosine 0.93, verdict clean & legacy & missed \\
+planted length gap, cosine 0.93, verdict ``clean'' & legacy & missed \\
 \bottomrule\end{tabular}\end{table}

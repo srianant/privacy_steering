@@ -1,7 +1,7 @@
-\begin{table*}[t]\centering\small
+\begin{table*}[t]\centering\footnotesize\setlength\tabcolsep{4pt}
 \caption{\textbf{The four artifacts, the evidence for each, and the check that catches it.} All numbers are from committed protocols with predictions written before the run (supplementary material).}
 \label{tab:artifacts}
-\begin{tabular}{@{}p{0.2\textwidth}p{0.47\textwidth}p{0.28\textwidth}@{}}\toprule
+\begin{tabular}{@{}p{0.15\textwidth}p{0.52\textwidth}p{0.28\textwidth}@{}}\toprule
 Artifact & Evidence & Check \\ \midrule
 (1) BOS pooling contaminates the vectors & Masked-mean pooling averages in the BOS token; the per-row value at the three dominant coordinates is linear in $1/T$ with $R^2\geq\valBosMinRsq$; they hold \valBosShareAddr{} of the headline vector's squared norm. The deployed 1B addresses vector has cosine \valCosPrefixVsHbosLiii{} with the BOS state, and steering with the negated BOS direction alone reproduces its suppression (drop \valNegBosDropLviii{} vs \valPrefixDropLviii{} at L08). \valBosDominatedBuckets{} of \valBucketsTotal{} 1B buckets are this direction. & Exclude the BOS position and re-measure: headline cosine \valCosHeadlineMean{} $\rightarrow$ \valCosHeadlineNoBOS. One pooling for every backbone; provenance written beside each vector. \\ \addlinespace
 (2) The gate has no coherence condition & On BOS-free vectors the sweep peaks at L02 for every PII type with drop $=1.000$, std $0$: probes show 100\% of those continuations are repetition loops. & Degenerate fraction per layer; a peak must stay $\leq 20\%$ (repo criterion: $\geq 4$ tokens, distinct-bigram ratio $<0.5$). \\ \addlinespace

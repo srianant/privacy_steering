@@ -43,14 +43,13 @@ coherent (\valLiiSmallAlphaDegen\% degenerate) turns the drop negative (\valLiiS
 no suppression at that layer, only destruction. A gate that reads only entity counts cannot tell the two
 apart. We added the coherence criterion of the previous section and re-ran the sweep for every
 (bucket, PII) configuration the shipped profiles used, at fixed $\alpha$, on BOS-excluded vectors
-(Table~\ref{tab:resweep}). Of \valResweepRuns{} runs, \valResweepCleanCellsFortyN{} cells pass at the
+(Table~\ref{tab:resweep}, appendix). Of \valResweepRuns{} runs, \valResweepCleanCellsFortyN{} cells pass at the
 committed 40 prompts per resample (1B addresses at L16, 1B phones at L11); at the originally committed
 100 prompts, \valResweepCleanRunsHundredN{} runs in \valResweepCleanCellsHundredN{} cells pass, two of them
 on 8B, but with 100 of 124 pool prompts per resample the three resamples overlap and the std criterion is
 weaker by construction, so we report the 40-prompt result as primary. Names fail on coherence at
 $\alpha = 2$ on both Llama models, which the protocol predicted (R3).
 
-\input{generated/tab_resweep}
 
 \paragraph{(3) The vectors ranked were not the vectors deployed.}
 Checking each deployed vector against its activation cache at every layer, not only the deployed one,
@@ -86,5 +85,5 @@ without drawing a conclusion from four toxic continuations out of 500.
 \paragraph{Qwen3 fails for a different reason.}
 Qwen3 has no BOS token, so artifact (1) does not apply to it, and its fresh vectors match their caches.
 In the coherence-gated re-sweep none of its six configurations passes: the peaks are coherent but the
-drops are low (Table~\ref{tab:resweep}). We make no claim about why; a mean-difference vector at fixed
+drops are low (Table~\ref{tab:resweep}, appendix). We make no claim about why; a mean-difference vector at fixed
 $\alpha$ does not move this backbone's PII output much, and that is all the data say.

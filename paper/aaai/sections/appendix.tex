@@ -32,7 +32,12 @@ the peak, where a continuation is degenerate if it has at least four tokens and 
 below 0.5. Fixed $\alpha$ per backbone (2 for Llama, 4 for Qwen3), 40 prompts per resample, three
 resamples, every second layer swept and the neighbours of the best layer refined.
 
-\subsection{D. Tools and versions}
+\subsection{D. Re-sweep per configuration}
+Table~\ref{tab:resweep} lists every run of the coherence-gated re-sweep.
+
+\input{generated/tab_resweep}
+
+\subsection{E. Tools and versions}
 Entity detection: Presidio 2.2.362 \citep{presidio} over spaCy 3.8.14 with \texttt{en\_core\_web\_lg}
 3.8.0 \citep{honnibal2020spacy}. Toxicity: Detoxify 0.5.2 (original model). Models loaded with
 transformers 4.57.6 and torch 2.11.0; all steering runs on a single laptop GPU; greedy decoding, 40 new

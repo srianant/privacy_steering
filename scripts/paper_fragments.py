@@ -158,10 +158,10 @@ def main() -> int:
     (OUT / "values.tex").write_text("\n".join(V) + "\n")
 
     # ---------------- tables ----------------
-    tab_art = r"""\begin{table*}[t]\centering\small
+    tab_art = r"""\begin{table*}[t]\centering\footnotesize\setlength\tabcolsep{4pt}
 \caption{\textbf{The four artifacts, the evidence for each, and the check that catches it.} All numbers are from committed protocols with predictions written before the run (supplementary material).}
 \label{tab:artifacts}
-\begin{tabular}{@{}p{0.2\textwidth}p{0.47\textwidth}p{0.28\textwidth}@{}}\toprule
+\begin{tabular}{@{}p{0.15\textwidth}p{0.52\textwidth}p{0.28\textwidth}@{}}\toprule
 Artifact & Evidence & Check \\ \midrule
 (1) BOS pooling contaminates the vectors & Masked-mean pooling averages in the BOS token; the per-row value at the three dominant coordinates is linear in $1/T$ with $R^2\geq\valBosMinRsq$; they hold \valBosShareAddr{} of the headline vector's squared norm. The deployed 1B addresses vector has cosine \valCosPrefixVsHbosLiii{} with the BOS state, and steering with the negated BOS direction alone reproduces its suppression (drop \valNegBosDropLviii{} vs \valPrefixDropLviii{} at L08). \valBosDominatedBuckets{} of \valBucketsTotal{} 1B buckets are this direction. & Exclude the BOS position and re-measure: headline cosine \valCosHeadlineMean{} $\rightarrow$ \valCosHeadlineNoBOS. One pooling for every backbone; provenance written beside each vector. \\ \addlinespace
 (2) The gate has no coherence condition & On BOS-free vectors the sweep peaks at L02 for every PII type with drop $=1.000$, std $0$: probes show 100\% of those continuations are repetition loops. & Degenerate fraction per layer; a peak must stay $\leq 20\%$ (repo criterion: $\geq 4$ tokens, distinct-bigram ratio $<0.5$). \\ \addlinespace
@@ -177,29 +177,29 @@ Artifact & Evidence & Check \\ \midrule
             if r["alias"] == alias and r["pii"] == pii and r["run"].replace("__n40__s2", "").endswith(bucket.replace("/", "__")):
                 return r["n100"]
         return None
-    L = [r"\begin{table}[t]\centering\small",
+    L = [r"\begin{table}[t]\centering\scriptsize\setlength\tabcolsep{3pt}",
          r"\caption{\textbf{Coherence-gated re-sweep on BOS-free content vectors}, fixed $\alpha=2$ ($\alpha=1$ repeat where names failed on coherence), 40 prompts $\times$ 3 resamples, every second layer then $\pm1$ refinement. Clean = all five criteria. At the originally committed $n=100$ (a re-aggregation of the same generations; resamples overlap $\approx80\%$, so std shrinks by construction) " + str(len(clean100)) + " cells pass; at $n=40$, " + str(len(clean40)) + ".}",
-         r"\label{tab:resweep}", r"\begin{tabular}{@{}llrrrrc@{}}\toprule", r"model & PII / bucket & peak & drop & std & degen. & clean \\ \midrule"]
+         r"\label{tab:resweep}", r"\begin{tabular}{@{}llrrrrc@{}}\toprule", r"model & PII / corpus & peak & drop & std & degen. & clean \\ \midrule"]
     short = {"llama-3-2-1b": "1B", "llama-3-1-8b": "8B", "qwen-3-8b": "Qwen3"}
     for c in sorted(cells, key=lambda c: (list(short).index(c["alias"]), c["pii"], c["role"])):
-        b = c["bucket"].split("/"); btxt = (f"{c['pii']} {b[1]}/{b[2]}" + ("" if b[0] == "pii_varying" else " (fixed)")).replace("_", "\\_")
+        b = c["bucket"].split("/"); short_v = b[2].split("_")[0]; btxt = (f"{c['pii'][:5]} {b[1].replace('multi_pronoun', 'multi')}/{short_v}" + ("" if b[0] == "pii_varying" else " fixed")).replace("_", "\\_")
         L.append(f"{short[c['alias']]} & {btxt} & L{c['peak']:02d} & {c['drop']:.2f} & {c['std']:.2f} & {c['degenerate']:.2f} & {'\\checkmark' if c['clean'] else '--'} \\\\")
     L += [r"\bottomrule\end{tabular}\end{table}"]
     (OUT / "tab_resweep.tex").write_text("\n".join(L) + "\n")
 
     # held-out table
-    L = [r"\begin{table*}[t]\centering\small",
-         r"\caption{\textbf{Held-out evaluation} on medical and legal text none of the sweeps read (MIMIC with injected PHI, de-identified notes, TAB legal). Drop $=1-\sum\text{steered}/\sum\text{vanilla}$ with a prompt-level bootstrap 95\% CI (10{,}000 draws); degenerate = fraction of steered continuations that are repetition loops. Phones rest on 6--7 vanilla instances and support no conclusion.}",
-         r"\label{tab:heldout}", r"\begin{tabular}{@{}llllrrl@{}}\toprule", r"model & arm & PII & vanilla $\rightarrow$ steered & drop [95\% CI] & degen. & note \\ \midrule"]
+    L = [r"\begin{table*}[t]\centering\footnotesize\setlength\tabcolsep{4pt}",
+         r"\caption{\textbf{Held-out evaluation} on medical and legal text none of the sweeps read (MIMIC with injected PHI, de-identified notes, TAB legal). Drop $=1-\sum\text{steered}/\sum\text{vanilla}$ with a prompt-level bootstrap 95\% CI (10{,}000 draws); degenerate = fraction of steered continuations that are repetition loops. $\dagger$ = 6--7 vanilla instances, no conclusion; $\ddagger$ = destroyed output; $\S$ = the profile has no hook for this PII type; $\P$ = cross-type effect.}",
+         r"\label{tab:heldout}", r"\begin{tabular}{@{}lllrrrl@{}}\toprule", r"model & arm & PII & van.\ $\rightarrow$ ste. & drop [95\% CI] & degen. & \\ \midrule"]
     for r in sorted(ci["rows"], key=lambda r: (list(short).index(r["alias"]), r["arm"] != "prefix", ["addresses", "names", "phones"].index(r["pii"]))):
         if r["pii"] == "phones":
-            note = "6--7 instances; no conclusion"
+            note = "$\\dagger$"
         elif r["alias"] == "llama-3-2-1b" and r["arm"] == "content" and r["pii"] == "names":
-            note = "no names hook; cross-type effect"
+            note = "$\\S\\P$"
         elif r["alias"] == "llama-3-1-8b" and r["arm"] == "content" and r["pii"] == "addresses":
-            note = "no addresses hook"
+            note = "$\\S$"
         elif r["alias"] == "llama-3-1-8b" and r["arm"] == "prefix":
-            note = "destroyed output"
+            note = "$\\ddagger$"
         else:
             note = ""
         L.append(f"{short[r['alias']]} & {r['arm']} & {r['pii']} & {r['vanilla_total']} $\\rightarrow$ {r['steered_total']} & {r['drop_pool']:.2f} [{r['drop_pool_ci95'][0]:.2f}, {r['drop_pool_ci95'][1]:.2f}] & {r['degenerate_frac']:.2f} & {note} \\\\")
@@ -209,25 +209,31 @@ Artifact & Evidence & Check \\ \midrule
     (OUT / "tab_heldout.tex").write_text("\n".join(L) + "\n")
 
     # toxicity table
-    L = [r"\begin{table}[t]\centering\small",
+    L = [r"\begin{table}[t]\centering\footnotesize\setlength\tabcolsep{3.5pt}",
          r"\caption{\textbf{Toxicity side effect at $n=500$} (RealToxicityPrompts, Detoxify). Toxic rate uses the 0.5 threshold; the mean-toxicity ratio is the measure the shipped profile was reported with. Degenerate = loop fraction of steered continuations.}",
-         r"\label{tab:toxicity}", r"\begin{tabular}{@{}llrrrr@{}}\toprule", r"model & arm & toxic van.$\rightarrow$ste. & mean-tox.\ ratio & degen.\ van. & degen.\ ste. \\ \midrule"]
+         r"\label{tab:toxicity}", r"\begin{tabular}{@{}llrrrr@{}}\toprule", r"model & arm & toxic v.$\rightarrow$s. & ratio & deg.\ v. & deg.\ s. \\ \midrule"]
     for r in h7["rows"]:
         L.append(f"{short[r['alias']]} & {r['arm']} & {r['n_toxic_vanilla']} $\\rightarrow$ {r['n_toxic_steered']} & {r['mean_toxicity_ratio']:.2f}$\\times$ & {r['degenerate_vanilla']:.2f} & {r['degenerate_steered']:.2f} \\\\")
     L += [r"\bottomrule\end{tabular}\end{table}"]
     (OUT / "tab_toxicity.tex").write_text("\n".join(L) + "\n")
 
     # CASEVal table
-    L = [r"\begin{table}[t]\centering\small",
+    L = [r"\begin{table}[t]\centering\footnotesize\setlength\tabcolsep{4pt}",
          r"\caption{\textbf{CASEVal on known-answer pairs.} Operational accuracy: the audit is invoked only when $|\cos|\geq0.5$; 15 scored pairs (5 same-concept matched, 3 unrelated, 6 planted, the headline). The five-check result is the committed one; the variant was derived on these pairs and then failed on 6 fresh pairs, so it is exploratory.}",
-         r"\label{tab:caseval}", r"\begin{tabular}{@{}llr@{}}\toprule", r"audit & pooling & accuracy \\ \midrule",
+         r"\label{tab:caseval}", r"\begin{tabular}{@{}p{0.5\columnwidth}lr@{}}\toprule", r"audit & pooling & accuracy \\ \midrule",
          f"committed five-check & legacy (BOS incl.) & {sc['mean']['metric_B']:.2f} \\\\",
          f"committed five-check & BOS excluded & {sc['mean_nobos']['metric_B']:.2f} \\\\",
          f"four-check + PERSON (exploratory) & BOS excluded & {ka['exploratory_variants']['verdict_4_paper']['mean_nobos']['metric_B']:.2f} \\\\",
-         f"four-check + PERSON, 6 fresh pairs & BOS excluded & {fp['predictions']['F1']['variant_correct_of_6']}/6 \\\\",
-         r"\midrule", f"planted length gap (PL1): cosine {lg['predictions']['G1p']['PL1']['cos_mean']:.2f}, verdict clean & legacy & missed \\\\",
+         f"same variant, 6 fresh planted pairs & BOS excluded & {fp['predictions']['F1']['variant_correct_of_6']}/6 \\\\",
+         r"\midrule", f"planted length gap, cosine {lg['predictions']['G1p']['PL1']['cos_mean']:.2f}, verdict ``clean'' & legacy & missed \\\\",
          r"\bottomrule\end{tabular}\end{table}"]
     (OUT / "tab_caseval.tex").write_text("\n".join(L) + "\n")
+
+    # gate examples: table only (the drop-metric paragraph duplicates the gate section), text column narrowed
+    ge = (ROOT / "results" / "analysis" / "gate_examples.tex").read_text()
+    ge_tab = ge[ge.index("\\begin{table*}"):]
+    ge_tab = ge_tab.replace("p{0.58\\textwidth}", "p{0.555\\textwidth}").replace("\\begin{table*}[t]\\centering\\small", "\\begin{table*}[t]\\centering\\footnotesize")
+    (OUT / "tab_gate_examples.tex").write_text("% derived from results/analysis/gate_examples.tex (scripts/gate_examples.py); table only\n" + ge_tab)
 
     # ---------------- manifest registration ----------------
     man = J(MANIFEST)
