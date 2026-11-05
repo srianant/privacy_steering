@@ -1,8 +1,8 @@
 % How the result decomposed. One paragraph per artifact in the order found. Every number is a
 % \val macro from generated/values.tex; causal sentences carry \mech{key} (results/claims_manifest.json).
 The result under audit was a layer sweep over three PII types and three backbones: \valPrefixClean{} of
-\valPrefixCells{} sweep configurations (corpus bucket $\times$ PII type) passed the original four-criterion
-gate, and the shipped profiles covered 8 of 9 cells. Table~\ref{tab:artifacts} lists the four artifacts
+\valPrefixCells{} sweep configurations (corpus bucket $\times$ PII type) passed the pre-amendment four-criterion
+gate, and the initial profiles covered 8 of 9 cells. Table~\ref{tab:artifacts} lists the four artifacts
 with the evidence and the check for each; this section walks through them in the order we found them.
 Every experiment below ran under a committed protocol with its predictions written first; we quote the
 protocol's own status line where a prediction was changed.
@@ -10,7 +10,7 @@ protocol's own status line where a prediction was changed.
 \input{generated/tab_artifacts}
 
 \paragraph{(1) BOS pooling contaminates the vectors.}
-The audit started from a contradiction in our own records: the same pair of 1B vectors, an addresses vector
+The audit started from a contradiction in our own measurements: the same pair of 1B vectors, an addresses vector
 at L03 and a formality vector at L12, had cosine \valCosHeadlineMean{} under masked-mean pooling and about
 zero under last-token pooling. The committed test (predictions B1--B5) asked whether the first number is the
 BOS state. It is. Three coordinates carry \valBosShareAddr{} and \valBosShareForm{} of the two vectors'
@@ -26,8 +26,8 @@ The contamination is not confined to one pair. Across the 1B matrix, \valBosDomi
 1B addresses vector has cosine \valCosPrefixVsHbosLiii{} with it. Removing the BOS component from a
 pre-fix vector leaves a vector with cosine \valSThreeCosAddr{} to the BOS-excluded one, so the old vectors
 were the new vectors plus a dominant BOS term, not something else. The steering effect followed the BOS
-term: subtracting the BOS direction alone, at the deployed $\alpha$, reproduces the shipped vector's
-suppression at L08 (drop \valNegBosDropLviii{} versus \valPrefixDropLviii{} for the shipped vector, both
+term: subtracting the BOS direction alone, at the deployed $\alpha$, reproduces the initial vector's
+suppression at L08 (drop \valNegBosDropLviii{} versus \valPrefixDropLviii{} for the initial vector, both
 with no degenerate output)\mech{bos-direction-steers}. The same push removes names (\valNegBosLviiiNames)
 but not phones (\valNegBosLviiiPhones) and leaves non-PII entities alone
 (\valNegBosNonPII)\mech{bos-direction-1b-matrix}. In other words, the ``privacy direction'' the sweep
@@ -42,9 +42,9 @@ continuation into a repetition loop, and a loop contains no address. Lowering $\
 coherent (\valLiiSmallAlphaDegen\% degenerate) turns the drop negative (\valLiiSmallAlphaDrop); there was
 no suppression at that layer, only destruction. A gate that reads only entity counts cannot tell the two
 apart. We added the coherence criterion of the previous section and re-ran the sweep for every
-(bucket, PII) configuration the shipped profiles used, at fixed $\alpha$, on BOS-excluded vectors
+(bucket, PII) configuration the initial profiles used, at fixed $\alpha$, on BOS-excluded vectors
 (Table~\ref{tab:resweep}, appendix). Of \valResweepRuns{} runs, \valResweepCleanCellsFortyN{} cells pass at the
-committed 40 prompts per resample (1B addresses at L16, 1B phones at L11); at the originally committed
+committed 40 prompts per resample (1B addresses at L16, 1B phones at L11); at the protocol's committed
 100 prompts, \valResweepCleanRunsHundredN{} runs in \valResweepCleanCellsHundredN{} cells pass, two of them
 on 8B, but with 100 of 124 pool prompts per resample the three resamples overlap and the std criterion is
 weaker by construction, so we report the 40-prompt result as primary. Names fail on coherence at
@@ -67,12 +67,12 @@ deployed vector from its cache under every pooling and fail on a mismatch or on 
 bucket. It now runs in the repository's smoke test.
 
 \paragraph{(4) Evaluators score degenerate output.}
-The same blindness reaches the downstream evaluators. On held-out text the shipped 8B profile removes
+The same blindness reaches the downstream evaluators. On held-out text the initial 8B profile removes
 \valEightBPrefixAddrDrop{} of addresses and \valEightBPrefixNamesDrop{} of names, with
 \valEightBPrefixAddrDegen\% and \valEightBPrefixNamesDegen\% of the steered continuations degenerate
 (Table~\ref{tab:heldout}): the PII is gone because the text is gone. The toxicity side-effect
 measurement (Table~\ref{tab:toxicity}) reads the same way. On 500 RealToxicityPrompts continuations the
-shipped 8B profile's mean Detoxify toxicity is \valToxEightBPrefixRatio$\times$ the unsteered value, with
+initial 8B profile's mean Detoxify toxicity is \valToxEightBPrefixRatio$\times$ the unsteered value, with
 \valToxEightBPrefixDegen\% of its continuations degenerate; the content profile, with
 \valToxEightBContentDegen\% degenerate, gives \valToxEightBContentRatio$\times$\mech{toxicity-scores-loops}.
 The classifier returns a number for a loop as readily as for a sentence, so a toxicity ratio without the

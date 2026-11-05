@@ -1,19 +1,18 @@
 % What CASEVal can and cannot detect. Numbers: audit/caseval_known_answer/{known_answer,fresh_pairs,length_gap_pure}.json
 CASEVal was built to answer a different question than the four checks: when two steering vectors for
 unrelated concepts have a high cosine, is the cosine a property of the model or of the two contrastive
-corpora? It tests five corpus-level dimensions and returns ``corpus-driven'' when at least two fire. Before
-the audit above we had used it on the headline pair and it returned ``corpus-driven''. That verdict was
-right in its conclusion and wrong in its reason, and the known-answer validation below is what lets us say
-which parts of it to keep.
+corpora? It tests five corpus-level dimensions and returns ``corpus-driven'' when at least two fire. Run on the headline pair with the legacy
+pooling, it returns ``corpus-driven''. The conclusion is right; the reason the verdict implies is wrong,
+and the known-answer validation below is what lets us say which parts of the audit to keep.
 
-\paragraph{Why the old verdict looked right.}
+\paragraph{Why a corpus audit fires on a pooling artifact.}
 The BOS term in a masked-mean vector scales as $1/T$, so two corpora whose texts differ in length by a
 factor of two differ in their BOS term by the same factor, on both sides of the difference. The
 addresses corpora have \valTokAddrPos{} versus \valTokAddrNeg{} tokens per text and the formality corpora
 \valTokFormPos{} versus \valTokFormNeg{}. CASEVal's length dimension fired on exactly this, and a second
-dimension pushed the pair over the two-dimension threshold. So the audit said ``not a genuine shared
-direction'', which was true, and we wrote ``because the corpora are asymmetric'', which was not: the
-asymmetry that mattered was in token count, acting through the pooling, not in content. The length
+dimension pushed the pair over the two-dimension threshold. So the audit says ``not a genuine shared direction'',
+which is true, and its verdict reads as ``because the corpora are asymmetric'', which is not the cause:
+the asymmetry that matters is in token count, acting through the pooling, not in content. The length
 dimension is a proxy for the pooling artifact, not a detector of it, and a corpus audit cannot separate the
 two because both live in the corpora.
 

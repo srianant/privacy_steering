@@ -5,10 +5,10 @@ personal information, and the appeal for deployment is obvious. The way such a r
 reported is also cheap to check, or appears to be: a sweep over layers, a gate that says which layers are
 clean, a downstream evaluator for side effects, and a table of how many cells passed.
 
-This paper is about what that report can hide. We built such a pipeline for suppressing addresses, names
+This paper is about what that table can hide. We built such a pipeline for suppressing addresses, names
 and phone numbers on three backbones, and it reported 8 of 9 cells clean. When we audited it under
 committed protocols, with predictions written before each run, the result decomposed into four artifacts,
-none of which a reader of the report could have seen:
+none of which the pipeline's own summary table reveals:
 \begin{enumerate}
 \item \textbf{The vectors were mostly the BOS token.} Masked-mean pooling averages the first token's
   massive activations into every vector, scaled by one over the text length. Excluding that position
@@ -18,7 +18,7 @@ none of which a reader of the report could have seen:
   it scored drop $= 1.000$ with zero variance: the best possible result under a gate with no coherence
   condition.
 \item \textbf{The vectors ranked were not the vectors deployed.} On 8B, the sweep ranked masked-mean
-  vectors and the profile shipped last-token vectors committed a month later.
+  vectors and the profile deployed last-token vectors committed a month later.
 \item \textbf{The evaluator scored loops.} A \valToxEightBPrefixRatio$\times$ toxicity amplification,
   measured with a standard classifier, came with \valToxEightBPrefixDegen\% of steered continuations
   degenerate; on coherent output it is \valToxEightBContentRatio$\times$.

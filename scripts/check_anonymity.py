@@ -35,7 +35,9 @@ PRIOR = [
 # Case-sensitive: the archived build's name (a common word in lower case).
 PRIOR_CS = [r"\bJUDGe\b"]
 # Words that usually smuggle self-reference in; reported as warnings, not failures.
-WARN = [r"\bpublished\b", r"\bresubmi", r"\brejected\b", r"\breviewer\b"]
+WARN = [r"\bpublished\b", r"\bresubmi", r"\brejected\b", r"\breviewer\b",
+        # words that point at history outside the paper (audit 2026-11-04); review every hit
+        r"\bold verdict\b", r"\bthe report\b", r"\brecords\b", r"\boriginally\b", r"\bshipped\b", r"\bwould have been reported\b", r"\bwe wrote\b", r"\bwe had\b"]
 
 
 def scan(text: str, pats: list[str], flags: int = re.I) -> list[tuple[str, str]]:

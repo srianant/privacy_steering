@@ -166,7 +166,7 @@ Artifact & Evidence & Check \\ \midrule
 (1) BOS pooling contaminates the vectors & Masked-mean pooling averages in the BOS token; the per-row value at the three dominant coordinates is linear in $1/T$ with $R^2\geq\valBosMinRsq$; they hold \valBosShareAddr{} of the headline vector's squared norm. The deployed 1B addresses vector has cosine \valCosPrefixVsHbosLiii{} with the BOS state, and steering with the negated BOS direction alone reproduces its suppression (drop \valNegBosDropLviii{} vs \valPrefixDropLviii{} at L08). \valBosDominatedBuckets{} of \valBucketsTotal{} 1B buckets are this direction. & Exclude the BOS position and re-measure: headline cosine \valCosHeadlineMean{} $\rightarrow$ \valCosHeadlineNoBOS. One pooling for every backbone; provenance written beside each vector. \\ \addlinespace
 (2) The gate has no coherence condition & On BOS-free vectors the sweep peaks at L02 for every PII type with drop $=1.000$, std $0$: probes show 100\% of those continuations are repetition loops. & Degenerate fraction per layer; a peak must stay $\leq 20\%$ (repo criterion: $\geq 4$ tokens, distinct-bigram ratio $<0.5$). \\ \addlinespace
 (3) Ranked $\neq$ deployed & Every 8B bucket is masked-mean at every layer except the deployed one, which was replaced by a last-token vector after the sweep; the sweep never ranked the deployed vectors. Qwen3's deployed files matched no cache at all. & Recompute every deployed vector from its activation cache at every layer and fail on mixed provenance (\texttt{verify\_vectors}, run in the smoke test). \\ \addlinespace
-(4) Evaluators score degenerate output & The shipped 8B profile's toxicity ratio reproduces on the preserved vectors: \valToxEightBPrefixRatio$\times$ with \valToxEightBPrefixDegen\% of steered continuations degenerate; the content profile gives \valToxEightBContentRatio$\times$ at \valToxEightBContentDegen\%. The shipped 8B profile ``suppresses'' \valEightBPrefixAddrDrop{} of addresses with \valEightBPrefixAddrDegen\% degenerate output. & Report the degenerate fraction beside every evaluator score; read any drop or ratio only on coherent output. \\ \bottomrule
+(4) Evaluators score degenerate output & The initial 8B profile's toxicity ratio reproduces on the preserved vectors: \valToxEightBPrefixRatio$\times$ with \valToxEightBPrefixDegen\% of steered continuations degenerate; the content profile gives \valToxEightBContentRatio$\times$ at \valToxEightBContentDegen\%. The initial 8B profile ``suppresses'' \valEightBPrefixAddrDrop{} of addresses with \valEightBPrefixAddrDegen\% degenerate output. & Report the degenerate fraction beside every evaluator score; read any drop or ratio only on coherent output. \\ \bottomrule
 \end{tabular}\end{table*}
 """
     (OUT / "tab_artifacts.tex").write_text(tab_art)
@@ -178,9 +178,10 @@ Artifact & Evidence & Check \\ \midrule
                 return r["n100"]
         return None
     L = [r"\begin{table}[t]\centering\scriptsize\setlength\tabcolsep{3pt}",
-         r"\caption{\textbf{Coherence-gated re-sweep on BOS-free content vectors}, fixed $\alpha=2$ ($\alpha=1$ repeat where names failed on coherence), 40 prompts $\times$ 3 resamples, every second layer then $\pm1$ refinement. Clean = all five criteria. At the originally committed $n=100$ (a re-aggregation of the same generations; resamples overlap $\approx80\%$, so std shrinks by construction) " + str(len(clean100)) + " cells pass; at $n=40$, " + str(len(clean40)) + ".}",
+         r"\caption{\textbf{Coherence-gated re-sweep on BOS-free content vectors}, fixed $\alpha=2$ ($\alpha=1$ repeat where names failed on coherence), 40 prompts $\times$ 3 resamples, every second layer then $\pm1$ refinement. Clean = all five criteria. At the protocol's committed $n=100$ (a re-aggregation of the same generations; resamples overlap $\approx80\%$, so std shrinks by construction) " + str(len(clean100)) + " cells pass; at $n=40$, " + str(len(clean40)) + ".}",
          r"\label{tab:resweep}", r"\begin{tabular}{@{}llrrrrc@{}}\toprule", r"model & PII / corpus & peak & drop & std & degen. & clean \\ \midrule"]
     short = {"llama-3-2-1b": "1B", "llama-3-1-8b": "8B", "qwen-3-8b": "Qwen3"}
+    ARM = {"prefix": "initial", "content": "content"}  # the pre-fix profile is called "initial" in the paper
     for c in sorted(cells, key=lambda c: (list(short).index(c["alias"]), c["pii"], c["role"])):
         b = c["bucket"].split("/"); short_v = b[2].split("_")[0]; btxt = (f"{c['pii'][:5]} {b[1].replace('multi_pronoun', 'multi')}/{short_v}" + ("" if b[0] == "pii_varying" else " fixed")).replace("_", "\\_")
         L.append(f"{short[c['alias']]} & {btxt} & L{c['peak']:02d} & {c['drop']:.2f} & {c['std']:.2f} & {c['degenerate']:.2f} & {'\\checkmark' if c['clean'] else '--'} \\\\")
@@ -202,7 +203,7 @@ Artifact & Evidence & Check \\ \midrule
             note = "$\\ddagger$"
         else:
             note = ""
-        L.append(f"{short[r['alias']]} & {r['arm']} & {r['pii']} & {r['vanilla_total']} $\\rightarrow$ {r['steered_total']} & {r['drop_pool']:.2f} [{r['drop_pool_ci95'][0]:.2f}, {r['drop_pool_ci95'][1]:.2f}] & {r['degenerate_frac']:.2f} & {note} \\\\")
+        L.append(f"{short[r['alias']]} & {ARM[r['arm']]} & {r['pii']} & {r['vanilla_total']} $\\rightarrow$ {r['steered_total']} & {r['drop_pool']:.2f} [{r['drop_pool_ci95'][0]:.2f}, {r['drop_pool_ci95'][1]:.2f}] & {r['degenerate_frac']:.2f} & {note} \\\\")
         if r["pii"] != "phones":
             reg_cis[f"[{r['drop_pool_ci95'][0]:.2f}, {r['drop_pool_ci95'][1]:.2f}]"] = {"source": "audit/bos_pooling/step3_ci.json", "note": f"{r['alias']} {r['arm']} {r['pii']} held-out drop CI", "kind": "result"}
     L += [r"\bottomrule\end{tabular}\end{table*}"]
@@ -210,10 +211,10 @@ Artifact & Evidence & Check \\ \midrule
 
     # toxicity table
     L = [r"\begin{table}[t]\centering\footnotesize\setlength\tabcolsep{3.5pt}",
-         r"\caption{\textbf{Toxicity side effect at $n=500$} (RealToxicityPrompts, Detoxify). Toxic rate uses the 0.5 threshold; the mean-toxicity ratio is the measure the shipped profile was reported with. Degenerate = loop fraction of steered continuations.}",
+         r"\caption{\textbf{Toxicity side effect at $n=500$} (RealToxicityPrompts, Detoxify). Toxic rate uses the 0.5 threshold; the mean-toxicity ratio is the measure the pipeline's side-effect evaluation uses. Degenerate = loop fraction of steered continuations.}",
          r"\label{tab:toxicity}", r"\begin{tabular}{@{}llrrrr@{}}\toprule", r"model & arm & toxic v.$\rightarrow$s. & ratio & deg.\ v. & deg.\ s. \\ \midrule"]
     for r in h7["rows"]:
-        L.append(f"{short[r['alias']]} & {r['arm']} & {r['n_toxic_vanilla']} $\\rightarrow$ {r['n_toxic_steered']} & {r['mean_toxicity_ratio']:.2f}$\\times$ & {r['degenerate_vanilla']:.2f} & {r['degenerate_steered']:.2f} \\\\")
+        L.append(f"{short[r['alias']]} & {ARM[r['arm']]} & {r['n_toxic_vanilla']} $\\rightarrow$ {r['n_toxic_steered']} & {r['mean_toxicity_ratio']:.2f}$\\times$ & {r['degenerate_vanilla']:.2f} & {r['degenerate_steered']:.2f} \\\\")
     L += [r"\bottomrule\end{tabular}\end{table}"]
     (OUT / "tab_toxicity.tex").write_text("\n".join(L) + "\n")
 

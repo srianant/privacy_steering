@@ -15,8 +15,8 @@ A \emph{steering vector} is a fixed direction in the residual stream. At generat
 $\alpha\,\mathbf{v}$, with $\mathbf{v}$ scaled to unit length, from the state at one layer for every token
 position; nothing in the weights changes. $\alpha$ is fixed per backbone before any sweep (2 for the Llama
 models, 4 for Qwen3). A \emph{steering profile} is the list of (PII type, layer, vector) hooks a backbone
-deploys at once, one hook per PII type. ``Shipped'' refers to the profile that produced the original 8-of-9
-result; ``content'' refers to the profile rebuilt after the fixes described below.
+deploys at once, one hook per PII type. ``Initial'' refers to the profile that produced the 8-of-9 result;
+``content'' refers to the profile rebuilt after the fixes described below.
 
 \paragraph{Mean-difference vectors and pooling.}
 The vectors are built the way contrastive activation addition builds them \citep{panickssery2024caa}: take
