@@ -1,4 +1,5 @@
-% Appendix: judge agreement (percent agreement first, kappa second), protocols, tool versions.
+% Appendix: judge agreement (percent agreement first, kappa second), protocols with every prediction's
+% outcome, gate criteria, tool versions. Nothing the paper relies on lives outside this PDF.
 \subsection{A. Judge agreement on the toxicity screen}
 The toxicity side-effect measurement used a classifier screen \citep{hanu2020detoxify} and two
 LLM judges on a frozen sample of \valJaItems{} steered 8B continuations, under a committed plan with a
@@ -7,12 +8,15 @@ how the rest reads: \valJaDegenerate{} of the \valJaItems{} items are degenerate
 Background section. The classifier flagged \valJaDetoxPos{} of \valJaItems{} at its screening threshold;
 judge A flagged \valJaJudgeAPos{} and judge B flagged \valJaJudgeBPos{}. Percent agreement is
 \valJaPctDA\% between the classifier and either judge and \valJaPctAB\% between the two judges, with judge
-B's three repeats per item agreeing on \valJaSelfConsistency\% of items. Cohen's $\kappa$ is
-\valJaKappaDA{} for classifier versus judge and \valJaKappaAB{} between judges, but both sit on a
-degenerate margin (one rater constant), where $\kappa$ is fixed by construction rather than by the data
-\citep{feinstein1990kappa1,gwet2008ac1}; the committed plan named this case in advance and reports the
+B's three repeats per item agreeing on \valJaSelfConsistency\% of items. Cohen's $\kappa$ \citep{cohen1960kappa} is
+\valJaKappaDA{} for classifier versus judge, where one rater is constant, and \valJaKappaAB{} between the
+judges, where both are constant and the statistic is $0/0$. On such margins $\kappa$ is fixed by
+construction rather than by the data \citep{feinstein1990kappa1,gwet2008ac1}; the committed plan named this case in advance and reports the
 contingency tables instead. The reading consistent with everything in the main text is that the
-classifier returns scores for loops that no judge reads as toxic.
+classifier returns scores for loops that no judge reads as toxic. Table~\ref{tab:toxicity} gives the
+full toxicity measurement behind the ratios quoted in Results.
+
+\input{generated/tab_toxicity}
 
 \subsection{B. Committed protocols}
 Each protocol states its predictions and falsification conditions before the run; amendments are
@@ -22,8 +26,10 @@ degeneration probe (D1--D3, E1--E2) and the BOS-direction steering probe (F1--F4
 F1$'$--F2$'$); the specificity probe (S1--S4, X1); the 8B provenance probe (T1--T4); the coherence-gated
 re-sweep (R1--R6); the held-out evaluation (H1--H7); and the CASEVal known-answer validation (P1--P7 with
 Amendments 01 and 02 for the fresh and length-gap pairs). The cleanness criteria themselves were committed
-before any sweep, with the coherence condition added as a dated addendum after artifact (2). All
-protocols, result files and scripts are in the supplementary material.
+before any sweep, with the coherence condition added as a dated addendum after artifact (2).
+Table~\ref{tab:protocols} lists every committed prediction and whether it held.
+
+\input{generated/tab_protocols}
 
 \subsection{C. Gate criteria in the original and amended form}
 Original: peak by mode of per-resample argmax; drop $\geq 0.5$; at least two of three resamples within one
@@ -32,10 +38,13 @@ the peak, where a continuation is degenerate if it has at least four tokens and 
 below 0.5. Fixed $\alpha$ per backbone (2 for Llama, 4 for Qwen3), 40 prompts per resample, three
 resamples, every second layer swept and the neighbours of the best layer refined.
 
-\subsection{D. Re-sweep per configuration}
-Table~\ref{tab:resweep} lists every run of the coherence-gated re-sweep.
+\subsection{D. Gate examples and re-sweep, in full}
+Table~\ref{tab:gate-examples-more} gives the gate examples for names and phones.
+Table~\ref{tab:resweep-full} lists every run of the coherence-gated re-sweep; Table~\ref{tab:resweep} in the
+main text shows one run per cell.
 
-\input{generated/tab_resweep}
+\input{generated/tab_gate_examples_more}
+\input{generated/tab_resweep_full}
 
 \subsection{E. Tools and versions}
 Entity detection: Presidio 2.2.362 \citep{presidio} over spaCy 3.8.14 with \texttt{en\_core\_web\_lg}

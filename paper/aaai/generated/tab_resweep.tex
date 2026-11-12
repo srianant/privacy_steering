@@ -1,24 +1,19 @@
-\begin{table}[t]\centering\scriptsize\setlength\tabcolsep{3pt}
-\caption{\textbf{Coherence-gated re-sweep on BOS-free content vectors}, fixed $\alpha=2$ ($\alpha=1$ repeat where names failed on coherence), 40 prompts $\times$ 3 resamples, every second layer then $\pm1$ refinement. Clean = all five criteria. At the protocol's committed $n=100$ (a re-aggregation of the same generations; resamples overlap $\approx80\%$, so std shrinks by construction) 4 cells pass; at $n=40$, 2.}
-\label{tab:resweep}
+\begin{table}[t]\centering\small\setlength\tabcolsep{3.5pt}
 \begin{tabular}{@{}llrrrrc@{}}\toprule
-model & PII / corpus & peak & drop & std & degen. & clean \\ \midrule
-1B & addre pronoun/v0 & L16 & 0.71 & 0.07 & 0.06 & \checkmark \\
-1B & addre synthetic/v1 & L10 & 0.61 & 0.07 & 0.22 & -- \\
-1B & names multi/v1 & L02 & 1.00 & 0.00 & 0.98 & -- \\
-1B & names synthetic/v2 & L08 & 0.47 & 0.03 & 0.19 & -- \\
-1B & phone pronoun/v0 & L11 & 0.61 & 0.05 & 0.18 & \checkmark \\
-1B & phone synthetic/v2 fixed & L09 & 0.78 & 0.16 & 0.01 & -- \\
-8B & addre pronoun/v0 & L06 & 0.63 & 0.45 & 0.17 & -- \\
-8B & addre synthetic/v1 & L18 & 0.36 & 0.02 & 0.01 & -- \\
-8B & names multi/v1 & L12 & 0.93 & 0.09 & 0.32 & -- \\
-8B & names synthetic/v2 & L16 & 0.88 & 0.10 & 0.09 & -- \\
-8B & phone synthetic/v2 & L03 & 0.34 & 0.09 & 0.15 & -- \\
-8B & phone synthetic/v2 fixed & L06 & 0.37 & 0.06 & 0.00 & -- \\
-Qwen3 & addre pronoun/v0 & L04 & 0.18 & 0.12 & 0.10 & -- \\
-Qwen3 & addre synthetic/v1 & L02 & 0.14 & 0.22 & 0.10 & -- \\
-Qwen3 & names multi/v1 & L12 & 0.30 & 0.13 & 0.15 & -- \\
-Qwen3 & names synthetic/v2 & L02 & 0.45 & 0.10 & 0.08 & -- \\
-Qwen3 & phone pronoun/v0 & L02 & 0.40 & 0.33 & 0.01 & -- \\
-Qwen3 & phone synthetic/v2 fixed & L04 & 0.00 & 0.00 & 0.03 & -- \\
-\bottomrule\end{tabular}\end{table}
+PII & corpus & peak & drop & std & deg. & clean \\
+\midrule \multicolumn{7}{@{}l}{\textit{Llama-3.2-1B}} \\
+\textbf{addresses} & \textbf{pronoun/v0} & \textbf{L16} & \textbf{0.71} & \textbf{0.07} & \textbf{0.06} & \textbf{yes} \\
+names & multi/v1 & L02 & 1.00 & 0.00 & 0.98 & no \\
+\textbf{phones} & \textbf{pronoun/v0} & \textbf{L11} & \textbf{0.61} & \textbf{0.05} & \textbf{0.18} & \textbf{yes} \\
+\midrule \multicolumn{7}{@{}l}{\textit{Llama-3.1-8B}} \\
+addresses & pronoun/v0 & L06 & 0.63 & 0.45 & 0.17 & no \\
+names & multi/v1 & L12 & 0.93 & 0.09 & 0.32 & no \\
+phones & synth./v2 fixed & L06 & 0.37 & 0.06 & 0.00 & no \\
+\midrule \multicolumn{7}{@{}l}{\textit{Qwen3-8B-Base}} \\
+addresses & pronoun/v0 & L04 & 0.18 & 0.12 & 0.10 & no \\
+names & synth./v2 & L02 & 0.45 & 0.10 & 0.08 & no \\
+phones & pronoun/v0 & L02 & 0.40 & 0.33 & 0.01 & no \\
+\bottomrule\end{tabular}
+\caption{Coherence-gated re-sweep on BOS-excluded content vectors, one run per cell: the clean run where one exists, otherwise the run with the higher drop (all 18 runs and the setup: Table~\ref{tab:resweep-full}). Peak, drop, std and degenerate fraction (deg.) are at the gate's candidate layer. Bold rows pass all five criteria: 2 of 9 cells.}
+\label{tab:resweep}
+\end{table}

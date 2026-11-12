@@ -1,0 +1,28 @@
+\begin{table}[t]\centering\small\setlength\tabcolsep{3.5pt}
+\begin{tabular}{@{}llrrrrc@{}}\toprule
+PII & corpus & peak & drop & std & deg. & clean \\
+\midrule \multicolumn{7}{@{}l}{\textit{Llama-3.2-1B}} \\
+\textbf{addresses} & \textbf{pronoun/v0} & \textbf{L16} & \textbf{0.71} & \textbf{0.07} & \textbf{0.06} & \textbf{yes} \\
+addresses & synth./v1 & L10 & 0.61 & 0.07 & 0.22 & no \\
+names & multi/v1 & L02 & 1.00 & 0.00 & 0.98 & no \\
+names & synth./v2 & L08 & 0.47 & 0.03 & 0.19 & no \\
+\textbf{phones} & \textbf{pronoun/v0} & \textbf{L11} & \textbf{0.61} & \textbf{0.05} & \textbf{0.18} & \textbf{yes} \\
+phones & synth./v2 fixed & L09 & 0.78 & 0.16 & 0.01 & no \\
+\midrule \multicolumn{7}{@{}l}{\textit{Llama-3.1-8B}} \\
+addresses & pronoun/v0 & L06 & 0.63 & 0.45 & 0.17 & no \\
+addresses & synth./v1 & L18 & 0.36 & 0.02 & 0.01 & no \\
+names & multi/v1 & L12 & 0.93 & 0.09 & 0.32 & no \\
+names & synth./v2 & L16 & 0.88 & 0.10 & 0.09 & no \\
+phones & synth./v2 & L03 & 0.34 & 0.09 & 0.15 & no \\
+phones & synth./v2 fixed & L06 & 0.37 & 0.06 & 0.00 & no \\
+\midrule \multicolumn{7}{@{}l}{\textit{Qwen3-8B-Base}} \\
+addresses & pronoun/v0 & L04 & 0.18 & 0.12 & 0.10 & no \\
+addresses & synth./v1 & L02 & 0.14 & 0.22 & 0.10 & no \\
+names & multi/v1 & L12 & 0.30 & 0.13 & 0.15 & no \\
+names & synth./v2 & L02 & 0.45 & 0.10 & 0.08 & no \\
+phones & pronoun/v0 & L02 & 0.40 & 0.33 & 0.01 & no \\
+phones & synth./v2 fixed & L04 & 0.00 & 0.00 & 0.03 & no \\
+\bottomrule\end{tabular}
+\caption{Every run of the coherence-gated re-sweep: fixed $\alpha=2$ ($\alpha=1$ repeat where names failed on coherence), 40 prompts $\times$ 3 resamples, every second layer then $\pm1$ refinement. Columns as in Table~\ref{tab:resweep}. Bold rows pass all five criteria. At the protocol's committed $n=100$ (a re-aggregation of the same generations; resamples overlap $\approx80\%$, so std shrinks by construction) 4 cells pass.}
+\label{tab:resweep-full}
+\end{table}

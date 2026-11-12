@@ -1,0 +1,17 @@
+\begin{table}[t]\centering\small\setlength\tabcolsep{4pt}
+\begin{tabular}{@{}p{0.36\columnwidth}p{0.25\columnwidth}p{0.29\columnwidth}@{}}\toprule
+protocol & held & did not hold \\ \midrule
+BOS pooling & B1, B2, B4, B5 & B3$^{\ast}$ \\
+L02 degeneration probe & D1, D2, D3, E1 & E2$^{\ast}$ \\
+BOS-direction steering probe & F3, F1$'$, F2$'$ & F1$^{\ast}$, F2$^{\ast}$, F4 \\
+Specificity probe & none & S1, S2$^{\ast}$, S3, S4, X1$^{\ast}$ \\
+8B provenance probe & T1, T3 & T2, T4 \\
+Coherence-gated re-sweep & R2, R3 & R1$^{\ast}$, R4$^{\ast}$, R5$^{\ast}$, R6 \\
+Held-out evaluation & H6 & H1$^{\ast}$, H2, H3$^{\ast}$, H4$^{\ast}$, H5, H7 \\
+CASEVal known-answer & P2, P5, P6, P7 & P1, P3, P4 \\
+CASEVal fresh pairs (Amendment 01) & none & F1$^{\ast}$, G1$^{\ast}$, G2 \\
+CASEVal length gap (Amendment 02) & G1$'$ & G2$'$$^{\ast}$ \\
+\bottomrule\end{tabular}
+\caption{Every committed prediction and its outcome, as scored by the committed script for each protocol. $^{\ast}$ = the protocol's refutation condition was met; unmarked entries under ``did not hold'' met neither the holding nor the refutation condition (the known-answer protocol scores hold or not only). B3 is the prediction corrected post hoc.}
+\label{tab:protocols}
+\end{table}

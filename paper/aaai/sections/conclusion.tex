@@ -1,5 +1,15 @@
 Before deploying a steering vector: pool without the BOS position and re-measure; reject any layer whose
 output is more than a fifth repetition loops; recompute the vector you ship from the cache you swept; and
-put the degenerate fraction next to every number an evaluator returns. Run on our pipeline, these four
-checks catch each of the four artifacts that an 8-of-9 result was made of, and leave one modest effect
-with its caveats attached. The checks cost minutes; the claims they would have prevented fill the first table of this paper.
+put the degenerate fraction next to every number an evaluator returns. Each check was derived from the
+artifact it catches in our pipeline, so we do not count their agreement with the four artifacts as
+evidence, and we have not tested them elsewhere. The result that stands apart from the checks is the
+control: the BOS direction alone suppresses addresses on 1B as much as the initial vector did at the same layer. After the
+checks, one modest effect is left on 1B, with its caveats, and none on 8B or Qwen3. Each check takes
+minutes to run, and each would have stopped one of the claims in Table~\ref{tab:artifacts} before it was
+made.
+
+\paragraph{Future work.}
+Three steps follow. First, a matched-corpus test: rebuild the contrastive corpora so that the two sides
+match in length and surface form, and ask whether the surviving 1B effect remains. Second, run the four
+checks on other steering pipelines and on behaviours other than privacy. Third, repeat the audit on
+larger models.

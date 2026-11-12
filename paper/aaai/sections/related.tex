@@ -1,24 +1,42 @@
 % Related work. Every reference here was verified against its arXiv or venue page on 2026-11-01
-% before it entered paper/references.bib. Plain-English register; definitions are in Background.
+% before it entered paper/references.bib. Plain-English register; this section now precedes Background,
+% so terms are glossed in passing and defined there. Table tab:positioning has no measured numbers of ours;
+% what each evaluation scores was read from the papers themselves on 2026-11-12.
 \paragraph{Activation steering.}
 Steering adds or subtracts a fixed vector in a model's residual stream at inference time, so no weights change.
-The vector is usually the mean difference of activations between two contrasting sets of texts
-\citep{turner2023actadd,panickssery2024caa,zou2023repe}; variants learn the direction on a few attention heads
+The vector is a difference of activations on contrasting inputs: one prompt pair
+\citep{turner2023actadd}, the mean over many contrast pairs \citep{panickssery2024caa}, or a direction read
+from contrast stimuli, for instance by PCA \citep{zou2023repe}; variants intervene on a few attention heads
 \citep{li2023iti} or isolate a single behaviour direction such as refusal \citep{arditi2024refusal}.
 The pipeline we audit is the mean-difference method of contrastive activation addition applied to private
 information (addresses, names, phone numbers), with a layer sweep to choose where to intervene.
-The one earlier privacy application we know of intervenes on sparse-autoencoder features rather than
-mean-difference vectors \citep{faria2025privacyscalpel}.
+The one earlier privacy application we know of works in the latent space of a sparse autoencoder,
+ablating and steering features there \citep{faria2025privacyscalpel}.
 
 \paragraph{How reliable is steering?}
 Recent evaluations find that steering works unevenly. Steerability varies widely across inputs and across
-concepts, depends more on the contrast dataset than on the model, and can break under small prompt changes
-\citep{tan2024steering}. Across 36 models from 14 families, several steering methods give no improvement or
-make things worse \citep{dasilva2025steeringoff}. On a shared benchmark, prompting and fine-tuning beat every
+concepts, depends more on the contrast dataset than on the model, and can break under reasonable prompt changes
+\citep{tan2024steering}. Across up to 36 models from 14 families, three steering methods often give no improvement and
+sometimes make things worse \citep{dasilva2025steeringoff}. On a shared benchmark, prompting and fine-tuning beat every
 representation-steering method \citep{wu2025axbench}. These studies ask whether a vector steers.
-We ask a prior question: whether the measurement that said it steers can be trusted. Each of the four
-failures we report would have passed those evaluations' headline metrics, because each one lives in the
-measurement pipeline rather than in the vector.
+We ask a prior question: whether the measurement that said it steers can be trusted.
+Table~\ref{tab:positioning} places our checks beside what these evaluations score. Two of them score
+multiple-choice logits or accuracy, so no generated text is read and degenerate output cannot be seen.\lit{tan-no-generated-text}\lit{dasilva-no-generated-text}
+The third has a judge rate fluency, which covers part of what checks (2) and (4) ask for. None reports a\lit{none-pooling-provenance}
+re-measurement without the first-token position or a recomputation of the steered vectors from their
+activation caches.
+
+\begin{table}[t]\centering\small\setlength\tabcolsep{4pt}
+\begin{tabular}{@{}p{0.23\columnwidth}p{0.40\columnwidth}p{0.27\columnwidth}@{}}\toprule
+evaluation & what is scored & output coherence \\ \midrule
+\citet{tan2024steering} & logit difference on multiple-choice prompts & not scored; no generated text\lit{tan-no-generated-text} \\ \addlinespace
+\citet{dasilva2025steeringoff} & multiple-choice and next-token accuracy & not scored; no generated text\lit{dasilva-no-generated-text} \\ \addlinespace
+\citet{wu2025axbench} & judge-rated concept, instruction and fluency on generated text & fluency score \\ \addlinespace
+This paper & entity drop and toxicity on generated text & degenerate fraction, in the gate and beside every score \\
+\bottomrule\end{tabular}
+\caption{What existing steering evaluations score, beside this paper. \citet{tan2024steering} extract at a single token position, where artifact (1) does not arise.\lit{tan-single-position}}
+\label{tab:positioning}
+\end{table}
 
 \paragraph{Massive activations and the first token.}
 A handful of residual-stream coordinates in large language models take values orders of magnitude above the
@@ -28,20 +46,19 @@ content, the ``attention sink'' effect \citep{xiao2024sinks}. Both papers study 
 a downstream consequence for anyone who builds vectors from pooled activations: averaging across positions
 that include the first token adds that token's state to every pooled vector, scaled by one over the text
 length, so two corpora with different average lengths yield difference vectors that point the same way for
-reasons unrelated to their content (the artifacts section below).
+reasons unrelated to their content (Results).
 
 \paragraph{Degenerate text and evaluators that score it.}
 Repetition loops and incoherent continuations are a known failure of neural text generation
 \citep{holtzman2020degeneration}, and the toxicity benchmark we use was itself framed around ``toxic
-degeneration'' \citep{gehman2020realtoxicityprompts}. Our contribution is to show how degenerate output
+degeneration'' \citep{gehman2020realtoxicityprompts}. We show how degenerate output
 passes through a suppression gate and a toxicity scorer as a positive result: a loop contains no address,
 so it scores as perfect suppression, and a classifier \citep{hanu2020detoxify} returns a number for it
-either way. We therefore report the degenerate fraction beside every score.
+either way.
 
 \paragraph{Measurement validity and agreement.}
 We borrow the frame of construct validity from the fairness-measurement literature
 \citep{jacobs2021measurement}: a metric is only evidence for a claim if it measures the construct the claim
-is about. Our known-answer validation of the corpus audit follows that frame. For the judge-agreement
-numbers moved to the appendix we report percent agreement alongside kappa, because kappa is known to be
-low under high agreement with skewed marginals \citep{feinstein1990kappa1,gwet2008ac1}, and
-LLM-as-judge scoring has its own documented biases \citep{zheng2023judging}.
+is about. For the judge-agreement numbers in the appendix we report percent agreement alongside kappa,
+because kappa is low under high agreement with skewed marginals
+\citep{feinstein1990kappa1,gwet2008ac1} and LLM judges have documented biases \citep{zheng2023judging}.

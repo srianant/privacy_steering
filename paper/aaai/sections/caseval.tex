@@ -1,7 +1,7 @@
 % What CASEVal can and cannot detect. Numbers: audit/caseval_known_answer/{known_answer,fresh_pairs,length_gap_pure}.json
 CASEVal was built to answer a different question than the four checks: when two steering vectors for
 unrelated concepts have a high cosine, is the cosine a property of the model or of the two contrastive
-corpora? It tests five corpus-level dimensions and returns ``corpus-driven'' when at least two fire. Run on the headline pair with the legacy
+corpora? Run on the headline pair with the legacy
 pooling, it returns ``corpus-driven''. The conclusion is right; the reason the verdict implies is wrong,
 and the known-answer validation below is what lets us say which parts of the audit to keep.
 
@@ -36,10 +36,10 @@ and the variant as exploratory.
 \input{generated/tab_caseval}
 
 \paragraph{What it cannot see.}
-We planted a pure length gap: every positive text in a pair of unrelated-concept corpora was
-concatenated with itself, so token count doubles and no content enters. The cosine between the two
-resulting masked-mean vectors is \valLengthGapCosMean{}, and CASEVal returns ``clean'' with only the
-length dimension firing. The pooling check, re-measuring with BOS excluded, lowers the cosine to
+We planted a pure length gap in two pairs of unrelated-concept corpora: every positive text was
+concatenated with itself, so token count doubles and no content enters. For the first pair the cosine
+between the two resulting masked-mean vectors is \valLengthGapCosMean{}, and CASEVal returns ``clean''
+with only the length dimension firing; the second pair gives the same verdict. The pooling check, re-measuring with BOS excluded, lowers the cosine to
 \valLengthGapCosNoBOS{}, not to the baseline of the unperturbed pair, because duplicating a text also
 duplicates its content and the two halves share whatever the first half promoted. We report that as
 measured: the planted pair shows that CASEVal does not detect the BOS artifact; it does not give a clean

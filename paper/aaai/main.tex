@@ -21,8 +21,11 @@
 % Provenance marker for causal sentences (scripts/check_numbers.py requires one on every causal claim);
 % renders nothing in the paper.
 \newcommand{\mech}[1]{}
+% Provenance marker for negative or counterfactual claims about cited work (ledger: the manifest's
+% "literature" section; scripts/check_numbers.py requires one on every such line); renders nothing.
+\newcommand{\lit}[1]{}
 
-\title{Four Checks Before Deploying a Steering Vector:\\Pipeline Artifacts in Activation Steering for Privacy}
+\title{Four Checks before Deploying a Steering Vector:\\Pipeline Artifacts in Activation Steering for Privacy}
 \author{
     Anonymous submission
 }
@@ -40,38 +43,33 @@
 \section{Introduction}\label{sec:intro}
 \input{sections/introduction}
 
-\begin{figure}[t]
+% Two-column figure: at 0.86\textwidth the smallest labels inside the image print at about 9.5 pt (cap height 44 px of 2708 px wide, measured) (the kit requires
+% at least 9 pt). Caption in plain roman; the numbers are in Table 2 and Results.
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig1_checks.png}
-\caption{\textbf{A steering pipeline, its four failure points, and the check at each.}
-Numbers from the committed audits: excluding the BOS position moves the headline cosine between the
-addresses and formality vectors from \valCosHeadlineMean{} to \valCosHeadlineNoBOS{} (check 1); a repetition
-loop contains no PII and scored drop $=1.000$ with zero variance until the gate gained a coherence condition
-(check 2); the sweep ranked masked-mean vectors while last-token vectors were deployed (check 3); the initial 8B
-toxicity ratio of \valToxEightBPrefixRatio$\times$, with \valToxEightBPrefixDegen\% of steered continuations
-degenerate, is \valToxEightBContentRatio$\times$ on coherent output (check 4). CASEVal, the corpus audit under
-the first stage, catches planted entity contamination and does not detect the pooling artifact. What
-survives on held-out text: 1B addresses, drop \valSurvDrop{} (95\% CI [\valSurvCiLo, \valSurvCiHi]),
-\valSurvDegen\% degenerate.}
+\includegraphics[width=0.86\textwidth]{fig1_checks.png}
+\caption{A steering pipeline (top row), the four failure points found in ours (middle row) and the check
+derived from each (bottom row). Table~\ref{tab:artifacts} gives the evidence for each failure point.}
 \label{fig:pipeline}
-\end{figure}
-
-\section{Background and Definitions}\label{sec:background}
-\input{sections/background}
+\end{figure*}
 
 \section{Related Work}\label{sec:related}
 \input{sections/related}
 
-\section{The Amended Gate}\label{sec:gate}
+\section{Background and Experimental Setup}\label{sec:background}
+\input{sections/background}
+
+\section{Methodology}\label{sec:gate}
 \input{sections/gate}
 
-\section{How the Result Decomposed}\label{sec:artifacts}
+\section{Results}\label{sec:results}
+\subsection{How the Result Decomposed}\label{sec:artifacts}
 \input{sections/artifacts}
 
-\section{What CASEVal Can and Cannot Detect}\label{sec:caseval}
+\subsection{What CASEVal Can and Cannot Detect}\label{sec:caseval}
 \input{sections/caseval}
 
-\section{What Survives}\label{sec:survives}
+\subsection{What Survives on Held-out Text}\label{sec:survives}
 \input{sections/survives}
 
 \section{Limitations}\label{sec:limitations}
@@ -79,6 +77,19 @@ survives on held-out text: 1B addresses, drop \valSurvDrop{} (95\% CI [\valSurvC
 
 \section{Conclusion}\label{sec:conclusion}
 \input{sections/conclusion}
+
+\section{Ethical Statement}
+This work studies the suppression of personal information in language-model output. All prompts and
+examples shown are synthetic. The held-out clinical text is credentialed data; it was processed on local
+hardware only, and neither it nor any toxic text is printed. The main risk is misplaced confidence: a
+steering profile that passes a sweep can be deployed as a privacy safeguard while it removes personal
+information only by destroying the output, or not at all. Passing the four checks is not a privacy
+guarantee.
+
+\section{Use of AI Tools}
+The language models that generated the corpora and judged toxicity are named in Background. The image
+in Figure~\ref{fig:pipeline} was generated with Gemini 3.1 Flash Image. AI assistants were used for
+coding, drafting and editing; the authors reviewed all content and are responsible for it.
 
 \bibliography{../references}
 
