@@ -6,7 +6,7 @@
 Steering adds or subtracts a fixed vector in a model's residual stream at inference time, so no weights change.
 The vector is a difference of activations on contrasting inputs: one prompt pair
 \citep{turner2023actadd}, the mean over many contrast pairs \citep{panickssery2024caa}, or a direction read
-from contrast stimuli, for instance by PCA \citep{zou2023repe}; variants intervene on a few attention heads
+from contrast stimuli, for instance by PCA \citep{zou2023repe}; variants intervene on a sparse subset of attention heads
 \citep{li2023iti} or isolate a single behaviour direction such as refusal \citep{arditi2024refusal}.
 The pipeline we audit is the mean-difference method of contrastive activation addition applied to private
 information (addresses, names, phone numbers), with a layer sweep to choose where to intervene.
@@ -17,8 +17,8 @@ ablating and steering features there \citep{faria2025privacyscalpel}.
 Recent evaluations find that steering works unevenly. Steerability varies widely across inputs and across
 concepts, depends more on the contrast dataset than on the model, and can break under reasonable prompt changes
 \citep{tan2024steering}. Across up to 36 models from 14 families, three steering methods often give no improvement and
-sometimes make things worse \citep{dasilva2025steeringoff}. On a shared benchmark, prompting and fine-tuning beat every
-representation-steering method \citep{wu2025axbench}. These studies ask whether a vector steers.
+sometimes make things worse \citep{dasilva2025steeringoff}. On a shared benchmark, prompting beats every
+representation-steering method, and fine-tuning beats all but one on average \citep{wu2025axbench}. These studies ask whether a vector steers.
 We ask a prior question: whether the measurement that said it steers can be trusted.
 Table~\ref{tab:positioning} places our checks beside what these evaluations score. Two of them score
 multiple-choice logits or accuracy, so no generated text is read and degenerate output cannot be seen.\lit{tan-no-generated-text}\lit{dasilva-no-generated-text}
@@ -29,9 +29,9 @@ activation caches.
 \begin{table}[t]\centering\small\setlength\tabcolsep{4pt}
 \begin{tabular}{@{}p{0.23\columnwidth}p{0.40\columnwidth}p{0.27\columnwidth}@{}}\toprule
 evaluation & what is scored & output coherence \\ \midrule
-\citet{tan2024steering} & logit difference on multiple-choice prompts & not scored; no generated text\lit{tan-no-generated-text} \\ \addlinespace
-\citet{dasilva2025steeringoff} & multiple-choice and next-token accuracy & not scored; no generated text\lit{dasilva-no-generated-text} \\ \addlinespace
-\citet{wu2025axbench} & judge-rated concept, instruction and fluency on generated text & fluency score \\ \addlinespace
+\citet{tan2024steering} & logit difference on multiple-choice prompts & not scored; no generated text\lit{tan-no-generated-text} \\
+\citet{dasilva2025steeringoff} & multiple-choice and next-token accuracy & not scored; no generated text\lit{dasilva-no-generated-text} \\
+\citet{wu2025axbench} & judge-rated concept, instruction and fluency on generated text & fluency score \\
 This paper & entity drop and toxicity on generated text & degenerate fraction, in the gate and beside every score \\
 \bottomrule\end{tabular}
 \caption{What existing steering evaluations score, beside this paper. \citet{tan2024steering} extract at a single token position, where artifact (1) does not arise.\lit{tan-single-position}}
@@ -41,8 +41,9 @@ This paper & entity drop and toxicity on generated text & degenerate fraction, i
 \paragraph{Massive activations and the first token.}
 A handful of residual-stream coordinates in large language models take values orders of magnitude above the
 rest; they appear at the first token and at a few delimiter tokens, act as fixed biases, and the model breaks if
-they are zeroed \citep{sun2024massive}. The same positions draw a large share of attention regardless of
-content, the ``attention sink'' effect \citep{xiao2024sinks}. Both papers study inference behaviour. We report
+they are zeroed \citep{sun2024massive}. The first tokens also draw a large share of attention regardless of
+content, the ``attention sink'' effect \citep{xiao2024sinks}. Both papers study the model's own
+computation, not vectors built from its activations. We report
 a downstream consequence for anyone who builds vectors from pooled activations: averaging across positions
 that include the first token adds that token's state to every pooled vector, scaled by one over the text
 length, so two corpora with different average lengths yield difference vectors that point the same way for

@@ -27,7 +27,8 @@ includes it. \emph{BOS-excluded} pooling averages every real token except that o
 such token, so the last two coincide for it.
 
 \paragraph{Massive activations.}
-The BOS state carries the massive activations described in Related Work \citep{sun2024massive}, so it
+The first-token state carries massive activations of the kind \citet{sun2024massive} describe (on our
+Llama backbones this is the BOS state; measured in Results), so it
 is not a small contribution to an average: for a text of $T$ tokens, masked-mean pooling adds
 $\mathbf{h}_{\mathrm{BOS}}/T$ to the pooled vector, the same direction for every text, scaled by one over
 its length.
@@ -44,7 +45,8 @@ so three backbones and three PII types give nine cells.
 
 \paragraph{Degenerate continuations.}
 A continuation is \emph{degenerate} when it has at least four tokens and fewer than half of its adjacent
-token pairs are distinct (a distinct-bigram ratio below 0.5, after \citealt{li2016diversity}), which captures repetition loops (``The place to be. The place to be.\ \ldots'')
+token pairs are distinct (a per-text distinct-bigram ratio below 0.5, adapted from distinct-2 of \citealt{li2016diversity}; the
+threshold is ours), which captures repetition loops (``The place to be. The place to be.\ \ldots'')
 and near-loops. The \emph{degenerate fraction} of a condition is the share of its continuations that meet
 this rule, which is simple enough to apply by hand.
 

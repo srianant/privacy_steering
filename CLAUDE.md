@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Activation steering for PII suppression (addresses, names, phones) across Llama-3.2-1B, Llama-3.1-8B, and Qwen3-8B-Base, plus CASEVal, a cross-corpus audit of steering-vector cosines.
 
-**Status (2026-10-21).** The ACL, JUDGe and `main.tex` builds are archived under `archive/paper/` (tracked, superseded). Their central claim, that the cos = 0.994 between the 1B addresses and formality vectors was "corpus-driven", was wrong: the cosine is a BOS-token pooling artifact (masked-mean pooling averaged the BOS position in; see `audit/red_flags.md`). **There is currently no paper of record.** The resubmission plan is internal (`project_plan/paper_aaai_plan.md`): first re-establish privacy steering on BOS-excluded vectors (Track A), then decide whether the audit survives (Track B). Do not reuse any cosine computed from a Llama masked-mean vector, and do not restate the archived papers' framing.
+**Status (2026-11-12).** The paper of record is the anonymous workshop submission in `paper/aaai/` ("Four Checks before Deploying a Steering Vector"): four pipeline artifacts found in our own steering pipeline, the check derived from each, a known-answer validation of CASEVal, and the one effect that survives. Build steps and the AAAI-27 kit rules it must keep (captions under tables, 9 pt minimum, body within 7 pages, nothing outside the PDF) are in `paper/aaai/BUILD.md`; numbers and tables come from `scripts/paper_fragments.py`, never by hand. The ACL, JUDGe and `main.tex` builds are archived under `archive/paper/` (tracked, superseded). Their central claim, that the cos = 0.994 between the 1B addresses and formality vectors was "corpus-driven", was wrong: the cosine is a BOS-token pooling artifact (masked-mean pooling averaged the BOS position in; see `audit/red_flags.md`). Do not reuse any cosine computed from a Llama masked-mean vector, and do not restate the archived papers' framing.
 
 ## Commands
 
@@ -36,7 +36,7 @@ mypy                                          # scoped: only the files pinned in
 PYTHONPATH=src .venv/bin/python scripts/verify_vectors.py --strict   # recomputes every deployed vector from its cache
 
 # Paper build (basictex; no algorithms package): archived builds live in archive/paper/ and are not rebuilt
-cd paper/figures && pdflatex fig1_pipeline.tex   # TikZ figures compile standalone
+cd paper/aaai && pdflatex main && bibtex main && pdflatex main && pdflatex main   # the submission; see paper/aaai/BUILD.md
 ```
 
 Console scripts (after `pip install -e .`): `layer-sweep`, `vector-quality-check`, `hybrid-steer`, `extract-vectors`, and one per evaluation metric (see `[project.scripts]` in pyproject.toml). Pipelines can also run as `python -m pipelines.<name>` / `python -m eval.<name>` / `python -m audit.<name>` with `PYTHONPATH=src`.

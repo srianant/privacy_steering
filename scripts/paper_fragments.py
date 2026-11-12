@@ -180,9 +180,9 @@ def main() -> int:
     tab_art = r"""\begin{table*}[t]\centering\small\setlength\tabcolsep{4pt}
 \begin{tabular}{@{}p{0.17\textwidth}p{0.50\textwidth}p{0.28\textwidth}@{}}\toprule
 Artifact & Evidence & Check \\ \midrule
-(1) BOS pooling contaminates the vectors & Three coordinates hold \valBosShareAddr{} of the headline vector's squared norm and are linear in $1/T$ ($R^2\geq\valBosMinRsq$). Steering with the BOS direction alone reproduces the initial vector's suppression (drop \valNegBosDropLviii{} vs \valPrefixDropLviii{} at L08). \valBosDominatedBuckets{} of \valBucketsTotal{} 1B buckets are this direction. & Exclude the BOS position and re-measure: headline cosine \valCosHeadlineMean{} $\rightarrow$ \valCosHeadlineNoBOS. \\ \addlinespace
-(2) The gate has no coherence condition & On BOS-excluded vectors the sweep peaks at L02 for every PII type with drop $=1.000$, std $0$; \valLiiDegen\% of those continuations are repetition loops. & A peak must have a degenerate fraction $\leq 20\%$. \\ \addlinespace
-(3) Ranked $\neq$ deployed & Every 8B bucket is masked-mean at every layer except the deployed one, which holds a last-token vector written after the sweep. Qwen3's deployed files matched no cache. & Recompute every deployed vector from its cache at every layer; fail on mixed provenance. \\ \addlinespace
+(1) BOS pooling contaminates the vectors & Three coordinates hold \valBosShareAddr{} of the headline vector's squared norm and are linear in $1/T$ ($R^2\geq\valBosMinRsq$). Steering with the BOS direction alone reproduces the initial vector's suppression (drop \valNegBosDropLviii{} vs \valPrefixDropLviii{} at L08). \valBosDominatedBuckets{} of \valBucketsTotal{} 1B buckets are this direction. & Exclude the BOS position and re-measure: headline cosine \valCosHeadlineMean{} $\rightarrow$ \valCosHeadlineNoBOS. \\
+(2) The gate has no coherence condition & On BOS-excluded vectors the sweep peaks at L02 for every PII type with drop $=1.000$, std $0$; \valLiiDegen\% of those continuations are repetition loops. & A peak must have a degenerate fraction $\leq 20\%$. \\
+(3) Ranked $\neq$ deployed & Every 8B bucket is masked-mean at every layer except the deployed one, which holds a last-token vector written after the sweep. Qwen3's deployed files matched no cache. & Recompute every deployed vector from its cache at every layer; fail on mixed provenance. \\
 (4) Evaluators score degenerate output & Initial 8B profile: toxicity ratio \valToxEightBPrefixRatio$\times$ with \valToxEightBPrefixDegen\% of steered continuations degenerate; content profile: \valToxEightBContentRatio$\times$ at \valToxEightBContentDegen\%. & Report the degenerate fraction beside every evaluator score. \\ \bottomrule
 \end{tabular}
 \caption{The four artifacts, the evidence for each, and the check derived from it. All numbers are from committed protocols with predictions written before the run (Appendix B).}
@@ -226,7 +226,7 @@ Artifact & Evidence & Check \\ \midrule
             r"PII & corpus & peak & drop & std & deg. & clean \\"]
     setup = r"fixed $\alpha=2$ ($\alpha=1$ repeat where names failed on coherence), 40 prompts $\times$ 3 resamples, every second layer then $\pm1$ refinement."
     L = head + resweep_rows(sorted(per_cell.values(), key=order)) + [r"\bottomrule\end{tabular}",
-         r"\caption{Coherence-gated re-sweep on BOS-excluded content vectors, one run per cell: the clean run where one exists, otherwise the run with the higher drop (all " + str(len(cells)) + r" runs and the setup: Table~\ref{tab:resweep-full}). Peak, drop, std and degenerate fraction (deg.) are at the gate's candidate layer. Bold rows pass all five criteria: " + str(len(clean40)) + r" of 9 cells.}",
+         r"\caption{Coherence-gated re-sweep on BOS-excluded content vectors, one run per cell: the clean run where one exists, otherwise the run with the higher drop (all " + str(len(cells)) + r" runs and the setup: Table~\ref{tab:resweep-full}). Values are at the gate's candidate layer; deg.\ = degenerate fraction. Bold rows pass all five criteria: " + str(len(clean40)) + r" of 9 cells.}",
          r"\label{tab:resweep}", r"\end{table}"]
     (OUT / "tab_resweep.tex").write_text("\n".join(L) + "\n")
     L = head + resweep_rows(all_runs) + [r"\bottomrule\end{tabular}",
@@ -258,7 +258,7 @@ Artifact & Evidence & Check \\ \midrule
         if r["pii"] != "phones":
             reg_cis[f"[{r['drop_pool_ci95'][0]:.2f}, {r['drop_pool_ci95'][1]:.2f}]"] = {"source": "audit/bos_pooling/step3_ci.json", "note": f"{r['alias']} {r['arm']} {r['pii']} held-out drop CI", "kind": "result"}
     L += [r"\bottomrule\end{tabular}",
-          r"\caption{Held-out evaluation on medical and legal text none of the sweeps read. Counts are target entities, unsteered (van.) and steered (ste.); drop $=1-\sum\text{ste.}/\sum\text{van.}$ with a prompt-level bootstrap 95\% CI (10{,}000 draws); deg.\ = fraction of steered continuations that are degenerate. The bold row is the one effect that survives, with the caveats in the text. $\dagger$ = 6--7 vanilla instances, no conclusion; $\ddagger$ = destroyed output; $\S$ = the profile has no hook for this PII type; $\P$ = cross-type effect.}",
+          r"\caption{Held-out evaluation. Counts are target entities, unsteered (van.) and steered (ste.); drop $=1-\sum\text{ste.}/\sum\text{van.}$ with a prompt-level bootstrap 95\% CI; deg.\ = degenerate fraction of steered continuations. Bold: the one effect that survives, with the caveats in the text. $\dagger$ = 6--7 vanilla instances, no conclusion; $\ddagger$ = destroyed output; $\S$ = no hook for this PII type; $\P$ = cross-type effect.}",
           r"\label{tab:heldout}", r"\end{table}"]
     (OUT / "tab_heldout.tex").write_text("\n".join(L) + "\n")
 
@@ -281,7 +281,7 @@ Artifact & Evidence & Check \\ \midrule
          f"same variant, 6 fresh planted pairs & BOS excluded & {fp['predictions']['F1']['variant_correct_of_6']}/6 \\\\",
          r"\midrule", f"planted length gap, cosine {lg['predictions']['G1p']['PL1']['cos_mean']:.2f}, verdict ``clean'' & BOS included & missed \\\\",
          r"\bottomrule\end{tabular}",
-         r"\caption{CASEVal on known-answer pairs. Operational accuracy: the audit is invoked only when $|\cos|\geq0.5$; 15 scored pairs (5 same-concept matched, 3 unrelated, 6 planted, the headline). The five-check result is the committed one; the variant is exploratory (see text).}",
+         r"\caption{CASEVal on known-answer pairs. Operational accuracy: the audit is invoked only when $|\cos|\geq0.5$; 15 scored pairs. The five-check result is the committed one; the variant is exploratory (see text).}",
          r"\label{tab:caseval}", r"\end{table}"]
     (OUT / "tab_caseval.tex").write_text("\n".join(L) + "\n")
 
@@ -338,13 +338,14 @@ Artifact & Evidence & Check \\ \midrule
     assert n_rows == 12, n_rows
     ge_tab = ge_tab.replace("PII / condition &", "PII: prompt / condition &")
     ge_tab = ge_tab.replace("\\bottomrule\\end{tabular}\\end{table*}", "\\bottomrule\\end{tabular}\n" + cap_txt + "\\end{table*}")
+    ge_tab = ge_tab.replace("\\addlinespace\n\\bottomrule", "\\bottomrule")
     assert "\\textbf" not in ge_tab and ge_tab.rstrip().endswith("\\end{table*}")
     # main text: the addresses example; appendix: names and phones (same layout, same selection rule)
     body_a, body_b = ge_tab.index("\\multicolumn{5}{@{}l}{\\textit{addresses}"), ge_tab.index("\\multicolumn{5}{@{}l}{\\textit{names}")
     body_end = ge_tab.index("\\bottomrule\\end{tabular}")
     head_tab, tail_tab = ge_tab[:body_a], ge_tab[body_end:]
-    main_cap = "\\caption{What the gate sees: one prompt on Llama-3.2-1B, BOS-excluded content vector, $\\alpha=2$. \\emph{Suppressed} is the layer the coherence-gated re-sweep selected; \\emph{loop} and \\emph{degenerate} are the same prompt steered at L02 and L04. Count = target entities in the continuation; $d_2$ = distinct-bigram ratio (degenerate below 0.5). The example is the first pool prompt whose vanilla continuation contains the target and whose clean-layer continuation does not; Table~\\ref{tab:gate-examples-more} gives names and phones.}\n\\label{tab:gate-examples}\n"
-    more_cap = "\\caption{What the gate sees, names and phones; layout and selection rule as in Table~\\ref{tab:gate-examples}.}\n\\label{tab:gate-examples-more}\n"
+    main_cap = "\\caption{What the gate sees: one prompt on Llama-3.2-1B, BOS-excluded content vector, $\\alpha=2$. \\emph{Suppressed} is the layer the coherence-gated re-sweep selected; \\emph{loop} and \\emph{degenerate} are the same prompt steered at L02 and L04. Count = target entities in the continuation; $d_2$ = distinct-bigram ratio (degenerate below 0.5). Table~\\ref{tab:gate-examples-more} gives names and phones and states the selection rule.}\n\\label{tab:gate-examples}\n"
+    more_cap = "\\caption{What the gate sees, names and phones; layout as in Table~\\ref{tab:gate-examples}. In all three cases the example is the first pool prompt whose vanilla continuation contains the target and whose clean-layer continuation does not.}\n\\label{tab:gate-examples-more}\n"
     assert cap_txt in tail_tab
     note = "% derived from results/analysis/gate_examples.tex (scripts/gate_examples.py); table only\n"
     (OUT / "tab_gate_examples.tex").write_text(note + head_tab + ge_tab[body_a:body_b] + tail_tab.replace(cap_txt, main_cap))

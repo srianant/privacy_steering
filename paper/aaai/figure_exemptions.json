@@ -6,7 +6,7 @@
       "sha256": "29d7a8efa63fdafadd59d6a7657b5044544e390236b5062b1021757a04f9c14a",
       "inspected_on": "2026-11-04",
       "inspected_by": "agent visual check against fig1_labels.md (author re-inspection pending)",
-      "statement": "Figure 1 image: contains only the labels listed in paper/figures/fig1_labels.md (all 13 labels exact, no other text; iter_2 of run_20261104_100536_0772c5, white margins cropped); every number is in the caption as text; 2708x1267px, 818 dpi at column width; placed at 0.86\\textwidth since 2026-11-12 (image file unchanged), where the smallest labels print at about 9.5 pt; the caption no longer carries numbers (they are in the artifacts table and Results)"
+      "statement": "Figure 1 image: contains only the labels listed in paper/figures/fig1_labels.md (all 13 labels exact, no other text; iter_2 of run_20261104_100536_0772c5, white margins cropped); every number is in the caption as text; 2708x1267px, 818 dpi at column width; placed at 0.82\\textwidth since 2026-11-12 (image file unchanged), where the smallest labels print at about 9.3 pt; the caption no longer carries numbers (they are in the artifacts table and Results)"
     }
   ]
 }

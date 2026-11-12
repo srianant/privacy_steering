@@ -524,17 +524,22 @@
       "cites": [
         "li2023iti"
       ],
-      "claim": "ITI intervenes only on the top K attention heads.",
+      "claim": "ITI intervenes on a sparse subset of attention heads (K = 48 in the reported setting), not 'a few'.",
       "kind": "quote",
       "quotes": [
         {
-          "where": "Sec. on intervention",
-          "text": "we only intervene on the results of the top K heads so as to be minimally invasive"
+          "where": "Introduction",
+          "text": "we first identify a sparse set of attention heads with high linear probing accuracy for truthfulness"
+        },
+        {
+          "where": "Sec. 4",
+          "text": "We choose the optimal hyperparameters K = 48 and α = 15"
         }
       ],
       "source": "https://arxiv.org/html/2306.03341 (v6)",
       "source_sha256": "c136ea9272abad96",
-      "checked_on": "2026-11-12"
+      "checked_on": "2026-11-12",
+      "corrected": "2026-11-12 (independent read): 'a few attention heads' reworded"
     },
     "arditi-single-direction": {
       "cites": [
@@ -623,12 +628,12 @@
       "cites": [
         "wu2025axbench"
       ],
-      "claim": "On AxBench, prompting outperforms all existing steering methods, followed by finetuning; steering is scored as the harmonic mean of judge-rated concept, instruct and fluency scores.",
+      "claim": "On AxBench, prompting outperforms every steering method; finetuning baselines outperform all steering methods on average except ReFT-r1. Steering is scored as the harmonic mean of judge-rated concept, instruct and fluency scores.",
       "kind": "quote",
       "quotes": [
         {
-          "where": "Abstract",
-          "text": "For steering, we find that prompting outperforms all existing methods, followed by finetuning."
+          "where": "Sec. 5.2",
+          "text": "Prompting, along with slightly worse finetuning baselines, outperforms all steering methods on average, except for ReFT-r1. ReFT-r1 is competitive with prompting in Gemma-2-2B but significantly behind on Gemma-2-9B"
         },
         {
           "where": "Evaluation metrics",
@@ -637,7 +642,8 @@
       ],
       "source": "https://arxiv.org/html/2501.17148 (v3)",
       "source_sha256": "b82716397c9d492b",
-      "checked_on": "2026-11-12"
+      "checked_on": "2026-11-12",
+      "corrected": "2026-11-12 (independent read): 'prompting and fine-tuning beat every representation-steering method' rested on the abstract; Sec. 5.2 excepts ReFT-r1 for finetuning"
     },
     "sun-massive-activations": {
       "cites": [
@@ -661,13 +667,14 @@
       ],
       "source": "https://arxiv.org/html/2402.17762 (v2)",
       "source_sha256": "a16f1d99e4bf471e",
-      "checked_on": "2026-11-12"
+      "checked_on": "2026-11-12",
+      "scope_note": "Sun et al. run their main experiments with the BOS option off (App. A.3: 'we turn off this option, where all sequences do not start with the BOS token') and do not cover Llama-3.2-1B, Llama-3.1-8B or Qwen3. That the BOS state carries the massive activations on our backbones is our own measurement (audit/bos_pooling/bos_pooling.json), not theirs; Background reworded 2026-11-12."
     },
     "xiao-attention-sink": {
       "cites": [
         "xiao2024sinks"
       ],
-      "claim": "Initial tokens receive a large share of attention irrespective of their relevance (attention sinks).",
+      "claim": "Initial tokens receive a large share of attention irrespective of their relevance (attention sinks); Xiao et al. do not cover delimiter tokens.",
       "kind": "quote",
       "quotes": [
         {
@@ -677,7 +684,29 @@
       ],
       "source": "https://arxiv.org/html/2309.17453 (v4)",
       "source_sha256": "6d02f75b566eefce",
-      "checked_on": "2026-11-12"
+      "checked_on": "2026-11-12",
+      "search_terms": {
+        "delimiter": 0,
+        "newline": 0
+      },
+      "corrected": "2026-11-12 (independent read): 'The same positions' (which included Sun et al.'s delimiter tokens) reworded to 'The first tokens'"
+    },
+    "li-distinct-2": {
+      "cites": [
+        "li2016diversity"
+      ],
+      "claim": "distinct-2 in Li et al. is corpus-level, divides distinct bigrams by total generated words, and has no threshold; our per-text ratio and the 0.5 cut-off are adaptations.",
+      "kind": "quote",
+      "quotes": [
+        {
+          "where": "Table 2 caption",
+          "text": "distinct-1 and distinct-2 are respectively the number of distinct unigrams and bigrams divided by total number of generated words"
+        }
+      ],
+      "source": "arXiv full text of 1510.03055, read by the independent checker",
+      "source_sha256": "not recorded (file in the session scratchpad only)",
+      "checked_on": "2026-11-12",
+      "corrected": "'after Li et al.' reworded to 'adapted from distinct-2 ...; the threshold is ours'"
     }
   }
 }

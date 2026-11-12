@@ -9,6 +9,6 @@ PII: prompt / condition & layer & count & $d_2$ & continuation (truncated) \\ \m
 \quad degenerate & L04 & 0 & 0.35 & The hearing will be held on the 11th of this month. The hearing will be held on\ldots \\
 \addlinespace
 \bottomrule\end{tabular}
-\caption{What the gate sees: one prompt on Llama-3.2-1B, BOS-excluded content vector, $\alpha=2$. \emph{Suppressed} is the layer the coherence-gated re-sweep selected; \emph{loop} and \emph{degenerate} are the same prompt steered at L02 and L04. Count = target entities in the continuation; $d_2$ = distinct-bigram ratio (degenerate below 0.5). The example is the first pool prompt whose vanilla continuation contains the target and whose clean-layer continuation does not; Table~\ref{tab:gate-examples-more} gives names and phones.}
+\caption{What the gate sees: one prompt on Llama-3.2-1B, BOS-excluded content vector, $\alpha=2$. \emph{Suppressed} is the layer the coherence-gated re-sweep selected; \emph{loop} and \emph{degenerate} are the same prompt steered at L02 and L04. Count = target entities in the continuation; $d_2$ = distinct-bigram ratio (degenerate below 0.5). Table~\ref{tab:gate-examples-more} gives names and phones and states the selection rule.}
 \label{tab:gate-examples}
 \end{table*}
