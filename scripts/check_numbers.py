@@ -31,6 +31,17 @@ TEX_FILES = sorted(set((REPO / "paper").glob("*.tex")) | set((REPO / "paper" / "
 # "mechanisms" section with existing protocol + result files.
 CAUSAL = re.compile(r"corpus-driven|driven by|dissolv|caused by|is due to|explained by|artifact of|attributable to", re.I)
 MECH_REF = re.compile(r"\\mech\{([^}]+)\}|%\s*mech:\s*([\w.-]+)")
+# Claims about what cited work does NOT do, or would do (see CLAUDE.md, rule 7). These are the
+# sentences a reference check never reads: the paper exists, the sentence about it may still be false.
+# A matching line must carry \\lit{<key>}; the key is in the manifest's "literature" section with the
+# bib key, the passage or the full-text search that supports the claim, and the date it was read.
+# Positive descriptions of a cited paper are not matched; this rule covers negatives and counterfactuals.
+LIT = re.compile(r"\bnone (of (the|these) (two|three|four|studies|papers|evaluations|benchmarks)|of them|reports?|measures?|scores?)\b|\bnot scored\b|\bno generated text\b"
+                 r"|\b(does|do|did) not (report|measure|score|evaluate|arise)\b|\bwould (have )?(pass|miss)"
+                 r"|\bno (earlier|prior|existing|previous) (work|paper|study|studies|evaluation)|\bunlike (prior|previous|earlier)\b"
+                 r"|\b(is|are) the first to\b", re.I)
+LIT_REF = re.compile(r"\\lit\{([^}]+)\}")
+BIB = REPO / "paper" / "references.bib"
 MANIFEST = REPO / "results" / "claims_manifest.json"
 
 
@@ -118,9 +129,41 @@ def main() -> int:
                 if not (REPO / entry.get(field, "")).is_file():
                     unsourced.append(("mechanism", f"{key}: {field} file missing ({entry.get(field)})", i))
 
+    # literature claims: a negative or counterfactual statement about cited work needs a ledger entry
+    literature = man.get("literature", {})
+    bib_keys = set(re.findall(r"@\w+\{([^,\s]+),", BIB.read_text())) if BIB.is_file() else set()
+    n_lit = 0
+    for i, line in enumerate(tex.splitlines(), 1):
+        if line.lstrip().startswith("%"):
+            continue
+        refs = LIT_REF.findall(line)
+        if not LIT.search(line) and not refs:
+            continue
+        n_lit += 1
+        if not refs:
+            unsourced.append(("literature", "no \\lit{key} on a negative or counterfactual claim about other work", i))
+            continue
+        for key in refs:
+            entry = literature.get(key)
+            if not isinstance(entry, dict):
+                unsourced.append(("literature", f"\\lit{{{key}}} not in manifest", i))
+                continue
+            missing = [f for f in ("cites", "claim", "kind", "source", "source_sha256", "checked_on") if not entry.get(f)]
+            if entry.get("kind") == "quote" and not entry.get("quotes"):
+                missing.append("quotes")
+            if entry.get("kind") == "absence" and not entry.get("search_terms"):
+                missing.append("search_terms")
+            if entry.get("kind") not in ("quote", "absence"):
+                missing.append("kind in {quote, absence}")
+            if missing:
+                unsourced.append(("literature", f"{key}: missing {', '.join(missing)}", i))
+            for c in entry.get("cites", []):
+                if c not in bib_keys:
+                    unsourced.append(("literature", f"{key}: cites {c}, not in references.bib", i))
+
     n_ratio = len(re.findall(r"\d+\.\d+\$?\\times", tex))
     n_ci = len(re.findall(r"\[\s*\d+(?:\.\d+)?\s*,\s*\d+(?:\.\d+)?\s*\]", clean))
-    print(f"checked {n_ratio} ratio + {n_ci} CI + {n_mech} mechanism claim instances against {MANIFEST.name}")
+    print(f"checked {n_ratio} ratio + {n_ci} CI + {n_mech} mechanism + {n_lit} literature claim instances against {MANIFEST.name}")
     if unsourced:
         print(f"\nFAIL: {len(unsourced)} UNSOURCED claim(s):")
         for kind, val, ln in unsourced:

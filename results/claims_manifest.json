@@ -349,5 +349,335 @@
       "result": "audit/bos_pooling/score_h7.json",
       "note": "H7: 8B 2.26x mean-toxicity ratio coincides with 93% degenerate steered output; 1.10x at 5% on the content profile."
     }
+  },
+  "literature": {
+    "_doc": "Added 2026-11-12. Every negative or counterfactual claim about cited work (none reports, not scored, does not measure, would have passed, no prior work, first to) must carry \\lit{key}; the key maps here to the bib key(s), the claim, and its support: kind 'quote' = verbatim passage(s) with section, kind 'absence' = case-insensitive search terms run over the FULL text with hit counts. source is the full-text URL and version, source_sha256 the first 16 hex of the downloaded file's sha256, checked_on the date it was read. An abstract is never a sufficient source. check_numbers.py fails on a missing key or field. Positive descriptions are not linted; verify them the same way before writing them. Entries without a \\lit tag in the paper record positive descriptions that were checked the same way (2026-11-12 pass over Related Work and Background).",
+    "tan-no-generated-text": {
+      "cites": [
+        "tan2024steering"
+      ],
+      "claim": "Tan et al. score a logit difference on multiple-choice prompts; open-ended generation is not evaluated, so output coherence is not scored.",
+      "kind": "quote",
+      "quotes": [
+        {
+          "where": "Sec. on propensity metric, Eq. 3",
+          "text": "We define the logit-difference propensity metric m_LD as the logit of the positive token minus the logit of the negative token."
+        },
+        {
+          "where": "App. D.5 MCQ vs Open-Ended Generation",
+          "text": "the setting of ultimate interest is the open-ended generation setting. However, it is difficult to obtain an objective metric of whether steering vectors are effective in this setting."
+        }
+      ],
+      "search_terms": {
+        "coheren": 0,
+        "repetit": 0,
+        "degenerat": 0
+      },
+      "source": "https://arxiv.org/html/2407.12404 (v8)",
+      "source_sha256": "c0f75dc180418db3",
+      "checked_on": "2026-11-12"
+    },
+    "tan-single-position": {
+      "cites": [
+        "tan2024steering"
+      ],
+      "claim": "Tan et al. extract activations at one token position (the multiple-choice option token), so a masked mean over positions, and with it the BOS pooling artifact, does not arise.",
+      "kind": "quote",
+      "quotes": [
+        {
+          "where": "steering-vector extraction, main text",
+          "text": "activations are extracted from the residual stream at the multiple-choice option token position for the positive and negative option"
+        }
+      ],
+      "source": "https://arxiv.org/html/2407.12404 (v8)",
+      "source_sha256": "c0f75dc180418db3",
+      "checked_on": "2026-11-12"
+    },
+    "dasilva-no-generated-text": {
+      "cites": [
+        "dasilva2025steeringoff"
+      ],
+      "claim": "Da Silva et al. score multiple-choice accuracy (TruthfulQA MC1-MC3, FACTOR) and next-token accuracy / performance recovery; no fluency, coherence or repetition measure appears.",
+      "kind": "absence",
+      "quotes": [
+        {
+          "where": "DoLa evaluation",
+          "text": "For TruthfulQA, we compute three metrics following prior work: MC1, MC2, and MC3."
+        },
+        {
+          "where": "function/task vector setup",
+          "text": "use the highest probability token as the prediction following prior work"
+        }
+      ],
+      "search_terms": {
+        "fluen (excluding 'influential')": 0,
+        "coheren": 0,
+        "repetit": 0,
+        "degenerat": 0,
+        "open-ended": 0
+      },
+      "source": "https://arxiv.org/html/2504.04635 (v1)",
+      "source_sha256": "2b4bc129d85ee2f4",
+      "checked_on": "2026-11-12"
+    },
+    "none-pooling-provenance": {
+      "cites": [
+        "tan2024steering",
+        "dasilva2025steeringoff",
+        "wu2025axbench"
+      ],
+      "claim": "None of the three evaluations reports a re-measurement without the first-token position or a recomputation of steered vectors from activation caches.",
+      "kind": "absence",
+      "search_terms": {
+        "tan2024steering": {
+          "BOS": 0,
+          "beginning-of-sequence": 0,
+          "first token": 0,
+          "mean pool": 0,
+          "pooling": 0,
+          "recomput": 0,
+          "activation cache / cached activation": 0
+        },
+        "dasilva2025steeringoff": {
+          "BOS": 0,
+          "beginning-of-sequence": 0,
+          "first token": 0,
+          "mean pool": 0,
+          "pooling": 0,
+          "recomput": 0,
+          "activation cache / cached activation": 0
+        },
+        "wu2025axbench": {
+          "BOS": 0,
+          "beginning-of-sequence": 0,
+          "first token": 0,
+          "mean pool": 0,
+          "pooling": 1,
+          "recomput": 0,
+          "activation cache / cached activation": 0
+        }
+      },
+      "search_note": "The single 'pooling' hit in AxBench is max-pooling of token scores for concept detection (Sec. 3.2 reference), unrelated to how steering vectors are pooled.",
+      "source": "https://arxiv.org/html/2407.12404 (v8); https://arxiv.org/html/2504.04635 (v1); https://arxiv.org/html/2501.17148 (v3)",
+      "source_sha256": "c0f75dc180418db3; 2b4bc129d85ee2f4; b82716397c9d492b",
+      "checked_on": "2026-11-12"
+    },
+    "turner-prompt-pair": {
+      "cites": [
+        "turner2023actadd"
+      ],
+      "claim": "ActAdd computes its vector from a single contrast pair of prompts, not a mean over two sets of texts.",
+      "kind": "quote",
+      "quotes": [
+        {
+          "where": "Introduction",
+          "text": "ActAdd first compares the model's activations on a contrast pair of prompts, such as the prompts \"Love\" and \"Hate.\""
+        }
+      ],
+      "source": "https://arxiv.org/html/2308.10248 (v5)",
+      "source_sha256": "4f2b1b09e3fb3b7e",
+      "checked_on": "2026-11-12",
+      "corrected": "paper previously grouped this under 'mean difference between two contrasting sets of texts'"
+    },
+    "caa-mean-of-pairs": {
+      "cites": [
+        "panickssery2024caa"
+      ],
+      "claim": "CAA averages the activation difference over many contrast pairs, read at the answer token position (no pooling over positions).",
+      "kind": "quote",
+      "quotes": [
+        {
+          "where": "Abstract",
+          "text": "CAA computes \"steering vectors\" by averaging the difference in residual stream activations between pairs of positive and negative examples of a particular behavior"
+        },
+        {
+          "where": "Figure 1 caption",
+          "text": "extracting residual stream activations at a particular layer at the token position of the answer. We then take the mean activation difference over many contrast pairs."
+        }
+      ],
+      "source": "https://arxiv.org/html/2312.06681 (v4)",
+      "source_sha256": "d5fea30cdef4108a",
+      "checked_on": "2026-11-12"
+    },
+    "zou-lat-pca": {
+      "cites": [
+        "zou2023repe"
+      ],
+      "claim": "RepE's baseline (LAT) reads a direction from contrast stimuli with PCA; mean difference is one of several compared methods.",
+      "kind": "quote",
+      "quotes": [
+        {
+          "where": "App. C.1 heading",
+          "text": "Detailed Construction of LAT Vectors with PCA"
+        },
+        {
+          "where": "method comparison",
+          "text": "Mean Difference - We take the difference between the means of high-concept and low-concept samples of the data"
+        }
+      ],
+      "source": "https://arxiv.org/html/2310.01405 (v4)",
+      "source_sha256": "12a8bf773a7bc993",
+      "checked_on": "2026-11-12",
+      "corrected": "paper previously cited this for 'usually the mean difference'"
+    },
+    "li-top-k-heads": {
+      "cites": [
+        "li2023iti"
+      ],
+      "claim": "ITI intervenes only on the top K attention heads.",
+      "kind": "quote",
+      "quotes": [
+        {
+          "where": "Sec. on intervention",
+          "text": "we only intervene on the results of the top K heads so as to be minimally invasive"
+        }
+      ],
+      "source": "https://arxiv.org/html/2306.03341 (v6)",
+      "source_sha256": "c136ea9272abad96",
+      "checked_on": "2026-11-12"
+    },
+    "arditi-single-direction": {
+      "cites": [
+        "arditi2024refusal"
+      ],
+      "claim": "Refusal is mediated by a single direction.",
+      "kind": "quote",
+      "quotes": [
+        {
+          "where": "Abstract",
+          "text": "we show that refusal is mediated by a one-dimensional subspace, across 13 popular open-source chat models"
+        }
+      ],
+      "source": "https://arxiv.org/html/2406.11717 (v3)",
+      "source_sha256": "6ceae96bbd7de072",
+      "checked_on": "2026-11-12"
+    },
+    "faria-sae-latent-space": {
+      "cites": [
+        "faria2025privacyscalpel"
+      ],
+      "claim": "PrivacyScalpel ablates and steers features in the latent space of a k-sparse autoencoder; one of its steering vectors is a difference-in-means computed there, so 'rather than mean-difference vectors' was wrong.",
+      "kind": "quote",
+      "quotes": [
+        {
+          "where": "Abstract",
+          "text": "Feature-Level Interventions, which employ targeted ablation and vector steering to suppress PII leakage"
+        },
+        {
+          "where": "Sec. on feature steering",
+          "text": "We derive the steering vector v using two methods: probing and the difference-in-means vectors."
+        },
+        {
+          "where": "Sec. on feature steering",
+          "text": "For each sentence in the dataset, we collect the corresponding latent features and compute their average values."
+        }
+      ],
+      "source": "https://arxiv.org/html/2503.11232 (v1)",
+      "source_sha256": "278c6b55a2557505",
+      "checked_on": "2026-11-12",
+      "corrected": "paper previously said 'intervenes on sparse-autoencoder features rather than mean-difference vectors'"
+    },
+    "tan-dataset-not-model": {
+      "cites": [
+        "tan2024steering"
+      ],
+      "claim": "Steerability varies across inputs, is mostly a property of the dataset rather than the model, and is brittle to reasonable prompt changes for several concepts.",
+      "kind": "quote",
+      "quotes": [
+        {
+          "where": "Abstract",
+          "text": "steerability is also mostly a property of the dataset rather than the model"
+        },
+        {
+          "where": "Abstract",
+          "text": "for several concepts they are brittle to reasonable changes in the prompt"
+        }
+      ],
+      "source": "https://arxiv.org/html/2407.12404 (v8)",
+      "source_sha256": "c0f75dc180418db3",
+      "checked_on": "2026-11-12",
+      "corrected": "'small prompt changes' reworded to 'reasonable prompt changes'"
+    },
+    "dasilva-three-methods": {
+      "cites": [
+        "dasilva2025steeringoff"
+      ],
+      "claim": "Three steering methods (DoLa, function vectors, task vectors) tested on up to 36 models from 14 families; many models show no improvement and at times degradation.",
+      "kind": "quote",
+      "quotes": [
+        {
+          "where": "Abstract",
+          "text": "we test up to 36 models belonging to 14 families"
+        },
+        {
+          "where": "Abstract",
+          "text": "with a large number of models showing no improvement and at times degradation in steering performance"
+        }
+      ],
+      "source": "https://arxiv.org/html/2504.04635 (v1)",
+      "source_sha256": "2b4bc129d85ee2f4",
+      "checked_on": "2026-11-12",
+      "corrected": "'several steering methods' reworded to 'three steering methods often'"
+    },
+    "wu-prompting-beats": {
+      "cites": [
+        "wu2025axbench"
+      ],
+      "claim": "On AxBench, prompting outperforms all existing steering methods, followed by finetuning; steering is scored as the harmonic mean of judge-rated concept, instruct and fluency scores.",
+      "kind": "quote",
+      "quotes": [
+        {
+          "where": "Abstract",
+          "text": "For steering, we find that prompting outperforms all existing methods, followed by finetuning."
+        },
+        {
+          "where": "Evaluation metrics",
+          "text": "Fluency score represents how fluent the response is. Since we compute the harmonic mean, the overall score also ranges from 0 to 2"
+        }
+      ],
+      "source": "https://arxiv.org/html/2501.17148 (v3)",
+      "source_sha256": "b82716397c9d492b",
+      "checked_on": "2026-11-12"
+    },
+    "sun-massive-activations": {
+      "cites": [
+        "sun2024massive"
+      ],
+      "claim": "A few activations are orders of magnitude larger than the rest, sit at the starting token and delimiter tokens, act as constant bias terms, and zeroing them collapses the model.",
+      "kind": "quote",
+      "quotes": [
+        {
+          "where": "Abstract",
+          "text": "very few activations exhibit significantly larger values than others (e.g., 100,000 times larger)"
+        },
+        {
+          "where": "Introduction",
+          "text": "Many of these activations are found within the starting word token and delimiter tokens."
+        },
+        {
+          "where": "Introduction",
+          "text": "setting merely four massive activations (out of millions of activations) to zero would result in catastrophic collapse in model performance"
+        }
+      ],
+      "source": "https://arxiv.org/html/2402.17762 (v2)",
+      "source_sha256": "a16f1d99e4bf471e",
+      "checked_on": "2026-11-12"
+    },
+    "xiao-attention-sink": {
+      "cites": [
+        "xiao2024sinks"
+      ],
+      "claim": "Initial tokens receive a large share of attention irrespective of their relevance (attention sinks).",
+      "kind": "quote",
+      "quotes": [
+        {
+          "where": "Sec. 3.1",
+          "text": "a surprisingly large amount of attention score is allocated to the initial tokens, irrespective of their relevance to the language modeling task"
+        }
+      ],
+      "source": "https://arxiv.org/html/2309.17453 (v4)",
+      "source_sha256": "6d02f75b566eefce",
+      "checked_on": "2026-11-12"
+    }
   }
 }
