@@ -143,7 +143,7 @@ def main() -> int:
     for pii, ex in out["examples"].items():
         tex.append(f"\\multicolumn{{5}}{{@{{}}l}}{{\\textit{{{pii}}} --- prompt: ``{tex_escape(ex['prompt'][:110])}\\ldots''}} \\\\")
         for name, r in ex["rows"].items():
-            layer = "---" if r["layer"] is None else f"L{r['layer']:02d}"
+            layer = "none" if r["layer"] is None else f"L{r['layer']:02d}"
             tex.append(f"\\quad {name} & {layer} & {r['target_count']} & {r['distinct2']:.2f} & {tex_escape(r['text'][:150])}\\ldots \\\\")
         tex.append("\\addlinespace")
     tex += ["\\bottomrule\\end{tabular}\\end{table*}"]

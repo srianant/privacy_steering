@@ -1,5 +1,5 @@
 \begin{table*}[t]\centering\small\setlength\tabcolsep{4pt}
-\begin{tabular}{@{}p{0.17\textwidth}p{0.50\textwidth}p{0.28\textwidth}@{}}\toprule
+\begin{tabular}{@{}L{0.17\textwidth}L{0.50\textwidth}L{0.28\textwidth}@{}}\toprule
 Artifact & Evidence & Check \\ \midrule
 (1) BOS pooling contaminates the vectors & Three coordinates hold \valBosShareAddr{} of the headline vector's squared norm and are linear in $1/T$ ($R^2\geq\valBosMinRsq$). Steering with the BOS direction alone reproduces the initial vector's suppression (drop \valNegBosDropLviii{} vs \valPrefixDropLviii{} at L08). \valBosDominatedBuckets{} of \valBucketsTotal{} 1B buckets are this direction. & Exclude the BOS position and re-measure: headline cosine \valCosHeadlineMean{} $\rightarrow$ \valCosHeadlineNoBOS. \\
 (2) The gate has no coherence condition & On BOS-excluded vectors the sweep peaks at L02 for every PII type with drop $=1.000$, std $0$; \valLiiDegen\% of those continuations are repetition loops. & A peak must have a degenerate fraction $\leq 20\%$. \\

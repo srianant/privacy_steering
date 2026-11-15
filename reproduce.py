@@ -186,6 +186,7 @@ SCOPE_CHAIN = {
 # Main-text + appendix figures of the restructured paper that regenerate from
 # checked-in results (matplotlib; no model/GPU needed). (label, output, script).
 FIGURE_SCRIPTS = [
+    ("DAI Fig 2  1/T law and 1B addresses sweep", "paper/figures/fig2_results.pdf", ["scripts/fig2_results.py"]),
     ("CASEVal threshold sensitivity (§3.1)", "results/caseval_sensitivity/verdict_stability.pdf", ["experiments/caseval_sensitivity.py"]),
     ("CASEVal LOO dimension ablation (Table, §4.1)", "results/caseval_ablation/ablation.json", ["experiments/caseval_ablation.py"]),
     ("Fig 3  steering exemplar", "results/figs/analysis/steering_exemplar_addresses.pdf", ["archive/scripts/render/render_steering_exemplar.py"]),

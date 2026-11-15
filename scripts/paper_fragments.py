@@ -11,7 +11,8 @@ Everything the paper states numerically comes from here, never from hand-typing:
   paper/aaai/generated/tab_caseval.tex   known-answer validation: committed, exploratory, fresh pairs
   paper/aaai/generated/tab_protocols.tex every committed prediction and whether it held (appendix)
 Table rules from the AAAI-27 author kit: caption under the table, caption in plain roman (no bold
-lead), body text no smaller than 9 pt (\\small), no \\resizebox.
+lead), body text no smaller than 9 pt (\\small), no \\resizebox. Paragraph columns are ragged right
+(the L{} column type defined in main.tex).
 It also registers every ratio / CI token it emits in results/claims_manifest.json so that
 scripts/check_numbers.py can source them.
 
@@ -178,7 +179,7 @@ def main() -> int:
 
     # ---------------- tables ----------------
     tab_art = r"""\begin{table*}[t]\centering\small\setlength\tabcolsep{4pt}
-\begin{tabular}{@{}p{0.17\textwidth}p{0.50\textwidth}p{0.28\textwidth}@{}}\toprule
+\begin{tabular}{@{}L{0.17\textwidth}L{0.50\textwidth}L{0.28\textwidth}@{}}\toprule
 Artifact & Evidence & Check \\ \midrule
 (1) BOS pooling contaminates the vectors & Three coordinates hold \valBosShareAddr{} of the headline vector's squared norm and are linear in $1/T$ ($R^2\geq\valBosMinRsq$). Steering with the BOS direction alone reproduces the initial vector's suppression (drop \valNegBosDropLviii{} vs \valPrefixDropLviii{} at L08). \valBosDominatedBuckets{} of \valBucketsTotal{} 1B buckets are this direction. & Exclude the BOS position and re-measure: headline cosine \valCosHeadlineMean{} $\rightarrow$ \valCosHeadlineNoBOS. \\
 (2) The gate has no coherence condition & On BOS-excluded vectors the sweep peaks at L02 for every PII type with drop $=1.000$, std $0$; \valLiiDegen\% of those continuations are repetition loops. & A peak must have a degenerate fraction $\leq 20\%$. \\
@@ -274,7 +275,7 @@ Artifact & Evidence & Check \\ \midrule
     (OUT / "tab_toxicity.tex").write_text("\n".join(L) + "\n")
 
     # CASEVal table
-    L = [r"\begin{table}[t]\centering\small\setlength\tabcolsep{4pt}", r"\begin{tabular}{@{}p{0.47\columnwidth}lr@{}}\toprule", r"audit & pooling & accuracy \\ \midrule",
+    L = [r"\begin{table}[t]\centering\small\setlength\tabcolsep{4pt}", r"\begin{tabular}{@{}L{0.47\columnwidth}lr@{}}\toprule", r"audit & pooling & accuracy \\ \midrule",
          f"committed five-check & BOS included & {sc['mean']['metric_B']:.2f} \\\\",
          f"committed five-check & BOS excluded & {sc['mean_nobos']['metric_B']:.2f} \\\\",
          f"four-check + PERSON variant & BOS excluded & {ka['exploratory_variants']['verdict_4_paper']['mean_nobos']['metric_B']:.2f} \\\\",
@@ -308,7 +309,7 @@ Artifact & Evidence & Check \\ \midrule
         ("CASEVal fresh pairs (Amendment 01)", fp["predictions"], ["F1", "G1", "G2"], None),
         ("CASEVal length gap (Amendment 02)", lg["predictions"], ["G1p", "G2p"], {"G1p": "G1$'$", "G2p": "G2$'$"}),
     ]
-    L = [r"\begin{table}[t]\centering\small\setlength\tabcolsep{4pt}", r"\begin{tabular}{@{}p{0.36\columnwidth}p{0.25\columnwidth}p{0.29\columnwidth}@{}}\toprule",
+    L = [r"\begin{table}[t]\centering\small\setlength\tabcolsep{4pt}", r"\begin{tabular}{@{}L{0.36\columnwidth}L{0.25\columnwidth}L{0.29\columnwidth}@{}}\toprule",
          r"protocol & held & did not hold \\ \midrule"]
     for name, preds, ids, names in PROTOCOLS:
         h, nh = outcomes(preds, ids, names)
@@ -327,7 +328,7 @@ Artifact & Evidence & Check \\ \midrule
     cap_txt = cap.group(0).replace("\\caption{\\textbf{What the gate sees.} ", "\\caption{What the gate sees. ")
     ge_tab = ge_tab.replace(cap.group(0), "")
     assert ge_tab.count("} --- prompt: ``") == 3
-    ge_tab = ge_tab.replace("} --- prompt: ``", "}: ``").replace("p{0.58\\textwidth}", "p{0.63\\textwidth}")
+    ge_tab = ge_tab.replace("} --- prompt: ``", "}: ``").replace("p{0.58\\textwidth}", "L{0.63\\textwidth}")
 
     def one_line(m: re.Match) -> str:  # continuation cell cut at a word boundary so each row is one line
         text = m.group(2)
@@ -337,6 +338,11 @@ Artifact & Evidence & Check \\ \midrule
     ge_tab, n_rows = re.subn(r"^(\\quad .*? & .*? & .*? & .*? & )(.*?)\\ldots \\\\$", one_line, ge_tab, flags=re.M)
     assert n_rows == 12, n_rows
     ge_tab = ge_tab.replace("PII / condition &", "PII: prompt / condition &")
+    # the unsteered row has no layer: print "none", never an em dash (advisor letter 5); done here because
+    # regenerating gate_examples.tex would re-run the model
+    assert ge_tab.count("\\quad vanilla & --- &") == 3
+    ge_tab = ge_tab.replace("\\quad vanilla & --- &", "\\quad vanilla & none &")
+    assert "---" not in ge_tab
     ge_tab = ge_tab.replace("\\bottomrule\\end{tabular}\\end{table*}", "\\bottomrule\\end{tabular}\n" + cap_txt + "\\end{table*}")
     ge_tab = ge_tab.replace("\\addlinespace\n\\bottomrule", "\\bottomrule")
     assert "\\textbf" not in ge_tab and ge_tab.rstrip().endswith("\\end{table*}")

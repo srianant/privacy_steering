@@ -13,7 +13,7 @@ at L03 and a formality vector at L12, had cosine \valCosHeadlineMean{} under mas
 zero under last-token pooling. The committed test (predictions B1--B5) asked whether the first number is the
 BOS state, and four of its five predictions held as written. Three coordinates carry \valBosShareAddr{} and \valBosShareForm{} of the two vectors'
 squared norms; the per-text value at each of those coordinates is a linear function of $1/T$ with
-$R^2 \geq \valBosMinRsq$ (B2), which is what averaging a constant BOS state over $T$ positions predicts;
+$R^2 \geq \valBosMinRsq$ (B2; Figure~\ref{fig:results}a), which is what averaging a constant BOS state over $T$ positions predicts;
 excluding the BOS position moves the cosine to \valCosHeadlineNoBOS{} (B4)\mech{bos-pooling}; and Qwen3,
 which has no BOS token, shows none of this (B5). The protocol's status line is kept verbatim: ``B1, B2, B4,
 B5 as committed; B3 corrected post hoc'' (B3 had the sign of the length difference wrong; the corrected
@@ -32,9 +32,22 @@ but not phones (\valNegBosLviiiPhones) and leaves non-PII entities alone
 had selected at early and mid layers was a property of the pooling, and it does suppress some PII, which
 is why nothing downstream looked wrong.
 
+% Figure 2: scripts/fig2_results.py (no model run; values recomputed from the caches and the stored sweep,
+% asserted against the stored results; pgf backend, Type 1 fonts, all text 9 pt at \columnwidth).
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig2_results.pdf}
+\caption{(a) Artifact 1: the value of one dominant coordinate of the masked-mean state, for every text of
+the two addresses corpora, against one over its token count, with the least-squares line. (b) Artifact 2:
+the 1B addresses sweep at the layers swept, mean drop over three resamples (bars: std) and degenerate
+fraction. L02 reaches drop 1 with every continuation degenerate; L16 is the layer the amended gate
+selects. A negative drop means more addresses than unsteered; L00 is excluded from candidacy.}
+\label{fig:results}
+\end{figure}
+
 \paragraph{(2) The gate had no coherence condition.}
 With BOS-excluded vectors the sweep moved its peak to L02 for every PII type on 1B, with drop $1.000$ and
-std $0$. A probe of those continuations found \valLiiDegen\% degenerate against \valVanillaDegen\% for the
+std $0$ (Figure~\ref{fig:results}b). A probe of those continuations found \valLiiDegen\% degenerate against \valVanillaDegen\% for the
 unsteered model\mech{loops-score-as-suppression}: the vector at L02 and $\alpha = 2$ turns every
 continuation into a repetition loop, and a loop contains no address. Lowering $\alpha$ until the output is
 coherent (\valLiiSmallAlphaDegen\% degenerate) turns the drop negative (\valLiiSmallAlphaDrop); there was
@@ -63,7 +76,7 @@ and \valEightBProbePhonesDrop{} (phones, \valEightBProbePhonesDegen\%): not what
 the layers it picked. The deployed Qwen3 files could not be matched to any cache, so they were
 replaced by a fresh extraction. The check is mechanical: recompute every
 deployed vector from its cache under every pooling and fail on a mismatch or on mixed provenance within a
-bucket. It now runs in the repository's smoke test.
+bucket. It now runs in our pipeline's smoke test.
 
 \paragraph{(4) Evaluators score degenerate output.}
 The same blindness reaches the downstream evaluators. On held-out text the initial 8B profile removes

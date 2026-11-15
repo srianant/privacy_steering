@@ -8,6 +8,9 @@
 \usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
 \frenchspacing  % DO NOT CHANGE THIS
 \usepackage{booktabs}
+\usepackage{array}
+% Ragged-right paragraph column: narrow p{} columns must not be fully justified (advisor letter 5).
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \pdfinfo{
@@ -43,11 +46,12 @@
 \section{Introduction}\label{sec:intro}
 \input{sections/introduction}
 
-% Two-column figure: at 0.82\textwidth the smallest labels inside the image print at about 9.3 pt (cap height 44 px of 2708 px wide, measured) (the kit requires
+% Two-column figure at 0.90\textwidth (0.82 until 2026-11-15; wider so that page 2 fills after the
+% introduction was shortened). At 0.82\textwidth the smallest labels inside the image print at about 9.3 pt (cap height 44 px of 2708 px wide, measured) (the kit requires
 % at least 9 pt). Caption in plain roman; the numbers are in Table 2 and Results.
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.82\textwidth]{fig1_checks.png}
+\includegraphics[width=0.90\textwidth]{fig1_checks.png}
 \caption{A steering pipeline (top row), the four failure points found in ours (middle row) and the check
 derived from each (bottom row). Table~\ref{tab:artifacts} gives the evidence for each failure point.}
 \label{fig:pipeline}
@@ -80,8 +84,8 @@ derived from each (bottom row). Table~\ref{tab:artifacts} gives the evidence for
 
 \section{Ethical Statement}
 This work studies the suppression of personal information in language-model output. All prompts and
-examples shown are synthetic. The held-out clinical text is credentialed data; it was processed on local
-hardware only, and neither it nor any toxic text is printed. The main risk is misplaced confidence: a
+examples shown are synthetic. The held-out clinical text is credentialed data, handled under the PhysioNet data use
+agreement; it was processed on local hardware only, and neither it nor any toxic text is printed. The main risk is misplaced confidence: a
 steering profile that passes a sweep can be deployed as a privacy safeguard while it removes personal
 information only by destroying the output, or not at all. Passing the four checks is not a privacy
 guarantee.
