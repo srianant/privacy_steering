@@ -32,7 +32,7 @@ values behind prediction B2 and asserts the fits against `audit/bos_pooling/bos_
 re-aggregates the stored 1B addresses re-sweep per resample and asserts the peak against the stored
 outcome. The numbers printed inside the figure are read from those files. It uses matplotlib's pgf backend
 with the paper's `newtx` fonts, so every font is Type 1 (the script fails otherwise) and all text is 9 pt at
-`\columnwidth`; do not scale it in `\includegraphics`. To make room for it the addresses gate example
+`\columnwidth`; do not scale it in `\includegraphics`. The legend of panel (b) sits below the plot, clear of the drop line (advisor letter 6). To make room for the figure the addresses gate example
 (`tab_gate_examples`) moved to Appendix D. Paragraph columns in every table are ragged right (the `L{}`
 column type in `main.tex`, package `array`).
 

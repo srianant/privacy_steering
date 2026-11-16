@@ -42,7 +42,7 @@ SWEEP_JSON = ROOT / "results" / "outputs" / "llama-3-2-1b" / "layer_sweep" / "ad
 OUT = ROOT / "paper" / "figures" / "fig2_results.pdf"
 
 COLUMN_IN = 3.3125          # AAAI column width
-HEIGHT_IN = 2.75
+HEIGHT_IN = 3.0
 PT = 9                      # kit minimum; every text element uses it
 INK, MUTED, GRID = "#1a1a19", "#6b6a63", "#d9d8d2"
 BLUE, ORANGE = "#2a78d6", "#d9622b"   # validated pair (dataviz validate_palette.js, light surface)
@@ -142,21 +142,21 @@ def main() -> int:
     ax2.set_xticklabels([f"L{l:02d}" if l % 4 == 0 else "" for l in range(0, b["n_layers"] + 1, 2)])
     ax2.set_xlim(-0.8, b["n_layers"] + 0.8)
     lo = min(agg[l]["drop"] - agg[l]["std"] for l in layers)
-    ax2.set_ylim(min(-0.25, lo - 0.16), 1.38)
+    ax2.set_ylim(min(-0.25, lo - 0.08), 1.38)
     ax2.set_yticks([t for t in (-1.0, -0.5, 0.0, 0.5, 1.0) if t > ax2.get_ylim()[0]])
     ax2.set_xlabel("steered layer", labelpad=1)
     ax2.set_ylabel("fraction", labelpad=2)
     handles, labels = ax2.get_legend_handles_labels()
     order = [labels.index(k) for k in ("drop", "degenerate fraction", f"coherence limit {b['deg_max']:.1f}")]
-    ax2.legend([handles[i] for i in order], [labels[i] for i in order], loc="lower right", frameon=False, handlelength=1.4,
-               handletextpad=0.4, borderpad=0, borderaxespad=0.1, labelspacing=0.1)
+    ax2.legend([handles[i] for i in order], [labels[i] for i in order], loc="upper center", bbox_to_anchor=(0.46, -0.36), ncol=2,
+               frameon=False, handlelength=1.4, handletextpad=0.4, borderpad=0, borderaxespad=0, labelspacing=0.1, columnspacing=1.2)  # below the plot, clear of the line
     ax2.annotate("L02: loops", xy=(2, 1.0), xytext=(3.4, 1.2), ha="left", va="center",
                  arrowprops={"arrowstyle": "-", "lw": 0.5, "color": MUTED, "shrinkA": 1, "shrinkB": 2})
     ax2.annotate(f"L{b['peak']:02d}: clean", xy=(b["peak"], agg[b["peak"]]["drop"]), xytext=(b["peak"] + 0.6, 1.2), ha="right", va="center",
                  arrowprops={"arrowstyle": "-", "lw": 0.5, "color": MUTED, "shrinkA": 1, "shrinkB": 3})
     ax2.set_title("(b) 1B addresses sweep, BOS-excluded vector", loc="left", pad=3)
 
-    fig.subplots_adjust(left=0.165, right=0.985, top=0.94, bottom=0.115, hspace=0.72)
+    fig.subplots_adjust(left=0.165, right=0.985, top=0.945, bottom=0.215, hspace=0.75)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT)
     print(f"wrote {OUT.relative_to(ROOT)}")

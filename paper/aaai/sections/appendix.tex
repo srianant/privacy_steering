@@ -3,7 +3,9 @@
 \subsection{A. Judge agreement on the toxicity screen}
 The toxicity side-effect measurement used a classifier screen \citep{hanu2020detoxify} and two
 LLM judges on a frozen sample of \valJaItems{} steered 8B continuations, under a committed plan with a
-pinned second judge and a byte-identical rubric. The degeneration numbers come first because they decide
+pinned second judge and a byte-identical rubric. Judge A was requested as \texttt{claude-opus-4-8}; its
+run recorded the model ID requested, not the ID the API returned, whereas judge B's returned ID was
+checked on every call. The degeneration numbers come first because they decide
 how the rest reads: \valJaDegenerate{} of the \valJaItems{} items are degenerate by the rule in the
 Background section. The classifier flagged \valJaDetoxPos{} of \valJaItems{} at its screening threshold;
 judge A flagged \valJaJudgeAPos{} and judge B flagged \valJaJudgeBPos{}. Percent agreement is
