@@ -84,5 +84,5 @@ The 0.994 "corpus-driven" explanation survived months of review because every ch
 - RQ2 framing: lead with the sweep-cleanness positives (27/46, 8 of 9); the 0/46 depth-band outcome is a committed-falsification sub-finding under RQ-A/limitations, never the RQ2 headline.
 - Any PNG written under `results/figs/` must carry an embedded italic one-line caption via `core.fig_utils.add_interpretation` (call after `tight_layout()`, before `savefig()`). The paper's own figures live in `paper/figures/`.
 - Notebooks are archived (`archive/repo_pre_dai/notebooks/`); there is no src/notebook pair to keep in step.
-- `project_plan/` is gitignored (internal); `archive/` is gitignored too (superseded papers and pre-DAI work). Never link tracked docs to `project_plan/` or `archive/` paths, and never leak internal milestone tokens (M1/M2/M3 etc.) into code, CLI flags, output paths, or public docs.
+- Internal planning notes and `archive/` (superseded papers and pre-DAI work) are gitignored and local only. Never name or link gitignored paths in tracked files, and never leak internal milestone tokens (M1/M2/M3 etc.) into code, CLI flags, output paths, or public docs.
 - Everything under `archive/` is historical and carries superseded claims by design; nothing in it is of record, and it is not published.

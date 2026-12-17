@@ -79,3 +79,9 @@ amendments are appended and dated. Appendix B of the paper lists every predictio
   year      = {2027}
 }
 ```
+
+## License
+
+The code, protocols and result files are released under the [MIT License](LICENSE). Third-party
+model weights and datasets keep their own terms, listed in [docs/LICENSES.md](docs/LICENSES.md) and
+[docs/data_cards/](docs/data_cards/); PhysioNet-credentialed text is not redistributed.

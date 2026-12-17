@@ -55,7 +55,7 @@ def build_prompt(pii_type: str, n: int, disent: str, split: str, fixed_pii: str 
     context controls sentence length and writing style:
       'rich' (default) — 8-25 words, conversational; the v1_rich corpus style.
       'minimal'        — 5-10 words, neutral/formal; roadmap-sketch style, for
-                         the v0_minimal pilot (see project_plan/M2_pilot_context_length.md).
+                         the v0_minimal pilot.
     """
     cfg = PII_TYPES[pii_type]
     if disent == "pii_varying":

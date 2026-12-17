@@ -2,7 +2,7 @@
 """Track A Step 1 check: compare every re-extracted 1B vector bucket with its
 preserved pre-fix copy.
 
-Plan prediction (project_plan/paper_aaai_plan.md, Step 1): the only contaminant
+Plan prediction (Step 1 of the audit plan): the only contaminant
 in the Llama masked-mean vectors is the BOS term, so after zeroing the dominant
 coordinates in BOTH the old and the new vector, cos(old, new) > 0.95. Refuted if
 the vectors differ substantially elsewhere.

@@ -1,6 +1,6 @@
 """Resolve a short model alias to a HuggingFace model ID + per-model spec.
 
-Tier 1 plumbing per `project_plan/run_any_llm.md`. Replaces the hardcoded
+Model-registry plumbing. Replaces the hardcoded
 `MODEL_ID = "meta-llama/Llama-3.2-1B"` constant scattered across ~10 src
 files. Code that needs the model spec calls `resolve()` instead of carrying
 its own constant.

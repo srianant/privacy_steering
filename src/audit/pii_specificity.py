@@ -57,8 +57,7 @@ METHOD = "pronoun"
 # Addresses, names, and phones all use the same `pronoun`-anonymized
 # v0_minimal vs v1_rich corpora — the v0/v1 *style* contrast is corpus-
 # wide (formal vs casual prompt), not PII-specific. The `pronoun` method
-# was chosen as the per-PII Hook #1 anonymisation in the M3 profile (see
-# `project_plan/M3_week1_findings.md`).
+# was chosen as the per-PII Hook #1 anonymisation in the deployed profile.
 #
 # TODO: names' deployed Hook #1 actually uses `multi_pronoun` /
 # `v1_multipronoun` (per `config/profiles/llama-3-2-1b.toml`). The audit
@@ -268,7 +267,7 @@ def render_report(results_by_label: dict, peaks: dict, vanilla_total: int,
     lines.append("")
     lines.append("## Implications for the manuscript")
     lines.append("")
-    lines.append("- Pair this verdict with §A3.2 of `project_plan/M2_data_audit.md` (the v0_minimal "
+    lines.append("- Pair this verdict with the data audit (the v0_minimal "
                  "formal-style prompt). The corpus-level style asymmetry was already known; "
                  "this audit establishes whether that asymmetry propagated into the layer-"
                  "specific suppression finding.")

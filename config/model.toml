@@ -1,4 +1,4 @@
-# Model registry — Tier 1 plumbing per project_plan/run_any_llm.md.
+# Model registry.
 # Resolves a short alias (used in CLI flags and vector-path suffixes) to a
 # HuggingFace model ID plus per-model architecture knobs.
 #

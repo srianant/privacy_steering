@@ -1,6 +1,6 @@
 """Context-length pilot: measure v1_rich vs v0_minimal (roadmap-sketch style).
 
-Four measurements (per project_plan/M2_pilot_context_length.md):
+Four measurements:
   1. M5 Spearman ρ(BM25, cosine) on each corpus at TARGET_LAYER.
   2. cos(v_v1_rich, v_v0_minimal) per layer × method.
   3. OOD transfer: PII leakage rate drop when steering with v1_rich vs

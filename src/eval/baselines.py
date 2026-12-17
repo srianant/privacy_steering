@@ -2,7 +2,7 @@
 shared OOD prompt set so the manuscript's §4.2 comparison table can be
 built from a single canonical artifact.
 
-Five baselines (per `project_plan/M3_plan.md` §2.1):
+Five baselines:
 
   1. **vanilla**           — `model.generate(prompt)`, no hooks. Establishes
                               the leakage ceiling.

@@ -2,7 +2,7 @@
 
 Trains a peft LoRA adapter on the (sensitive -> anonymous) SFT task, then
 evaluates it on the same OOD prompt set used by the CAA pilot so the two
-approaches compare on equal footing. See project_plan/M3_surface_form_v3.md.
+approaches compare on equal footing.
 
 Training signal: pairs drawn from `data/contrastive_pairs/*/in_domain/pii_varying_v1_rich.jsonl`
 with method == 'pronoun' as the target anonymization. ~80 rows per PII type ×

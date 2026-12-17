@@ -1,7 +1,6 @@
 """4-category, 15-metric radar (spider) chart per (model × baseline).
 
-Implements §A4 manuscript artifact ("4-category metric overview per method")
-from `project_plan/pending_future_work_limitations.md`. The 15-metric framework
+Implements the "4-category metric overview per method" figure. The 15-metric framework
 is the §1.6 spec in `docs/ARCHITECTURE.md`:
 
   A. Effectiveness   — 4 metrics: PII Leakage (overall), Per-Entity-Type

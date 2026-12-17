@@ -1,6 +1,6 @@
 """Geometric orthogonalisation of v_priv against v_tone — composability investigation.
 
-Companion to `project_plan/M2_tone_tuning_plan.md` (Alternative / parallel section).
+An alternative to tone tuning, investigated in parallel with it.
 The premise: pre-tone baseline's hybrid composability matrix shows cos(v_formality_L12,
 v_address_L03) = 0.99 and cos(v_formality_L12, v_names_L12) = 0.79. If these
 collisions are *purely geometric*, projecting the privacy vector onto the null
@@ -738,8 +738,7 @@ def render_report(bundle, mode_a, mode_b_ood, mode_b_tone, vanilla_pii_counts,
     lines = [
         "# Privacy ⊥ Tone — Geometric Orthogonalisation Investigation",
         "",
-        "Companion to `project_plan/M2_tone_tuning_plan.md` *Alternative / parallel* "
-        "section. Tests whether projecting the deployed-hybrid dense privacy vectors "
+        "Tests whether projecting the deployed-hybrid dense privacy vectors "
         "onto the null space of each tone direction (Mode A) or the full 3-tone "
         "subspace (Mode B) preserves PII suppression while restoring tone steering.",
         "",

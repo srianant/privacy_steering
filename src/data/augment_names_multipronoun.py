@@ -5,7 +5,7 @@ existing singular-they anonymous_pronoun row and substituting the pronouns with
 a uniformly-sampled choice from {they, she, he}. Motivated by the M2 triple-
 diagnostic finding (cos(v0_minimal, v1_rich) = 0.75 for names at L12) which
 localised the names steering artifact to the gender→singular-they contrast
-baked into the original pronoun rule. See project_plan/M3_surface_form_v3.md.
+baked into the original pronoun rule.
 
 Usage:
     python src/augment_names_multipronoun.py --seed 0

@@ -456,7 +456,7 @@ def render_report(a1: dict, a2: dict) -> None:
         "follow-up checks — Pavlick survival, phones audit extension, PII specificity audit — "
         "are run by separate scripts and collectively labelled *Phase 0.5*._",
         "",
-        "Companion to `project_plan/M2_tone_tuning_plan.md` and `results/llama-3-2-1b/eval/privacy_orthogonalization.md`. "
+        "Companion to `results/llama-3-2-1b/eval/privacy_orthogonalization.md`. "
         "Three audits gate the planned n-expanded orthogonalisation with bootstrap CIs (originally "
         "labelled *Phase 1* in the project plan; cancelled after the audit reframed the addresses "
         "finding as corpus-driven). The orthogonalisation "
