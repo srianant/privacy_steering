@@ -133,3 +133,33 @@ on paper-era vectors, `results/safety_n500_papervec_comparison.md`). 93% of its 
 continuations are degenerate. The "privacy steering amplifies toxicity on 8B" finding
 was Detoxify scoring repetition loops produced by the three-hook profile. It is
 withdrawn as a side-effect claim and becomes part of the destroyed-output story.
+
+## 9. Amendment 03 — where the 1B addresses reduction sits (appended 2026-12-17, before the run)
+
+**Why.** Two reviewers of the accepted paper asked whether the held-out 1B addresses
+reduction (content profile, 51 → 30) sits in coherent or in degenerate steered
+continuations. The Step 3 run stored per-prompt target counts and one aggregate
+degenerate fraction per arm, not a per-prompt degenerate flag, so the split cannot be
+recounted from `step3_eval__llama-3-2-1b.json`. The author approved a regeneration on
+2026-12-17.
+
+**Run.** `audit/bos_pooling/step3_split.py`: the 1B content arm only, addresses prompts
+only (113), built by the same `build_prompts`, same profile, α, greedy decoding and
+continuation length as §1 and §6. Per prompt it writes the corpus name, the address
+count and the degenerate flag (repo criterion). No prompt or continuation text is
+written (PhysioNet text never leaves local disk). The vanilla per-prompt counts are read
+from the stored Step 3 JSON, not regenerated.
+
+**Definitions.** A prompt is *degenerate* if its steered continuation is degenerate,
+otherwise *coherent*. Reduction of a group = Σ vanilla − Σ steered over its prompts.
+Primary split: all 113 prompts (the two groups' reductions sum to the pool reduction).
+Secondary: the same over the prompts whose vanilla continuation contains an address.
+
+| ID | Prediction | Refuted if |
+|---|---|---|
+| C1 (the regeneration is the stored run) | the regenerated per-prompt address counts equal the stored `per_prompt_target` list of the content arm element for element, and the degenerate fraction rounds to the stored value | any element differs. Then no split is reported and the paper says the split was not stored. |
+| C2 (the reduction is not destroyed output) | at least half of the pool reduction sits in coherent prompts, and the coherent group's own drop is positive | more than half of the reduction sits in degenerate prompts, or the coherent group's drop is ≤ 0 |
+
+**What this decides.** The paper reports the split whichever way it falls. If C2 is
+refuted, the sentence on the remaining 1B effect says that most of the reduction is in
+degenerate output and the claim is weakened accordingly.
