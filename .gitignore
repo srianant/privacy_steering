@@ -22,7 +22,7 @@ __pycache__/
 .vscode/
 .idea/
 
-# --- LaTeX build artefacts (live paper sources under paper/; archive/ is fully tracked) ---
+# --- LaTeX build artefacts (live paper sources under paper/) ---
 paper/*.aux
 paper/*.bbl
 paper/*.blg
@@ -44,10 +44,18 @@ paper/figures/fig1_candidates/*.out
 
 # --- Large regenerable caches ---------------------------------------------
 vectors/_activation_cache/
-results/outputs/
+# results/outputs/ is ignored except the coherence-gated re-sweep outputs the paper's gate tables and
+# Figure 2b are recomputed from (synthetic prompts only; about 2.5 MB).
+results/outputs/*
+!results/outputs/*/
+results/outputs/*/*
+!results/outputs/*/layer_sweep/
+results/outputs/*/layer_sweep/*
+!results/outputs/*/layer_sweep/*__n40__s2.json
 
-# --- Local-only (internal planning, run logs, QA scratch) ------------------
+# --- Local-only (internal planning, run logs, QA scratch, superseded papers and pre-DAI work) ---
 project_plan/
+archive/
 logs/
 audit/docs_audit_*/
 

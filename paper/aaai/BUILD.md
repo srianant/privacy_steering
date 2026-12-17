@@ -14,15 +14,14 @@ tlmgr --usermode install newtx placeins fontaxes xstring txfonts kastrup
 ```
 
 `kastrup` provides `binhex.tex`, pulled in by `newtxtext`; without it the compile stops with
-"File `binhex.tex' not found". Figure sources live in `../figures/`; `fig1_failure_points.pdf` is
-copied here because `aaai2027.sty` forbids `geometry`/`hyperref` but `\graphicspath` is fine.
+"File `binhex.tex' not found". Figure sources live in `../figures/` (`\graphicspath`).
 Generated fragments (`generated/`, `sections/*` tables) come from `scripts/paper_fragments.py`;
 never edit them by hand. Lint before every commit: `.venv/bin/python scripts/check_numbers.py`.
 
 
 ## Figure 1 (2026-11-04)
 
-`paper/figures/fig1_checks.png` is a raster generated with Nano Banana 2 (`gemini-3.1-flash-image`) through `scripts/fig1_generate.sh`, refined once with feedback, margins cropped, finalized by `scripts/fig1_finalize.py` (dpi for `\columnwidth`, sha256 exemption in `figure_exemptions.json`, verification row in `paper/figures/fig1_labels.md`). The earlier TikZ figure `paper/figures/fig1_failure_points.tex` is superseded and kept only for the record. Regenerating the image changes its hash: re-inspect it against `fig1_labels.md` and re-run the finalize step, or both lints fail.
+`paper/figures/fig1_checks.png` is a raster generated with Nano Banana 2 (`gemini-3.1-flash-image`) through `scripts/fig1_generate.sh`, refined once with feedback, margins cropped, finalized by `scripts/fig1_finalize.py` (dpi for `\columnwidth`, sha256 exemption in `figure_exemptions.json`, verification row in `paper/figures/fig1_labels.md`). The earlier TikZ figure `fig1_failure_points.tex` is superseded and archived (local only). Regenerating the image changes its hash: re-inspect it against `fig1_labels.md` and re-run the finalize step, or both lints fail.
 
 ## Figure 2 (2026-11-15)
 
@@ -56,7 +55,7 @@ order follow OpenReview (advisor letter of 2026-12-17); the affiliations are sti
 preprint and have not been matched to the OpenReview form. `\nocopyright` is set because DAI is non-archival
 with no proceedings; the kit says the AAAI notice may not be disabled for AAAI Press publications, so this
 line is the author's decision to confirm with the organisers (delete it to print the AAAI notice).
-`scripts/check_anonymity.py` now fails by design (names, e-mail, repository URL) and is no longer a gate.
+`scripts/check_anonymity.py` fails by design on a de-anonymised paper and was archived with the other pre-DAI files.
 
 Changes for the reviewers, all from stored outputs except one regeneration:
 

@@ -1,21 +1,11 @@
-"""End-to-end reproduction harness for the headline numbers across 3 model scales.
+"""Reproduction harness for the DAI paper in `paper/aaai/` across the three backbones.
 
-Phase 10.8 of the src/ structure refactor; extended in M6 Phase 4 (R1) to
-cover Llama-3.1-8B and Qwen3-8B in addition to Llama-3.2-1B. Re-runs the
-deployed pipeline per-model against checked-in vectors and SAE probes;
-verifies the per-PII-type config diagnostic and the hybrid steering demo
-land within tolerance of the per-model values in
-`results/{alias}/eval/baselines.md` × 3 and
-`results/diagnostics_m3_primary.md`.
-
-Wall-time targets per model on Apple M4 Max:
-  - Llama-3.2-1B:  ~30 min (Phase 4.5 of main_track_plan.md baseline)
-  - Llama-3.1-8B:  ~60 min  (4x model size, ~2x wall-time)
-  - Qwen3-8B:      ~60 min  (Qwen3 uses α=4 vs α=2 on Llama-family)
-
-The default `--scope` skips vector extraction (vectors are checked in under
-`vectors/privacy/`); pass `--scope full` to re-extract from scratch
-(~6 hr/model — not the 30-min path).
+`--scope smoke` recomputes every deployed vector from its activation cache
+(`scripts/verify_vectors.py --strict`) and steers one prompt. `--scope figures`
+regenerates the paper's Figure 2, the gate-sensitivity table and every number macro
+and table from the checked-in results, with no model run. The heavier scopes re-run
+the steering pipeline itself; they do not gate any number in the paper, whose
+numbers come from the committed protocols under `audit/`.
 
 Stages:
   smoke          — sanity-check imports + steering profile + hybrid_steer on one
@@ -183,31 +173,17 @@ SCOPE_CHAIN = {
     "figures":        [],   # figure/table regen runs once (handled in main, model-independent)
 }
 
-# Main-text + appendix figures of the restructured paper that regenerate from
-# checked-in results (matplotlib; no model/GPU needed). (label, output, script).
+# Figures and number fragments of the DAI paper that regenerate from checked-in results
+# (no model run). (label, output, script).
 FIGURE_SCRIPTS = [
     ("DAI Fig 2  1/T law and 1B addresses sweep", "paper/figures/fig2_results.pdf", ["scripts/fig2_results.py"]),
-    ("CASEVal threshold sensitivity (§3.1)", "results/caseval_sensitivity/verdict_stability.pdf", ["experiments/caseval_sensitivity.py"]),
-    ("CASEVal LOO dimension ablation (Table, §4.1)", "results/caseval_ablation/ablation.json", ["experiments/caseval_ablation.py"]),
-    ("Fig 3  steering exemplar", "results/figs/analysis/steering_exemplar_addresses.pdf", ["archive/scripts/render/render_steering_exemplar.py"]),
-    ("Fig 4  baselines",         "results/figs/analysis/baselines_grouped.pdf",          ["archive/scripts/render/render_baselines.py"]),
-    ("Fig 5  safety log-ratio",  "results/figs/analysis/safety_logratio.pdf",            ["archive/scripts/render/render_safety_logratio.py"]),
-    ("Fig 6  composability",     "results/figs/llama-3-2-1b/tone/composability_matrix.pdf", ["archive/scripts/render/render_composability.py"]),
-    ("Fig 7  SAE monosemanticity", "results/figs/llama-3-2-1b/sae/sae_monosemanticity_counts.pdf", ["archive/scripts/render/render_sae_monosem.py"]),
-    ("Fig 8  SAE redundancy",    "results/sae_redundancy_curve.pdf",                     ["archive/scripts/misc/sae_redundancy.py", "plot"]),
-    ("Fig 9  length-hist",       "results/figs/analyses/pii_length_hist.pdf",            ["archive/scripts/render/render_length_hist.py"]),
-    ("Fig 10 orth joint-mode",   "results/figs/llama-3-2-1b/orthogonalization/joint_mode_summary.pdf", ["archive/scripts/render/render_orth_summary.py"]),
-    ("Fig 11 layer-alpha",       "results/figs/analysis/layer_alpha_decomp.pdf",         ["archive/scripts/render/render_layer_alpha.py"]),
+    ("DAI gate at other coherence limits", "audit/bos_pooling/gate_threshold_sensitivity.json", ["audit/bos_pooling/gate_threshold_sensitivity.py"]),
+    ("DAI number macros and tables", "paper/aaai/generated/values.tex", ["scripts/paper_fragments.py"]),
 ]
-TIKZ_FIGURES = [
-    ("Fig 1  pipeline schematic", "paper/figures/fig1_pipeline.pdf", "pdflatex paper/figures/fig1_pipeline.tex"),
-    ("Fig 2  audit flowchart",    "paper/figures/fig2_audit.pdf",    "pdflatex paper/figures/fig2_audit.tex"),
-]
+# Figure 1 is a raster with a recorded hash (paper/aaai/BUILD.md); it is not regenerated here.
+TIKZ_FIGURES: list[tuple[str, str, str]] = []
 TABLE_SOURCES = [
-    ("Table 1 1B sweep matrix", "hand-authored in main.tex from audit/committed_criteria.md"),
-    ("Table 2 RQ summary",      "hand-authored in main.tex"),
-    ("Table 3 Detoxify n=500",  "hand-authored in main.tex from results/{alias}/safety_n500*.parquet"),
-    ("Table (positioning / PrivacyScalpel / degeneration)", "hand-authored in main.tex"),
+    ("All paper tables", "paper/aaai/generated/*.tex, written by scripts/paper_fragments.py"),
 ]
 
 

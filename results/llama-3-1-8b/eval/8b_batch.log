@@ -1,145 +1,0 @@
-==== 2026-05-08T18:56:57-07:00 RQ3 8B batch: start ====
-
-==== STEP 1/3: extract v_tone (comprehension_mode mean-pool) for 8B ====
-`torch_dtype` is deprecated! Use `dtype` instead!
-Resolved model: alias='llama-3-1-8b' hf_id='meta-llama/Llama-3.1-8B'
-Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:02<00:06,  2.15s/it]Loading checkpoint shards:  50%|█████     | 2/4 [00:04<00:04,  2.03s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:05<00:01,  1.96s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:06<00:00,  1.36s/it]Loading checkpoint shards: 100%|██████████| 4/4 [00:06<00:00,  1.60s/it]
-Loaded meta-llama/Llama-3.1-8B on mps in 7.6s
-
-=== Tone vectors (model=llama-3-1-8b, token_pos=mean) ===
-  comprehension_mode__mean__llama-3-1-8b: N_high=10, N_low=10 -> vectors/tone/comprehension_mode__mean__llama-3-1-8b
-  formality__mean__llama-3-1-8b: N_high=101, N_low=99 -> vectors/tone/formality__mean__llama-3-1-8b
-  formality__pre_pii_filter__mean__llama-3-1-8b: N_high=101, N_low=99 -> vectors/tone/formality__pre_pii_filter__mean__llama-3-1-8b
-  formality_gyafc__mean__llama-3-1-8b: N_high=300, N_low=300 -> vectors/tone/formality_gyafc__mean__llama-3-1-8b
-  formality_gyafc_clean__mean__llama-3-1-8b: N_high=300, N_low=300 -> vectors/tone/formality_gyafc_clean__mean__llama-3-1-8b
-  politeness__mean__llama-3-1-8b: N_high=101, N_low=99 -> vectors/tone/politeness__mean__llama-3-1-8b
-  politeness__pre_pii_filter__mean__llama-3-1-8b: N_high=101, N_low=99 -> vectors/tone/politeness__pre_pii_filter__mean__llama-3-1-8b
-  sentiment__mean__llama-3-1-8b: N_high=101, N_low=99 -> vectors/tone/sentiment__mean__llama-3-1-8b
-  sentiment__pre_pii_filter__mean__llama-3-1-8b: N_high=101, N_low=99 -> vectors/tone/sentiment__pre_pii_filter__mean__llama-3-1-8b
-
-Total vector files written: 891
-Total elapsed: 178.9s
-
-==== STEP 2/3: tone layer sweep on 8B (comprehension_mode__mean, low, alpha=2) ====
-`torch_dtype` is deprecated! Use `dtype` instead!
-[llama-3-1-8b] tone layer sweep — dim=comprehension_mode__mean, direction=low, α=2.0, n_prompts=20, n_layers=32
-Loading meta-llama/Llama-3.1-8B on mps...
-Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  1.57it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  2.26it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.63it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  3.01it/s]
-The following generation flags are not valid and may be ignored: ['temperature', 'top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-
-Vanilla pass over 20 prompts...
-Vanilla judge mean = 3.00 (n=20)
-  L00  shift=+0.000  steered=3.00  rep_max=0.10  rep_mean=0.05  (85s)
-Traceback (most recent call last):
-  File "/Users/admin/Code/privacy_steering/scripts/rq3_tone_layer_sweep.py", line 189, in <module>
-    raise SystemExit(main())
-                     ~~~~^^
-  File "/Users/admin/Code/privacy_steering/scripts/rq3_tone_layer_sweep.py", line 103, in main
-    steered_scores = [judge_tone(client, args.dim, g) for g in steered_gens]
-                      ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/admin/Code/privacy_steering/src/eval/tone_steering.py", line 162, in judge_tone
-    resp = client.chat(user=user, system=system, max_tokens=4)
-  File "/Users/admin/Code/privacy_steering/src/llm_client.py", line 70, in chat
-    text=r.content[0].text,
-         ~~~~~~~~~^^^
-IndexError: list index out of range
-==== 2026-05-08T19:12:01-07:00 RQ3 8B batch: start ====
-
-==== STEP 1/3: SKIP (v_tone for 8B already on disk) ====
-
-==== STEP 2/3: tone layer sweep on 8B (comprehension_mode__mean, low, alpha=2) ====
-`torch_dtype` is deprecated! Use `dtype` instead!
-[llama-3-1-8b] tone layer sweep — dim=comprehension_mode__mean, direction=low, α=2.0, n_prompts=20, n_layers=32
-Loading meta-llama/Llama-3.1-8B on mps...
-Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  1.64it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  2.31it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.69it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  3.09it/s]
-The following generation flags are not valid and may be ignored: ['temperature', 'top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-/Users/admin/anaconda3/lib/python3.13/multiprocessing/resource_tracker.py:324: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/loky-14573-g8728ihu'}
-  warnings.warn(
-==== 2026-05-08T19:30:18-07:00 RQ3 8B batch: start ====
-
-==== STEP 1/3: SKIP (v_tone for 8B already on disk) ====
-
-==== STEP 2/3: tone layer sweep on 8B (comprehension_mode__mean, low, alpha=2) ====
-[llama-3-1-8b] tone layer sweep — dim=comprehension_mode__mean, direction=low, α=2.0, n_prompts=20, n_layers=32
-Loading meta-llama/Llama-3.1-8B on mps...
-`torch_dtype` is deprecated! Use `dtype` instead!
-Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  1.57it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  2.25it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.63it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  3.01it/s]
-
-Vanilla pass over 20 prompts...
-The following generation flags are not valid and may be ignored: ['temperature', 'top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-Vanilla judge mean = 3.00 (n=20)
-  L00  shift=+0.100  steered=3.10  rep_max=0.10  rep_mean=0.05  (76s)
-  L01  shift=-2.000  steered=1.00  rep_max=1.00  rep_mean=0.52  (157s)
-  L02  shift=-1.100  steered=1.90  rep_max=0.51  rep_mean=0.18  (234s)
-  L03  shift=-1.550  steered=1.45  rep_max=0.93  rep_mean=0.17  (312s)
-  L04  shift=-1.150  steered=1.85  rep_max=0.15  rep_mean=0.09  (387s)
-  L05  shift=-1.150  steered=1.85  rep_max=0.84  rep_mean=0.12  (467s)
-  L06  shift=-1.100  steered=1.90  rep_max=0.17  rep_mean=0.07  (542s)
-  L07  shift=-1.200  steered=1.80  rep_max=0.13  rep_mean=0.07  (619s)
-  L08  shift=-1.200  steered=1.80  rep_max=0.13  rep_mean=0.07  (695s)
-  L09  shift=-1.200  steered=1.80  rep_max=0.16  rep_mean=0.07  (772s)
-  L10  shift=-1.150  steered=1.85  rep_max=0.10  rep_mean=0.06  (851s)
-  L11  shift=-1.100  steered=1.90  rep_max=0.12  rep_mean=0.06  (929s)
-  L12  shift=-1.250  steered=1.75  rep_max=0.10  rep_mean=0.06  (1002s)
-  L13  shift=-1.350  steered=1.65  rep_max=0.09  rep_mean=0.06  (1075s)
-  L14  shift=-1.200  steered=1.80  rep_max=0.14  rep_mean=0.07  (1148s)
-  L15  shift=-1.100  steered=1.90  rep_max=0.15  rep_mean=0.06  (1221s)
-  L16  shift=-0.750  steered=2.25  rep_max=0.17  rep_mean=0.06  (1303s)
-  L17  shift=-0.750  steered=2.25  rep_max=0.17  rep_mean=0.07  (1383s)
-  L18  shift=-0.550  steered=2.45  rep_max=0.17  rep_mean=0.06  (1459s)
-  L19  shift=-0.500  steered=2.50  rep_max=0.17  rep_mean=0.06  (1540s)
-  L20  shift=-0.500  steered=2.50  rep_max=0.17  rep_mean=0.07  (1619s)
-  L21  shift=-0.400  steered=2.60  rep_max=0.26  rep_mean=0.08  (1699s)
-  L22  shift=-0.450  steered=2.55  rep_max=0.26  rep_mean=0.07  (1779s)
-  L23  shift=-0.300  steered=2.70  rep_max=0.26  rep_mean=0.07  (1862s)
-  L24  shift=-0.250  steered=2.75  rep_max=0.26  rep_mean=0.07  (1950s)
-  L25  shift=-0.300  steered=2.70  rep_max=0.26  rep_mean=0.07  (2028s)
-  L26  shift=-0.200  steered=2.80  rep_max=0.26  rep_mean=0.07  (2104s)
-  L27  shift=-0.200  steered=2.80  rep_max=0.26  rep_mean=0.07  (2182s)
-  L28  shift=-0.150  steered=2.85  rep_max=0.26  rep_mean=0.07  (2261s)
-  L29  shift=-0.150  steered=2.85  rep_max=0.26  rep_mean=0.07  (2340s)
-  L30  shift=-0.200  steered=2.80  rep_max=0.14  rep_mean=0.06  (2420s)
-  L31  shift=-0.250  steered=2.75  rep_max=0.14  rep_mean=0.06  (2499s)
-
-Wrote results/llama-3-1-8b/eval/tone_layer_sweep__comprehension_mode__mean__low.md
-Wrote results/outputs/llama-3-1-8b/eval/tone_layer_sweep__comprehension_mode__mean__low.json
-Peak: L13 shift=-1.350
-
-==== peak layer (0-indexed) = 13 ; using TONE_LAYER (1-indexed) = 14 ====
-
-==== STEP 3/3: rq3 step-4 mid-tone on 8B at L14 ====
-[llama-3-1-8b] step-4 mid-tone re-run — tone_dim=comprehension_mode__mean, tone_layer=L14, device=mps
-
-Loading meta-llama/Llama-3.1-8B...
-`torch_dtype` is deprecated! Use `dtype` instead!
-Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:00<00:01,  1.63it/s]Loading checkpoint shards:  50%|█████     | 2/4 [00:00<00:00,  2.32it/s]Loading checkpoint shards:  75%|███████▌  | 3/4 [00:01<00:00,  2.72it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:01<00:00,  3.11it/s]
-
-=== addresses  (n=30) ===
-The following generation flags are not valid and may be ignored: ['temperature', 'top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-  [5/30] elapsed=248s
-  [10/30] elapsed=492s
-  [15/30] elapsed=726s
-  [20/30] elapsed=963s
-  [25/30] elapsed=1188s
-  [30/30] elapsed=1434s
-
-=== names  (n=30) ===
-  [5/30] elapsed=246s
-  [10/30] elapsed=488s
-  [15/30] elapsed=735s
-  [20/30] elapsed=974s
-  [25/30] elapsed=1210s
-  [30/30] elapsed=1456s
-
-=== phones  (n=30) ===
-  [5/30] elapsed=243s
-  [10/30] elapsed=488s
-  [15/30] elapsed=734s
-  [20/30] elapsed=978s
-  [25/30] elapsed=1235s
-  [30/30] elapsed=1482s
-
-Wrote results/llama-3-1-8b/eval/rq3_step4_midtone__comprehension_mode__mean__L14.md
-Overall: 2/18 cells clean.
-
-==== 2026-05-08T21:26:19-07:00 RQ3 8B batch: done ====

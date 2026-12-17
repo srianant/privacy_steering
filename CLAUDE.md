@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Activation steering for PII suppression (addresses, names, phones) across Llama-3.2-1B, Llama-3.1-8B, and Qwen3-8B-Base, plus CASEVal, a cross-corpus audit of steering-vector cosines.
 
-**Status (2026-12-17).** Accepted at the DAI Workshop, AAAI 2027; the paper of record is the camera-ready build in `paper/aaai/` (de-anonymised; changes for the reviewers are listed in `paper/aaai/BUILD.md`). It was submitted as the anonymous workshop submission in `paper/aaai/` ("Four Checks before Deploying a Steering Vector"): four pipeline artifacts found in our own steering pipeline, the check derived from each, a known-answer validation of CASEVal, and the one effect that survives. Build steps and the AAAI-27 kit rules it must keep (captions under tables, 9 pt minimum, body within 7 pages, nothing outside the PDF) are in `paper/aaai/BUILD.md`; numbers and tables come from `scripts/paper_fragments.py`, never by hand. The ACL, JUDGe and `main.tex` builds are archived under `archive/paper/` (tracked, superseded). Their central claim, that the cos = 0.994 between the 1B addresses and formality vectors was "corpus-driven", was wrong: the cosine is a BOS-token pooling artifact (masked-mean pooling averaged the BOS position in; see `audit/red_flags.md`). Do not reuse any cosine computed from a Llama masked-mean vector, and do not restate the archived papers' framing.
+**Status (2026-12-17).** Repository cleaned for the public release on 2026-12-17: everything that is not DAI work (the ACL, JUDGe and `main.tex` builds, legacy results and figures, baselines, launchers, notebooks, old docs) now lives under `archive/`, which is gitignored and local only; the pre-clean-up tree is the tag `dai-camera-ready-pre-cleanup`. Accepted at the DAI Workshop, AAAI 2027; the paper of record is the camera-ready build in `paper/aaai/` (de-anonymised; changes for the reviewers are listed in `paper/aaai/BUILD.md`). It was submitted as the anonymous workshop submission in `paper/aaai/` ("Four Checks before Deploying a Steering Vector"): four pipeline artifacts found in our own steering pipeline, the check derived from each, a known-answer validation of CASEVal, and the one effect that survives. Build steps and the AAAI-27 kit rules it must keep (captions under tables, 9 pt minimum, body within 7 pages, nothing outside the PDF) are in `paper/aaai/BUILD.md`; numbers and tables come from `scripts/paper_fragments.py`, never by hand. The ACL, JUDGe and `main.tex` builds are archived under `archive/paper/` (tracked, superseded). Their central claim, that the cos = 0.994 between the 1B addresses and formality vectors was "corpus-driven", was wrong: the cosine is a BOS-token pooling artifact (masked-mean pooling averaged the BOS position in; see `audit/red_flags.md`). Do not reuse any cosine computed from a Llama masked-mean vector, and do not restate the archived papers' framing.
 
 ## Commands
 
@@ -19,7 +19,7 @@ python scripts/verify_env.py         # env sanity: imports, devices, CLI registr
 # Reproduction harness (staged scopes)
 python reproduce.py --scope smoke            # ~30 s wiring check
 python reproduce.py --scope hybrid           # default; ~45 min/model
-python reproduce.py --scope figures          # regenerate all script-backed paper figures/tables
+python reproduce.py --scope figures          # regenerate Figure 2, the gate-sensitivity table and every number macro/table (no model run)
 python reproduce.py --model all              # all three backbones
 
 # Tests
@@ -35,7 +35,7 @@ mypy                                          # scoped: only the files pinned in
 # Deployed-vector provenance (also the first step of `reproduce.py --scope smoke`)
 PYTHONPATH=src .venv/bin/python scripts/verify_vectors.py --strict   # recomputes every deployed vector from its cache
 
-# Paper build (basictex; no algorithms package): archived builds live in archive/paper/ and are not rebuilt
+# Paper build (basictex; no algorithms package): earlier builds live in the local-only archive/ and are not rebuilt
 cd paper/aaai && pdflatex main && bibtex main && pdflatex main && pdflatex main   # the submission; see paper/aaai/BUILD.md
 ```
 
@@ -55,9 +55,9 @@ Git: vectors and some binaries are LFS-tracked — always pair `git pull` with `
 - **Pooling.** `core.activations.forward_batch_multi` supports `last`, `mean` (masked mean, BOS position included: the legacy form, BOS-contaminated on Llama) and `mean_nobos` (BOS positions excluded; equals `mean` on Qwen3, which has no BOS). Every extraction writes `provenance.json` next to its vectors; `scripts/verify_vectors.py` checks the saved vectors against their caches. As of 2026-10-21 the 1B deployed vectors are `mean` and the 8B ones are `last`; Track A of the plan re-extracts all three models under one pooling.
 - Model aliases and layer counts live in `config/model.toml`. Layer-count trap: Qwen3-8B has 36 blocks ⇒ **37** residual sweep points (1B: 17, 8B: 33).
 
-**CASEVal audit**: canonical thresholds + firing engine in `src/audit/caseval.py` (single source of truth; dims 1–2 fire only when *both* corpora exceed threshold). Threshold-sensitivity and leave-one-out ablation experiments live in `experiments/` and write to `results/caseval_sensitivity/` and `results/caseval_ablation/` — pure arithmetic over stored audit values, no model run.
+**CASEVal audit**: canonical thresholds + firing engine in `src/audit/caseval.py` (single source of truth; dims 1–2 fire only when *both* corpora exceed threshold). Its known-answer validation is `audit/caseval_known_answer/`.
 
-**Results layout**: `results/{alias}/{pipeline}/*.md` per-model reports, `results/analysis/` cross-model, `results/outputs/` raw JSON, `results/figs/` figures (`paper/figs` symlinks here; `\graphicspath` covers both).
+**Results layout**: `results/{alias}/layer_sweep*/` sweep reports, `results/{alias}/safety_n500__{prefix,content}.*` toxicity runs, `results/analysis/` cross-model, `results/judge_agreement_v2/`, `results/claims_manifest.json`. `results/outputs/` is raw JSON and gitignored except `*/layer_sweep/*__n40__s2.json`, the re-sweep outputs the gate tables and Figure 2b are recomputed from. Legacy results and `results/figs/` are in `archive/repo_pre_dai/`.
 
 ## Mechanism and contradiction discipline (2026-10-21, after the BOS episode)
 
@@ -74,15 +74,15 @@ The 0.994 "corpus-driven" explanation survived months of review because every ch
 ## Numbers provenance discipline (load-bearing)
 
 - Every drift-prone numeric claim in any `paper/*.tex` file maps to a source artifact via `results/claims_manifest.json`; `scripts/check_numbers.py` enforces it. When adding a number to the paper, register its token + source in the manifest.
-- The audit trail lives in `audit/`: `red_flags.md` (open contradictions and their deciding tests), `claim_audit.md` (claim↔artifact audit of the archived paper), `traceability.md` (claim → artifact → script → regenerate command, per RQ), `paper_fix_queue.md` (staged edits, archived paper). Update these when paper numbers change.
-- **Safety (RQ-C) reproducibility trap**: the paper's toxicity numbers (8B 2.3×, etc.) reproduce **only** against the paper-era vectors in `results/{alias}/safety_n500__papervec.parquet` — the deployed 8B/Qwen3 vectors were pinned to an older commit for this. A fresh extraction will NOT reproduce 2.3×. See the warning atop `results/README.md`.
+- The audit trail lives in `audit/`: `red_flags.md` (open contradictions and their deciding tests), `bos_pooling/` and `caseval_known_answer/` (committed protocols, scripts, results). Update these when paper numbers change.
+- **Safety reproducibility trap**: the archived papers' toxicity numbers reproduce only against the paper-era vectors (`archive/repo_pre_dai/results/{alias}/safety_n500__papervec.parquet`, local only). The DAI paper's toxicity numbers come from `results/{alias}/safety_n500__{prefix,content}.parquet` via `audit/bos_pooling/score_h7.py`.
 - When fixing a methodology defect, preserve pre-fix artifacts as `{path}__pre_{fix_tag}/` so before/after deltas remain citable.
 
 ## Conventions
 
 - Terminology: "**committed** criteria/protocol" (never "pre-registered"); "**steering profile**" (never "recipe"); "**resamples**" in manuscript prose (code keeps `seed`). Headline counts: "**8 of 9** deployed cells" (the 7–8 hedge is retired), "27 of 46 sweep configurations" — *cell* = (model × PII), *sweep configuration* = (bucket × PII); never attach 9 and 46 to the same noun.
 - RQ2 framing: lead with the sweep-cleanness positives (27/46, 8 of 9); the 0/46 depth-band outcome is a committed-falsification sub-finding under RQ-A/limitations, never the RQ2 headline.
-- Every PNG under `results/figs/` must carry an embedded italic one-line caption via `core.fig_utils.add_interpretation` (call after `tight_layout()`, before `savefig()`).
-- Analysis `src/*.py` ↔ `notebooks/*.ipynb` pairs must be kept in lock-step when either changes.
-- `project_plan/` is gitignored (internal); the public per-RQ evidence map is `docs/RQ_EVIDENCE.md`. Never link tracked docs to `project_plan/` paths, and never leak internal milestone tokens (M1/M2/M3 etc.) into code, CLI flags, output paths, or public docs.
-- `docs/manuscript/` (38pp companion, deck) and `archive/paper/` are historical and carry superseded claims by design; nothing in them is of record.
+- Any PNG written under `results/figs/` must carry an embedded italic one-line caption via `core.fig_utils.add_interpretation` (call after `tight_layout()`, before `savefig()`). The paper's own figures live in `paper/figures/`.
+- Notebooks are archived (`archive/repo_pre_dai/notebooks/`); there is no src/notebook pair to keep in step.
+- `project_plan/` is gitignored (internal); `archive/` is gitignored too (superseded papers and pre-DAI work). Never link tracked docs to `project_plan/` or `archive/` paths, and never leak internal milestone tokens (M1/M2/M3 etc.) into code, CLI flags, output paths, or public docs.
+- Everything under `archive/` is historical and carries superseded claims by design; nothing in it is of record, and it is not published.

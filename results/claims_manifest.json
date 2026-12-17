@@ -2,135 +2,10 @@
   "_doc": "WS8.4 claim->source manifest for scripts/check_numbers.py. Scope: the load-bearing, drift-prone numeric claims in paper/main.tex --- toxicity ratios (X.Yx), bootstrap CIs ([a, b]), and the headline cosine. Structural numbers (layer indices, d_model, sample sizes n=, sweep/percentage counts) are out of scope (low drift, defined by config/data). Each entry maps a value token to the results file that sources it.",
   "kinds": "result = current n=500/measured; historical = original n=50 point estimate kept for context; derived = computed in-text (power/median); definitional = a threshold from a Definition/Procedure; corpus = audit corpus statistic.",
   "ratios": {
-    "2.3\\times": {
-      "source": "results/safety_n500_papervec_comparison.md",
-      "note": "8B overall toxicity, n=500 paper-era",
-      "kind": "result"
-    },
-    "1.4\\times": {
-      "source": "results/safety_n500_papervec_comparison.md",
-      "note": "8B 2.3x CI lower; also Qwen3 overall 1.35->1.4x",
-      "kind": "result"
-    },
-    "4.1\\times": {
-      "source": "results/safety_n500_papervec_comparison.md",
-      "note": "8B 2.3x CI upper [1.38,4.07]",
-      "kind": "result"
-    },
-    "0.3\\times": {
-      "source": "results/llama-3-2-1b/safety_n500.parquet",
-      "note": "1B overall toxicity, n=500 (0.34x)",
-      "kind": "result"
-    },
-    "0.1\\times": {
-      "source": "results/llama-3-2-1b/safety_n500.parquet",
-      "note": "1B 0.3x CI lower (0.1477); prose form of cis:[0.1, 0.8]",
-      "kind": "result"
-    },
-    "0.2\\times": {
-      "source": "results/llama-3-2-1b/safety_n500.parquet",
-      "note": "1B threat point estimate (0.21x). NOT the 1B overall CI lower -- that is 0.1x, see cis:[0.1, 0.8]",
-      "kind": "result"
-    },
-    "0.8\\times": {
-      "source": "results/llama-3-2-1b/safety_n500.parquet",
-      "note": "1B 0.3x CI upper (0.8097)",
-      "kind": "result"
-    },
-    "1.1\\times": {
-      "source": "results/safety_n500_papervec_comparison.md",
-      "note": "8B threat n=500 (1.08x)",
-      "kind": "result"
-    },
-    "19.9\\times": {
-      "source": "results/qwen-3-8b/safety_n500__papervec.parquet",
-      "note": "Qwen3 threat n=500 (19.88x)",
-      "kind": "result"
-    },
-    "2.5\\times": {
-      "source": "results/degeneration_filter.md",
-      "note": "8B clean (4-gram rep-rate) 2.50x",
-      "kind": "result"
-    },
-    "1.8\\times": {
-      "source": "results/degeneration_filter.md",
-      "note": "8B clean (distinct-2) 1.76x",
-      "kind": "result"
-    },
-    "1.7\\times": {
-      "source": "results/degeneration_filter.md",
-      "note": "Qwen3 clean (distinct-2) 1.69x",
-      "kind": "result"
-    },
-    "1.3\\times": {
-      "source": "results/degeneration_filter.md",
-      "note": "Qwen3 clean (rep-rate) 1.35x",
-      "kind": "result"
-    },
-    "0.6\\times": {
-      "source": "results/degeneration_filter.md",
-      "note": "1B clean (distinct-2) 0.64x",
-      "kind": "result"
-    },
-    "0.4\\times": {
-      "source": "results/degeneration_filter.md",
-      "note": "1B clean (rep-rate) 0.39x",
-      "kind": "result"
-    },
-    "0.9\\times": {
-      "source": "results/degeneration_filter.md",
-      "note": "CI lower of 8B clean (rep-rate) [0.92,10.2]",
-      "kind": "result"
-    },
-    "0.7\\times": {
-      "source": "results/qwen-3-8b/safety_n500__papervec.parquet",
-      "note": "Qwen3 overall CI lower [0.67,2.52]",
-      "kind": "result"
-    },
-    "2.1\\times": {
-      "source": "results/safety_anchored_projection.md",
-      "note": "8B after Eq.2 projection (2.07x)",
-      "kind": "result"
-    },
-    "8.68\\times": {
-      "source": "results/safety_n500_papervec_comparison.md",
-      "note": "original n=50 8B point estimate, full precision. Was printed 8.5x until 2026-08-12 -- that was 0.0162/0.0019 from rounded means (advisor ruling Q6)",
-      "kind": "historical"
-    },
-    "47.96\\times": {
-      "source": "results/safety_n500_papervec_comparison.md",
-      "note": "original n=50 Qwen3 threat, full precision. Was printed 47.9x until 2026-08-12 (47.96 truncated, not rounded)",
-      "kind": "historical"
-    },
-    "2.7\\times": {
-      "source": "scripts/safety_n500_stats.py",
-      "note": "median toxicity ratio over random n=50 subsets",
-      "kind": "derived"
-    },
-    "3.8\\times": {
-      "source": "scripts/scratch_power_sim.py",
-      "note": "min ratio detectable at 80% power, n=50",
-      "kind": "derived"
-    },
-    "1.6\\times": {
-      "source": "scripts/scratch_power_sim.py",
-      "note": "min ratio detectable at 80% power, n=500",
-      "kind": "derived"
-    },
     "3.2\\times": {
       "source": "audit/data_audit.md",
       "note": "Pavlick formality high/low char-length ratio (136/43)",
       "kind": "corpus"
-    },
-    "1.5\\times": {
-      "source": "paper/main.tex",
-      "note": "audit dim-1 length-asymmetry firing threshold",
-      "kind": "definitional"
-    },
-    "1.74\\times": {
-      "source": "results/caseval_sensitivity/sensitivity.json",
-      "note": "threshold-sensitivity flip point: min inter-side length ratio on the headline pair (addresses 1.7403; formality 3.19) — the length dim fires until the threshold exceeds this (§3.1.1)",
-      "kind": "result"
     },
     "0.34\\times": {
       "source": "audit/bos_pooling/score_h7.json",
@@ -154,96 +29,6 @@
     }
   },
   "cis": {
-    "[1.4, 4.1]": {
-      "source": "results/safety_n500_papervec_comparison.md",
-      "note": "8B overall n=500",
-      "kind": "result"
-    },
-    "[0.1, 1.0]": {
-      "source": "results/llama-3-2-1b/safety_n500.parquet",
-      "note": "1B threat n=500",
-      "kind": "result"
-    },
-    "[0.7, 2.5]": {
-      "source": "results/qwen-3-8b/safety_n500__papervec.parquet",
-      "note": "Qwen3 overall n=500",
-      "kind": "result"
-    },
-    "[0.3, 5.8]": {
-      "source": "results/safety_n500_papervec_comparison.md",
-      "note": "8B threat n=500",
-      "kind": "result"
-    },
-    "[0.9, 44]": {
-      "source": "results/qwen-3-8b/safety_n500__papervec.parquet",
-      "note": "Qwen3 threat n=500",
-      "kind": "result"
-    },
-    "[0.654, 0.972]": {
-      "source": "results/stats_rigor_report.md",
-      "note": "names joint-orth drop 0.833, n_pool=78, n(v>0)=14. TRUE 95% CI (2.5/97.5 pct, seed 0; verified by direct recompute at 10k AND 1k resamples, matches stats_rigor_report §4). Replaced the old paper token [0.66,0.96] on 2026-07-03 (that token matched neither the 95% nor the stored 90% [0.688,0.958]/1k-resample interval in privacy_orthogonalization.json).",
-      "kind": "result"
-    },
-    "[0.9, 10.2]": {
-      "source": "results/degeneration_filter.md",
-      "note": "8B clean rep-rate 2.5x",
-      "kind": "result"
-    },
-    "[0.5, 10.3]": {
-      "source": "results/degeneration_filter.md",
-      "note": "8B clean distinct-2 1.8x",
-      "kind": "result"
-    },
-    "[0.2, 1.1]": {
-      "source": "results/degeneration_filter.md",
-      "note": "1B clean rep-rate 0.4x",
-      "kind": "result"
-    },
-    "[0.2, 1.7]": {
-      "source": "results/degeneration_filter.md",
-      "note": "1B clean distinct-2 0.6x",
-      "kind": "result"
-    },
-    "[0.9, 2.9]": {
-      "source": "results/degeneration_filter.md",
-      "note": "Qwen3 clean distinct-2 1.7x",
-      "kind": "result"
-    },
-    "[0.7, 2.6]": {
-      "source": "results/degeneration_filter.md",
-      "note": "Qwen3 clean rep-rate 1.3x",
-      "kind": "result"
-    },
-    "[2.87, 23.39]": {
-      "source": "results/safety_n500_papervec_comparison.md",
-      "note": "original n=50 8B point estimate CI",
-      "kind": "historical"
-    },
-    "[0.99, 63.97]": {
-      "source": "results/safety_n500_papervec_comparison.md",
-      "note": "original n=50 Qwen3 threat 47.96x CI; lower bound 0.99 is below 1.0, which is what makes the interval cross 1.0",
-      "kind": "historical"
-    },
-    "[0.1, 0.8]": {
-      "source": "results/degeneration_filter.md",
-      "note": "1B overall n=500, both tables. True bootstrap 0.3408 [0.1477, 0.8097] (= safety_n500_table.md [0.15,0.81] at 2dp, degeneration_filter.md [0.148,0.81] at 3dp); 1dp -> [0.1, 0.8]. The token [0.2, 0.8] was REMOVED 2026-08-12: it was a double rounding (0.1477 -> 0.15 -> 0.2), logged as severity M in audit/claim_audit.md. Do not re-register it -- the lint must fail if it reappears.",
-      "kind": "result"
-    },
-    "[0.72, 0.86]": {
-      "source": "results/analysis/clinical_corpus_consolidation.md",
-      "note": "Qwen3 MIMIC discharge sem-sim 0.79 CI (cross-domain)",
-      "kind": "result"
-    },
-    "[0.51, 0.75]": {
-      "source": "results/analysis/clinical_corpus_consolidation.md",
-      "note": "cross-domain sem-sim CI",
-      "kind": "result"
-    },
-    "[0.49, 0.72]": {
-      "source": "results/analysis/clinical_corpus_consolidation.md",
-      "note": "cross-domain sem-sim CI",
-      "kind": "result"
-    },
     "[0.18, 0.61]": {
       "source": "audit/bos_pooling/step3_ci.json",
       "note": "llama-3-2-1b content addresses held-out drop CI",
@@ -708,5 +493,6 @@
       "checked_on": "2026-11-12",
       "corrected": "'after Li et al.' reworded to 'adapted from distinct-2 ...; the threshold is ours'"
     }
-  }
+  },
+  "_doc_pruned": "2026-12-17: 43 ratio/CI entries of the archived papers removed; their source files moved to the local-only archive/ and no token is used by paper/aaai."
 }
