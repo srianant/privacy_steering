@@ -8,9 +8,9 @@ deployed vector from its activation cache, so that the vectors ranked are the ve
 the fraction of degenerate output beside every evaluator score. Each check was derived from a failure in
 our own pipeline, a steering profile that appeared to suppress addresses, names and phone numbers in 8 of 9
 (model $\times$ PII type) cells on three backbones; we have not tested the checks on other pipelines. The
-strongest evidence does not depend on the checks: on Llama-3.2-1B, subtracting the BOS direction alone,
+strongest evidence does not depend on the checks: on Llama-3.2-1B, a push along the BOS direction alone,
 which carries no privacy content, suppresses addresses as much as the initial address vector does at the same layer (drop
 \valNegBosDropLviii{} versus \valPrefixDropLviii). After the checks, one modest effect remains (1B
-addresses, held-out drop \valSurvDrop, 95\% CI [\valSurvCiLo, \valSurvCiHi], with caveats); no effect
-survives on Llama-3.1-8B or Qwen3-8B. We also validate a corpus audit, CASEVal, on a known-answer set and
+addresses, held-out drop \valSurvDrop, 95\% CI [\valSurvCiLo, \valSurvCiHi], with caveats); none
+remains on Llama-3.1-8B or Qwen3-8B. We also validate a corpus audit, CASEVal, on a known-answer set and
 state its scope: it catches planted entity contamination and does not detect the pooling artifact.

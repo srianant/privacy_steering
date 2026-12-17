@@ -13,7 +13,7 @@ artifacts: the vectors were dominated by the state
 of the first (BOS) token; the gate counted repetition loops as suppression; on one backbone the vectors
 the sweep ranked were not the vectors deployed; and the toxicity evaluator scored loops. Each artifact
 suggests a check, shown in the bottom row of Figure~\ref{fig:pipeline} and stated beside its evidence in
-Table~\ref{tab:artifacts}. The clearest single result is a control: subtracting the BOS direction alone,
+Table~\ref{tab:artifacts}. The clearest single result is a control: a push along the BOS direction alone,
 with no privacy content in it, suppresses addresses on Llama-3.2-1B as much as the initial address vector
 does at the same layer.
 
@@ -24,7 +24,8 @@ Our contributions are:
 \item Evidence for each of the four artifacts under committed protocols, including that control.
 \item A known-answer validation of a corpus audit, CASEVal, with its scope stated: it catches planted
   entity contamination and does not detect the pooling artifact.
-\item The one effect that survives the checks on held-out text, 1B addresses with a drop of
+\item The one effect that remains after the checks on held-out text, 1B addresses with a drop of
   \valSurvDrop{} (95\% CI [\valSurvCiLo, \valSurvCiHi]), reported with its three caveats, and negative
   results on the two larger backbones.
 \end{enumerate}
+Code: \url{https://github.com/srianant/privacy_steering/}.

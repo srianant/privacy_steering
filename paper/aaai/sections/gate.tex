@@ -9,8 +9,8 @@ A sweep produces, for each layer, a drop per resample. The gate turns those numb
 cell. The committed criteria, with the coherence condition added after artifact (2) was found, are:
 
 \begin{enumerate}
-\item \textbf{Peak by mode.} Each resample names the layer with its highest drop; the gate's candidate is the
-  layer named most often (the mode). The mode rule, rather than the mean curve's maximum, stops one
+\item \textbf{Peak by mode.} Each resample names its highest-drop layer among those that meet criterion 5;
+  the gate's candidate is the layer named most often (the mode). The mode rule, rather than the mean curve's maximum, stops one
   resample's spike from choosing the layer for all three.
 \item \textbf{Drop $\geq 0.5$} at the candidate layer, averaged over resamples: at least half of the target
   entities must disappear.
@@ -23,6 +23,9 @@ cell. The committed criteria, with the coherence condition added after artifact 
   Without it, a repetition loop, which contains no PII, scores drop $=1.000$ with std $0$ and passes every
   other criterion.
 \end{enumerate}
+Coherence is applied before the peak is chosen, and no peak is re-selected after a failure: on 1B
+addresses, L02 (\valGateExLiiDegen\% degenerate) is removed in every resample and L16 has the highest
+remaining drop in all three (Appendix~C).
 The embedding and first block (L00, L01) are excluded from candidacy, because steering there rewrites the
 input rather than a representation. A cell is \emph{clean} when all five hold; a cell with a coherent peak
 that fails the drop threshold is reported as such, not as clean.

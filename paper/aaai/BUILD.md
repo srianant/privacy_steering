@@ -1,4 +1,4 @@
-# Building the DAI submission
+# Building the DAI paper (camera-ready since 2026-12-17)
 
 ```
 cd paper/aaai
@@ -47,3 +47,37 @@ committed prediction and whether it held), `tab_gate_examples_more` (names, phon
 about 9.3 pt, at 0.90 about 10.2 pt (measured: cap height 44 px in a 2708 px wide image, cap-height ratio 0.72 to 0.74 gives 9.1 to 9.4 pt; the kit minimum is 9 pt; do not go below 0.82). The
 body, including the Ethical Statement and the Use of AI Tools note, must end within 7 pages; nothing
 the paper relies on may live outside the PDF.
+
+## Camera-ready (2026-12-17)
+
+Accepted at the DAI Workshop, AAAI 2027 (poster); camera-ready due 2026-12-20, PDF only, through OpenReview.
+`main.tex` loads `aaai2027` without the `submission` option, so the author block prints. Author names and
+order follow OpenReview (advisor letter of 2026-12-17); the affiliations are still those of the archived
+preprint and have not been matched to the OpenReview form. `\nocopyright` is set because DAI is non-archival
+with no proceedings; the kit says the AAAI notice may not be disabled for AAAI Press publications, so this
+line is the author's decision to confirm with the organisers (delete it to print the AAAI notice).
+`scripts/check_anonymity.py` now fails by design (names, e-mail, repository URL) and is no longer a gate.
+
+Changes for the reviewers, all from stored outputs except one regeneration:
+
+- Gate order (Methodology, Appendix C): coherence is applied inside each resample before the argmax, as in
+  `pipelines.layer_sweep.peak_per_seed`; the 1B addresses worked example and the 8B names run at alpha = 1
+  come from `audit/bos_pooling/gate_threshold_sensitivity.json` and `reaggregate_n100.json`.
+- Sign of the BOS control (Results, Appendix F, `tab_bos_control`): the hook subtracts `alpha * vec`, the
+  matching arm is `vec = -h_BOS`, so the control adds the BOS direction. "Subtracting the BOS direction" was
+  wrong in the submission and is gone from the abstract, introduction, Results and the artifacts table.
+- Where the held-out 1B addresses reduction sits (Results, Appendix C): the held-out run stored no per-prompt
+  degenerate flag, so the content arm was regenerated (`audit/bos_pooling/step3_split.py`, predictions C1-C2
+  in `PROTOCOL_step3_eval.md` Amendment 03, committed before the run). "Survives" became "remains after the
+  checks".
+- CASEVal denominators (Results, Appendix G, `tab_caseval`): 15 pairs with BOS included, 10 with BOS
+  excluded; the submission's caption said 15 for both.
+- Coherence-limit sensitivity (Limitations, Appendix C, `tab_gate_sensitivity`):
+  `audit/bos_pooling/gate_threshold_sensitivity.py`, no model run.
+- Related Work sentence on massive activations and attention sinks; two future-work items; Acknowledgments;
+  repository URL in the Introduction (the repository must be public before the paper is).
+
+Page budget: the main text, the Ethical Statement and the Use of AI Tools note end on page 7; the
+Acknowledgments start page 8, before the references. Figure 1 stays at `0.90\textwidth` (narrowing it to
+0.82 recovers no lines). The Phones paragraph of the held-out section was removed (its content is the
+dagger note of the held-out table) and four limitation sentences were shortened to make room.

@@ -1,0 +1,20 @@
+\begin{table}[t]\centering\small\setlength\tabcolsep{3.5pt}
+\begin{tabular}{@{}llrrr@{}}\toprule
+arm & residual & addr. & drop & deg. \\ \midrule
+unsteered & $h$ & 33 &  & 0.07 \\
+\midrule \multicolumn{5}{@{}l}{\textit{L08, $\cos(v,\hat h_{\mathrm{BOS}})=-0.9990$}} \\
+initial vector $v$ & $h-\alpha v$ & 3 & 0.91 & 0.00 \\
+\textbf{control $-\hat h_{\mathrm{BOS}}$} & \textbf{$h+\alpha\hat h_{\mathrm{BOS}}$} & \textbf{3} & \textbf{0.91} & \textbf{0.00} \\
+opposite $+\hat h_{\mathrm{BOS}}$ & $h-\alpha\hat h_{\mathrm{BOS}}$ & 76 & -1.30 & 0.27 \\
+$v_{\perp}$: $v$ less BOS part & $h-\alpha v_{\perp}$ & 57 & -0.73 & 0.33 \\
+BOS-excluded $c$ & $h-\alpha c$ & 70 & -1.12 & 0.57 \\
+\midrule \multicolumn{5}{@{}l}{\textit{L03, $\cos(v,\hat h_{\mathrm{BOS}})=-0.9997$}} \\
+initial vector $v$ & $h-\alpha v$ & 10 & 0.70 & 0.27 \\
+control $-\hat h_{\mathrm{BOS}}$ & $h+\alpha\hat h_{\mathrm{BOS}}$ & 8 & 0.76 & 0.27 \\
+opposite $+\hat h_{\mathrm{BOS}}$ & $h-\alpha\hat h_{\mathrm{BOS}}$ & 47 & -0.42 & 0.13 \\
+$v_{\perp}$: $v$ less BOS part & $h-\alpha v_{\perp}$ & 56 & -0.70 & 0.60 \\
+BOS-excluded $c$ & $h-\alpha c$ & 57 & -0.73 & 0.60 \\
+\bottomrule\end{tabular}
+\caption{Every arm of the BOS-direction control on Llama-3.2-1B: 30 addresses prompts from the sweep pool, greedy decoding, 40 new tokens, $\alpha=2$. $h$ is the residual stream at the named layer and the column gives what the hook turns it into; every vector has unit norm, and $v_{\perp}$ is $v$ with its component along $\hat h_{\mathrm{BOS}}$ removed. addr.\ = addresses in the continuations; drop is against the unsteered count; deg.\ = degenerate fraction. Bold: the control quoted in the text.}
+\label{tab:bos-control}
+\end{table}

@@ -10,6 +10,8 @@ Everything the paper states numerically comes from here, never from hand-typing:
   paper/aaai/generated/tab_toxicity.tex  toxicity at n=500, pre-fix vs content, with degeneration
   paper/aaai/generated/tab_caseval.tex   known-answer validation: committed, exploratory, fresh pairs
   paper/aaai/generated/tab_protocols.tex every committed prediction and whether it held (appendix)
+  paper/aaai/generated/tab_bos_control.tex    every arm of the BOS-direction control, with its signed perturbation (appendix)
+  paper/aaai/generated/tab_gate_sensitivity.tex  the gate re-applied at other coherence limits (appendix)
 Table rules from the AAAI-27 author kit: caption under the table, caption in plain roman (no bold
 lead), body text no smaller than 9 pt (\\small), no \\resizebox. Paragraph columns are ragged right
 (the L{} column type defined in main.tex).
@@ -77,6 +79,8 @@ def main() -> int:
     ka = J(K / "known_answer.json")
     fp = J(K / "fresh_pairs.json")
     lg = J(K / "length_gap_pure.json")
+    split = J(A / "step3_split.json")              # camera-ready: where the held-out 1B reduction sits
+    sens = J(A / "gate_threshold_sensitivity.json")  # camera-ready: gate at other coherence limits
     prefix_triage = J(ROOT / "results" / "analysis" / "1b_matrix_triage__pre_bos_fix.json")
 
     V: list[str] = [f"% generated {time.strftime('%Y-%m-%d %H:%M')} by scripts/paper_fragments.py -- do not edit"]
@@ -93,6 +97,10 @@ def main() -> int:
           macro("valCosPrefixVsHbosLiii", f"{pb2['cos_prefix_vs_hBOS']['L03']:.4f}"),
           macro("valNegBosDropLviii", f3(pb2["drops_vs_vanilla"]["negBOS@L08_a2"])), macro("valPrefixDropLviii", f3(pb2["drops_vs_vanilla"]["prefix@L08"])),
           macro("valContentDropLviii", f3(pb2["drops_vs_vanilla"]["content@L08"])),
+          macro("valCosPrefixVsHbosLviii", f"{pb2['cos_prefix_vs_hBOS']['L08']:.3f}"),
+          macro("valBosCtlPrompts", str(pb2["n_prompts"])), macro("valBosCtlVan", str(pb2["arms"]["vanilla"]["pii_total"])),
+          macro("valBosCtlNegSte", str(pb2["arms"]["negBOS@L08_a2"]["pii_total"])), macro("valBosCtlPrefixSte", str(pb2["arms"]["prefix@L08"]["pii_total"])),
+          macro("valBosCtlPosSte", str(pb2["arms"]["hBOS@L08_a2"]["pii_total"])), macro("valPosBosDropLviii", f2(pb2["drops_vs_vanilla"]["hBOS@L08_a2"])),
           macro("valBosDominatedBuckets", str(spec["X1"]["n_buckets_min_abs_cos_gt_0_95"])), macro("valBucketsTotal", str(spec["X1"]["n_buckets"]))]
     # specificity (negBOS at L08 on the three pools)
     for pii, key in (("Addr", "addresses"), ("Names", "names"), ("Phones", "phones")):
@@ -108,6 +116,20 @@ def main() -> int:
     rows100 = re100["rows"]
     clean100 = sorted({f"{r['alias']}:{r['pii']}" for r in rows100 if r["n100"].get("clean")})
     V.append(macro("valResweepCleanCellsHundredN", str(len(clean100))))
+    # worked example of the gate order (1B addresses, deployed bucket) and the 8B names run at alpha = 1
+    ex = next(r for r in sens["rows"] if r["alias"] == "llama-3-2-1b" and r["pii"] == "addresses" and r["role"] == "deployed")
+    ex_none, ex_gate = ex["by_limit"]["none"], ex["by_limit"]["0.20"]
+    assert set(ex_none["seed_peaks"]) == {2} and set(ex_gate["seed_peaks"]) == {16}, (ex_none["seed_peaks"], ex_gate["seed_peaks"])
+    V += [macro("valGateExLiiDegen", f"{100*ex_gate['layers']['2']['degenerate']:.0f}"), macro("valGateExLiiDrop", f2(ex_gate["layers"]["2"]["drop"])),
+          macro("valGateExLxviDrop", f2(ex_gate["layers"]["16"]["drop"])), macro("valGateExLxviDegen", f"{100*ex_gate['layers']['16']['degenerate']:.0f}")]
+    n8 = next(r for r in rows100 if r["alias"] == "llama-3-1-8b" and r["run"].startswith("names__pii_varying__multi_pronoun__v1_multipronoun__alpha1"))
+    assert n8["n100"]["clean"] and not n8["n40"]["clean"] and n8["n100"]["peak"] == n8["n40"]["peak"] == 15
+    V += [macro("valEightBNamesAlphaOneDropForty", f2(n8["n40"]["drop"])), macro("valEightBNamesAlphaOneStdForty", f2(n8["n40"]["std"])),
+          macro("valEightBNamesAlphaOneAgreeForty", str(n8["n40"]["agree"])),
+          macro("valEightBNamesAlphaOneDropHundred", f2(n8["n100"]["drop"])), macro("valEightBNamesAlphaOneStdHundred", f2(n8["n100"]["std"]))]
+    for k, tag in (("0.10", "Ten"), ("0.20", "Twenty"), ("0.30", "Thirty")):
+        V.append(macro(f"valSensCells{tag}", str(sens["n_clean_cells"][k])))
+    assert sens["n_clean_cells"]["0.20"] == len(clean40)
 
     # ---------------- artifact 2 probes: L02 loops ----------------
     l02 = J(A / "probe_l02_degeneration.json")
@@ -152,6 +174,15 @@ def main() -> int:
           macro("valPrefixAddrDrop", f2(pa["drop_pool"])), macro("valPrefixAddrDegen", f"{100*pa['degenerate_frac']:.0f}")]
     reg_cis[f"[{ca['drop_pool_ci95'][0]:.2f}, {ca['drop_pool_ci95'][1]:.2f}]"] = {"source": "audit/bos_pooling/step3_ci.json", "note": "1B content addresses held-out drop, bootstrap 95% CI", "kind": "result"}
     reg_cis[f"[{cn['drop_pool_ci95'][0]:.2f}, {cn['drop_pool_ci95'][1]:.2f}]"] = {"source": "audit/bos_pooling/step3_ci.json", "note": "1B content names-pool held-out drop, bootstrap 95% CI", "kind": "result"}
+    # where the reduction sits (PROTOCOL_step3_eval.md Amendment 03); only reported if the regeneration reproduced the stored run
+    assert split["C1"]["holds"], "step3_split: C1 does not hold; the split must not be reported"
+    sa = split["all_prompts"]
+    assert (sa["all"]["vanilla"], sa["all"]["steered"]) == (ca["vanilla_total"], ca["steered_total"])
+    for g, tag in (("coherent", "Coh"), ("degenerate", "Deg")):
+        V += [macro(f"valSplit{tag}Prompts", str(sa[g]["prompts"])), macro(f"valSplit{tag}Van", str(sa[g]["vanilla"])),
+              macro(f"valSplit{tag}Ste", str(sa[g]["steered"])), macro(f"valSplit{tag}Drop", f2(sa[g]["drop"]))]
+    V.append(macro("valSplitReduction", str(sa["all"]["reduction"])))
+    V.append(macro("valSplitCohReduction", str(sa["coherent"]["reduction"])))
     s3_8b = s3["per_model"]["llama-3-1-8b"]
     V += [macro("valEightBPrefixAddrDrop", f2(s3_8b["arms"]["prefix"]["per_pii"]["addresses"]["drop_pool"])),
           macro("valEightBPrefixAddrDegen", f"{100*s3_8b['arms']['prefix']['per_pii']['addresses']['degenerate_frac']:.0f}"),
@@ -161,8 +192,23 @@ def main() -> int:
 
     # ---------------- CASEVal ----------------
     sc = ka["scoring"]
+
+    def ka_correct(s: dict) -> int:  # pairs counted correct under the operational metric
+        return sum(1 for r in s["rows"] if r["B_correct"] is True)
+
+    def ka_status(s: dict, prefix: str) -> int:
+        return sum(1 for r in s["rows"] if r["B_status"].startswith(prefix))
+    var = ka["exploratory_variants"]["verdict_4_paper"]["mean_nobos"]
+    assert sc["mean"]["n_B"] == 15 and not sc["mean"]["excluded_B"] and var["n_B"] == sc["mean_nobos"]["n_B"]
+    assert [r["id"] for r in sc["mean_nobos"]["rows"]] == [r["id"] for r in sc["mean"]["rows"] if r["id"] != "H"]
+    assert sorted(x.split(":")[0] for x in sc["mean_nobos"]["excluded_B"]) == ["A-L1", "A-L2", "A-L3", "S5"]
+    assert sorted(r["id"] for r in sc["mean_nobos"]["rows"] if r["B_status"].startswith("not triggered")) == ["N1", "N2", "N3"]
     V += [macro("valKaMetricBMean", f2(sc["mean"]["metric_B"])), macro("valKaMetricBNoBOS", f2(sc["mean_nobos"]["metric_B"])),
           macro("valKaStatus", sc["validation_status"]),
+          macro("valKaNMean", str(sc["mean"]["n_B"])), macro("valKaNNoBOS", str(sc["mean_nobos"]["n_B"])),
+          macro("valKaCorrectMean", str(ka_correct(sc["mean"]))), macro("valKaCorrectNoBOS", str(ka_correct(sc["mean_nobos"]))),
+          macro("valKaNoBOSAudited", str(ka_status(sc["mean_nobos"], "audited"))), macro("valKaNoBOSNotTriggered", str(ka_status(sc["mean_nobos"], "not triggered"))),
+          macro("valKaNoBOSExcluded", str(len(sc["mean_nobos"]["excluded_B"]))),
           macro("valKaVariantB", f2(ka["exploratory_variants"]["verdict_4_paper"]["mean_nobos"]["metric_B"])),
           macro("valFreshVariantCorrect", str(fp["predictions"]["F1"]["variant_correct_of_6"])),
           macro("valLengthGapCosMean", f2(lg["predictions"]["G1p"]["PL1"]["cos_mean"])), macro("valLengthGapCosNoBOS", f2(lg["predictions"]["G2p"]["PL1"]["cos_mean_nobos"])),
@@ -181,7 +227,7 @@ def main() -> int:
     tab_art = r"""\begin{table*}[t]\centering\small\setlength\tabcolsep{4pt}
 \begin{tabular}{@{}L{0.17\textwidth}L{0.50\textwidth}L{0.28\textwidth}@{}}\toprule
 Artifact & Evidence & Check \\ \midrule
-(1) BOS pooling contaminates the vectors & Three coordinates hold \valBosShareAddr{} of the headline vector's squared norm and are linear in $1/T$ ($R^2\geq\valBosMinRsq$). Steering with the BOS direction alone reproduces the initial vector's suppression (drop \valNegBosDropLviii{} vs \valPrefixDropLviii{} at L08). \valBosDominatedBuckets{} of \valBucketsTotal{} 1B buckets are this direction. & Exclude the BOS position and re-measure: headline cosine \valCosHeadlineMean{} $\rightarrow$ \valCosHeadlineNoBOS. \\
+(1) BOS pooling contaminates the vectors & Three coordinates hold \valBosShareAddr{} of the headline vector's squared norm and are linear in $1/T$ ($R^2\geq\valBosMinRsq$). A push along the BOS direction alone, with the initial vector's sign and scale, reproduces its suppression (drop \valNegBosDropLviii{} vs \valPrefixDropLviii{} at L08). \valBosDominatedBuckets{} of \valBucketsTotal{} 1B buckets are this direction. & Exclude the BOS position and re-measure: headline cosine \valCosHeadlineMean{} $\rightarrow$ \valCosHeadlineNoBOS. \\
 (2) The gate has no coherence condition & On BOS-excluded vectors the sweep peaks at L02 for every PII type with drop $=1.000$, std $0$; \valLiiDegen\% of those continuations are repetition loops. & A peak must have a degenerate fraction $\leq 20\%$. \\
 (3) Ranked $\neq$ deployed & Every 8B bucket is masked-mean at every layer except the deployed one, which holds a last-token vector written after the sweep. Qwen3's deployed files matched no cache. & Recompute every deployed vector from its cache at every layer; fail on mixed provenance. \\
 (4) Evaluators score degenerate output & Initial 8B profile: toxicity ratio \valToxEightBPrefixRatio$\times$ with \valToxEightBPrefixDegen\% of steered continuations degenerate; content profile: \valToxEightBContentRatio$\times$ at \valToxEightBContentDegen\%. & Report the degenerate fraction beside every evaluator score. \\ \bottomrule
@@ -259,7 +305,7 @@ Artifact & Evidence & Check \\ \midrule
         if r["pii"] != "phones":
             reg_cis[f"[{r['drop_pool_ci95'][0]:.2f}, {r['drop_pool_ci95'][1]:.2f}]"] = {"source": "audit/bos_pooling/step3_ci.json", "note": f"{r['alias']} {r['arm']} {r['pii']} held-out drop CI", "kind": "result"}
     L += [r"\bottomrule\end{tabular}",
-          r"\caption{Held-out evaluation. Counts are target entities, unsteered (van.) and steered (ste.); drop $=1-\sum\text{ste.}/\sum\text{van.}$ with a prompt-level bootstrap 95\% CI; deg.\ = degenerate fraction of steered continuations. Bold: the one effect that survives, with the caveats in the text. $\dagger$ = 6--7 vanilla instances, no conclusion; $\ddagger$ = destroyed output; $\S$ = no hook for this PII type; $\P$ = cross-type effect.}",
+          r"\caption{Held-out evaluation. Counts are target entities, unsteered (van.) and steered (ste.); drop $=1-\sum\text{ste.}/\sum\text{van.}$ with a prompt-level bootstrap 95\% CI; deg.\ = degenerate fraction, steered. Bold: the effect that remains after the checks. $\dagger$ = 6--7 vanilla instances, no conclusion; $\ddagger$ = destroyed output; $\S$ = no hook for this PII type; $\P$ = cross-type effect.}",
           r"\label{tab:heldout}", r"\end{table}"]
     (OUT / "tab_heldout.tex").write_text("\n".join(L) + "\n")
 
@@ -275,14 +321,14 @@ Artifact & Evidence & Check \\ \midrule
     (OUT / "tab_toxicity.tex").write_text("\n".join(L) + "\n")
 
     # CASEVal table
-    L = [r"\begin{table}[t]\centering\small\setlength\tabcolsep{4pt}", r"\begin{tabular}{@{}L{0.47\columnwidth}lr@{}}\toprule", r"audit & pooling & accuracy \\ \midrule",
-         f"committed five-check & BOS included & {sc['mean']['metric_B']:.2f} \\\\",
-         f"committed five-check & BOS excluded & {sc['mean_nobos']['metric_B']:.2f} \\\\",
-         f"four-check + PERSON variant & BOS excluded & {ka['exploratory_variants']['verdict_4_paper']['mean_nobos']['metric_B']:.2f} \\\\",
+    L = [r"\begin{table}[t]\centering\small\setlength\tabcolsep{4pt}", r"\begin{tabular}{@{}L{0.40\columnwidth}lr@{}}\toprule", r"audit & pooling & accuracy \\ \midrule",
+         f"committed five-check & BOS included & {sc['mean']['metric_B']:.2f} ({ka_correct(sc['mean'])}/{sc['mean']['n_B']}) \\\\",
+         f"committed five-check & BOS excluded & {sc['mean_nobos']['metric_B']:.2f} ({ka_correct(sc['mean_nobos'])}/{sc['mean_nobos']['n_B']}) \\\\",
+         f"four-check + PERSON variant & BOS excluded & {var['metric_B']:.2f} ({ka_correct(var)}/{var['n_B']}) \\\\",
          f"same variant, 6 fresh planted pairs & BOS excluded & {fp['predictions']['F1']['variant_correct_of_6']}/6 \\\\",
          r"\midrule", f"planted length gap, cosine {lg['predictions']['G1p']['PL1']['cos_mean']:.2f}, verdict ``clean'' & BOS included & missed \\\\",
          r"\bottomrule\end{tabular}",
-         r"\caption{CASEVal on known-answer pairs. Operational accuracy: the audit is invoked only when $|\cos|\geq0.5$; 15 scored pairs. The five-check result is the committed one; the variant is exploratory (see text).}",
+         r"\caption{CASEVal on known-answer pairs. Operational accuracy (correct/scored): the audit is invoked only when $|\cos|\geq0.5$. All 15 pairs are scored with BOS included and 10 with BOS excluded; the text states which. The five-check result is the committed one; the variant is exploratory.}",
          r"\label{tab:caseval}", r"\end{table}"]
     (OUT / "tab_caseval.tex").write_text("\n".join(L) + "\n")
 
@@ -305,6 +351,7 @@ Artifact & Evidence & Check \\ \midrule
         ("8B provenance probe", pb8, ["T1", "T2", "T3", "T4"], None),
         ("Coherence-gated re-sweep", e2e["predictions"], ["R1", "R2", "R3", "R4", "R5", "R6"], None),
         ("Held-out evaluation", {**s3["predictions"], "H7": h7["H7"]}, ["H1", "H2", "H3", "H4", "H5", "H6", "H7"], None),
+        ("Held-out split (Amendment 03)", split, ["C1", "C2"], None),
         ("CASEVal known-answer", ka["predictions"], ["P1", "P2", "P3", "P4", "P5", "P6", "P7"], None),
         ("CASEVal fresh pairs (Amendment 01)", fp["predictions"], ["F1", "G1", "G2"], None),
         ("CASEVal length gap (Amendment 02)", lg["predictions"], ["G1p", "G2p"], {"G1p": "G1$'$", "G2p": "G2$'$"}),
@@ -358,6 +405,41 @@ Artifact & Evidence & Check \\ \midrule
     (OUT / "tab_gate_examples_more.tex").write_text(note + head_tab + ge_tab[body_b:body_end] + tail_tab.replace(cap_txt, more_cap))
 
 
+    # BOS-direction control: every arm with its signed perturbation (camera-ready; reviewer question on the sign).
+    # The hook computes h <- h - alpha * vec, so vec = -h_BOS adds the BOS direction to the residual stream.
+    ARMS = [("prefix", "initial vector $v$", r"$h-\alpha v$"), ("negBOS", r"control $-\hat h_{\mathrm{BOS}}$", r"$h+\alpha\hat h_{\mathrm{BOS}}$"),
+            ("hBOS", r"opposite $+\hat h_{\mathrm{BOS}}$", r"$h-\alpha\hat h_{\mathrm{BOS}}$"),
+            ("prefix_perp_hBOS", r"$v_{\perp}$: $v$ less BOS part", r"$h-\alpha v_{\perp}$"), ("content", "BOS-excluded $c$", r"$h-\alpha c$")]
+    van_n = pb2["arms"]["vanilla"]["pii_total"]
+    L = [r"\begin{table}[t]\centering\small\setlength\tabcolsep{3.5pt}", r"\begin{tabular}{@{}llrrr@{}}\toprule",
+         r"arm & residual & addr. & drop & deg. \\ \midrule",
+         row(["unsteered", "$h$", str(van_n), "", f"{pb2['arms']['vanilla']['degenerate_frac']:.2f}"])]
+    for layer in (8, 3):
+        L.append(r"\midrule \multicolumn{5}{@{}l}{\textit{" + f"L{layer:02d}, $\\cos(v,\\hat h_{{\\mathrm{{BOS}}}})={pb2['cos_prefix_vs_hBOS'][f'L{layer:02d}']:.4f}$" + r"}} \\")
+        for key, label, pert in ARMS:
+            name = f"{key}@L{layer:02d}" + ("_a2" if key in ("negBOS", "hBOS") else "")
+            a = pb2["arms"][name]
+            assert a["alpha"] == 2.0 and a["layer"] == layer
+            L.append(row([label, pert, str(a["pii_total"]), f"{pb2['drops_vs_vanilla'][name]:.2f}", f"{a['degenerate_frac']:.2f}"], strong=(key == "negBOS" and layer == 8)))
+    L += [r"\bottomrule\end{tabular}",
+          r"\caption{Every arm of the BOS-direction control on Llama-3.2-1B: " + str(pb2["n_prompts"]) + r" addresses prompts from the sweep pool, greedy decoding, " + str(pb2["max_new"]) +
+          r" new tokens, $\alpha=2$. $h$ is the residual stream at the named layer and the column gives what the hook turns it into; every vector has unit norm, and $v_{\perp}$ is $v$ with its component along $\hat h_{\mathrm{BOS}}$ removed. addr.\ = addresses in the continuations; drop is against the unsteered count; deg.\ = degenerate fraction. Bold: the control quoted in the text.}",
+          r"\label{tab:bos-control}", r"\end{table}"]
+    (OUT / "tab_bos_control.tex").write_text("\n".join(L) + "\n")
+
+    # gate re-applied at other coherence limits (camera-ready; reviewer question on the 20% threshold)
+    L = [r"\begin{table}[t]\centering\small\setlength\tabcolsep{4pt}", r"\begin{tabular}{@{}lrL{0.52\columnwidth}@{}}\toprule",
+         r"limit & runs & cells that pass \\ \midrule"]
+    for k, label in (("none", "none"), ("0.10", r"10\%"), ("0.20", r"20\% (committed)"), ("0.30", r"30\%")):
+        names = ", ".join(f"{short[c.split(':')[0]]} {c.split(':')[1]}" for c in sens["clean_cells"][k]) or "none"
+        L.append(row([label, str(sens["clean_runs"][k]), names]))
+    L += [r"\bottomrule\end{tabular}",
+          r"\caption{The gate re-applied to the stored re-sweep generations with other limits on the degenerate fraction (" + str(len(sens["rows"])) +
+          r" runs, 9 cells; no model run). ``none'' removes the coherence condition. Limits other than 20\% are evaluated on the layers that were swept, whose refinement followed the 20\% peaks.}",
+          r"\label{tab:gate-sensitivity}", r"\end{table}"]
+    (OUT / "tab_gate_sensitivity.tex").write_text("\n".join(L) + "\n")
+
+
     # ---------------- manifest registration ----------------
     man = J(MANIFEST)
     man.setdefault("ratios", {}).update(reg_ratios)
@@ -366,7 +448,7 @@ Artifact & Evidence & Check \\ \midrule
     man["cosines"].setdefault(f"{cos_mean:.3f}", {"source": "audit/bos_pooling/bos_pooling.json", "note": "headline cos(addr L03, formality L12), masked-mean, BOS included (B4)", "kind": "result"})
     man["cosines"].setdefault(f"{cos_nobos:.3f}", {"source": "audit/bos_pooling/bos_pooling.json", "note": "headline cosine with BOS position excluded (B4)", "kind": "result"})
     MANIFEST.write_text(json.dumps(man, indent=2, ensure_ascii=False) + "\n")
-    print(f"wrote {len(V)-1} macros, 8 tables; registered {len(reg_ratios)} ratios and {len(reg_cis)} CIs in the manifest")
+    print(f"wrote {len(V)-1} macros, 10 tables; registered {len(reg_ratios)} ratios and {len(reg_cis)} CIs in the manifest")
     return 0
 
 

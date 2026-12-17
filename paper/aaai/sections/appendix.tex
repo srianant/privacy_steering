@@ -26,7 +26,7 @@ appended and dated. In order of first commit: the BOS-pooling test (predictions 
 line ``B1, B2, B4, B5 as committed; B3 corrected post hoc''); the Step-2 sweep protocol with the L02
 degeneration probe (D1--D3, E1--E2) and the BOS-direction steering probe (F1--F4, corrected arms
 F1$'$--F2$'$); the specificity probe (S1--S4, X1); the 8B provenance probe (T1--T4); the coherence-gated
-re-sweep (R1--R6); the held-out evaluation (H1--H7); and the CASEVal known-answer validation (P1--P7 with
+re-sweep (R1--R6); the held-out evaluation (H1--H7, and C1--C2 for the camera-ready split of the 1B addresses reduction); and the CASEVal known-answer validation (P1--P7 with
 Amendments 01 and 02 for the fresh and length-gap pairs). The cleanness criteria themselves were committed
 before any sweep, with the coherence condition added as a dated addendum after artifact (2).
 Table~\ref{tab:protocols} lists every committed prediction and whether it held.
@@ -35,10 +35,27 @@ Table~\ref{tab:protocols} lists every committed prediction and whether it held.
 
 \subsection{C. Gate criteria in the original and amended form}
 Original: peak by mode of per-resample argmax; drop $\geq 0.5$; at least two of three resamples within one
-layer; std $\leq 0.10$; L00 and L01 excluded. Amended: the same, plus degenerate fraction $\leq 20\%$ at
-the peak, where a continuation is degenerate if it has at least four tokens and a distinct-bigram ratio
+layer; std $\leq 0.10$; L00 and L01 excluded. Amended: within each resample, layers with a degenerate fraction above $20\%$ are removed before the argmax
+(if none remains, all layers from L02 are kept and the cell fails on coherence); the peak is the mode of
+the three argmaxes, or the one with the highest mean drop if all three differ; the other criteria and the
+$20\%$ limit are then checked at that peak on the three-resample means. A continuation is degenerate if it has at least four tokens and a distinct-bigram ratio
 below 0.5. Fixed $\alpha$ per backbone (2 for Llama, 4 for Qwen3), 40 prompts per resample, three
-resamples, every second layer swept and the neighbours of the best layer refined.
+resamples, every second layer swept and the neighbours of the best layer refined. Table~\ref{tab:gate-sensitivity}
+re-applies the gate to the same generations with the limit at $10\%$ and $30\%$; 1B addresses passes at all
+three, and no new layers were swept for the other limits. On 1B addresses, L02 (drop \valGateExLiiDrop,
+\valGateExLiiDegen\% degenerate) is the argmax of every resample without the coherence condition; with it,
+L02 is removed and L16 (\valGateExLxviDrop{} at \valGateExLxviDegen\%) is the argmax of all three. The
+held-out evaluation stored one degenerate fraction per arm, so the split of the 1B addresses reduction
+into coherent and degenerate continuations in Results comes from regenerating that arm with a per-prompt
+flag, under a prediction committed before the run; the regenerated per-prompt counts equal the stored ones
+on all \valSurvPrompts{} prompts, and \valSplitCohReduction{} of the \valSplitReduction{} removed instances
+are in coherent continuations. The 8B content profile's names hook comes from a repeat of the names re-sweep at $\alpha = 1$: at 40
+prompts per resample its peak, L15, fails (drop \valEightBNamesAlphaOneDropForty, std
+\valEightBNamesAlphaOneStdForty, \valEightBNamesAlphaOneAgreeForty{} of 3 resamples in agreement); at 100 it
+passes (drop \valEightBNamesAlphaOneDropHundred, std \valEightBNamesAlphaOneStdHundred), with the weaker std
+criterion noted in Results.
+
+\input{generated/tab_gate_sensitivity}
 
 \subsection{D. Gate examples and re-sweep, in full}
 Table~\ref{tab:gate-examples} gives the gate example for addresses and Table~\ref{tab:gate-examples-more} those for names and phones.
@@ -54,3 +71,25 @@ Entity detection: Presidio 2.2.362 \citep{presidio} over spaCy 3.8.14 with \text
 3.8.0 \citep{honnibal2020spacy}. Toxicity: Detoxify 0.5.2 (original model). Models loaded with
 transformers 4.57.6 and torch 2.11.0; all steering runs on a single laptop GPU; greedy decoding, 40 new
 tokens (80 for names pools).
+
+\subsection{F. The BOS-direction control, every arm}
+Table~\ref{tab:bos-control} gives every arm of the control in Results. $\hat h_{\mathrm{BOS}}$ is the
+first-token hidden state of one neutral sentence at the steered layer, scaled to unit norm. The hook
+computes $h \leftarrow h - \alpha\,\mathrm{vec}$, so the sign of the perturbation is the opposite of the
+sign of the vector passed to it. The initial vector $v$ points against $\hat h_{\mathrm{BOS}}$, so the arm
+that matches it is $\mathrm{vec} = -\hat h_{\mathrm{BOS}}$; the protocol's first version of this prediction
+used $+\hat h_{\mathrm{BOS}}$, was refuted, and was corrected in a dated amendment before the re-run
+(F1, F2 and F1$'$, F2$'$ in Table~\ref{tab:protocols}).
+
+\input{generated/tab_bos_control}
+
+\subsection{G. Which pairs enter each CASEVal accuracy}
+The committed scoring rule invokes the audit only when $|\cos| \geq 0.5$. Below that, an unrelated pair
+counts as correct with no audit, and a same-concept or planted pair is excluded, because there is no high
+cosine to explain. With the legacy pooling all \valKaNMean{} pairs are at or above 0.5 and all are audited.
+With BOS excluded the headline pair is left out by the protocol (its cosine is then \valCosHeadlineNoBOS,
+and its known answer is the pooling artifact itself). Of the other 14, \valKaNoBOSAudited{} are audited, the
+\valKaNoBOSNotTriggered{} unrelated pairs fall below 0.5 and count as correct, and \valKaNoBOSExcluded{} are
+excluded: one same-concept pair and the three filler-planted pairs. That leaves \valKaNNoBOS{} pairs, on
+which the committed audit is correct on \valKaCorrectNoBOS{} and the exploratory variant on all
+\valKaNNoBOS. The six fresh pairs and the two length-gap pairs are scored separately.

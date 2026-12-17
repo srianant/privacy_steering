@@ -8,7 +8,8 @@ minutes to run, and each would have stopped one of the claims in Table~\ref{tab:
 made.
 
 \paragraph{Future work.}
-Three steps follow. First, a matched-corpus test: rebuild the contrastive corpora so that the two sides
-match in length and surface form, and ask whether the surviving 1B effect remains. Second, run the four
-checks on other steering pipelines and on behaviours other than privacy. Third, repeat the audit on
-larger models.
+First, a matched-corpus test: rebuild the contrastive corpora so that the two sides
+match in length and surface form, and ask whether the 1B effect is still there. Second, freeze the checks
+and thresholds and apply them to an independent pipeline with a positive control, and to behaviours
+other than privacy. Third, a blinded human reading of unsteered, coherent steered and degenerate
+steered continuations. Fourth, repeat the audit on larger models.

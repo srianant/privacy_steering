@@ -163,3 +163,14 @@ Secondary: the same over the prompts whose vanilla continuation contains an addr
 **What this decides.** The paper reports the split whichever way it falls. If C2 is
 refuted, the sentence on the remaining 1B effect says that most of the reduction is in
 degenerate output and the claim is weakened accordingly.
+
+## 10. Amendment 03 outcome (appended 2026-12-17, after the run; `step3_split.md`)
+
+C1 **holds**: the regenerated per-prompt address counts equal the stored list on all 113
+prompts and the degenerate fraction equals the stored value. C2 **holds**: coherent
+continuations (87 prompts) go 50 → 30 and degenerate ones (26 prompts) 1 → 0, so 20 of
+the 21 removed instances are in coherent output; over the 34 prompts whose vanilla
+continuation contains an address, 33 stay coherent (50 → 26) and 1 is degenerate (1 → 0).
+The held-out degenerate fraction of this arm (0.23) sits almost entirely in prompts whose
+vanilla continuation had no address. The vanilla arm was not regenerated, so whether those
+continuations were already degenerate unsteered is not known from this run.

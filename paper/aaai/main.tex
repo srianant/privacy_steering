@@ -1,5 +1,5 @@
 \documentclass[letterpaper]{article} % DO NOT CHANGE THIS
-\usepackage[submission]{aaai2027}  % DO NOT CHANGE THIS
+\usepackage{aaai2027}  % camera-ready: `submission` option removed 2026-12-15
 \usepackage[hyphens]{url}  % DO NOT CHANGE THIS
 \usepackage{graphicx} % DO NOT CHANGE THIS
 \urlstyle{rm} % DO NOT CHANGE THIS
@@ -29,12 +29,22 @@
 \newcommand{\lit}[1]{}
 
 \title{Four Checks before Deploying a Steering Vector:\\Pipeline Artifacts in Activation Steering for Privacy}
+% Camera-ready author block: names and order as on OpenReview (advisor letter, 2026-12-17).
+% Affiliations are unchanged from the archived preprint; the author has not yet matched them to the OpenReview form.
 \author{
-    Anonymous submission
+    Srinivasa Ananthakrishnan\textsuperscript{\rm 1},
+    Mohammed Abraar\textsuperscript{\rm 2},
+    Raj Dandekar\textsuperscript{\rm 2},
+    Rajat Dandekar\textsuperscript{\rm 2},
+    Sreedath~Panat\textsuperscript{\rm 2}
 }
 \affiliations{
-    Deployable AI Workshop, AAAI 2027
+    \textsuperscript{\rm 1}San Francisco\\
+    \textsuperscript{\rm 2}Vizuara AI Labs, Pune, India\\
+    srini.anant@gmail.com, abraar@vizz.vizuara.ai, \{raj, rajatdandekar, sreedath\}@vizuara.com
 }
+% DAI is non-archival with no official proceedings, so the AAAI copyright line does not apply.
+\nocopyright
 
 \begin{document}
 \maketitle
@@ -47,7 +57,7 @@
 \input{sections/introduction}
 
 % Two-column figure at 0.90\textwidth (0.82 until 2026-11-15; wider so that page 2 fills after the
-% introduction was shortened). At 0.82\textwidth the smallest labels inside the image print at about 9.3 pt (cap height 44 px of 2708 px wide, measured) (the kit requires
+% introduction was shortened). Narrowing it for the camera-ready (tested 0.82-0.90, 2026-12-17) recovers no lines. At 0.82\textwidth the smallest labels inside the image print at about 9.3 pt (cap height 44 px of 2708 px wide, measured) (the kit requires
 % at least 9 pt). Caption in plain roman; the numbers are in Table 2 and Results.
 \begin{figure*}[t]
 \centering
@@ -73,7 +83,7 @@ derived from each (bottom row). Table~\ref{tab:artifacts} gives the evidence for
 \subsection{What CASEVal Can and Cannot Detect}\label{sec:caseval}
 \input{sections/caseval}
 
-\subsection{What Survives on Held-out Text}\label{sec:survives}
+\subsection{What Remains on Held-out Text}\label{sec:survives}
 \input{sections/survives}
 
 \section{Limitations}\label{sec:limitations}
@@ -94,6 +104,9 @@ guarantee.
 The language models that generated the corpora and judged toxicity are named in Background. The image
 in Figure~\ref{fig:pipeline} was generated with Gemini 3.1 Flash Image. AI assistants were used for
 coding, drafting and editing; the authors reviewed all content and are responsible for it.
+
+\section{Acknowledgments}
+We thank PhysioNet for access to the credentialed clinical text used in the held-out evaluation.
 
 \bibliography{../references}
 

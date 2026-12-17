@@ -1,13 +1,13 @@
 \begin{table}[t]\centering\small\setlength\tabcolsep{4pt}
-\begin{tabular}{@{}L{0.47\columnwidth}lr@{}}\toprule
+\begin{tabular}{@{}L{0.40\columnwidth}lr@{}}\toprule
 audit & pooling & accuracy \\ \midrule
-committed five-check & BOS included & 0.67 \\
-committed five-check & BOS excluded & 0.60 \\
-four-check + PERSON variant & BOS excluded & 1.00 \\
+committed five-check & BOS included & 0.67 (10/15) \\
+committed five-check & BOS excluded & 0.60 (6/10) \\
+four-check + PERSON variant & BOS excluded & 1.00 (10/10) \\
 same variant, 6 fresh planted pairs & BOS excluded & 4/6 \\
 \midrule
 planted length gap, cosine 0.93, verdict ``clean'' & BOS included & missed \\
 \bottomrule\end{tabular}
-\caption{CASEVal on known-answer pairs. Operational accuracy: the audit is invoked only when $|\cos|\geq0.5$; 15 scored pairs. The five-check result is the committed one; the variant is exploratory (see text).}
+\caption{CASEVal on known-answer pairs. Operational accuracy (correct/scored): the audit is invoked only when $|\cos|\geq0.5$. All 15 pairs are scored with BOS included and 10 with BOS excluded; the text states which. The five-check result is the committed one; the variant is exploratory.}
 \label{tab:caseval}
 \end{table}

@@ -21,14 +21,15 @@ We built 15 pairs with known answers: five pairs of same-concept vectors from ma
 read ``clean''), three pairs of unrelated concepts, six pairs with contamination planted by construction
 (shared names or shared filler text inserted into both corpora; should read ``corpus-driven''), and the
 headline pair. Predictions were committed before the run. Table~\ref{tab:caseval} gives the result as
-operational accuracy, counting only pairs on which the audit would be invoked ($|\cos| \geq 0.5$). The
-committed five-check audit scores \valKaMetricBMean{} with the legacy pooling and \valKaMetricBNoBOS{}
-with BOS excluded; its status is \valKaStatus. Two failure modes account for the misses. The fifth
+operational accuracy: the audit is invoked only when $|\cos| \geq 0.5$. With the legacy pooling all
+\valKaNMean{} pairs enter and \valKaCorrectMean{} are correct (\valKaMetricBMean); with BOS excluded
+\valKaNNoBOS{} enter and \valKaCorrectNoBOS{} are correct (\valKaMetricBNoBOS; Appendix~G lists the pairs
+that drop out). The audit's status is \valKaStatus. Two failure modes account for the misses. The fifth
 dimension (overlap of the tokens the two vectors promote) fires on \valKaDFiveFiresOnS{} of
 \valKaDFiveOfS{} same-concept pairs, where a shared promoted vocabulary is the correct answer rather than
 a defect. The third dimension (PII density) is defined differently in the audit's documentation and in
 its sensitivity script, and the two definitions disagree on these pairs. Dropping the fifth dimension and
-using the documented third definition gives \valKaVariantB{} on the same 15 pairs, but that variant was
+using the documented third definition gives \valKaVariantB{} on the same \valKaNNoBOS{} scored pairs, but that variant was
 derived on those pairs; tested on six fresh planted pairs with new carrier corpora, new name pools and new
 filler, it scores \valFreshVariantCorrect{} of 6. We therefore report the committed result as the result
 and the variant as exploratory.

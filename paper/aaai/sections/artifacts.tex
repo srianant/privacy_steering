@@ -21,12 +21,15 @@ prediction is the one reported).
 
 The contamination is not confined to one pair. Across the 1B matrix, \valBosDominatedBuckets{} of
 \valBucketsTotal{} vector buckets have $|\cos| > 0.95$ with the BOS direction at every layer; the deployed
-1B addresses vector has cosine \valCosPrefixVsHbosLiii{} with it. Removing the BOS component from a
+1B addresses vector has cosine \valCosPrefixVsHbosLiii{} with it at its layer, L03. Removing the BOS component from a
 pre-fix vector leaves a vector with cosine \valSThreeCosAddr{} to the BOS-excluded one, so the old vectors
 were the new vectors plus a dominant BOS term, not something else. The steering effect followed the BOS
-term: subtracting the BOS direction alone, at the deployed $\alpha$, reproduces the initial vector's
-suppression at L08 (drop \valNegBosDropLviii{} versus \valPrefixDropLviii{} for the initial vector, both
-with no degenerate output)\mech{bos-direction-steers}. The same push removes names (\valNegBosLviiiNames)
+term. The hook subtracts $\alpha v$, and the initial vector $v$ points against the unit BOS direction
+$\hat h_{\mathrm{BOS}}$ (cosine \valCosPrefixVsHbosLviii{} at L08), so it \emph{adds} that direction. Adding
+$2\hat h_{\mathrm{BOS}}$ alone reproduces it: on \valBosCtlPrompts{} prompts each arm leaves
+\valBosCtlNegSte{} of \valBosCtlVan{} addresses (drop \valNegBosDropLviii{} versus \valPrefixDropLviii{}, no
+degenerate output)\mech{bos-direction-steers}; the opposite sign raises the count to \valBosCtlPosSte{}
+(Appendix~F). The same push removes names (\valNegBosLviiiNames)
 but not phones (\valNegBosLviiiPhones) and leaves non-PII entities alone
 (\valNegBosNonPII)\mech{bos-direction-1b-matrix}. In other words, the ``privacy direction'' the sweep
 had selected at early and mid layers was a property of the pooling, and it does suppress some PII, which

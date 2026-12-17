@@ -43,7 +43,8 @@ A handful of residual-stream coordinates in large language models take values or
 rest; they appear at the first token and at a few delimiter tokens, act as fixed biases, and the model breaks if
 they are zeroed \citep{sun2024massive}. The first tokens also draw a large share of attention regardless of
 content, the ``attention sink'' effect \citep{xiao2024sinks}. Both papers study the model's own
-computation, not vectors built from its activations. We report
+computation, not vectors built from its activations. Given those results, a dominant first-token state in a pooled mean is expected; we
+do not claim it as new. We report
 a downstream consequence for anyone who builds vectors from pooled activations: averaging across positions
 that include the first token adds that token's state to every pooled vector, scaled by one over the text
 length, so two corpora with different average lengths yield difference vectors that point the same way for

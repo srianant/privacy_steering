@@ -12,18 +12,20 @@ it; Qwen3 has neither and failed for a reason we have not identified.
 separate a property of a concept from a property of the generator.
 
 \textbf{Backbone coverage differs by check.} Checks (1)--(3) were run on all three backbones. The
-toxicity re-scoring behind check (4) exists for the two Llama models; the Qwen3 side-effect run predates
-the re-extraction and we did not re-score it.
+toxicity re-scoring behind check (4) exists for the two Llama models; the Qwen3 run predates
+the re-extraction and was not re-scored.
 
 \textbf{CASEVal's validation is small.} Fifteen known-answer pairs, six fresh pairs and two planted
 length-gap pairs, all on 1B. The committed accuracy of \valKaMetricBNoBOS--\valKaMetricBMean{} is an
 estimate from that set, and the exploratory variant's \valFreshVariantCorrect{} of 6 says only that it
 did not generalise to the first fresh set we tried.
 
-\textbf{The surviving effect is one cell.} It is modest, its interval is wide, it is not address-specific,
+\textbf{The remaining effect is one cell.} It is modest, its interval is wide, it is not address-specific,
 and its held-out degenerate fraction exceeds the gate's limit. We report it because it is what is left,
 not because it is deployable as it stands.
 
-\textbf{One prediction was corrected after the data.} B3 in the BOS protocol had the sign of the
-length difference wrong; we count it as corrected post hoc, not as a committed hit. Appendix~B lists
-every committed prediction, including those that did not hold.
+\textbf{One coherence threshold.} At 10\% and 30\% the gate passes \valSensCellsTen{} and
+\valSensCellsThirty{} of 9 cells on the stored generations (\valSensCellsTwenty{} at 20\%; Appendix~C).
+
+\textbf{One prediction was corrected after the data.} B3 in the BOS protocol is counted as corrected post
+hoc, not as a committed hit (Appendix~B lists every prediction).

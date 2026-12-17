@@ -1,0 +1,11 @@
+\begin{table}[t]\centering\small\setlength\tabcolsep{4pt}
+\begin{tabular}{@{}lrL{0.52\columnwidth}@{}}\toprule
+limit & runs & cells that pass \\ \midrule
+none & 9 & 8B addresses, 8B names, 8B phones, 1B addresses, 1B names, 1B phones \\
+10\% & 1 & 1B addresses \\
+20\% (committed) & 2 & 1B addresses, 1B phones \\
+30\% & 4 & 1B addresses, 1B phones \\
+\bottomrule\end{tabular}
+\caption{The gate re-applied to the stored re-sweep generations with other limits on the degenerate fraction (18 runs, 9 cells; no model run). ``none'' removes the coherence condition. Limits other than 20\% are evaluated on the layers that were swept, whose refinement followed the 20\% peaks.}
+\label{tab:gate-sensitivity}
+\end{table}
