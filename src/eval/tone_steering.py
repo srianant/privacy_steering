@@ -277,7 +277,7 @@ def render_report(results: dict, comp: dict, layer: int, alpha: float) -> None:
     lines = [
         "# Tone Steering Evaluation + Composability Matrix (RQ3)",
         "",
-        f"Addresses the M2 gap flagged in the advisor critique — tone vectors were extracted "
+        f"Addresses a gap in the earlier tone evaluation — tone vectors were extracted "
         f"but not evaluated on a matched OOD-transfer protocol. This report runs an LLM-judge "
         f"protocol (1–5 Likert) on tone-steered continuations and reports the geometric "
         f"composability matrix between tone and privacy directions at L{layer}, α={alpha}.",

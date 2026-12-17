@@ -1,4 +1,4 @@
-"""Tests for the mean-diff vector extraction (advisor item 5 — load-bearing component #1).
+"""Tests for the mean-diff vector extraction (load-bearing component #1).
 
 `extract_vectors.mean_diff_variants` produces three steering-vector variants per layer
 from positive and negative activation tensors:

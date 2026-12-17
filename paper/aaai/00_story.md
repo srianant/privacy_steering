@@ -1,13 +1,13 @@
-# Title, abstract and Figure 1 sketch — for the advisor's agreement before the full draft
+# Title, abstract and Figure 1 sketch, agreed before the full draft
 
-> Superseded 2026-11-04: the advisor agreed the story (letter 3); the title and the checks-first abstract
+> Superseded 2026-11-04: the story was agreed; the title and the checks-first abstract
 > now live in `main.tex` / `sections/abstract.tex` and the full draft is `main.pdf`. Kept for the record.
 
 Drafted 2026-11-01. Every number below is sourced: `audit/bos_pooling/` (BOS test, probes, Step 3,
 CIs, H7), `audit/caseval_known_answer/` (known-answer validation), `results/analysis/1b_matrix_triage__pre_bos_fix.*`
 (the original matrix). Nothing here is from memory.
 
-## Title (agreed 2026-11-04, advisor's wording)
+## Title (agreed 2026-11-04)
 
 **Four Checks Before Deploying a Steering Vector: Pipeline Artifacts in Activation Steering for Privacy**
 

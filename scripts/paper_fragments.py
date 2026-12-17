@@ -385,7 +385,7 @@ Artifact & Evidence & Check \\ \midrule
     ge_tab, n_rows = re.subn(r"^(\\quad .*? & .*? & .*? & .*? & )(.*?)\\ldots \\\\$", one_line, ge_tab, flags=re.M)
     assert n_rows == 12, n_rows
     ge_tab = ge_tab.replace("PII / condition &", "PII: prompt / condition &")
-    # the unsteered row has no layer: print "none", never an em dash (advisor letter 5); done here because
+    # the unsteered row has no layer: print "none", never an em dash; done here because
     # regenerating gate_examples.tex would re-run the model
     assert ge_tab.count("\\quad vanilla & --- &") == 3
     ge_tab = ge_tab.replace("\\quad vanilla & --- &", "\\quad vanilla & none &")

@@ -2,7 +2,7 @@
 
 Compares the singular-they pronoun vector (v1_rich, method=pronoun) against the
 uniform multi-pronoun vector (v1_multipronoun, method=multi_pronoun) on the
-names corpus. Advisor hypothesis (M2 triple-diagnostic): the name artifact
+names corpus. Hypothesis (triple-diagnostic): the name artifact
 lives in the gender→singular-they contrast; uniform sampling should break it.
 
 Multi-LLM extension (added 2026-05-04): `--model {alias}` runs the eval on
@@ -325,7 +325,7 @@ def main() -> int:
     lines = [
         "# Names Anonymization Rework — Multi-pronoun vs Singular-they",
         "",
-        "Evaluates the advisor-proposed fix to the M2 names artifact: sample the replacement "
+        "Evaluates the proposed fix to the names artifact: sample the replacement "
         "pronoun uniformly from {they, she, he} per row so the steering vector can't collapse to "
         "a gender→singular-they contrast. See the internal M3 surface-form plan "
         "(not shipped in the public repo) and [vector_quality_check__llama-3-2-1b__full.md]"

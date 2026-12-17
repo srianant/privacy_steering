@@ -31,7 +31,7 @@ values behind prediction B2 and asserts the fits against `audit/bos_pooling/bos_
 re-aggregates the stored 1B addresses re-sweep per resample and asserts the peak against the stored
 outcome. The numbers printed inside the figure are read from those files. It uses matplotlib's pgf backend
 with the paper's `newtx` fonts, so every font is Type 1 (the script fails otherwise) and all text is 9 pt at
-`\columnwidth`; do not scale it in `\includegraphics`. The legend of panel (b) sits below the plot, clear of the drop line (advisor letter 6). To make room for the figure the addresses gate example
+`\columnwidth`; do not scale it in `\includegraphics`. The legend of panel (b) sits below the plot, clear of the drop line. To make room for the figure the addresses gate example
 (`tab_gate_examples`) moved to Appendix D. Paragraph columns in every table are ragged right (the `L{}`
 column type in `main.tex`, package `array`).
 
@@ -51,7 +51,7 @@ the paper relies on may live outside the PDF.
 
 Accepted at the DAI Workshop, AAAI 2027 (poster); camera-ready due 2026-12-20, PDF only, through OpenReview.
 `main.tex` loads `aaai2027` without the `submission` option, so the author block prints. Author names and
-order follow OpenReview (advisor letter of 2026-12-17); the affiliations are still those of the archived
+order follow OpenReview; the affiliations are still those of the archived
 preprint and have not been matched to the OpenReview form. `\nocopyright` is set because DAI is non-archival
 with no proceedings; the kit says the AAAI notice may not be disabled for AAAI Press publications, so this
 line is the author's decision to confirm with the organisers (delete it to print the AAAI notice).

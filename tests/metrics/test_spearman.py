@@ -1,4 +1,4 @@
-"""Tests for the M5 Spearman ρ metric (advisor item 5 — load-bearing component #2).
+"""Tests for the Spearman ρ metric (load-bearing component #2).
 
 `diagnostics.bm25_cosine_spearman` measures the Spearman rank-correlation between
 BM25 lexical similarity and cosine similarity in a given layer's activations,

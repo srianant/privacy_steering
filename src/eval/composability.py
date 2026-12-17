@@ -354,7 +354,7 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
         "at a single layer: **addresses move to L03**, names stay at L12 (dense), "
         "and phones are ablated in SAE feature space at L12. pre-tone baseline re-measures "
         "the collision at those actual layers — if the collision is gone, the "
-        "original M3 advisor note about needing physically separated "
+        "original note about needing physically separated "
         "interventions is already satisfied by the hybrid architecture and we "
         "can go straight to magnitude work (α sweep) without re-extracting the "
         "tone corpus.",
@@ -474,7 +474,7 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
             f"hybrid layers** — |cos(v_formality, v_address_L03)| = {formality_addr:.2f} "
             f"(down from 0.99 at uniform-L12), and v_formality's projection onto "
             f"the phone SAE subspace is {formality_phone_proj:.2f}. The "
-            "multi-layer separation the advisor recommended is therefore already "
+            "multi-layer separation recommended earlier is therefore already "
             "achieved by the hybrid architecture."
         )
     else:
@@ -490,7 +490,7 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
     if formality_names >= 0.4:
         lines.append(
             f"- **Formality × names at L12 remains moderate** (|cos| = {formality_names:.2f}). "
-            "This is the same-layer composition risk flagged in the advisor note; monitor "
+            "This is the same-layer composition risk flagged earlier; monitor "
             "the LLM-judge score when we add the tone hook at L12."
         )
     else:
@@ -513,7 +513,7 @@ def render_report(geo: dict, results: dict, fig_paths: list[Path]) -> None:
     lines.append("")
     if formality_addr < 0.5 and formality_phone_proj < 0.5 and not any_pii_leaked:
         lines.append("- **Run Step 1 (α-sweep on current tone vectors)**, not Step 2 "
-                     "(re-extract corpus). The geometric collision the advisor cited "
+                     "(re-extract corpus). The geometric collision cited earlier "
                      "is largely gone at the hybrid layers; if an α sweep on the "
                      "existing vectors can reach a +1.0 LLM-judge shift while "
                      "preserving the zero-PII baseline, re-extraction is not needed.")

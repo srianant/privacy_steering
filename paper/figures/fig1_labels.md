@@ -1,7 +1,7 @@
 # Figure 1 — fixed label list (written before generation, 2026-11-04)
 
 Every string that may appear in the generated image. Anything else in the image is a defect and
-the image is regenerated. Word count: 32 (advisor budget ≈ 30). Numbers live in the caption, never
+the image is regenerated. Word count: 32 (budget ≈ 30). Numbers live in the caption, never
 in the image.
 
 ## Pipeline stages (left to right, one colour, blue)

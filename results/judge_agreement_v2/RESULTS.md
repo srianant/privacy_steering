@@ -141,7 +141,7 @@ judges — see the limitation below.
    any judge-positive items would be required for κ to carry information.
 3. **The sample cannot test the degeneration claim** (F2). Constructing a
    contrast set needs a different sample or new generations — outside the scope
-   fence, and an open escalation to the advisor, not exercised here.
+   fence, and an open escalation, not exercised here.
 4. **n = 50**, unchanged from the original check; this run adds a rater, not
    items.
 

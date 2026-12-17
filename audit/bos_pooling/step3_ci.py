@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Bootstrap confidence intervals for the Step 3 held-out drops (advisor letter 2026-11-01, caveat a).
+"""Bootstrap confidence intervals for the Step 3 held-out drops (caveat a of the held-out result).
 
 Resamples prompts with replacement (10,000 draws, seed 0) and recomputes the pool-level drop
 1 − Σsteered/Σvanilla on each draw, for every (model, arm, PII) that has per-prompt counts.
-Also reports the per-prompt-mean drop's CI. The cross-type number quoted by the advisor
+Also reports the per-prompt-mean drop's CI. The cross-type number
 (names on the addresses prompts, 0.39) has no per-prompt record in the Step 3 JSON and is
 reported without a CI; the names-pool drop (0.27) has one.
 

@@ -1,4 +1,4 @@
-"""Tests for the Presidio PII counting logic (advisor item 5 — load-bearing component #3).
+"""Tests for the Presidio PII counting logic (load-bearing component #3).
 
 `core.presidio.count_target_pii` is the canonical wrapper used across the repo
 for "how many target-type entities does Presidio find in this text?" The
