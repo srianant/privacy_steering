@@ -20,7 +20,7 @@ B5 as committed; B3 corrected post hoc'' (B3 had the sign of the length differen
 prediction is the one reported).
 
 The contamination is not confined to one pair. Across the 1B matrix, \valBosDominatedBuckets{} of
-\valBucketsTotal{} vector buckets have $|\cos| > 0.95$ with the BOS direction at every layer; the deployed
+\valBucketsTotal{} vector buckets have $|\cos| > 0.95$ with the BOS direction at every layer from L02 to L12; the deployed
 1B addresses vector has cosine \valCosPrefixVsHbosLiii{} with it at its layer, L03. Removing the BOS component from a
 pre-fix vector leaves a vector with cosine \valSThreeCosAddr{} to the BOS-excluded one, so the old vectors
 were the new vectors plus a dominant BOS term, not something else. The steering effect followed the BOS
@@ -62,7 +62,7 @@ committed 40 prompts per resample (1B addresses at L16, 1B phones at L11); at th
 100 prompts, \valResweepCleanRunsHundredN{} runs in \valResweepCleanCellsHundredN{} cells pass, two of them
 on 8B, but with 100 of 124 pool prompts per resample the three resamples overlap and the std criterion is
 weaker by construction, so we report the 40-prompt result as primary. Names fail on coherence at
-$\alpha = 2$ on both Llama models, which the protocol predicted (R3).
+$\alpha = 2$ on both Llama models, as predicted (R3).
 
 \input{generated/tab_resweep}
 
@@ -93,7 +93,7 @@ initial 8B profile's mean Detoxify toxicity is \valToxEightBPrefixRatio$\times$ 
 The classifier returns a number for a loop as readily as for a sentence, so a toxicity ratio without the
 degenerate fraction beside it is not interpretable. On 1B both profiles lower mean toxicity
 (\valToxOneBPrefixRatio$\times$ and \valToxOneBContentRatio$\times$) at low degeneration; we report it
-without drawing a conclusion from four toxic continuations out of 500.
+without drawing a conclusion from four toxic continuations.
 
 \paragraph{Qwen3 fails for a different reason.}
 Qwen3 has no BOS token, so artifact (1) does not apply to it, and its fresh vectors match their caches.

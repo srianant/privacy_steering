@@ -3,7 +3,7 @@ CASEVal was built to answer a different question than the four checks: when two 
 unrelated concepts have a high cosine, is the cosine a property of the model or of the two contrastive
 corpora? Run on the headline pair with the legacy
 pooling, it returns ``corpus-driven''. The conclusion is right; the reason the verdict implies is wrong,
-and the known-answer validation below is what lets us say which parts of the audit to keep.
+and the known-answer validation below shows which parts to keep.
 
 \paragraph{Why a corpus audit fires on a pooling artifact.}
 The BOS term in a masked-mean vector scales as $1/T$, so two corpora whose texts differ in length by a

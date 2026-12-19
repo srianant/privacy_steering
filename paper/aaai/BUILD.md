@@ -51,8 +51,7 @@ the paper relies on may live outside the PDF.
 
 Accepted at the DAI Workshop, AAAI 2027 (poster); camera-ready due 2026-12-20, PDF only, through OpenReview.
 `main.tex` loads `aaai2027` without the `submission` option, so the author block prints. Author names and
-order follow OpenReview; the affiliations are still those of the archived
-preprint and have not been matched to the OpenReview form. `\nocopyright` is set because DAI is non-archival
+order follow OpenReview; the first author's affiliation is OpenObscure, San Jose. `\nocopyright` is set because DAI is non-archival
 with no proceedings; the kit says the AAAI notice may not be disabled for AAAI Press publications, so this
 line is the author's decision to confirm with the organisers (delete it to print the AAAI notice).
 `scripts/check_anonymity.py` fails by design on a de-anonymised paper and was archived with the other pre-DAI files.
@@ -76,7 +75,24 @@ Changes for the reviewers, all from stored outputs except one regeneration:
 - Related Work sentence on massive activations and attention sinks; two future-work items; Acknowledgments;
   repository URL in the Introduction (the repository must be public before the paper is).
 
-Page budget: the main text, the Ethical Statement and the Use of AI Tools note end on page 7; the
-Acknowledgments start page 8, before the references. Figure 1 stays at `0.90\textwidth` (narrowing it to
+Page budget: the main text, the Ethical Statement, the Use of AI Tools note and the Acknowledgments end on
+page 7; the references start page 8. Figure 1 stays at `0.90\textwidth` (narrowing it to
 0.82 recovers no lines). The Phones paragraph of the held-out section was removed (its content is the
 dagger note of the held-out table) and four limitation sentences were shortened to make room.
+
+Second pass (2026-12-18), before upload:
+
+- Corpus provenance corrected. Background said every contrastive corpus was generated with Claude Sonnet
+  4.5; that holds for the PII corpora used in the sweeps only. The formality corpus of the headline pair is
+  from Pavlick and Tetreault (2016), and the known-answer pairs also use C4 text labelled by a
+  GYAFC-trained classifier, Yelp reviews, Polite Guard and RealToxicityPrompts (sources read from the
+  `source` field of `data/tone/*` and `data/contrastive_pairs/safety`). Limitations scoped to match. Three
+  of the 49 buckets in the BOS tally come from ai4privacy text (Appendix E). New references: Raffel et al.
+  2020 and Rao and Tetreault 2018, checked against the JMLR and ACL Anthology pages.
+- "at every layer" in the 49-bucket sentence became "at every layer from L02 to L12", which is what the
+  stored statistic (`min_abs_cos_L02_L12`) measures.
+- Appendix C: the split on the 34 prompts whose unsteered continuation contains an address.
+- To make room, about a dozen sentences and two table captions lost a few words each (no number or claim
+  removed): the Massive-activations and CASEVal paragraphs of Background, criteria 4 and the clean-cell
+  sentence of Methodology, the R3 and toxic-continuations sentences of Results, the opening of the CASEVal
+  and held-out subsections, and three Limitations sentences.

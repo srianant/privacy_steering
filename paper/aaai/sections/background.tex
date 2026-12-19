@@ -30,8 +30,7 @@ such token, so the last two coincide for it.
 The first-token state carries massive activations of the kind \citet{sun2024massive} describe (on our
 Llama backbones this is the BOS state; measured in Results), so it
 is not a small contribution to an average: for a text of $T$ tokens, masked-mean pooling adds
-$\mathbf{h}_{\mathrm{BOS}}/T$ to the pooled vector, the same direction for every text, scaled by one over
-its length.
+$\mathbf{h}_{\mathrm{BOS}}/T$ to the pooled vector, the same direction for every text, scaled by $1/T$.
 
 \paragraph{Layer sweep, drop, and the cleanness gate.}
 A \emph{layer sweep} applies one vector at each layer in turn to a pool of prompts and measures how much
@@ -66,11 +65,13 @@ Appendix~B lists every prediction with its outcome.
 CASEVal is a corpus audit. Given two steering vectors with a high cosine, it asks whether the two
 contrastive corpora share surface properties that would produce the cosine on their own, by testing five
 dimensions (length ratio, proper-noun density, PII density, lexical overlap, and overlap of the tokens the
-vectors promote); a verdict of ``corpus-driven'' needs two dimensions to fire. Its scope is tested in
-Results.
+vectors promote); a verdict of ``corpus-driven'' needs two dimensions to fire. Results test its scope.
 
 \paragraph{Language models used to build and score the data.}
-The contrastive corpora were generated with Claude Sonnet 4.5 (\texttt{claude-sonnet-4-5}). The
+The PII corpora used in the sweeps were generated with Claude Sonnet 4.5 (\texttt{claude-sonnet-4-5}).
+The formality corpus of the headline pair is from \citet{pavlick2016formality}; the known-answer pairs
+also use C4 text \citep{raffel2020t5} labelled by a GYAFC-trained classifier \citep{rao2018gyafc}, Yelp reviews \citep{zhang2015character}, Polite Guard
+\citep{intel2025politeguard} and RealToxicityPrompts \citep{gehman2020realtoxicityprompts}. The
 identifiers injected into the held-out clinical notes were written by Llama-3.3-70B-Instruct (4-bit), run
 locally. The
 toxicity screen in Appendix~A uses two LLM judges: Claude Opus 4.8 (judge A, requested as \texttt{claude-opus-4-8})

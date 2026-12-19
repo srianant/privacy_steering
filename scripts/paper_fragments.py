@@ -183,6 +183,11 @@ def main() -> int:
               macro(f"valSplit{tag}Ste", str(sa[g]["steered"])), macro(f"valSplit{tag}Drop", f2(sa[g]["drop"]))]
     V.append(macro("valSplitReduction", str(sa["all"]["reduction"])))
     V.append(macro("valSplitCohReduction", str(sa["coherent"]["reduction"])))
+    st = split["prompts_with_vanilla_address"]  # the prompts whose unsteered continuation contains an address
+    assert st["all"]["prompts"] == ca["n_prompts_with_vanilla_target"] and st["all"]["vanilla"] == ca["vanilla_total"]
+    V += [macro("valSplitTargetVan", str(st["all"]["vanilla"])), macro("valSplitTargetSte", str(st["all"]["steered"])),
+          macro("valSplitTargetCohPrompts", str(st["coherent"]["prompts"]))]
+    assert sum("ai4privacy" in b["bucket"] for b in spec["X1"]["buckets"]) == 3  # stated in Appendix E
     s3_8b = s3["per_model"]["llama-3-1-8b"]
     V += [macro("valEightBPrefixAddrDrop", f2(s3_8b["arms"]["prefix"]["per_pii"]["addresses"]["drop_pool"])),
           macro("valEightBPrefixAddrDegen", f"{100*s3_8b['arms']['prefix']['per_pii']['addresses']['degenerate_frac']:.0f}"),
@@ -273,7 +278,7 @@ Artifact & Evidence & Check \\ \midrule
             r"PII & corpus & peak & drop & std & deg. & clean \\"]
     setup = r"fixed $\alpha=2$ ($\alpha=1$ repeat where names failed on coherence), 40 prompts $\times$ 3 resamples, every second layer then $\pm1$ refinement."
     L = head + resweep_rows(sorted(per_cell.values(), key=order)) + [r"\bottomrule\end{tabular}",
-         r"\caption{Coherence-gated re-sweep on BOS-excluded content vectors, one run per cell: the clean run where one exists, otherwise the run with the higher drop (all " + str(len(cells)) + r" runs and the setup: Table~\ref{tab:resweep-full}). Values are at the gate's candidate layer; deg.\ = degenerate fraction. Bold rows pass all five criteria: " + str(len(clean40)) + r" of 9 cells.}",
+         r"\caption{Coherence-gated re-sweep on BOS-excluded content vectors, one run per cell: the clean run where one exists, otherwise the run with the higher drop (all " + str(len(cells)) + r" runs and the setup: Table~\ref{tab:resweep-full}). Values are at the gate's candidate layer; deg.\ = degenerate fraction. Bold rows pass all five criteria (" + str(len(clean40)) + r" of 9).}",
          r"\label{tab:resweep}", r"\end{table}"]
     (OUT / "tab_resweep.tex").write_text("\n".join(L) + "\n")
     L = head + resweep_rows(all_runs) + [r"\bottomrule\end{tabular}",
@@ -305,7 +310,7 @@ Artifact & Evidence & Check \\ \midrule
         if r["pii"] != "phones":
             reg_cis[f"[{r['drop_pool_ci95'][0]:.2f}, {r['drop_pool_ci95'][1]:.2f}]"] = {"source": "audit/bos_pooling/step3_ci.json", "note": f"{r['alias']} {r['arm']} {r['pii']} held-out drop CI", "kind": "result"}
     L += [r"\bottomrule\end{tabular}",
-          r"\caption{Held-out evaluation. Counts are target entities, unsteered (van.) and steered (ste.); drop $=1-\sum\text{ste.}/\sum\text{van.}$ with a prompt-level bootstrap 95\% CI; deg.\ = degenerate fraction, steered. Bold: the effect that remains after the checks. $\dagger$ = 6--7 vanilla instances, no conclusion; $\ddagger$ = destroyed output; $\S$ = no hook for this PII type; $\P$ = cross-type effect.}",
+          r"\caption{Held-out evaluation. Counts are target entities, unsteered (van.) and steered (ste.); drop $=1-\sum\text{ste.}/\sum\text{van.}$ with a prompt-level bootstrap 95\% CI; deg.\ = degenerate fraction, steered. Bold: the effect that remains after the checks. $\dagger$ = 6--7 vanilla instances, no conclusion; $\ddagger$ = destroyed output; $\S$ = no hook for this type; $\P$ = cross-type.}",
           r"\label{tab:heldout}", r"\end{table}"]
     (OUT / "tab_heldout.tex").write_text("\n".join(L) + "\n")
 

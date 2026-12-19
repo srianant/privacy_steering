@@ -18,7 +18,7 @@ cell. The committed criteria, with the coherence condition added after artifact 
   candidate. A layer that only one resample likes is noise.
 \item \textbf{Stability: std $\leq 0.10$} across resamples at the candidate. The standard deviation is what
   separates a repeatable effect from a lucky draw of prompts; a zero std is as suspicious as a large one,
-  because it is what destroyed output produces (Results).
+  because destroyed output produces it.
 \item \textbf{Coherence: degenerate fraction $\leq 20\%$} at the candidate layer. This is the amendment.
   Without it, a repetition loop, which contains no PII, scores drop $=1.000$ with std $0$ and passes every
   other criterion.
@@ -27,8 +27,8 @@ Coherence is applied before the peak is chosen, and no peak is re-selected after
 addresses, L02 (\valGateExLiiDegen\% degenerate) is removed in every resample and L16 has the highest
 remaining drop in all three (Appendix~C).
 The embedding and first block (L00, L01) are excluded from candidacy, because steering there rewrites the
-input rather than a representation. A cell is \emph{clean} when all five hold; a cell with a coherent peak
-that fails the drop threshold is reported as such, not as clean.
+input rather than a representation. A cell is \emph{clean} when all five hold; a coherent peak
+that fails the drop threshold is reported as such.
 
 \paragraph{What the gate sees.}
 Table~\ref{tab:gate-examples} (Appendix~D) shows one addresses prompt on 1B, steered at the layer the
