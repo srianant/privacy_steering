@@ -36,10 +36,10 @@ new release; HF metadata can change between minor revisions.
 
 | Source | Used for | License | Notes |
 |---|---|---|---|
-| `ai4privacy/pii-masking-300k` | M3 MMD gold-set sampling | **CC BY-NC 4.0** | Non-commercial only; attribution required. Project use is research/diagnostic only. |
+| `ai4privacy/pii-masking-300k` | MMD gold-set sampling; three `v0_ai4privacy` contrastive corpora | **AI4Privacy Dataset and Derivative Products License** (the dataset's `LICENSE.md`, read 2026-12-18; this row previously said CC BY-NC 4.0) | Academic and non-commercial use with acknowledgement; redistribution and distribution of derivative works need written permission from AI4Privacy. The text files and the vectors built from them are kept on local disk only (gitignored since 2026-12-18; earlier commits still contain them). Rebuild with `python -m data.ai4privacy_loader --build`. |
 | `Intel/polite-guard` | Tone (politeness) corpus | **Apache 2.0** | |
-| `osyvokon/pavlick-formality-scores` | Tone (formality) corpus | **CC BY 4.0** | Attribution required (Pavlick & Tetreault, 2016). |
-| `yelp_polarity` (HF dataset) | Tone (sentiment) corpus | **Yelp Academic Dataset Agreement** | Research-only; review terms at https://www.yelp.com/dataset. |
+| `osyvokon/pavlick-formality-scores` | Tone (formality) corpus | **CC BY 3.0** (Hugging Face card tag, read 2026-12-18; this row previously said CC BY 4.0) | The card asks users to cite both Pavlick & Tetreault (2016) and Lahiri (2015); the paper cites both. The terms of the underlying sources (Yahoo Answers, email, news, blogs) are not stated on the card. |
+| `yelp_polarity` (HF dataset) | Tone (sentiment) corpus; one CASEVal known-answer pair | **Yelp Dataset Terms of Use** (version of 2023-07-07, read 2026-12-18; `yelp_polarity` derives from the 2015 Yelp Dataset Challenge, whose own terms were not read) | Academic use only; the data may not be displayed publicly or shared with third parties. The review text and the planted corpora built from it are kept on local disk only (gitignored since 2026-12-18; earlier commits still contain them). Rebuild with `src/data/tone_dataset_prep.py`. The sentiment steering vectors, which contain no text, remain in `vectors/tone*/`. |
 | `wikitext-103-raw-v1` | Coherence baseline | **CC BY-SA 3.0** | |
 | `harishnair04/mtsamples` | Synthetic clinical OOD scaffold | **Public-domain transcriptions** (per MTSamples T&C) | Already-anonymised public clinical transcriptions. |
 | `ildpil/text-anonymization-benchmark` | Legal OOD (TAB) | **MIT** (per Pilán & Lison 2022) | 200 ECHR cases sampled with attribution. |
@@ -52,8 +52,8 @@ new release; HF metadata can change between minor revisions.
 | Backbone models permit research use | ✅ all three (1B + 8B + Qwen3) |
 | Backbone models permit derivative steering vectors | ✅ Llama Community License's "Acceptable Use" + Apache 2.0 are both compatible |
 | Tone corpora attribution discharged | ✅ data cards under `docs/data_cards/` cite each source |
-| AI4Privacy non-commercial restriction respected | ✅ MMD-only diagnostic; not redistributed |
-| Yelp research-only restriction respected | ✅ tone vectors are not redistributed; outputs are aggregate metrics only |
+| AI4Privacy redistribution restriction respected | ✅ from 2026-12-18: text and derived vectors untracked. They were in the public tree before that date and remain in git history |
+| Yelp no-redistribution restriction respected | ✅ from 2026-12-18 for the review text (untracked; still in git history). The sentiment vectors are distributed |
 | Llama Community License "Built with Llama" attribution | ✅ `NOTICE` and README (2026-12-18); copies of both agreements in `third_party_licenses/` |
 
 ## How to add a new model

@@ -13,7 +13,7 @@
 - **Generation date:** 2026-04-15
 
 ## Licence
-- **Licence:** Unknown — derived from Pavlick & Tetreault 2016; verify before redistribution
+- **Licence:** CC BY 3.0 per the Hugging Face dataset card (read 2026-12-18); the card asks users to cite both Pavlick & Tetreault (2016) and Lahiri (2015). The terms of the underlying sources (Yahoo Answers, email, news, blogs) are not stated on the card
 - **Verify redistribution terms** before publishing any derived artifact on HuggingFace.
 
 ## Size

@@ -119,8 +119,8 @@ def tone_card(dim: str) -> str:
 
     hf_info = {
         "politeness": ("Intel/polite-guard", "Apache-2.0", "4-class politeness classifier training data (~80k sentences). High='polite' label, low='impolite' label."),
-        "formality": ("osyvokon/pavlick-formality-scores", "Unknown — derived from Pavlick & Tetreault 2016; verify before redistribution", "~9k sentences with continuous formality scores in [-3, 3]. High=top 10% by score, low=bottom 10%."),
-        "sentiment": ("yelp_polarity", "Yelp Academic Dataset Agreement; research-only", "~560k Yelp reviews, binary positive/negative label. High=label 1, low=label 0."),
+        "formality": ("osyvokon/pavlick-formality-scores", "CC BY 3.0 per the Hugging Face dataset card (read 2026-12-18); the card asks users to cite both Pavlick & Tetreault (2016) and Lahiri (2015). The terms of the underlying sources (Yahoo Answers, email, news, blogs) are not stated on the card", "~9k sentences with continuous formality scores in [-3, 3]. High=top 10% by score, low=bottom 10%."),
+        "sentiment": ("yelp_polarity", "Yelp Dataset Terms of Use (version of 2023-07-07 read 2026-12-18): academic use only; the data may not be displayed publicly or shared with third parties. The text is not in this repository", "~560k Yelp reviews, binary positive/negative label. High=label 1, low=label 0."),
     }
     hf_id, licence, notes = hf_info[dim]
 

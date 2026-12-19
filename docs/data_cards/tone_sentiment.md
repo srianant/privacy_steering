@@ -13,7 +13,7 @@
 - **Generation date:** 2026-04-15
 
 ## Licence
-- **Licence:** Yelp Academic Dataset Agreement; research-only
+- **Licence:** Yelp Dataset Terms of Use (version of 2023-07-07 read 2026-12-18): academic use only; the data may not be displayed publicly or shared with third parties. The text is not in this repository
 - **Verify redistribution terms** before publishing any derived artifact on HuggingFace.
 
 ## Size

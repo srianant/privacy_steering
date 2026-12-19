@@ -49,6 +49,10 @@ Two things are not in the repository:
 - **PhysioNet-credentialed clinical text.** The held-out evaluation uses MIMIC-derived and de-identified
   medical notes that the data use agreement does not allow us to redistribute. Only counts and metrics
   from those prompts are stored. The scripts that read them fail without your own credentialed copy.
+- **Yelp and ai4privacy text.** The sentiment corpus (Yelp reviews, used by one CASEVal known-answer pair)
+  and three contrastive corpora built from `ai4privacy/pii-masking-300k`, with the vectors derived from
+  them, are not redistributed under those datasets' terms. `src/data/tone_dataset_prep.py` and
+  `src/data/ai4privacy_loader.py` rebuild them from the original sources; see `docs/LICENSES.md`.
 
 ## Where things are
 

@@ -1,9 +1,0 @@
-{
- "bos_excluded": true,
- "bucket": "vectors/privacy/addresses/pii_varying__pronoun__v0_ai4privacy__llama-3-1-8b",
- "extracted_at": "2026-10-23 14:38:54",
- "extraction_commit": "c5880a99",
- "model": "llama-3-1-8b",
- "pooling": "mean_nobos",
- "vector_form_deployed": "norm"
-}

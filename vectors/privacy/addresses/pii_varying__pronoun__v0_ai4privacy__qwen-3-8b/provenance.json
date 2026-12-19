@@ -1,9 +1,0 @@
-{
- "bos_excluded": true,
- "bucket": "vectors/privacy/addresses/pii_varying__pronoun__v0_ai4privacy__qwen-3-8b",
- "extracted_at": "2026-10-23 14:48:15",
- "extraction_commit": "cd34950a",
- "model": "qwen-3-8b",
- "pooling": "mean_nobos",
- "vector_form_deployed": "norm"
-}

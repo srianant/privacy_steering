@@ -68,3 +68,12 @@ data/mimic-iv-note*/
 data/ood_test/mimic_discharge/
 data/ood_test/mimic_injected/
 data/ood_test/deidmedical/
+
+# --- Third-party text whose terms do not allow redistribution (kept on local disk only) ---
+# Yelp reviews (Yelp Dataset Terms of Use): the sentiment tone corpus and the planted corpora built from it.
+data/tone/sentiment/
+data/tone/sentiment__pre_pii_filter/
+audit/caseval_known_answer/corpora/sentiment__plant*.jsonl
+# ai4privacy/pii-masking-300k (AI4Privacy Dataset and Derivative Products License): text and vectors derived from it.
+data/contrastive_pairs/*/in_domain/pii_varying_v0_ai4privacy.jsonl
+vectors/privacy*/*/pii_varying__pronoun__v0_ai4privacy*/
