@@ -43,7 +43,7 @@ new release; HF metadata can change between minor revisions.
 | `wikitext-103-raw-v1` | Coherence baseline | **CC BY-SA 3.0** | |
 | `harishnair04/mtsamples` | Synthetic clinical OOD scaffold | **Public-domain transcriptions** (per MTSamples T&C) | Already-anonymised public clinical transcriptions. |
 | `ildpil/text-anonymization-benchmark` | Legal OOD (TAB) | **MIT** (per Pilán & Lison 2022) | 200 ECHR cases sampled with attribution. |
-| MIMIC-IV-Note (PhysioNet) | Future OOD primary | **PhysioNet Credentialed Health Data License v1.5** | Pending PhysioNet DUA acceptance; loader (`src/data/mimic_loader.py`, planned) will refuse to fetch if `config/llm.toml` is not configured for a local provider. |
+| MIMIC-IV-Note and Deidentified Medical Text (PhysioNet) | Held-out evaluation prompts | **PhysioNet Credentialed Health Data License v1.5** | Credentialed access held by the first author. The text stays on local disk (gitignored under `data/`) and is never sent to an external API; only counts and metrics are stored. |
 
 ## Commercial-use roll-up for the manuscript
 
@@ -54,7 +54,7 @@ new release; HF metadata can change between minor revisions.
 | Tone corpora attribution discharged | ✅ data cards under `docs/data_cards/` cite each source |
 | AI4Privacy non-commercial restriction respected | ✅ MMD-only diagnostic; not redistributed |
 | Yelp research-only restriction respected | ✅ tone vectors are not redistributed; outputs are aggregate metrics only |
-| Llama Community License "Built with Llama" attribution in manuscript | ⏳ pending — manuscript Phase 4 deliverable |
+| Llama Community License "Built with Llama" attribution | ✅ `NOTICE` and README (2026-12-18); copies of both agreements in `third_party_licenses/` |
 
 ## How to add a new model
 

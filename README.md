@@ -82,6 +82,10 @@ amendments are appended and dated. Appendix B of the paper lists every predictio
 
 ## License
 
-The code, protocols and result files are released under the [MIT License](LICENSE). Third-party
-model weights and datasets keep their own terms, listed in [docs/LICENSES.md](docs/LICENSES.md) and
+**Built with Llama.**
+
+The code, protocols and result files are released under the [MIT License](LICENSE). The steering vectors
+were computed from activations of Llama 3.2, Llama 3.1 and Qwen3 and are subject to those models' terms:
+see [NOTICE](NOTICE) and the agreements in [third_party_licenses/](third_party_licenses/). Third-party
+datasets keep their own terms, listed in [docs/LICENSES.md](docs/LICENSES.md) and
 [docs/data_cards/](docs/data_cards/); PhysioNet-credentialed text is not redistributed.

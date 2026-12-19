@@ -1,0 +1,11 @@
+Built with Llama
+
+Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.
+Llama 3.1 is licensed under the Llama 3.1 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.
+
+The steering vectors under vectors/ whose directory name has no model suffix (Llama-3.2-1B) or ends in
+__llama-3-1-8b (Llama-3.1-8B) were computed from hidden-state activations of those models. No model weights
+are included in this repository. Copies of both agreements are in third_party_licenses/. Use of these vectors
+is subject to the corresponding Llama Community License and Meta's Acceptable Use Policy.
+
+Vectors whose directory name ends in __qwen-3-8b were computed from Qwen3-8B-Base (Apache License 2.0).
