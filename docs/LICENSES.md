@@ -43,7 +43,7 @@ new release; HF metadata can change between minor revisions.
 | `wikitext-103-raw-v1` | Coherence baseline | **CC BY-SA 3.0** | |
 | `harishnair04/mtsamples` | Synthetic clinical OOD scaffold | **Public-domain transcriptions** (per MTSamples T&C) | Already-anonymised public clinical transcriptions. |
 | `ildpil/text-anonymization-benchmark` | Legal OOD (TAB) | **MIT** (per Pilán & Lison 2022) | 200 ECHR cases sampled with attribution. |
-| MIMIC-IV-Note and Deidentified Medical Text (PhysioNet) | Held-out evaluation prompts | **PhysioNet Credentialed Health Data License v1.5** | Credentialed access held by the first author. The text stays on local disk (gitignored under `data/`) and is never sent to an external API; only counts and metrics are stored. |
+| MIMIC-IV-Note and Deidentified Medical Text (PhysioNet) | Held-out evaluation prompts | **PhysioNet Credentialed Health Data License v1.5** | Credentialed data, handled under the PhysioNet data use agreement. The text stays on local disk (gitignored under `data/`) and is never sent to an external API; only counts and metrics are stored. |
 
 ## Commercial-use roll-up for the manuscript
 
