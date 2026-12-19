@@ -69,7 +69,7 @@ vectors promote); a verdict of ``corpus-driven'' needs two dimensions to fire. R
 
 \paragraph{Language models used to build and score the data.}
 The PII corpora used in the sweeps were generated with Claude Sonnet 4.5 (\texttt{claude-sonnet-4-5}).
-The formality corpus of the headline pair is from \citet{pavlick2016formality}; the known-answer pairs
+The formality corpus of the headline pair is from \citet{pavlick2016formality} and \citet{lahiri2015squinky}; the known-answer pairs
 also use C4 text \citep{raffel2020t5} labelled by a GYAFC-trained classifier \citep{rao2018gyafc}, Yelp reviews \citep{zhang2015character}, Polite Guard
 \citep{intel2025politeguard} and RealToxicityPrompts \citep{gehman2020realtoxicityprompts}. The
 identifiers injected into the held-out clinical notes were written by Llama-3.3-70B-Instruct (4-bit), run
