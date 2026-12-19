@@ -51,7 +51,7 @@ the paper relies on may live outside the PDF.
 
 Accepted at the DAI Workshop, AAAI 2027 (poster); camera-ready due 2026-12-20, PDF only, through OpenReview.
 `main.tex` loads `aaai2027` without the `submission` option, so the author block prints. Author names and
-order follow OpenReview; the first author's affiliation is OpenObscure, San Jose. `\nocopyright` is set because DAI is non-archival
+order follow OpenReview; the first author's affiliation is OpenObscure, San Jose, California. `\nocopyright` is set because DAI is non-archival
 with no proceedings; the kit says the AAAI notice may not be disabled for AAAI Press publications, so this
 line is the author's decision to confirm with the organisers (delete it to print the AAAI notice).
 `scripts/check_anonymity.py` fails by design on a de-anonymised paper and was archived with the other pre-DAI files.
