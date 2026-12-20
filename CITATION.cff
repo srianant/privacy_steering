@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this code, the protocols or the result files, please cite the paper."
+title: "Four Checks before Deploying a Steering Vector: Pipeline Artifacts in Activation Steering for Privacy"
+type: software
+license: MIT
+repository-code: "https://github.com/srianant/privacy_steering"
+authors:
+  - family-names: Ananthakrishnan
+    given-names: Srinivasa
+    affiliation: "OpenObscure, San Jose, California"
+  - family-names: Abraar
+    given-names: Mohammed
+    affiliation: "Vizuara AI Labs, Pune, India"
+  - family-names: Dandekar
+    given-names: Raj
+    affiliation: "Vizuara AI Labs, Pune, India"
+  - family-names: Dandekar
+    given-names: Rajat
+    affiliation: "Vizuara AI Labs, Pune, India"
+  - family-names: Panat
+    given-names: Sreedath
+    affiliation: "Vizuara AI Labs, Pune, India"
+preferred-citation:
+  type: conference-paper
+  title: "Four Checks before Deploying a Steering Vector: Pipeline Artifacts in Activation Steering for Privacy"
+  collection-title: "Deployable AI Workshop at AAAI 2027"
+  year: 2027
+  authors:
+    - family-names: Ananthakrishnan
+      given-names: Srinivasa
+    - family-names: Abraar
+      given-names: Mohammed
+    - family-names: Dandekar
+      given-names: Raj
+    - family-names: Dandekar
+      given-names: Rajat
+    - family-names: Panat
+      given-names: Sreedath
